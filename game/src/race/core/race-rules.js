@@ -13,11 +13,13 @@ export function tranDau(game) {
 
   // Chỗ đứng ở vạch xuất phát: ba người một hàng, đông hơn sáu người thì bốn người một hàng
   const choDung = (r, j) => {
+    if (RC.length == 1)
+      return {m: game.M.a - 1.2, t: 0};
     if (RC.length > 6) {
       const h = r.vach ?? j;
       return {m: game.M.a - 1.2 - (h / 4 | 0) * 1.7, t: ((h % 4) - 1.5) * Math.min(1.6, W * .5)};
     }
-    const h = [0, 3, 1, 4, 2, 5][j];
+    const h = r.vach ?? [0, 3, 1, 4, 2, 5][j];
     return {m: game.M.a - 1.2 - (h / 3 | 0) * 1.7, t: ((h % 3) - 1) * Math.min(1.7, W * .62)};
   };
 
@@ -29,7 +31,7 @@ export function tranDau(game) {
       Object.assign(r, {
         ...choDung(r, j), v: 0, vt: 0, h: 0, vh: 0, ty: 0,
         toc: 0, kh: 0, st: 0, inv: 0, pha: j, xong: 0, ne: new Map(), tt: 0,
-        kn: cl(game.K.k + ra(-.07, .07), .4, .97), vv: game.K.v * [j ? 1 : 0, 1.012, .995, 1.004, .985, .975][j % 6], dinh: 0,
+        kn: cl(game.K.k + ra(-.07, .07), .4, .97), vv: game.K.v * [1, 1.012, .995, 1.004, .985, .975][j % 6], dinh: 0,
         ham: 0, gH: huong(game.M.a)
       });
       r.tt = r.t;
@@ -242,7 +244,7 @@ export function tranDau(game) {
     else if (game.pha != 'chay')
       dich = 0;
     else if (tay) {
-      q = (r.phim.r ? 1 : 0) - (r.phim.l ? 1 : 0);
+      q = ((r.phim.r ? 1 : 0) - (r.phim.l ? 1 : 0)) * (r.phim.muc || 1); // muc: độ mạnh của cần điều khiển
       if (r.phim.b)
         dich = V0 * .4;
     } else {

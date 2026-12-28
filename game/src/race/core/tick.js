@@ -4,7 +4,7 @@ export function nhip(game) {
 
 
   const tick = dt => {
-    if (game.dung)
+    if (game.dung || game.canXoay?.())
       return;
     game.tg += dt;
     if (game.pha == 'dem') {

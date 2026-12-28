@@ -1,7 +1,7 @@
-// Một phòng chơi: 14 ghế, ghế 0–6 là Đội Rồng, 7–13 là Đội Tiên. Ghế trống thì máy chạy thay.
+// Một phòng chơi: 14 ghế, ghế 0–6 là Đội Rồng, 7–13 là Đội Tiên. Ghế trống để trống, trừ khi trong phòng có người thêm máy.
 import {randomBytes} from 'node:crypto';
 import {ANH_HUNG} from '../src/data/heroes.js';
-import {DOI, DT, goiViTri, HAM, NGUOI, NHAY, NHIP_GUI, PHAI, PHIEN_BAN, SO_NGUOI, tinhDiem, TRAI, VAT, doiCua} from '../src/network/protocol.js';
+import {DOI, DT, ganPhim, goiViTri, NGUOI, NHAY, NHIP_GUI, PHIEN_BAN, SO_NGUOI, tinhDiem, VAT, doiCua} from '../src/network/protocol.js';
 import {taoTran} from './headless-race.js';
 
 const TEN_MAY = ['An', 'Bình', 'Chi', 'Dũng', 'Hà', 'Khánh', 'Lan', 'Minh', 'Ngọc', 'Phúc', 'Quân', 'Sơn', 'Thảo', 'Vân'];
@@ -20,6 +20,7 @@ export class Phong {
   constructor({gio = () => performance.now() / 1000} = {}) {
     this.gio = gio;
     this.ghe = Array(SO_NGUOI).fill(null);
+    this.may = [0, 0]; // số máy muốn có ở mỗi đội
     this.pha = 'cho'; // cho → dua → kq → cho
     this.hen = null;
     this.nhip = 0;
@@ -37,6 +38,7 @@ export class Phong {
       keu: (...a) => { if (this.nghe) this.nghe.tin.push(['k', ...a]); }
     });
     const {RC, EV} = this.game;
+    this.DU = [...RC]; // đủ 14 người theo số ghế; RC chỉ giữ những người có mặt trong trận
     RC.forEach((r, i) => Object.assign(r, {ghe: i, doi: doiCua(i) + 1, nguoi: false, phim: {}}));
     // sự kiện bất ngờ: báo cho cả phòng để hiện chữ, đánh trống, kéo sương
     for (const k in EV) {
@@ -84,6 +86,8 @@ export class Phong {
     const i = this.ghe.findIndex((g, k) => !g && doiCua(k) === d);
     return i < 0 ? undefined : i;
   }
+  // Số máy thật sự ra sân: người vào thêm thì máy nhường chỗ
+  soMay(d) { return Math.min(this.may[d], this.ghe.filter((g, k) => !g && doiCua(k) === d).length); }
   hopAnh(id) { return ANH_HUNG.some(a => a.id === id) ? id : ANH_HUNG[0].id; }
   lamMoiPhim(g) { Object.assign(g, {phim: new Map(), cuoi: 0, moiNhat: 0, boNhip: 0, nhay: false}); }
 
@@ -97,7 +101,7 @@ export class Phong {
   }
 
   lenh(g, x) {
-    const i = this.ghe.indexOf(g), r = this.game.RC[i], dua = this.pha === 'dua' && g.dangDua;
+    const i = this.ghe.indexOf(g), r = this.DU[i], dua = this.pha === 'dua' && g.dangDua;
     if (x.k === 'ping') return g.noi.chu({k: 'pong', t: +x.t || 0});
     if (x.k === 't') { if (dua && r.nguoi && [0, 1, 2].includes(x.i)) this.game.tung(r, x.i); return; }
     if (dua) return;
@@ -105,6 +109,10 @@ export class Phong {
     else if (x.k === 'anh') g.anh = this.hopAnh(x.id);
     else if (x.k === 'san') {
       if (this.pha === 'cho') g.san = !!x.v;
+    } else if (x.k === 'may') {
+      if (this.pha === 'dua' || ![0, 1].includes(x.d) || !Number.isInteger(x.n)) return;
+      this.may[x.d] = Math.max(0, Math.min(SO_NGUOI / 2, x.n));
+      this.may[x.d] = this.soMay(x.d);
     } else if (x.k === 'doi') {
       const j = this.gheTrong(1 - doiCua(i));
       if (j === undefined || this.pha === 'dua') return;
@@ -132,7 +140,7 @@ export class Phong {
   baoPhong() {
     const nay = this.gio();
     this.gui({
-      k: 'phong', pha: this.pha, con: this.hen ? Math.max(0, this.hen - nay) : null,
+      k: 'phong', pha: this.pha, con: this.hen ? Math.max(0, this.hen - nay) : null, may: [this.soMay(0), this.soMay(1)],
       ghe: this.ghe.map(g => g && {ten: g.ten, anh: g.anh, san: g.san, mat: !g.noi})
     });
   }
@@ -144,6 +152,7 @@ export class Phong {
       const g = this.ghe[i];
       if (g && !g.noi && nay - g.roi > GIU_GHE) { this.ghe[i] = null; this.baoPhong(); }
     }
+    if (!this.ghe.some(Boolean)) this.may = [0, 0]; // phòng vắng thì về như mới
     if (this.pha === 'cho') {
       const L = this.ghe.filter(Boolean), san = L.filter(g => g.san).length, cu = this.hen;
       if (!san) this.hen = null;
@@ -167,14 +176,19 @@ export class Phong {
     this.hen = null;
     this.nhip = 0;
     this.nhatVe = 0;
+    // ai ra sân: người thật, cộng số máy đã chọn vào các ghế trống đầu tiên
+    const con = [this.soMay(0), this.soMay(1)];
+    RC.length = 0;
+    RC.push(...this.DU.filter((r, i) => this.ghe[i] || con[doiCua(i)]-- > 0));
     // xếp xen kẽ hai đội trên vạch xuất phát, trong mỗi đội thì bốc thăm
     const tron_ = d => RC.filter(r => doiCua(r.ghe) === d).map(r => [Math.random(), r]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
     const A = tron_(0), B = tron_(1), le = Math.random() < .5 ? 1 : 0;
-    A.forEach((r, i) => { r.vach = i * 2 + ((i >> 1) + le) % 2; });
-    B.forEach((r, i) => { r.vach = i * 2 + 1 - ((i >> 1) + le) % 2; });
+    let vach = 0;
+    for (let i = 0; i < Math.max(A.length, B.length); i++)
+      for (const r of ((i >> 1) + le) % 2 ? [B[i], A[i]] : [A[i], B[i]]) if (r) r.vach = vach++;
     const ten = TEN_MAY.filter(t => !this.ghe.some(g => g?.ten === t));
-    RC.forEach((r, i) => {
-      const g = this.ghe[i];
+    RC.forEach(r => {
+      const i = r.ghe, g = this.ghe[i];
       r.nguoi = !!g;
       r.ten = g ? g.ten : ten[i % ten.length];
       r.phim = {};
@@ -219,9 +233,7 @@ export class Phong {
       g.phim.delete(this.nhip);
       if (b !== undefined) g.cuoi = b;
       if (!r.nguoi) { g.nhay = false; continue; }
-      r.phim.l = g.cuoi & TRAI;
-      r.phim.r = g.cuoi & PHAI;
-      r.phim.b = g.cuoi & HAM;
+      ganPhim(r.phim, g.cuoi);
       if (b & NHAY || g.nhay) game.nhay(r);
       g.nhay = false;
     }
@@ -248,7 +260,7 @@ export class Phong {
     this.hen = this.gio() + XEM_KQ;
     const diem = tinhDiem(game.RC);
     this.kq = {
-      k: 'kq', diem, thang: diem[0] > diem[1] ? 0 : 1,
+      k: 'kq', diem, thang: diem[0] === diem[1] ? doiCua(game.hang[0].ghe) : diem[0] > diem[1] ? 0 : 1,
       hang: game.hang.map(r => ({ghe: r.ghe, ten: r.ten, anh: r.anh.ten, nguoi: !!this.ghe[r.ghe]?.dangDua, xong: tron(r.xong), dinh: r.dinh}))
     };
     for (let i = 0; i < SO_NGUOI; i++) {
@@ -264,7 +276,7 @@ export class Phong {
   // ---- gửi thay đổi
   xoaSo() {
     this.so = Object.fromEntries(Object.keys(VAT).map(k => [k, new Map()]));
-    this.soNguoi = this.game.RC.map(() => ({}));
+    this.soNguoi = this.DU.map(() => ({})); // theo số ghế
     this.soHieu = 0;
     this.xongHet = 0;
   }
@@ -302,8 +314,8 @@ export class Phong {
       if (them.length || doi.length || bo.length) ra[loai] = {them, doi, bo};
     }
     const nguoi = [];
-    this.game.RC.forEach((r, i) => {
-      const cu = this.soNguoi[i], d = {};
+    this.game.RC.forEach(r => {
+      const i = r.ghe, cu = this.soNguoi[i], d = {};
       let co = false;
       for (const f of NGUOI) {
         const v = this.giaTri('', r, f), s = v && typeof v == 'object' ? JSON.stringify(v) : v;
@@ -319,7 +331,7 @@ export class Phong {
   }
   // Toàn bộ trận, cho người mới vào trận hoặc vừa nối lại
   guiTran(g) {
-    const ds = {nguoi: this.game.RC.map((r, i) => [i, Object.fromEntries(NGUOI.map(f => [f, this.giaTri('', r, f) ?? null]))])};
+    const ds = {nguoi: this.game.RC.map(r => [r.ghe, Object.fromEntries(NGUOI.map(f => [f, this.giaTri('', r, f) ?? null]))])};
     for (const loai in VAT)
       ds[loai] = {them: [...this.so[loai]].map(([o, {id}]) => [id, Object.fromEntries(VAT[loai].map(f => [f, this.giaTri(loai, o, f)]).filter(x => x[1] !== undefined))]), doi: [], bo: []};
     g.noi.chu({k: 'tran', ds, suong: tron(this.game.suong)});

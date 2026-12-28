@@ -6,7 +6,7 @@ Game chạy đua 3D trên trình duyệt: 6 anh hùng Việt chạy đua, có b�
 
 **Chỉ muốn chơi:** mở `game.html` bằng Chrome hoặc Edge. Không cần cài gì, không cần mạng.
 
-**Chơi chung 14 người, hai đội (bản thử):** bấm đúp `game/play-online.bat`, cần Node.js. Xem `docs/MULTIPLAYER.md`.
+**Chơi chung tối đa 14 người, hai đội, thêm bớt máy tùy ý (bản thử):** bấm đúp `game/play-online.bat`, cần Node.js. Xem `docs/MULTIPLAYER.md`.
 
 | Thư mục | Chứa gì |
 |---|---|
@@ -30,6 +30,7 @@ Chạy trong thư mục `game`:
 | `npm run watch` | Tự dựng lại mỗi khi lưu tệp |
 | `npm run test` | Chạy thử cả 7 đường và từng chiêu, báo lỗi nếu có (khoảng nửa phút) |
 | `npm run test:online` | Cho 14 người máy đua một trận qua mạng (khoảng 2,5 phút) |
+| `npm run test:mobile` | Thử chơi chung trên điện thoại giả lập: thêm bớt máy, xoay ngang, cần điều khiển (khoảng nửa phút) |
 | `npm run test:memory` | Đo bộ nhớ từng cảnh, báo hỏng nếu phình lại |
 | `npm run balance` | Đo độ khó Dễ, Vừa, Khó |
 

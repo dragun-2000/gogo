@@ -62,6 +62,7 @@ export function menu(game) {
   });
   $('bd').onclick = () => {
     mo();
+    game.ngang();
     batdau(game.man);
   };
 }

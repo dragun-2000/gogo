@@ -1,8 +1,8 @@
 // Thứ máy chủ và máy người chơi phải hiểu giống nhau. Đổi ở đây thì cả hai bên cùng đổi.
 import {KHO} from '../data/tracks.js';
 
-export const PHIEN_BAN = 2; // tăng khi đổi cách gửi dữ liệu, để trang cũ biết mà tải lại
-export const SO_NGUOI = 14;
+export const PHIEN_BAN = 3; // tăng khi đổi cách gửi dữ liệu, để trang cũ biết mà tải lại
+export const SO_NGUOI = 14; // số ghế của phòng; mỗi trận chỉ có người thật và số máy đã chọn
 export const MAN_CHUNG = 1; // đường "Phố trung tâm Thạch Quảng", rộng 7,4 m
 export const DT = .02; // một nhịp của trận: 50 nhịp mỗi giây
 export const NHIP_GUI = 3; // cứ 3 nhịp gửi vị trí một lần
@@ -18,11 +18,10 @@ export const doiCua = ghe => ghe < SO_NGUOI / 2 ? 0 : 1;
 
 // ---- vị trí mọi người: gói nhị phân máy chủ gửi 17 lần mỗi giây
 const DAU = 20, MOI = 28;
-export const CO_GOI = DAU + MOI * SO_NGUOI;
 const o = x => Math.max(0, Math.min(255, Math.round(x / DT)));
 
 export function goiViTri(nhip, game, RC) {
-  const v = new DataView(new ArrayBuffer(CO_GOI));
+  const v = new DataView(new ArrayBuffer(DAU + MOI * RC.length));
   v.setUint8(0, 2);
   v.setUint8(1, game.pha == 'dem' ? 0 : 1);
   // byte 2: máy chủ ghi riêng cho từng người (phím bấm tới sớm mấy nhịp)
@@ -44,7 +43,7 @@ export function moViTri(buf) {
   const v = new DataView(buf);
   return {
     pha: v.getUint8(1) ? 'chay' : 'dem', som: v.getInt8(2), nhip: v.getUint32(4), tDua: v.getFloat64(8), dem: v.getFloat32(16),
-    nguoi: Array.from({length: SO_NGUOI}, (_, i) => {
+    nguoi: Array.from({length: (buf.byteLength - DAU) / MOI | 0}, (_, i) => {
       const p = DAU + i * MOI, f = k => v.getFloat32(p + k * 4);
       return {
         m: f(0), t: f(1), v: f(2), vt: f(3), h: f(4), vh: f(5),
@@ -56,6 +55,14 @@ export function moViTri(buf) {
 
 // ---- phím bấm: người chơi gửi, mỗi nhịp một byte
 export const TRAI = 1, PHAI = 2, HAM = 4, NHAY = 8;
+// Bốn bit cao là độ mạnh khi lách bằng cần điều khiển, 1 tới 15; 0 là hết cỡ (bàn phím)
+export const docPhim = p => (p.l ? TRAI : 0) | (p.r ? PHAI : 0) | (p.b ? HAM : 0) | (p.muc > 0 && p.muc < 1 ? Math.max(1, Math.round(p.muc * 15)) << 4 : 0);
+export const ganPhim = (p, b) => {
+  p.l = b & TRAI;
+  p.r = b & PHAI;
+  p.b = b & HAM;
+  p.muc = (b >> 4 || 15) / 15;
+};
 
 export function goiPhim(nhipDau, phim) {
   const v = new DataView(new ArrayBuffer(6 + phim.length));
@@ -77,9 +84,12 @@ export const VAT = {
 };
 export const NGUOI = ['nguoi', 'ten', 'anh', 'xong', 'kieu', 'kh', 'cham', 'troi', 'nhanh', 'mien', 'cd', 'ra', 'mauDinh', 'dinh'];
 
-// Điểm đội: về nhất 14 điểm, về bét 1 điểm. Tổng luôn lẻ nên không bao giờ hoà.
+// Điểm đội: về bét 1 điểm, hơn mỗi người thêm 1 điểm. Hai đội lệch số người thì lấy trung bình cho công bằng.
 export const tinhDiem = RC => {
-  const d = [0, 0];
-  RC.forEach(r => d[doiCua(r.ghe)] += SO_NGUOI + 1 - r.hg);
-  return d;
+  const d = [0, 0], n = [0, 0];
+  RC.forEach(r => {
+    d[doiCua(r.ghe)] += RC.length + 1 - r.hg;
+    n[doiCua(r.ghe)]++;
+  });
+  return n[0] === n[1] ? d : d.map((x, i) => n[i] ? Math.round(x / n[i] * 10) / 10 : 0);
 };

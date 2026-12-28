@@ -33,7 +33,7 @@ export function hud(game) {
     $('ht').style.setProperty('--p', me.toc / 4);
     $('hk').hidden = !me.kh;
     $('conl').textContent = Math.max(0, Math.round(game.M.b - me.m)) + ' m';
-    cham.forEach((e, i) => e.style.left = cl((RC[i].m - game.M.a) / (game.M.b - game.M.a), 0, 1) * 100 + '%');
+    RC.forEach((r, i) => cham[i].style.left = cl((r.m - game.M.a) / (game.M.b - game.M.a), 0, 1) * 100 + '%');
     const g = $('giua');
     if (game.pha == 'dem') {
       const n = Math.ceil(game.dem - .6);

@@ -1,11 +1,12 @@
 // Thử chơi chung: mở máy chủ, cho nhiều người máy nối vào qua mạng thật rồi đua trọn một trận.
-//   node tools/tests/online.mjs [số người = 14] [trễ mạng một chiều, ms = 0] [rung thêm, ms = 0]
+//   node tools/tests/online.mjs [số người = 14] [trễ mạng một chiều, ms = 0] [rung thêm, ms = 0] [máy Đội Rồng = 0] [máy Đội Tiên = 0]
 // Hỏng nếu có người không vào được, trận không kết thúc, vị trí tính lại không khớp, hoặc máy chủ chạy không kịp.
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {goiPhim, moViTri, NHAY, PHAI, SO_NGUOI, TRAI} from '../../src/network/protocol.js';
 
-const [SO = SO_NGUOI, TRE = 0, RUNG = 0] = process.argv.slice(2).map(Number);
+const [SO = SO_NGUOI, TRE = 0, RUNG = 0, MAY0 = 0, MAY1 = 0] = process.argv.slice(2).map(Number);
+const DUA = SO + MAY0 + MAY1; // số người chạy phải có trong trận
 const CONG = 18000 + process.pid % 2000;
 const cho = ms => new Promise(r => setTimeout(r, ms));
 const mc = spawn(process.execPath, [fileURLToPath(new URL('../../server/index.mjs', import.meta.url))], {env: {...process.env, CONG}, stdio: ['ignore', 'pipe', 'inherit']});
@@ -49,6 +50,7 @@ class NguoiMay {
       return;
     }
     const g = moViTri(d);
+    if (g.nguoi.length !== DUA) loi.push(`gói vị trí có ${g.nguoi.length} người, phải là ${DUA}`);
     this.goi++;
     if (this.goi > 40) this.som.push(g.som);
     if (g.nguoi.some(r => !Number.isFinite(r.m + r.t + r.v))) loi.push('toạ độ hỏng');
@@ -78,6 +80,8 @@ try {
     if (!thua.day) loi.push('người thứ 15 không bị từ chối');
     thua.w.close();
   }
+  if (MAY0) L[0].gui({k: 'may', d: 0, n: MAY0});
+  if (MAY1) L[0].gui({k: 'may', d: 1, n: MAY1});
   L.forEach(p => p.gui({k: 'san', v: true}));
   const t0 = performance.now(), b0 = byteVe, d0 = byteDi;
   const het = await Promise.race([Promise.all(L.map(p => p.xong)).then(() => 1), cho(330000).then(() => 0)]);
@@ -85,9 +89,9 @@ try {
   if (!het) loi.push('trận không kết thúc');
   else {
     const kq = L[0].kq;
-    if (kq.hang.length !== SO_NGUOI || kq.diem[0] + kq.diem[1] !== 105) loi.push('kết quả sai: ' + JSON.stringify(kq.diem));
+    if (kq.hang.length !== DUA || SO === SO_NGUOI && kq.diem[0] + kq.diem[1] !== 105 || kq.hang.filter(h => !h.nguoi).length !== MAY0 + MAY1) loi.push('kết quả sai: ' + JSON.stringify(kq.diem));
     if (L.some(p => JSON.stringify(p.kq) !== JSON.stringify(kq))) loi.push('mỗi người nhận một kết quả khác nhau');
-    console.log(`Điểm ${kq.diem.join('–')}; về đích ${kq.hang.filter(h => h.xong).length}/${SO_NGUOI}; nhất: ${kq.hang[0].ten} ${kq.hang[0].xong}s; dính bẫy trung bình ${(kq.hang.reduce((a, h) => a + h.dinh, 0) / SO_NGUOI).toFixed(1)}`);
+    console.log(`Điểm ${kq.diem.join('–')}; về đích ${kq.hang.filter(h => h.xong).length}/${DUA}; nhất: ${kq.hang[0].ten} ${kq.hang[0].xong}s; dính bẫy trung bình ${(kq.hang.reduce((a, h) => a + h.dinh, 0) / DUA).toFixed(1)}`);
   }
   const som = L.flatMap(p => p.som).sort((a, b) => a - b), tt = await (await fetch(`http://localhost:${CONG}/tinh-trang`)).json();
   console.log(`Trận ${giay.toFixed(0)}s; mỗi người nhận ${((byteVe - b0) / giay / SO / 1024).toFixed(1)} KB/s, gửi ${((byteDi - d0) / giay / SO / 1024).toFixed(1)} KB/s; phím tới sớm ít nhất ${som[Math.floor(som.length * .02)]} nhịp; tin riêng ${L.reduce((a, p) => a + p.tin, 0)}`);

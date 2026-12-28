@@ -9,6 +9,7 @@
     "play-online": "node tools/build.mjs --mang && node server/index.mjs",
     "test": "node tools/tests/tracks.mjs && node tools/tests/skills.mjs",
     "test:online": "node tools/tests/online.mjs",
+    "test:mobile": "node tools/tests/mobile.mjs",
     "test:memory": "node tools/tests/memory.mjs",
     "export-cover": "node tools/build.mjs --mang && node tools/export-cover-spots.mjs",
     "balance": "node tools/tests/balance.mjs"

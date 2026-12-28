@@ -1,6 +1,6 @@
 # Chơi chung: bản thử một phòng
 
-Một phòng 14 người, hai đội 7 người, chạy đường "Phố trung tâm Thạch Quảng" (900 m, rộng 7,4 m). Ghế trống do máy chạy thay. Chưa có tài khoản, xếp hạng, nhiều phòng.
+Một phòng tối đa 14 người, hai đội mỗi đội tối đa 7, chạy đường "Phố trung tâm Thạch Quảng" (900 m, rộng 7,4 m). Mặc định không có máy; ai trong phòng cũng thêm, bớt máy cho từng đội được. Chưa có tài khoản, xếp hạng, nhiều phòng.
 
 ## Chạy
 
@@ -14,7 +14,8 @@ Bấm đúp `game/play-online.bat`, hoặc trong thư mục `game` gõ `npm run 
 ## Luật
 
 - Một người bấm Sẵn sàng thì trận bắt đầu sau 10 giây; mọi người trong phòng đều sẵn sàng thì sau 3 giây. Ai có mặt trong phòng cũng được vào trận.
-- Người về nhất được 14 điểm, người về bét được 1 điểm. Đội nhiều điểm hơn thắng, không bao giờ hoà.
+- Trận chỉ có người thật và số máy đã chọn (nút − và + ở mỗi đội). Đội đủ 7 mà có người vào thêm thì máy nhường chỗ. Phòng vắng hết người thì số máy về 0.
+- Người về bét được 1 điểm, hơn mỗi người thêm 1 điểm. Hai đội lệch số người thì so điểm trung bình. Bằng điểm thì đội có người về nhất thắng. Chỉ có một đội thì không tính điểm đội.
 - Chiêu không trúng đồng đội. Bẫy của đường và quân phục kích thì trúng mọi người.
 - Có người về đích rồi thì những người còn lại có 45 giây.
 - Rớt mạng: máy chạy thay ngay, giữ ghế 60 giây, vào lại là chạy tiếp. Ẩn trang quá 2 giây thì máy cũng chạy thay.
@@ -41,6 +42,8 @@ Khi sửa:
 - Sửa cảnh 1 hoặc đổi đường chơi chung: chạy `npm run export-cover`.
 - Đổi dạng dữ liệu gửi đi: tăng `PHIEN_BAN` trong `protocol.js`.
 - Trong luật, việc chỉ dành cho một người (thông báo, tiếng) phải bọc trong `rieng(r, ...)`; hỏi "có phải đối thủ" thì dùng `doiThu(r, q)`, đừng dùng `q != r`.
+- Kiểm tra trên điện thoại giả lập: `npm run test:mobile` (khoảng nửa phút). Trận ít người có máy: `node tools/tests/online.mjs 3 0 0 2 0` (3 người, 2 máy Đội Rồng, 0 máy Đội Tiên).
+- Người chạy nhận theo số ghế (`r.ghe`), đừng dùng vị trí trong `RC`: `RC` chỉ có những người có mặt trong trận. Đủ 14 người nằm ở `DU`.
 - Kiểm tra: `npm run test:online` (khoảng 2,5 phút). Thử mạng chậm: `node tools/tests/online.mjs 14 80 40`.
 
 ## Đo ngày 28/12/2026 (i3-12100, card UHD 730)

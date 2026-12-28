@@ -17,6 +17,7 @@ export function dieuKhien(game) {
       $('chtiep').focus();
   };
   const veMenu = () => {
+    thaCan();
     game.pha = 'menu';
     game.dung = false;
     game.cy0 = null;
@@ -40,6 +41,7 @@ export function dieuKhien(game) {
         ta(0);
       if (MP[e.code]) {
         phim[MP[e.code]] = 1;
+        phim.muc = 1;
         e.preventDefault();
       } else if (e.repeat)
         return;
@@ -69,21 +71,11 @@ export function dieuKhien(game) {
   addEventListener('blur', () => {
     for (const k in phim)
       phim[k] = 0;
-    for (const k in nl)
-      delete nl[k];
+    thaCan();
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden)
     tam(true); } );
   const ta = v => document.body.classList.toggle('ta', !!v);
-  const nl = {};
-  const PH = [...document.querySelectorAll('[data-p2]')];
-  const hopN = () => {
-    for (const k of['l', 'r', 'b'])
-      phim[k] = Object.values(nl).includes(k) ? 1 : 0;
-    for (const b of PH)
-      if ('lrb'.includes(b.dataset.p2))
-        b.classList.toggle('an', !!phim[b.dataset.p2]);
-  };
   ta(matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0 && !matchMedia('(any-pointer:fine)').matches);
   addEventListener(
     'pointerdown',
@@ -97,48 +89,81 @@ export function dieuKhien(game) {
     },
     true
   );
-  const huongN = e => {
-    const a = $('trai').querySelector('[data-p2=l]').getBoundingClientRect(),
-      c = $('trai').querySelector('[data-p2=r]').getBoundingClientRect(),
-      y0 = a.top - 6;
-    return e.clientY < y0 && e.clientX < c.right + 10 ? 'b' : e.clientX < (a.right + c.left) / 2 ? 'l' : 'r';
+
+  // ---- cần điều khiển: chạm đâu ở nửa trái thì cần hiện ở đó. Đẩy ngang để lách, càng xa càng nhanh; kéo xuống để chạy chậm.
+  const can = $('can'), de = $('cande'), num = $('cannum');
+  const CHET = .16, HET_CO = .72; // phần bán kính chưa ăn, và chỗ đã lách hết cỡ
+  let ngon = null, gx = 0, gy = 0, x0 = 0, y0 = 0;
+  const thaCan = () => {
+    if (ngon == null)
+      return;
+    ngon = null;
+    phim.l = phim.r = phim.b = 0;
+    phim.muc = 1;
+    de.className = de.style.transform = num.style.transform = '';
   };
-  $('trai').addEventListener('pointerdown', e => {
+  const keoCan = e => {
+    const r = de.offsetWidth / 2;
+    let dx = e.clientX - gx, dy = e.clientY - gy;
+    const L = Math.hypot(dx, dy);
+    if (L > r) {
+      // ngón tay ra ngoài thì đế chạy theo, để đổi hướng là ăn ngay
+      gx += dx * (1 - r / L);
+      gy += dy * (1 - r / L);
+      dx *= r / L;
+      dy *= r / L;
+    }
+    const x = Math.abs(dx) / r, cham = dy > r * .6 && dy > Math.abs(dx);
+    phim.l = dx < 0 && x > CHET ? 1 : 0;
+    phim.r = dx > 0 && x > CHET ? 1 : 0;
+    phim.b = cham ? 1 : 0;
+    phim.muc = Math.max(.2, Math.min(1, (x - CHET) / (HET_CO - CHET)));
+    de.style.transform = `translate(${gx - x0}px,${gy - y0}px)`;
+    num.style.transform = `translate(${dx}px,${dy}px)`;
+    de.className = 'giu' + (phim.l ? ' l' : phim.r ? ' r' : '') + (cham ? ' b' : '');
+  };
+  can.addEventListener('pointerdown', e => {
     e.preventDefault();
     mo();
-    if (game.dung)
+    if (game.dung || ngon != null)
       return;
-    try { $('trai').setPointerCapture(e.pointerId); } catch {}
-    nl[e.pointerId] = huongN(e);
-    hopN();
+    try { can.setPointerCapture(e.pointerId); } catch {}
+    const o = de.getBoundingClientRect(), r = o.width / 2;
+    x0 = o.left + r;
+    y0 = o.top + r;
+    ngon = e.pointerId;
+    gx = Math.max(r, e.clientX);
+    gy = Math.min(innerHeight - r, e.clientY);
+    keoCan(e);
   });
-  $('trai').addEventListener('pointermove', e => {
-    if (!(e.pointerId in nl))
-      return;
-    const k = huongN(e);
-    if (k != nl[e.pointerId]) {
-      nl[e.pointerId] = k;
-      hopN();
-    }
-  });
-  for (const n of['pointerup', 'pointercancel', 'lostpointercapture'])
-    $('trai').addEventListener(n, e => {
-      delete nl[e.pointerId];
-      hopN();
-    });
-  for (const b of PH) {
-    const k = b.dataset.p2;
-    b.addEventListener('contextmenu', e => e.preventDefault());
-    if ('lrb'.includes(k))
-      continue;
-    b.addEventListener('pointerdown', e => {
-      e.preventDefault();
-      mo();
-      if (game.dung)
-        return;
+  can.addEventListener('pointermove', e => { if (e.pointerId === ngon) keoCan(e); });
+  for (const n of ['pointerup', 'pointercancel', 'lostpointercapture'])
+    can.addEventListener(n, e => { if (e.pointerId === ngon) thaCan(); });
+  $('cam').addEventListener('contextmenu', e => e.preventDefault());
+  $('nhay').addEventListener('pointerdown', e => {
+    e.preventDefault();
+    mo();
+    if (!game.dung)
       nhay(me);
-    });
-  }
+  });
+
+  // ---- điện thoại chơi ngang
+  const doc = matchMedia('(orientation:portrait)');
+  const lop = document.body.classList;
+  $('xoayb').onclick = () => lop.add('doc'); // máy không xoay được thì vẫn cho chơi dọc
+  // chơi một mình thì trận đứng chờ tới khi xoay máy
+  game.canXoay = () => !game.khach && doc.matches && lop.contains('ta') && !lop.contains('doc') && document.body.dataset.p == 'choi';
+  // Chỉ gọi được ngay lúc người chơi vừa chạm. iPhone không cho trang web tự xoay, khi đó hiện lời nhắc.
+  const ngang = async () => {
+    if (!lop.contains('ta'))
+      return;
+    const d = document.documentElement;
+    try {
+      if (!document.fullscreenElement)
+        await d.requestFullscreen?.({navigationUI: 'hide'});
+      await screen.orientation?.lock?.('landscape');
+    } catch {}
+  };
   nutC.forEach((b, i) => b.addEventListener('pointerdown', e => {
     e.preventDefault();
     mo();
@@ -174,5 +199,5 @@ export function dieuKhien(game) {
       document.addEventListener(n, () => L.forEach(b => b.textContent = dangF() ? 'Thu nhỏ lại' : 'Toàn màn hình'));
   }
 
-  Object.assign(game, {mo, tam, veMenu});
+  Object.assign(game, {mo, tam, veMenu, ngang});
 }

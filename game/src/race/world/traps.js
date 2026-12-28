@@ -380,7 +380,7 @@ export function bay(game) {
     }
     if ((game.henPK -= dt) < 0) {
       game.henPK = ra(5, 10) * (game.K.g / 23);
-      const r = Math.random() < .35 ? me : RC[1 + Math.random() * (RC.length - 1) | 0],
+      const r = Math.random() < .35 ? me : RC[1 + Math.random() * (RC.length - 1) | 0] ?? RC[0],
         k = ['ho', 'nom', 'coc', 'ho', 'nom'][Math.random() * 5 | 0],
         m = r.m + r.v * 1.55 + ra(1, 3);
       if (!r.xong && r.st <= 0 && r.v > 5 && m < game.M.b - 9 && !game.BAY.some(b => Math.abs(b.m - m) < 6.5) && !game.GOI.some(g => Math.abs(g.m - m) < 1.2))

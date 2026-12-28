@@ -1,4 +1,4 @@
-// Trạng thái của trận và những người chạy. Chơi một mình có 6 người; chơi chung thì `game.soNguoi` người.
+// Trạng thái của trận và những người chạy. Chơi một mình có 6 người; chơi chung thì dựng sẵn `game.soNguoi` người, vào trận chỉ giữ lại người có mặt.
 import {KHO, MAN} from '../../data/tracks.js';
 
 

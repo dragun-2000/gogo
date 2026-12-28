@@ -4,7 +4,7 @@
 // - Bẫy, đạn, chiêu: máy chủ báo thời điểm bắt đầu, hình tính ra từ đó.
 import * as T from 'three';
 import {ANH_HUNG, KIEU} from '../data/heroes.js';
-import {DOI, doiCua, DT, HAM, MAN_CHUNG, moViTri, NHAY, PHAI, SO_NGUOI, TRAI, VAT} from './protocol.js';
+import {docPhim, DOI, doiCua, DT, ganPhim, MAN_CHUNG, moViTri, NHAY, SO_NGUOI, tinhDiem, VAT} from './protocol.js';
 import {MAN} from '../data/tracks.js';
 import {goiPhim} from './protocol.js';
 import {ketNoi} from './connection.js';
@@ -26,17 +26,27 @@ export function khach(game) {
   let phimDa = [], phimGui = [];
   let vat = {};
   let roi = []; // RC theo số ghế
+  let coMat = []; // các ghế có mặt trong trận, đúng thứ tự trong gói vị trí
+  const DU = [...RC]; // đủ 14 hình nhân vật; RC chỉ giữ những người có mặt trong trận
   const lech = RC.map(() => ({m: 0, t: 0, h: 0}));
 
   document.body.classList.add('mang');
-  $('tl').lastChild.textContent = '/' + SO_NGUOI;
   game.M = MAN[MAN_CHUNG];
 
   // ---- ghế trong phòng → chỗ trong RC: RC[0] luôn là mình
-  const xepGhe = () => {
+  const xepGhe = L => {
     let k = 1;
     roi = [];
-    for (let i = 0; i < SO_NGUOI; i++) {
+    coMat = L;
+    RC.length = 0;
+    RC.push(...DU.slice(0, L.length));
+    DU.forEach((r, j) => {
+      cham[j].hidden = j >= L.length;
+      if (j >= L.length)
+        r.o.g.visible = r.o.bong.visible = r.o.cot.visible = false;
+    });
+    $('tl').lastChild.textContent = '/' + L.length;
+    for (const i of L) {
       const j = i == Math.max(0, gheToi) ? 0 : k++, r = RC[j], d = doiCua(i);
       roi[i] = r;
       r.ghe = i;
@@ -167,9 +177,7 @@ export function khach(game) {
   // ---- một nhịp của mình và của người khác
   const nhayDuoc = r => !(r.troi > game.tDua) && r.h <= 0 && r.st <= 0 && game.pha == 'chay' && !r.xong;
   const buocMinh = b => {
-    me.phim.l = b & TRAI;
-    me.phim.r = b & PHAI;
-    me.phim.b = b & HAM;
+    ganPhim(me.phim, b);
     if (b & NHAY && nhayDuoc(me)) {
       me.vh = VJ;
       me.h = .001;
@@ -234,7 +242,7 @@ export function khach(game) {
     game.phatLai = true;
     const giu = RC.map(r => [r.m, r.t, r.h, r.pha, r.cotT, r.st]);
     g.nguoi.forEach((q, i) => {
-      const r = roi[i];
+      const r = roi[coMat[i]];
       if (q.st > 0 && !(r.st > 0) && !(r.inv > 2)) {
         r.m = q.m;
         r.t = q.t;
@@ -273,7 +281,7 @@ export function khach(game) {
   // ---- mỗi khung hình
   let muonNhay = false;
   const doc = () => {
-    const p = game.phim, b = (p.l ? TRAI : 0) | (p.r ? PHAI : 0) | (p.b ? HAM : 0) | (muonNhay ? NHAY : 0);
+    const b = docPhim(game.phim) | (muonNhay ? NHAY : 0);
     muonNhay = false;
     return b;
   };
@@ -368,22 +376,20 @@ export function khach(game) {
   $('bang').append(diemE);
   let diemCu = '';
   const hienDiem = () => {
-    const d = [0, 0];
-    for (const r of RC)
-      d[r.doi - 1] += SO_NGUOI + 1 - (r.hg || SO_NGUOI);
-    const s = d.join() + me.doi;
+    const d = tinhDiem(RC), s = d.join() + me.doi;
     if (s == diemCu)
       return;
     diemCu = s;
+    diemE.hidden = new Set(RC.map(r => r.doi)).size < 2; // chỉ một đội thì khỏi tính điểm đội
     [...diemE.children].forEach((e, i) => {
       e.children[0].textContent = DOI[i].ten + (i == me.doi - 1 ? ' (bạn)' : '');
-      e.children[1].textContent = d[i];
+      e.children[1].textContent = String(d[i]).replace('.', ',');
     });
   };
 
   // ---- vào trận, rời trận
   const vaoTran = ({ds, suong}) => {
-    xepGhe();
+    xepGhe(ds.nguoi.map(x => x[0]));
     vat = {};
     for (const loai in VAT)
       game[loai] = [];
@@ -447,7 +453,7 @@ export function khach(game) {
     }
   });
   const cho = phongCho(game, noi);
-  xepGhe();
+  xepGhe([...Array(SO_NGUOI).keys()]);
   setTimeout(() => noi.mo(), 0);
 
   // cho công cụ kiểm tra đọc

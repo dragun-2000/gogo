@@ -271,7 +271,12 @@ export function khungHinh(game) {
     game.DGC?.cap(cam.position);
     HET();
     nhan.forEach((e, i) => {
-      const r = RC[i + 1], d = r.m - me.m;
+      const r = RC[i + 1];
+      if (!r) {
+        e.hidden = true; // chơi chung có thể ít người hơn số chỗ
+        return;
+      }
+      const d = r.m - me.m;
       let k = game.pha != 'menu' && d > -3 && d < (r.doi ? 35 : 60);
       if (k) {
         vt.copy(r.o.g.position);

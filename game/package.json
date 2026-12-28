@@ -1,0 +1,20 @@
+{
+  "name": "chay-bay-thach-quang",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dung": "node cong-cu/dung.mjs && node cong-cu/dung.mjs --mang",
+    "theo-doi": "node cong-cu/dung.mjs --theo-doi",
+    "choi-chung": "node cong-cu/dung.mjs --mang && node may-chu/index.mjs",
+    "kiem-tra": "node cong-cu/kiem-tra/kiem-tra.mjs && node cong-cu/kiem-tra/chieu.mjs",
+    "kiem-tra-chung": "node cong-cu/kiem-tra/choi-chung.mjs",
+    "kiem-tra-bo-nho": "node cong-cu/kiem-tra/bo-nho.mjs",
+    "xuat-cho-nap": "node cong-cu/dung.mjs --mang && node cong-cu/xuat-cho-nap.mjs",
+    "can-bang": "node cong-cu/kiem-tra/can-bang.mjs"
+  },
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.188.0"
+  }
+}

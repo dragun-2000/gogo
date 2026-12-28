@@ -1,0 +1,7 @@
+// Điểm bắt đầu của bản chơi chung (nhiều người). Chỉ dùng một đường ở cảnh 1.
+import {dungChang1} from './canh/chang-1/index.js';
+import {vaoTran} from './canh/vao-tran.js';
+import {khach} from './mang/khach.js';
+import {MAN_CHUNG, SO_NGUOI} from './mang/giao-thuc.js';
+
+setTimeout(() => vaoTran(dungChang1({chiMan: MAN_CHUNG}), 1, {soNguoi: SO_NGUOI, chiMan: MAN_CHUNG, khach: true, chen: khach}), 30);

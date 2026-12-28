@@ -1,0 +1,10 @@
+# Thư viện tải lại bằng `npm install` trong game/
+node_modules/
+
+# Quá nặng hoặc không phải code game: chỉ giữ trên máy
+/luu-tru/
+/nhan-vat-3d/
+/thiet-ke/
+
+*.log
+.env*

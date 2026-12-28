@@ -1,10 +1,10 @@
 // Luật trận: xuất phát, bước chạy, máy điều khiển, về đích
-import {MAN, KHO} from '../../data/tracks.js';
+import {HOI_SINH, KHO, MAN} from '../../data/tracks.js';
 import * as T from 'three';
 
 
 export function tranDau(game) {
-  const {RC, nho, chg, sinh, W, ra, cl, huong, P, cX, cD, chiaAnhHung, $, keu, hat, buiDat, TBAY, VJ, mTrong, NGUY, NGD, neChieu, heSoToc, lp, V0, phim, me, GG, TRUNG, TEN, rieng} = game;
+  const {RC, nho, chg, sinh, W, ra, cl, huong, P, cX, cD, chiaAnhHung, $, keu, hat, buiDat, TBAY, VJ, mTrong, NGUY, NGD, neChieu, heSoToc, lp, V0, phim, me, GG, TRUNG, TEN, rieng, hieu} = game;
 
   const xep = () => {
     game.hang = [...RC].sort((a, b) => a.xong && b.xong ? a.xong - b.xong : a.xong ? -1 : b.xong ? 1 : b.m - a.m);
@@ -73,6 +73,8 @@ export function tranDau(game) {
 
   game.mocQ = new Set();
   const bao = (t, c = '') => {
+    if (document.body.classList.contains('ta'))
+      return; // điện thoại: chữ che mất đường, chỉ nghe tiếng (HIEU trong audio.js)
     const e = document.createElement('div');
     e.textContent = t;
     e.className = c;
@@ -102,11 +104,11 @@ export function tranDau(game) {
       r.inv = .9;
       rieng(r, () => {
         game.bao('Khiên đã chắn bẫy', 'tot');
-        keu(500, .2, 'triangle', .09, 900);
+        hieu('chan');
       });
       return;
     }
-    r.st = 3;
+    r.st = HOI_SINH;
     r.kieu = b.k;
     r.v = 0;
     r.vt = 0;
@@ -123,7 +125,7 @@ export function tranDau(game) {
     hienDinh(r, b.k);
     rieng(r, () => {
       game.bao('Dính ' + TBAY[b.k][0] + ': ' + TBAY[b.k][1], 'xau');
-      keu(170, .35, 'sawtooth', .09, 60);
+      hieu('dinh');
       game.rung = .35;
     });
   };
@@ -302,8 +304,7 @@ export function tranDau(game) {
           game.BAY = game.BAY.filter(b => b.m < r.m || b.m > r.m + 60);
         rieng(r, () => {
           game.bao(TEN[g.k], 'tot');
-          keu(620, .1, 'triangle', .09, 820);
-          setTimeout(() => keu(930, .14, 'triangle', .09), 90);
+          hieu(g.k);
         });
       }
     if (r.m >= game.M.b) {

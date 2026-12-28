@@ -8,6 +8,9 @@ export function dieuKhien(game) {
       try { game.ac = new(window.AudioContext || window.webkitAudioContext)(); } catch {}
     game.ac?.resume?.();
   };
+  // iPhone chỉ cho phát tiếng sau khi nhấc tay, và tắt tiếng mỗi lần rời trang
+  for (const n of ['touchend', 'click'])
+    addEventListener(n, () => { if (game.ac?.state != 'running') mo(); }, true);
   const tam = v => {
     if (game.khach || game.pha != 'chay' && game.pha != 'dem')
       return; // chơi chung thì không ai dừng được trận

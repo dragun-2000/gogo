@@ -9,6 +9,10 @@ export function menu(game) {
     $('am').setAttribute('aria-label', game.cam_ ? 'Bật tiếng' : 'Tắt tiếng');
     $('am').classList.toggle('tat', game.cam_);
   };
+  document.querySelectorAll('[data-nghe]').forEach(b => b.onclick = () => {
+    mo();
+    game.hieu(b.dataset.nghe);
+  });
   $('am').onclick = () => {
     game.cam_ = !game.cam_;
     nho.set('tat', game.cam_ ? 1 : 0);

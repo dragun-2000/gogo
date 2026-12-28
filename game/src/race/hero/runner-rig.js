@@ -1,4 +1,5 @@
 // Người chạy: khung cử động, bóng dưới chân, khiên, và các dáng riêng của game
+import {HOI_SINH} from '../../data/tracks.js';
 import * as T from 'three';
 
 
@@ -91,7 +92,7 @@ export function nguoiChay(game) {
     };
     x.l[0].rotation.z = x.r[0].rotation.z = 0;
     if (r.st > 0 && !['ho', 'nom'].includes(r.kieu)) {
-      const k = cl((3 - r.st) * 4, 0, 1);
+      const k = cl((HOI_SINH - r.st) * 6, 0, 1);
       x.th.rotation.x = 1.42 * k;
       x.th.position.y = .13 * k;
       ch(x.l, .0, 0);
@@ -121,7 +122,7 @@ export function nguoiChay(game) {
       return;
     }
     if (r.st > 0) {
-      const k = cl((3 - r.st) * 4, 0, 1), w = Math.sin(r.st * 9) * .18;
+      const k = cl((HOI_SINH - r.st) * 6, 0, 1), w = Math.sin(r.st * 9) * .18;
       x.th.rotation.x = 0;
       x.th.position.y = -.82 * k;
       ch(x.l, 0, 0);

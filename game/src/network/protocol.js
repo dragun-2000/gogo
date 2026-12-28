@@ -1,7 +1,7 @@
 // Thứ máy chủ và máy người chơi phải hiểu giống nhau. Đổi ở đây thì cả hai bên cùng đổi.
 import {KHO} from '../data/tracks.js';
 
-export const PHIEN_BAN = 3; // tăng khi đổi cách gửi dữ liệu, để trang cũ biết mà tải lại
+export const PHIEN_BAN = 4; // tăng khi đổi cách gửi dữ liệu, để trang cũ biết mà tải lại
 export const SO_NGUOI = 14; // số ghế của phòng; mỗi trận chỉ có người thật và số máy đã chọn
 export const MAN_CHUNG = 1; // đường "Phố trung tâm Thạch Quảng", rộng 7,4 m
 export const DT = .02; // một nhịp của trận: 50 nhịp mỗi giây

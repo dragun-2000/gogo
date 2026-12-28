@@ -13,8 +13,8 @@ export const KHOA_DAU = 5; // đầu trận cả đoàn đứng sát nhau nên c
 
 // Kiểu ra đòn. `bao` là giây báo trước, `tam` là tầm theo mét.
 export const KIEU = {
-  duoi: {ai: 'người gần nhất phía trước', ne: 'nhảy đúng lúc', bao: .5, bay: .35, tam: 20},
-  vong: {ai: 'mọi người ở gần', ne: 'nhảy', bao: .5, tam: 8, lan: 20},
+  duoi: {ai: 'người gần nhất phía trước', ne: 'nhảy đúng lúc', nhay: 1, bao: .5, bay: .35, tam: 20},
+  vong: {ai: 'mọi người ở gần', ne: 'nhảy', nhay: 1, bao: .5, tam: 8, lan: 20},
   mua: {ai: 'một khoảng đường phía trước', ne: 'chạy ra mép đường', bao: .85, tam: 28, dai: 8, rong: .55, giay: 2},
   bay: {ai: 'người chạy sau giẫm phải', ne: 'tránh sang làn khác', bao: .5, tam: 30, bk: 1, giay: 8}
 };

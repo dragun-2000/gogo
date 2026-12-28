@@ -374,6 +374,8 @@ export function bay(game) {
       game.evc.push(k);
       keu(90, .7, 'sine', .2, 70);
       setTimeout(() => keu(90, .7, 'sine', .2, 70), 330);
+      if (!game.bong)
+        game.hieu(k); // chơi chung thì máy người chơi tự kêu khi nhận tin sự kiện
       if (k != 'suong')
         game.BAY = game.BAY.filter(b => b.m < me.m + 13 || b.m > me.m + (k == 'trong' ? 30 : 52));
       EV[k][1]();

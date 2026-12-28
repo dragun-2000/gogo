@@ -357,12 +357,15 @@ export function khach(game) {
         game.bao(...a);
       else if (k == 'k')
         keu(...a);
+      else if (k == 'h')
+        game.hieu(a[0]);
       else if (k == 'r')
         game.rung = Math.max(game.rung, a[0]);
       else if (k == 'e') {
         if (a[0] == 'suong')
           game.suong = 11;
         game.bao(SU_KIEN[a[0]], 'bien');
+        game.hieu(a[0]);
         keu(90, .7, 'sine', .2, 70);
         setTimeout(() => keu(90, .7, 'sine', .2, 70), 330);
       }

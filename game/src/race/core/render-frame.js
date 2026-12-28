@@ -270,6 +270,7 @@ export function khungHinh(game) {
     veChieu();
     game.DGC?.cap(cam.position);
     HET();
+    const gon = document.body.classList.contains('ta'); // điện thoại: chỉ ghi tên người ở gần
     nhan.forEach((e, i) => {
       const r = RC[i + 1];
       if (!r) {
@@ -277,7 +278,7 @@ export function khungHinh(game) {
         return;
       }
       const d = r.m - me.m;
-      let k = game.pha != 'menu' && d > -3 && d < (r.doi ? 35 : 60);
+      let k = game.pha != 'menu' && d > -3 && d < (gon ? 18 : r.doi ? 35 : 60);
       if (k) {
         vt.copy(r.o.g.position);
         vt.y += 2.05;
@@ -286,7 +287,7 @@ export function khungHinh(game) {
       }
       e.hidden = !k;
       if (k) {
-        e.textContent = r.st > 0 ? r.ten + ' ' + Math.ceil(r.st) : r.ra ? r.ra.c.ten : r.doi ? r.ten : r.ten + ' · ' + r.anh.ten;
+        e.textContent = gon ? r.ten : r.st > 0 ? r.ten + ' ' + Math.ceil(r.st) : r.ra ? r.ra.c.ten : r.doi ? r.ten : r.ten + ' · ' + r.anh.ten;
         e.classList.toggle('ra', !!r.ra && r.st <= 0);
         e.classList.toggle('bi', r.st > 0);
         e.style.transform = `translate(-50%,-100%) translate(${(vt.x * .5 + .5) * innerWidth}px,${(-vt.y * .5 + .5) * innerHeight}px)`;

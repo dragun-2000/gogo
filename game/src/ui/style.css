@@ -99,6 +99,12 @@ body[data-p=menu] .choi{display:none!important}
 .ten{position:fixed;left:0;top:0;pointer-events:none;color:#fff;font-weight:700;font-size:calc(15px*var(--k));padding:1px 8px;border-radius:5px;background:rgba(14,26,20,.78);border-bottom:3px solid var(--m);white-space:nowrap}
 .ten.bi{background:#a02a24}
 #nhan.tat{visibility:hidden}
+/* điện thoại: không để chữ che đường, tin báo bằng tiếng */
+.ta #tb,.ta #giua.xau{display:none}
+.ta #giua{align-content:start;padding:calc(20vh + var(--at)) 0 0}
+.ta #giua b{font-size:min(72px,20vh)}
+.ta .ten{font-size:11px;font-weight:600;padding:0 5px;border-bottom-width:2px;background:rgba(14,26,20,.55)}
+.ta .ten.bi,.ta .ten.ra{background:rgba(14,26,20,.55)}
 
 /* chiêu */
 #tb .chieu{background:#5b2a86}

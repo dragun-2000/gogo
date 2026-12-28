@@ -36,7 +36,7 @@ function choNap(W) {
 
 const W = 3.7;
 
-export function taoTran({rieng, bao, keu}) {
+export function taoTran({rieng, bao, keu, hieu}) {
   const nguoi = new T.Group();
   const game = {
     chg: 1, soNguoi: SO_NGUOI, luatRieng: LUAT, chiMan: MAN_CHUNG, choNap: choNap(W), rieng,
@@ -48,7 +48,7 @@ export function taoTran({rieng, bao, keu}) {
   nen(game);
   Object.assign(game, {
     cv: () => new T.Texture(), bM: new T.MeshBasicMaterial(), nguoiChay: () => ({g: nguoi, th: nguoi}), setHero: khong,
-    toeChieu: khong, keu
+    toeChieu: khong, keu, hieu
   });
   vatPham(game);
   Object.assign(game, {cX: new T.Group(), cD: new T.Group()});

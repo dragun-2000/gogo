@@ -411,6 +411,7 @@ export function phucKich(game) {
     if (!game.khach && game.pha == 'chay' && !game.cuoiB && game.M.b - me.m < 130 && game.M.b - game.M.a > 300) {
       game.cuoiB = 1;
       game.bao('Quân canh đích xuất hiện!', 'bien');
+      game.hieu('canh');
       keu(90, .7, 'sine', .2, 70);
     }
     for (const l of[...game.LINH]) {

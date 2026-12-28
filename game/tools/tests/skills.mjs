@@ -102,6 +102,13 @@ const DO = `(() => {
       ok(!q.kh && !dinh(c.loai), ten + ': khiên không chắn');
     });
   }
+  // dính bẫy thì đứng đúng 1 giây
+  xepTran(B.ANH_HUNG[0].id, -200);
+  r.xong = 0;
+  G.dinh(r, {k: 'coc', m: r.m, t: 0});
+  const td = G.tDua;
+  while (r.st > 0 && G.tDua < td + 5) nhip(false);
+  ok(Math.abs(G.tDua - td - 1) < .05, 'hồi sinh sau ' + (G.tDua - td) + ' giây');
   return {loi, so, trang: LOI};
 })()`;
 

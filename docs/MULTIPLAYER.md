@@ -18,6 +18,8 @@ Bấm đúp `game/play-online.bat`, hoặc trong thư mục `game` gõ `npm run 
 - Người về bét được 1 điểm, hơn mỗi người thêm 1 điểm. Hai đội lệch số người thì so điểm trung bình. Bằng điểm thì đội có người về nhất thắng. Chỉ có một đội thì không tính điểm đội.
 - Chiêu không trúng đồng đội. Bẫy của đường và quân phục kích thì trúng mọi người.
 - Có người về đích rồi thì những người còn lại có 45 giây.
+- Dính bẫy thì đứng 1 giây (`HOI_SINH` trong `data/tracks.js`).
+- Trên điện thoại không hiện chữ thông báo, mỗi loại tin có một tiếng riêng (`HIEU` trong `race/core/audio.js`).
 - Rớt mạng: máy chạy thay ngay, giữ ghế 60 giây, vào lại là chạy tiếp. Ẩn trang quá 2 giây thì máy cũng chạy thay.
 - Vào lúc trận đang chạy thì chờ trận sau.
 

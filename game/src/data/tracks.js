@@ -15,6 +15,8 @@ export const doanDung = (chg, chiMan) => {
   return [Math.min(...q.map(x => x.a)) - 40, Math.max(...q.map(x => x.b)) + 80];
 };
 
+export const HOI_SINH = 1; // dính bẫy thì đứng bấy nhiêu giây rồi chạy tiếp
+
 export const KHO = {
   de: {n: 'Dễ', v: .895, k: .7, g: 52, tell: .62, nh: 1.7}, vua: {n: 'Vừa', v: .968, k: .82, g: 40, tell: .48, nh: 1.15},
   kho: {n: 'Khó', v: 1.004, k: .92, g: 29, tell: .4, nh: .8}

@@ -4,7 +4,7 @@ import {ANH_HUNG, KHOA_DAU, KIEU, LOAI_CHIEU, MIEN} from '../../data/heroes.js';
 
 
 export function chieuLuat(game) {
-  const {RC, me, W, cl, ra, keu, setHero, doiThu, rieng} = game;
+  const {RC, me, W, cl, ra, keu, setHero, doiThu, rieng, hieu} = game;
 
   // Đòn đang diễn ra: {r, c, kieu, k, t0, da, ...}. `da` là những người đã xét xong.
   game.DON_CHIEU = [];
@@ -69,7 +69,7 @@ export function chieuLuat(game) {
     const khong = t => {
       rieng(r, () => {
         game.bao(c.ten + ': ' + t);
-        keu(200, .08, 'square', .04);
+        hieu('khong');
       });
       return false;
     };
@@ -112,7 +112,7 @@ export function chieuLuat(game) {
         p.nham = Math.max(p.nham, game.tDua + 1.6);
         rieng(p, () => {
           game.bao(`${c.ten}: ${k.ne}!`, 'chieu');
-          keu(620, .12, 'square', .035, 820);
+          hieu(k.nhay ? 'nhay' : 'lach');
         });
       }
     return true;
@@ -130,7 +130,7 @@ export function chieuLuat(game) {
       q.mien = game.tDua + 1.5;
       rieng(q, () => {
         game.bao('Khiên đã chắn ' + c.ten, 'tot');
-        keu(500, .2, 'triangle', .09, 900);
+        hieu('chan');
       });
       return;
     }
@@ -146,18 +146,24 @@ export function chieuLuat(game) {
       q.nham = game.tDua + NGHI_ME[game.kho];
     rieng(q, () => {
       game.bao(`Trúng ${c.ten} của ${r.anh.ten}`, 'xau');
-      keu(240, .25, 'sawtooth', .07, 110);
+      hieu('trung');
       game.rung = .2;
     });
     rieng(r, () => {
       game.bao(`${q.ten} ${c.loai == 'giu' ? 'bị giữ chân' : 'bị chậm lại'}!`, 'tot');
-      keu(c.loai == 'giu' ? 260 : 980, .16, 'triangle', .08, 420);
+      hieu('ha');
     });
   };
 
   const neDuoc = (q, e) => {
-    rieng(q, () => game.bao('Bạn né được ' + e.c.ten, 'tot'));
-    rieng(e.r, () => game.bao(q.ten + ' né được!'));
+    rieng(q, () => {
+      game.bao('Bạn né được ' + e.c.ten, 'tot');
+      hieu('ne');
+    });
+    rieng(e.r, () => {
+      game.bao(q.ten + ' né được!');
+      hieu('truot');
+    });
   };
 
   const xetDon = e => {

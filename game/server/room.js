@@ -35,6 +35,7 @@ export class Phong {
         if (this.game.rung) g.tin.push(['r', this.game.rung]);
       },
       bao: (t, c = '') => this.tin(['b', t, c]),
+      hieu: id => this.tin(['h', id]),
       keu: (...a) => { if (this.nghe) this.nghe.tin.push(['k', ...a]); }
     });
     const {RC, EV} = this.game;

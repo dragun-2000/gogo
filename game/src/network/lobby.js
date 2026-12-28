@@ -14,7 +14,7 @@ export function phongCho(game, noi) {
 
   // dùng lại phần chọn anh hùng, đồ họa và cách chơi của menu
   $('pc-anh').append($('anh'), $('mtc'));
-  $('pc-choi').append(document.querySelector('#menu .pt'), document.querySelector('#menu .kb'), document.querySelector('#menu .tch'));
+  $('pc-choi').append(document.querySelector('#menu .pt'), document.querySelector('#menu .kb'), ...document.querySelectorAll('#menu .tch'));
   $('pc-dh').append(document.querySelector('#menu .dh'));
 
   const o = $('pc-ten');

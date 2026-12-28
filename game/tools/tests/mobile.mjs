@@ -59,6 +59,17 @@ try {
   ok(await p.chay('G.RC.length') === 4, 'trận phải có 4 người');
   await anh('3-tran-ngang');
 
+  // điện thoại không hiện chữ thông báo, thay vào đó mỗi loại tin một tiếng
+  ok(await p.chay(`(() => { G.tran.bao('thử'); return document.getElementById('tb').children.length; })()`) === 0, 'vẫn hiện chữ thông báo');
+  ok(await p.chay(`(() => {
+    const cu = AudioContext.prototype.createOscillator; let n = 0;
+    AudioContext.prototype.createOscillator = function () { n++; return cu.call(this); };
+    const cam = ['nhay', 'lach', 'dinh', 'trung', 'chan', 'ne', 'ha', 'truot', 'khong', 'toc', 'khien', 'go', 'suong', 'ten', 'trong', 'coc', 'nom', 'canh']
+      .filter(k => { const c = n; G.tran.hieu(k); return n === c; });
+    AudioContext.prototype.createOscillator = cu;
+    return cam.join();
+  })()`) === '', 'có loại tin không ra tiếng');
+
   // không nút nào đè lên nhau hay lọt ra ngoài
   ok(await p.chay(`(() => {
     const O = [...document.querySelectorAll('#nhay, #chieu button, #cande')].map(e => e.getBoundingClientRect());

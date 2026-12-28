@@ -1,0 +1,173 @@
+// Hình 3D của anh hùng: nạp lưới có xương, trộn động tác thu từ người thật với các dáng riêng của game.
+// Dữ liệu nằm ở window.HEROES (xem tools/build.mjs), đóng gói bằng pack-hero.py.
+// Mọi xương đặt thẳng theo trục thế giới. Dáng được tính bằng góc xoay của từng xương so với dáng chữ A,
+// rồi mới đổi sang góc so với xương cha. Nhờ vậy tám người dùng chung một bộ động tác.
+import * as T from 'three';
+
+const STRIDE = 4.3; // một vòng chạy (hai bước) dài bấy nhiêu mét
+const ARM_DOWN = .7; // từ dáng chữ A hạ tay xuống sát thân, tính bằng radian
+
+export function heroModel(game) {
+  const {cl, VJ = 5.1} = game;
+  const DATA = window.HEROES, BONES = DATA.motions.bones, N = BONES.length;
+  const at = n => BONES.indexOf(n);
+
+  const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const arr = (C, s) => new C(bytes(s).buffer);
+
+  const CLIP = {};
+  for (const [k, c] of Object.entries(DATA.motions.clip))
+    CLIP[k] = {n: c.n, dt: c.dt, y: c.y, q: Float32Array.from(arr(Int16Array, c.q), x => x / 32767)};
+  delete DATA.motions;
+
+  // ---- lưới và vật liệu: mỗi anh hùng một bộ, ai chọn cùng anh hùng thì dùng chung
+  const store = {};
+  const model = id => {
+    if (store[id])
+      return store[id];
+    const d = DATA[id], g = new T.BufferGeometry();
+    const set = (k, a, n, norm) => g.setAttribute(k, new T.BufferAttribute(a, n, norm));
+    set('position', Float32Array.from(arr(Int16Array, d.p), x => x / 16000), 3);
+    set('normal', arr(Int8Array, d.n), 3, true);
+    set('uv', arr(Uint16Array, d.u), 2, true);
+    set('skinIndex', arr(Uint8Array, d.j), 4);
+    set('skinWeight', arr(Uint8Array, d.w), 4, true);
+    g.setIndex(new T.BufferAttribute(arr(Uint16Array, d.i), 1));
+    const map = new T.Texture();
+    map.colorSpace = T.SRGBColorSpace;
+    map.flipY = true;
+    map.anisotropy = 4;
+    const im = new Image();
+    im.onload = () => {
+      map.image = im;
+      map.needsUpdate = true;
+      store[id].ready = true;
+    };
+    im.src = d.img;
+    const heads = d.heads.map(h => new T.Vector3(...h));
+    delete DATA[id]; // phần chữ đã giải mã xong, không giữ lại
+    return store[id] = {
+      g, heads, parent: d.parent,
+      mat: new T.MeshStandardMaterial({map, roughness: .78, side: T.DoubleSide, emissiveMap: map, emissive: '#fff', emissiveIntensity: .12}),
+      inv: heads.map(h => new T.Matrix4().makeTranslation(-h.x, -h.y, -h.z))
+    };
+  };
+
+  const setHero = (o, id) => {
+    if (o.hero?.id == id)
+      return;
+    if (o.hero) {
+      o.g.remove(o.hero.root);
+      o.hero.mesh.skeleton.dispose();
+    }
+    const m = model(id), root = new T.Group();
+    const bones = m.heads.map((h, i) => {
+      const b = new T.Bone(), p = m.parent[i];
+      b.position.copy(h);
+      if (p >= 0)
+        b.position.sub(m.heads[p]);
+      return b;
+    });
+    bones.forEach((b, i) => (m.parent[i] < 0 ? root : bones[m.parent[i]]).add(b));
+    const mesh = new T.SkinnedMesh(m.g, m.mat);
+    mesh.frustumCulled = false;
+    mesh.receiveShadow = true;
+    root.add(mesh);
+    mesh.bind(new T.Skeleton(bones, m.inv), new T.Matrix4());
+    o.g.add(root);
+    o.hero = {id, root, mesh, bones, m, time: game.tg || 0, idle: 1, jump: 0, pose: 0, arms: 0};
+  };
+
+  // ---- trộn dáng
+  const world = Array.from({length: N}, () => new T.Quaternion());
+  const q = new T.Quaternion(), q1 = new T.Quaternion(), v = new T.Vector3();
+  const HIPS = at('Hips');
+  let hipY = 0;
+
+  // f là số khung (có phần lẻ); w = 1 là thay hẳn dáng đang có
+  const mix = (name, f, w, loop) => {
+    if (w <= .002)
+      return;
+    const c = CLIP[name];
+    f = loop ? (f % c.n + c.n) % c.n : cl(f, 0, c.n - 1);
+    const a = Math.floor(f), b = loop ? (a + 1) % c.n : Math.min(a + 1, c.n - 1), u = f - a;
+    for (let i = 0; i < N; i++) {
+      q.fromArray(c.q, (a * N + i) * 4).slerp(q1.fromArray(c.q, (b * N + i) * 4), u);
+      w >= 1 ? world[i].copy(q) : world[i].slerp(q, w);
+    }
+    const y = c.y[a] * (1 - u) + c.y[b] * u;
+    hipY += (y - hipY) * Math.min(1, w);
+  };
+
+  // Khung `o` (runner-rig.js) giữ các dáng riêng của game. Bên x dương của khung là tay trái, chân trái của nhân vật.
+  const Z = new T.Vector3(0, 0, 1);
+  const down = {Left: new T.Quaternion().setFromAxisAngle(Z, -ARM_DOWN), Right: new T.Quaternion().setFromAxisAngle(Z, ARM_DOWN)};
+  const PUPPET = BONES.map(n => {
+    const side = n.startsWith('Left') ? 'Left' : n.startsWith('Right') ? 'Right' : '', part = n.slice(side.length);
+    const arm = side == 'Left' ? 'R' : 'L', leg = side == 'Left' ? 'r' : 'l';
+    if (part == 'Hips') return {chain: o => [o.hong]};
+    if (part == 'Neck' || part == 'Head') return {chain: o => [o.dau]};
+    if (part == 'Arm') return {chain: o => [o[arm][0]], down: down[side], arm: true};
+    if (part == 'ForeArm' || part == 'Hand') return {chain: o => o[arm], down: down[side], arm: true};
+    if (part == 'UpLeg') return {chain: o => [o[leg][0]]};
+    if (part == 'Leg') return {chain: o => o[leg].slice(0, 2)};
+    if (part == 'Foot') return {chain: o => o[leg]};
+    return {chain: o => [o.than]};
+  });
+  const mixPuppet = (o, w, armsOnly) => {
+    if (w <= .002)
+      return;
+    PUPPET.forEach((p, i) => {
+      if (armsOnly && !p.arm)
+        return;
+      q.copy(o.th.quaternion);
+      for (const e of p.chain(o))
+        q.multiply(e.quaternion);
+      if (p.down)
+        q.multiply(p.down);
+      world[i].slerp(q, w);
+    });
+  };
+
+  const poseHero = (o, r) => {
+    const h = o.hero;
+    if (!h)
+      return;
+    h.mesh.visible = !!h.m.ready; // ảnh màu chưa giải mã xong thì chưa vẽ, kẻo ra người đen
+    const dt = cl(game.tg - h.time, 0, .1), ease = (a, b, k) => a + (b - a) * (1 - Math.exp(-dt * k));
+    h.time = game.tg;
+    const special = r.st > 0 || r.dangC || r.xong && r.v < .5;
+    h.idle = ease(h.idle, r.v < 1 ? 1 : 0, 10);
+    h.jump = ease(h.jump, r.h > .02 && !special ? 1 : 0, 20);
+    h.pose = ease(h.pose, special ? 1 : 0, 16);
+    h.arms = ease(h.arms, r.ra && !special ? 1 : 0, 22);
+
+    mix('run', (r.m / STRIDE + r.i * .37) * CLIP.run.n, 1, true);
+    mix('idle', (game.tg + r.i * 1.3) / CLIP.idle.dt, h.idle, true);
+    mix('jump', cl((VJ - r.vh) / (2 * VJ), 0, 1) * (CLIP.jump.n - 1), h.jump);
+    mixPuppet(o, h.arms, true);
+    mixPuppet(o, h.pose);
+
+    const {bones, m} = h;
+    for (let i = 0; i < N; i++) {
+      const p = m.parent[i];
+      p < 0 ? bones[i].quaternion.copy(world[i]) : bones[i].quaternion.copy(world[p]).invert().multiply(world[i]);
+    }
+    const head = m.heads[HIPS], b = bones[HIPS].position;
+    b.set(head.x, head.y + hipY * head.y / .86, head.z);
+    if (h.pose > .002)
+      b.lerp(v.copy(head).applyQuaternion(o.th.quaternion).add(o.th.position), h.pose);
+  };
+
+  // Nạp sẵn cả tám người lúc còn ở menu, mỗi nhịp một người để trang không khựng
+  const ids = Object.keys(DATA);
+  (function next() {
+    const id = ids.pop();
+    if (!id)
+      return;
+    model(id);
+    setTimeout(next, 60);
+  })();
+
+  Object.assign(game, {setHero, poseHero});
+}

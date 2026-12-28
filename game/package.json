@@ -4,14 +4,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dung": "node cong-cu/dung.mjs && node cong-cu/dung.mjs --mang",
-    "theo-doi": "node cong-cu/dung.mjs --theo-doi",
-    "choi-chung": "node cong-cu/dung.mjs --mang && node may-chu/index.mjs",
-    "kiem-tra": "node cong-cu/kiem-tra/kiem-tra.mjs && node cong-cu/kiem-tra/chieu.mjs",
-    "kiem-tra-chung": "node cong-cu/kiem-tra/choi-chung.mjs",
-    "kiem-tra-bo-nho": "node cong-cu/kiem-tra/bo-nho.mjs",
-    "xuat-cho-nap": "node cong-cu/dung.mjs --mang && node cong-cu/xuat-cho-nap.mjs",
-    "can-bang": "node cong-cu/kiem-tra/can-bang.mjs"
+    "build": "node tools/build.mjs && node tools/build.mjs --mang",
+    "watch": "node tools/build.mjs --theo-doi",
+    "play-online": "node tools/build.mjs --mang && node server/index.mjs",
+    "test": "node tools/tests/tracks.mjs && node tools/tests/skills.mjs",
+    "test:online": "node tools/tests/online.mjs",
+    "test:memory": "node tools/tests/memory.mjs",
+    "export-cover": "node tools/build.mjs --mang && node tools/export-cover-spots.mjs",
+    "balance": "node tools/tests/balance.mjs"
   },
   "dependencies": {
     "esbuild": "0.28.2",

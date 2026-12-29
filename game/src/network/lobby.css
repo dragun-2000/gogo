@@ -25,7 +25,7 @@ body[data-p=xa]>canvas:active{cursor:grabbing}
 /* màn chào */
 #chao{background:linear-gradient(rgba(20,12,8,.1),rgba(20,12,8,.2) 40%,rgba(20,12,8,.9))}
 #chao>div{margin:auto auto 0;width:min(620px,100%);display:grid;gap:14px;padding-bottom:4vh;text-align:center;justify-items:center}
-#chao h1{margin:0;font:700 clamp(36px,7vw,68px)/1.08 var(--tua);color:var(--vang);text-shadow:0 3px 0 #4c1410,0 4px 22px rgba(0,0,0,.8);text-wrap:balance}
+#chao h1{margin:0;font:700 clamp(56px,13vw,112px)/1.08 var(--tua);color:var(--vang);text-shadow:0 3px 0 #4c1410,0 4px 22px rgba(0,0,0,.8);text-wrap:balance}
 #chao p{margin:0;font-size:19px;line-height:1.4;text-shadow:0 1px 6px rgba(0,0,0,.7)}
 #chao small{font-size:15px;line-height:1.45;max-width:52ch}
 #chao .hang{justify-content:center}
@@ -297,7 +297,7 @@ body[data-p=xa]>canvas:active{cursor:grabbing}
   .gt{display:none}
   .mh h2{font-size:20px}
   .mh button{min-height:44px}
-  #chao h1{font-size:34px}
+  #chao h1{font-size:52px}
   #chao p{font-size:16px}
   #chao small{font-size:13px}
   #chao>div{gap:9px;padding-bottom:0}

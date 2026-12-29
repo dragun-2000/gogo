@@ -1,4 +1,4 @@
-# Chạy bẫy Thạch Quảng – phiên bản anh hùng Việt
+# Lạc Hồng – game chạy né bẫy với anh hùng Việt ở xã Thạch Quảng
 
 Game chạy đua 3D trên trình duyệt: 6 anh hùng Việt chạy đua, có bẫy, quân phục kích và chiêu kìm chân nhau. Đang có 8 anh hùng, 24 chiêu: Trưng Trắc, Sơn Tinh, Lạc Long Quân, Thánh Gióng, Âu Cơ, Lê Lợi, Nguyễn Huệ, Hưng Đạo.
 

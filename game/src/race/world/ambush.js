@@ -8,7 +8,8 @@ export function phucKich(game) {
 
   // ===== phục kích: chỗ nấp trên tường nhà thật, lính, đạn =====
   // Máy chủ không dựng nhà cửa, nên lấy số đo có sẵn trong `game.choNap` (do tools/export-cover-spots.mjs ghi ra)
-  const {choNap} = game;
+  // xã dựng sẵn cũng chưa có nhà cửa lúc này: chỗ nấp ghi trong tệp, còn chọn chỗ nào là việc của máy chủ
+  const choNap = game.choNap ?? (game.san && {CHO: game.san.cho, doT: () => null});
   const duong = MAN.filter((q, i) => q.c == chg && (game.chiMan == null || i == game.chiMan));
   const datY = choNap?.datY ?? ((m, t, h = 0) => {
     const v = P(m, t, 0);
@@ -17,7 +18,7 @@ export function phucKich(game) {
   });
 
   // gom các mặt tường đứng gần đường rồi dò tia ngang từ mép đường ra
-  const TUONG = (() => {
+  const TUONG = choNap ? null : (() => {
     const B = new Map(),
       a = new T.Vector3(),
       b = new T.Vector3(),

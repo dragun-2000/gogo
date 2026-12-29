@@ -42,7 +42,9 @@ export function nhieu(dh) {
   };
 
   const dt = (d, w, h, srgb, rep = true) => {
-    const t = new T.DataTexture(d, w, h);
+    const t = new T.DataTexture(typeof d == 'function' ? null : d, w, h);
+    if (typeof d == 'function')
+      t.image = {width: w, height: h, get data() { return d(); }};
     if (srgb)
       t.colorSpace = T.SRGBColorSpace;
     t.generateMipmaps = true;
@@ -56,7 +58,18 @@ export function nhieu(dh) {
   };
 
   // tp: vẽ vân theo điểm ảnh, trả về màu + pháp tuyến; f(u,v)->[r,g,b,cao]
+  // dh.luoi: chưa vẽ ngay, chờ tới lúc ảnh được đưa lên card. Xã dựng sẵn chỉ dùng một phần các ảnh này.
   const tp = (n, f, ns = 2) => {
+    if (dh.luoi) {
+      let r;
+      const ve = () => r ??= vePhang(n, f, ns);
+      return {map: dt(() => ve()[0], n, n, 1), normalMap: dt(() => ve()[1], n, n, 0)};
+    }
+    const [c, m] = vePhang(n, f, ns);
+    return {map: dt(c, n, n, 1), normalMap: dt(m, n, n, 0)};
+  };
+
+  const vePhang = (n, f, ns) => {
     const c = new Uint8Array(n * n * 4), e = new Float32Array(n * n), m = new Uint8Array(n * n * 4);
     for (let j = 0; j < n; j++)
       for (let i = 0; i < n; i++) {
@@ -78,7 +91,7 @@ export function nhieu(dh) {
         m[k * 4 + 2] = 127.5 + 127.5 * l;
         m[k * 4 + 3] = 255;
       }
-    return {map: dt(c, n, n, 1), normalMap: dt(m, n, n, 0)};
+    return [c, m];
   };
 
   const NT = (() => {

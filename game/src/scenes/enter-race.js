@@ -26,7 +26,7 @@ export async function vaoTran(canh, chg, {chen, ...them} = {}) {
   const game = await chayTran({
     T, scene, cam, HET, R, Pt, D, sky, sun, INS, DP, PO, gy, rN, chg,
     tranh: canh.guong ? [canh.guong] : [],
-    nuoc: canh.nuoc || null, ghep: canh.ghep, thacMay: canh.thacMay,
+    san: canh.san, nuoc: canh.nuoc || null, ghep: canh.ghep, thacMay: canh.thacMay,
     ...them,
   }, chen);
   requestAnimationFrame(cho);

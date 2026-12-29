@@ -76,10 +76,37 @@ export function quanLyCay(dh) {
   const DS = {};
   const CE = 40;
 
+  const boCayMoi = () => ({n: 0, x: new Float64Array(0), z: new Float64Array(0), m: new Float32Array(0), c: new Float32Array(0), v: new Uint8Array(0), g: new Map()});
+  // thêm n chỗ, trả về số của chỗ đầu; mảng số có kiểu nhẹ hơn mảng thường gấp mấy lần
+  const noi = (d, n) => {
+    const i = d.n, can = d.n += n;
+    if (can > d.v.length)
+      for (const [k, s] of [['x', 1], ['z', 1], ['m', 16], ['c', 3], ['v', 1]]) {
+        const a = new d[k].constructor(Math.ceil(can * 1.3 + 64) * s);
+        a.set(d[k]);
+        d[k] = a;
+      }
+    return i;
+  };
+  // trồng một loạt cây đã tính sẵn (village/baked)
+  const themSan = (ty, n, lay) => {
+    const d = DS[ty] ??= boCayMoi(), dau = noi(d, n);
+    for (let j = 0; j < n; j++) {
+      const {x, y, z, h, s, a, v, c} = lay(j), i = dau + j, ca = Math.cos(a) * s, sa = Math.sin(a) * s, k = Math.floor(x / CE) * 65536 + Math.floor(z / CE);
+      d.x[i] = x;
+      d.z[i] = z;
+      d.m.set([ca, 0, -sa, 0, 0, h, 0, 0, sa, 0, ca, 0, x, y, z, 1], i * 16);
+      d.v[i] = v;
+      d.c.set(c, i * 3);
+      d.g.has(k) || d.g.set(k, []);
+      d.g.get(k).push(i);
+    }
+  };
+
   const them = (ty, x, y, z, h, r, o = {}) => {
-    const d = DS[ty] ??= {n: 0, x: [], z: [], m: [], c: [], v: [], g: new Map()},
+    const d = DS[ty] ??= boCayMoi(),
       moi = !d.bo?.length, // ô trống của cây đã bỏ thì dùng lại
-      i = moi ? d.n++ : d.bo.pop(),
+      i = moi ? noi(d, 1) : d.bo.pop(),
       t = TY[ty],
       hs = Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1,
       h2 = Math.abs(Math.sin(x * 39.3 + z * 11.1) * 24634.63) % 1;
@@ -221,5 +248,5 @@ export function quanLyCay(dh) {
     return xoay ? 0 : 1;
   };
 
-  Object.assign(dh, {DS, them, boCay, IM, capNhat});
+  Object.assign(dh, {DS, them, themSan, boCay, IM, capNhat});
 }

@@ -5,6 +5,7 @@ import {dungChang2} from './scenes/stage-2/index.js';
 import {dungChang3} from './scenes/stage-3/index.js';
 import {vaoTran} from './scenes/enter-race.js';
 import {MAN} from './data/tracks.js';
+import {moSan} from './village/baked/load.js';
 import {khach} from './network/client.js';
 import {MAN_PHONG, MAN_XA, SO_NGUOI} from './network/protocol.js';
 
@@ -16,6 +17,7 @@ const hoi = +/[#&]m=(\d)/.exec(location.hash)?.[1], man = MAN_PHONG.includes(hoi
   // dữ liệu cả xã chỉ có ở bản đồ của xã
   const V = window.VUNG || null, vung = V && {x0: V.x, x1: V.x + V.n * V.o, y0: V.y, y1: V.y + V.n * V.o};
   delete window.VUNG;
-  const canh = await DUNG[c]({chiMan: man, vung});
+  const san = vung && !window.XUAT && await moSan().catch(e => { console.warn(e); return null; });
+  const canh = await DUNG[c]({chiMan: man, vung, san});
   await vaoTran(canh, c, {vung: V, soNguoi: SO_NGUOI, chiMan: man, khach: true, chen: khach});
 })().catch(e => { window.TAI.hong(e); throw e; });

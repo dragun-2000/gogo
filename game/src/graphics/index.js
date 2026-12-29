@@ -11,8 +11,8 @@ import {cayDacBiet} from './special-plants.js';
 
 const CAC_PHAN = [nhieu, troiNang, laCay, dungCay, quanLyCay, matDat, hauKy, cayDacBiet];
 
-export function DEP(R, scene, cam) {
-  const dh = {R, scene, cam};
+export function DEP(R, scene, cam, luoi) {
+  const dh = {R, scene, cam, luoi};
   let ketQua;
   for (const phan of CAC_PHAN) ketQua = phan(dh);
   return ketQua;

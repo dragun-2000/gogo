@@ -2,6 +2,7 @@
 import {doanDung, MAN} from '../../data/tracks.js';
 import {ANH_HUNG, KHOA_DAU, KIEU, LOAI_CHIEU, MIEN} from '../../data/heroes.js';
 import {DONGGOI} from '../../graphics/mesh-packing.js';
+import {quanLy} from '../../village/baked/load.js';
 import * as T from 'three';
 import {NGHI} from '../../ui/idle-pause.js';
 import {CHATLUONG} from '../../graphics/quality.js';
@@ -47,7 +48,9 @@ export async function khoiDong(game) {
 
   game.G = G;
   document.querySelectorAll('.pt i').forEach((e, i) => e.style.background = 'center/cover url(' + goiM[LOAI[i]].material.map.image.toDataURL() + ')');
-  const DGC = DONGGOI({
+  if (window.XUAT)
+    window.XUAT.game = game;
+  const DGC = game.san ? quanLy(game.san, {scene, R}) : DONGGOI({
     T,
     scene,
     IM: window.DBG.IM,
@@ -64,8 +67,11 @@ export async function khoiDong(game) {
   NGHI.gan(() => { if (game.pha == 'chay' && !game.dung)
     tam(true); } );
   const CL = window.CL = /hq/.test(location.hash) ? null : CHATLUONG({R, sun, HET, TY: window.DBG.TY, DGC, nho});
+  await DGC.cho?.(cam.position, 500);
+  const donMau = DGC.mauThu?.();
   await HET.bienDich();
   await HET.napDan();
+  donMau?.();
   window.G = G; // có G nghĩa là trận đã sẵn sàng chạy
   for (let i = INS.length; i--; )
     if (!INS[i].parent)

@@ -20,6 +20,7 @@ import {thachLamNha} from './thach-lam-houses.js';
 import {thachLamTruongQuan} from './thach-lam-school-shops.js';
 import {thachLamCay} from './thach-lam-plants.js';
 import {mocDuong} from './landmarks.js';
+import {napSan} from '../../village/baked/load.js';
 
 // bề rộng mặt đường nhánh như trong ground.js
 const CHINH = ['primary', 'secondary', 'tertiary'];
@@ -57,9 +58,14 @@ const CAC_PHAN = [
   mocDuong,
 ];
 
-const VIEC = new Map([[khoiTao, 'Bật nắng, mở trời'], [diaHinh, 'Đắp đồi núi'], [matDat, 'Trải đất, kẻ vạch đường'], [phoThachQuang, 'Dựng phố Thạch Quảng'], [venDuong, 'Dựng nhà ven đường'], [cayCo, 'Trồng cây'], [thachLamNen, 'Dựng Thạch Lâm'], [dungDuongMamNon, 'Mở đường vào trường mầm non'], [dungThacMay, 'Thả nước Thác Mây'], [dungDiaDanh, 'Dựng bến xe, cây xăng, trụ sở'], [mocDuong, 'Cắm cột mốc, biển báo']]);
+const VIEC = new Map([[khoiTao, 'Bật nắng, mở trời'], [diaHinh, 'Đắp đồi núi'], [matDat, 'Trải đất, kẻ vạch đường'], [phoThachQuang, 'Dựng phố Thạch Quảng'], [venDuong, 'Dựng nhà ven đường'], [cayCo, 'Trồng cây'], [thachLamNen, 'Dựng Thạch Lâm'], [dungDuongMamNon, 'Mở đường vào trường mầm non'], [dungThacMay, 'Thả nước Thác Mây'], [dungDiaDanh, 'Dựng bến xe, cây xăng, trụ sở'], [napSan, 'Dựng nhà ven đường'], [mocDuong, 'Cắm cột mốc, biển báo']]);
 
-export function dungChang1({chiMan, vung} = {}) {
-  const canh = {chg: 1, chiMan, vung, D: window.DATA};
-  return dungLanLuot(CAC_PHAN, canh, VIEC, 'canh');
+// Xã dựng sẵn (village/baked): chỉ cần địa hình, hàm đo đường và vật liệu; nhà cửa cây cối nạp từ tệp
+const DUNG_CANH = new Set([matDat, phoThachQuang, venDuong, cayCo, thachLamNen, thachLamNha, thachLamTruongQuan, thachLamCay, dungDuongMamNon, dungThacMay, dungDiaDanh]);
+const PHAN_SAN = CAC_PHAN.filter(f => !DUNG_CANH.has(f)).flatMap(f => f == mocDuong ? [napSan, f] : [f]);
+
+// san: xã dựng sẵn do moSan trả về, không có thì tự dựng
+export function dungChang1({chiMan, vung, san} = {}) {
+  const canh = {chg: 1, chiMan, vung, san, D: window.DATA};
+  return dungLanLuot(san ? PHAN_SAN : CAC_PHAN, canh, VIEC, 'canh');
 }

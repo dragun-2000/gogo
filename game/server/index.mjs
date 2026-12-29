@@ -24,10 +24,10 @@ if (!fs.existsSync(TRANG)) {
 }
 // Trang vỏ luôn hỏi lại máy chủ. Tệp trong t/ có mã nội dung trong tên nên trình duyệt giữ mãi, khỏi hỏi.
 // Đọc hết vào bộ nhớ lúc mở: dựng lại game giữa chừng thì người đang chơi vẫn lấy được tệp của bản họ đang chạy.
-const LOAI = {html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', json: 'application/json', hero: 'application/octet-stream', webp: 'image/webp'};
+const LOAI = {html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', json: 'application/json', hero: 'application/octet-stream', webp: 'image/webp', khu: 'application/octet-stream'};
 const doc = tep => {
   const than = fs.readFileSync(tep), duoi = path.extname(tep).slice(1);
-  return {than, loai: LOAI[duoi], etag: '"' + createHash('sha1').update(than).digest('base64url') + '"', nen: duoi != 'webp', br: null};
+  return {than, loai: LOAI[duoi], etag: '"' + createHash('sha1').update(than).digest('base64url') + '"', nen: duoi != 'webp' && duoi != 'khu', br: null};
 };
 const TEP = new Map([['/', doc(TRANG)]]), KHO = path.join(path.dirname(TRANG), 't');
 for (const f of fs.existsSync(KHO) ? fs.readdirSync(KHO) : [])

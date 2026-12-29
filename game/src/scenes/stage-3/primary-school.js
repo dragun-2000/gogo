@@ -27,7 +27,7 @@ export function truongTieuHoc(canh) {
   const chiem = (x, y, a, w, d) => {
     HV.push([x, y, Math.max(w, d) / 2, w, d, a]);
     if (canh.ghep) // để bản đồ nhỏ có hình và người đi bộ không xuyên qua
-      canh.cha.D.b.push({x: x + canh.ghep.dx, y: y + canh.ghep.dy, a, w, d, k: 'red', i: 0, r: 99, lam: true});
+      canh.cha.D.b.push({x: x + canh.ghep.dx, y: y + canh.ghep.dy, a, w, d, k: 'red', i: 0, r: 99, lam: true, dungSau: true}); // dungSau: thêm lúc dựng nhà, village/baked phải ghi lại
   };
 
   // ---- mặt sân bám theo đất; đỉnh lưới nằm ngoài mép thì kéo về đúng mép

@@ -97,6 +97,11 @@ const truoc = async L => {
 
 window.KHO = {
   mo, anhHung,
+  tep: async (muc, uuTien) => {
+    const b = await lay(muc, null, uuTien);
+    dang.delete(muc[0]);
+    return b;
+  },
   dsAnhHung: Object.keys(hero),
   // sắp sang bản đồ khác: lấy sẵn dữ liệu của nó trong lúc còn ở phòng chờ
   truocBanDo: canh => truoc([data['stage-' + canh]])

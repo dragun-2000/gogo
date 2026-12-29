@@ -97,6 +97,8 @@ export function luoi(canh) {
 
   const gm = (map, ex) => {
     DEP.rock = canh.rock;
+    if (window.XUAT)
+      window.XUAT.da = DEP.rock;
     return DP.datM(new T.MeshStandardMaterial({map, roughness: 1}), ex);
   };
 

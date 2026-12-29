@@ -46,6 +46,18 @@ Bản đầu (TripoSR) bị người dùng loại ngày 28/12/2026 vì khối qu
 - Máy tính: dữ liệu khối 317 → 198 MB nhờ bỏ đỉnh trùng, độ nét giữ nguyên.
 - Hình chiêu: chặn độ sáng, bớt lớp chồng, sét chớp 7 lần thay vì 16 lần mỗi giây, bớt sầm trời. Luật và vùng trúng không đổi.
 
+## Xã dựng sẵn, nạp theo khu (29/12/2026)
+
+- `npm run bake` dựng xã một lần rồi ghi ra tệp; trang web chỉ nạp khu quanh người chơi. Cách làm và khi nào phải chạy lại: `STRUCTURE.md`, mục Tải trang.
+- Đo cùng máy, bản cũ → bản mới: vào xã 30,1 → 9,7 giây; giả lập điện thoại 19,7 → 8,3 giây. Bộ nhớ cao nhất: trang 1,29 → 0,67 GB, đồ họa 2,45 → 1,37 GB; giả lập điện thoại 1,05 → 0,63 và 1,43 → 0,98 GB. **Chưa thử trên điện thoại thật và mạng thật.**
+- Mười một chỗ chụp cạnh nhau trông như cũ; danh sách nhà, độ cao đất, chỗ nấp, số cây khớp bản cũ.
+- Đánh đổi: phải tải nhiều hơn. Tệp của xã nặng 25 MB, phần gần chỗ vào tải trước, phần còn lại tải dần. Mỗi lần dựng sẵn lại thì kho git nặng thêm tới chừng đó.
+- Ảnh nền đất phải ghi nguyên (webp không mất chi tiết): đất pha cỏ theo màu ảnh, lệch một chút là đồi đất thành đồi cỏ.
+- Người dùng chọn hướng này ("Dựng sẵn và chỉ nạp khu gần người chơi"), chấp nhận tải về nhiều hơn. Chưa duyệt kết quả, chưa đưa lên web.
+- Sáu bài kiểm tra đều đạt trong dự án. Thiếu tệp dựng sẵn hoặc bản đã cũ thì trang tự dựng xã như trước (đã thử cả hai).
+- Còn việc: thử điện thoại thật và mạng chậm; ghép xong phần khác có sửa `scenes/`, `graphics/`, `data/` thì chạy `npm run bake`.
+- Còn làm được tiếp: đất và nhà ngoài dải dọc đường (`village/region`) vẫn dựng lúc vào, mất khoảng 2 giây.
+
 ## Đã xong
 
 - Bỏ đặt bẫy bằng E và Q: nhân vật chỉ dùng ba chiêu của mình. Bẫy có sẵn trên đường và quân phục kích giữ nguyên.

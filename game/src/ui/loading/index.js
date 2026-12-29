@@ -128,6 +128,8 @@ const TAI = window.TAI = {
       moi[buocCu] = Date.now() - luc;
     try { localStorage.setItem(khoa, JSON.stringify(moi)); } catch {}
     xongRoi = true;
+    if (history.state?.ve)
+      history.replaceState(null, '');
     dat(1);
     if (!giu)
       TAI.dong();
@@ -139,7 +141,16 @@ const TAI = window.TAI = {
   },
   hong(e) {
     console.error(e);
-    $('tai-viec').textContent = 'Không dựng được cảnh.';
+    // Máy cạn bộ nhớ thì bộ vẽ 3D của trình duyệt sập rồi mở lại sau vài giây: tự tải lại ba lần.
+    // Trình duyệt đã chặn hẳn trang (khoảng hai phút) thì tải lại không ăn thua, nên báo người chơi đóng bớt thứ khác
+    const lan = history.state?.ve || 0;
+    if (/WebGL/.test(e?.message) && lan < 3) {
+      history.replaceState({ve: lan + 1}, '');
+      $('tai-viec').textContent = 'Máy đang bận, tự thử lại sau vài giây';
+      setTimeout(() => location.reload(), 2000 << lan);
+      return;
+    }
+    $('tai-viec').textContent = /WebGL/.test(e?.message) ? 'Máy hết bộ nhớ để vẽ 3D. Hãy đóng bớt trang và ứng dụng khác, rồi mở lại game.' : 'Không dựng được cảnh.';
     const b = document.createElement('button');
     b.textContent = 'Tải lại trang';
     b.onclick = () => location.reload();

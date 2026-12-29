@@ -4,11 +4,12 @@
 // - Bẫy, đạn, chiêu: máy chủ báo thời điểm bắt đầu, hình tính ra từ đó.
 import * as T from 'three';
 import {ANH_HUNG, KIEU} from '../data/heroes.js';
-import {docPhim, DOI, doiCua, DT, ganPhim, MAN_CHUNG, moViTri, NHAY, SO_NGUOI, tinhDiem, VAT} from './protocol.js';
+import {docPhim, DOI, doiCua, DT, ganPhim, MAN_XA, moViTri, moXa, NHAY, SO_NGUOI, tinhDiem, VAT} from './protocol.js';
 import {MAN} from '../data/tracks.js';
 import {goiPhim} from './protocol.js';
 import {ketNoi} from './connection.js';
-import {phongCho} from './lobby.js';
+import {cacMan} from './lobby.js';
+import {xa as dungXa} from '../village/index.js';
 
 export function khach(game) {
   const {RC, me, V0, VJ, GG, W, cl, keu, P, ganAnhHung, buocDi, capBay, capPhuc, hienMo, hienDinh, toeChieu, datY, CHO, nhan, cham, huong, $} = game;
@@ -31,7 +32,8 @@ export function khach(game) {
   const lech = RC.map(() => ({m: 0, t: 0, h: 0}));
 
   document.body.classList.add('mang');
-  game.M = MAN[MAN_CHUNG];
+  const canh = game.chiMan; // bản đồ trang này đã dựng
+  game.M = MAN[canh];
 
   // ---- ghế trong phòng → chỗ trong RC: RC[0] luôn là mình
   const xepGhe = L => {
@@ -288,6 +290,8 @@ export function khach(game) {
 
   game.tick = dt => {
     game.tg += dt;
+    if (xa?.dung)
+      xa.tick(dt);
     const nay = performance.now(), troi = Math.min(.5, (nay - gioTruoc) / 1000);
     gioTruoc = nay;
     if (!dangDua || !nThuc)
@@ -326,6 +330,8 @@ export function khach(game) {
 
   const veThat = game.ve;
   game.ve = dt => {
+    if (xa?.dung)
+      return xa.ve(dt);
     const k = Math.exp(-dt * DON_BAY);
     RC.forEach((r, i) => {
       const e = lech[i];
@@ -415,8 +421,9 @@ export function khach(game) {
     game.rung = 0;
     game.cy0 = null;
     game.veCong();
+    man.den('dua');
     document.body.dataset.p = 'choi';
-    cho.an();
+    window.TAI.tha();
   };
   const roiTran = () => {
     if (!dangDua)
@@ -427,38 +434,72 @@ export function khach(game) {
       game[loai] = [];
   };
 
+  // giữ mã người chơi theo từng thẻ, để rớt mạng hay đổi bản đồ còn về đúng chỗ
+  const maGiu = v => {
+    try { return v === undefined ? sessionStorage.getItem('chaybay.ghe') : sessionStorage.setItem('chaybay.ghe', v); } catch { return null; }
+  };
   const noi = ketNoi({
-    nhi: nhanViTri,
+    nhi(b) {
+      if (new Uint8Array(b, 0, 1)[0] == 4)
+        xa?.nhanCho(moXa(b));
+      else
+        nhanViTri(b);
+    },
     chu(x) {
       if (x.k == 'chao') {
-        gheToi = x.ghe;
-        cho.chao(x);
-      } else if (x.k == 'tran')
-        vaoTran(x);
-      else if (x.k == 'sk') {
+        idToi = x.id;
+        maGiu(x.ve);
+        xa?.guiLai();
+        man.chao(x, canh);
+      } else if (x.k == 'tran') {
+        if (x.man == canh)
+          vaoTran(x);
+      } else if (x.k == 'sk') {
         if (dangDua)
           nhanThayDoi(x.d);
       } else if (x.k == 'tin')
         nhanTin(x.d);
       else if (x.k == 'phong') {
-        if (x.pha != 'dua')
+        const i = x.ghe.findIndex(g => g?.id == idToi);
+        if (!dangDua)
+          gheToi = i;
+        if (x.pha != 'dua' || !x.ghe[i]?.dua)
           roiTran();
-        cho.phong(x);
+        man.phongMoi(x, canh);
       } else if (x.k == 'kq') {
         roiTran();
-        cho.ketQua(x);
-      } else if (x.k == 'day')
-        cho.day();
+        man.den('phong');
+        man.ketQua(x);
+      } else if (x.k == 'xa') {
+        xa?.nhanTen(idToi, x.d);
+        man.xaDoi(x);
+      } else if (x.k == 'roi') {
+        roiTran();
+        man.roi(x);
+      } else if (x.k == 'loi')
+        man.loi(x);
     },
     mat() {
       roiTran();
-      cho.mat();
+      xa?.matMang();
+      man.mat();
     }
   });
-  const cho = phongCho(game, noi);
+  let idToi = 0;
+  const xa = canh == MAN_XA ? dungXa(game, {noi, khiCong: () => man.vaoPhong()}) : null;
+  game.xa = xa;
+  const man = cacMan(game, noi, xa);
+  noi.chaoHoi = () => ({...man.chaoHoi(canh), ve: maGiu()});
+  // tải lại trang để đổi bản đồ thì điện thoại thoát toàn màn hình; chạm lần đầu trong trận là mở lại
+  addEventListener('click', () => { if (dangDua && !document.fullscreenElement) game.ngang?.(); });
   xepGhe([...Array(SO_NGUOI).keys()]);
-  setTimeout(() => noi.mo(), 0);
+  if (!xa)
+    window.TAI.giu(); // bản đồ đua: giữ màn tải tới khi mọi người tới đủ
+  game.khiXong.push(() => {
+    man.moTrang();
+    noi.mo();
+  });
 
   // cho công cụ kiểm tra đọc
-  window.MANG = {noi, lech, get n() { return n; }, get nChu() { return nChu; }, get chinh() { return chinh; }, get dangDua() { return dangDua; }, get ghe() { return gheToi; }};
+  window.MANG = {noi, lech, xa, man, get n() { return n; }, get nChu() { return nChu; }, get chinh() { return chinh; }, get dangDua() { return dangDua; }, get ghe() { return gheToi; }};
 }

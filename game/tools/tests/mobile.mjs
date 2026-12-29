@@ -33,8 +33,56 @@ try {
   await co(844, 390);
   await p.vao(`http://localhost:${CONG}/`);
   // đồng hồ giả của browser.mjs chạy theo giờ thật
-  await p.chay(`{ let t = Date.now(); setInterval(() => { const n = Math.floor((Date.now() - t) * .06); t += n / .06; chayKhung(Math.min(n, 30)); }, 5); } 0`);
-  await den(`MANG.noi.dangNoi && !document.getElementById('pc-san').disabled`, 20, 'vào phòng');
+  await p.chay(`{ let t = Date.now(); setInterval(() => { const n = Math.floor((Date.now() - t) * .06); t += n / .06; chayKhung(Math.min(n, document.body.dataset.p === 'xa' ? 6 : 30)); }, 5); } 0`);
+  const thay = q => p.chay(`(() => { const o = document.querySelector('${q}').getBoundingClientRect(); return o.width > 0 && o.left >= 0 && o.top >= 0 && o.right <= innerWidth && o.bottom <= innerHeight; })()`);
+  await den('MANG.noi.dangNoi', 20, 'nối máy chủ');
+  await den(`!document.getElementById('tai')`, 20, 'màn tải mở ra');
+  await anh('a-chao');
+  await bam('#chao-khach');
+  await den(`document.body.dataset.xa === 'cao'`, 5, 'khách nhìn từ trên cao');
+  await cho(1500);
+  // khách kéo một ngón để ngắm chỗ khác
+  const nhin = () => p.chay('G.tran.cam.position.toArray().map(Math.round).join()');
+  const n0 = await nhin();
+  await cham('touchStart', [500, 200]);
+  // kéo từng bước như người: kéo tức thì thì trình duyệt coi là vuốt mạnh và nuốt mất cú chạm kế tiếp
+  for (let i = 1; i <= 12; i++) { await cham('touchMove', [500 - i * 17, 200 - i * 7]); await cho(16); }
+  await cham('touchEnd');
+  await den(`G.tran.cam.position.toArray().map(Math.round).join() !== '${n0}'`, 5, 'khách kéo thì cảnh đi theo');
+  await anh('b-khach');
+  await bam('#xa-tran');
+  await den(`!document.getElementById('nv').hidden`, 5, 'mở bảng tạo nhân vật');
+  await cho(1500);
+  await anh('c-tao');
+  await bam('#nv-xong');
+  await den(`!document.getElementById('nv-loi').hidden`, 5, 'nhắc chưa nhập tên');
+  await p.chay(`document.getElementById('nv-ten').value = 'Minh'`);
+  await bam('#nv-xong');
+  await den(`document.body.dataset.xa === 'di'`, 5, 'vào xã');
+  for (const q of ['#xa-can', '#xa-nhay', '#xa-chieu button:nth-child(1)', '#xa-chieu button:nth-child(2)', '#xa-chieu button:nth-child(3)', '#xa-tran', '#xa-nho', '#xa-ten']) ok(await thay(q), 'trong xã không thấy hết ' + q);
+  const d0 = await p.chay('MANG.xa.vt.di');
+  await cham('touchStart', [90, 296]);
+  await cham('touchMove', [90, 236]);
+  await den(`MANG.xa.vt.di > ${d0} + 4`, 10, 'đẩy cần thì đi');
+  await anh('d-di');
+  await cham('touchEnd');
+  // chiêu trong xã: chạm liền hai lần ra hai chiêu, chạm nút bay thì cưỡi, chạm lần nữa thì xuống
+  await bam('#xa-chieu button:nth-child(2)');
+  await bam('#xa-chieu button:nth-child(2)');
+  ok(await p.chay('MANG.xa.vt.soChieu') === 2, 'chạm chiêu hai lần liền không ra đủ hai chiêu');
+  await bam('#xa-chieu button:nth-child(3)');
+  await bam('#xa-nhay');
+  await den('MANG.xa.vt.cuoi && MANG.xa.vt.bay > 15', 10, 'chạm Bay rồi Bay cao thì lên cao');
+  await anh('d2-bay');
+  await bam('#xa-chieu button:nth-child(3)');
+  await den('!MANG.xa.vt.cuoi && !MANG.xa.vt.dap && !MANG.xa.vt.bay', 10, 'chạm Xuống thì đáp đất');
+  await co(390, 844);
+  await cho(300);
+  for (const q of ['#xa-can', '#xa-nhay', '#xa-chieu button:nth-child(1)', '#xa-chieu button:nth-child(2)', '#xa-chieu button:nth-child(3)', '#xa-tran']) ok(await thay(q), 'cầm dọc trong xã không thấy hết ' + q);
+  await anh('e-di-doc');
+  await co(844, 390);
+  await bam('#xa-tran');
+  await den(`MANG.man.phong && !document.getElementById('pc-san').disabled`, 5, 'vào phòng');
   const so = () => p.chay(`[0, 1].map(d => +document.getElementById('pc-m' + d).textContent).join()`);
   ok(await so() === '0,0', 'mặc định phải không có máy, đang là ' + await so());
   await anh('1-phong');
@@ -64,7 +112,7 @@ try {
   ok(await p.chay(`(() => {
     const cu = AudioContext.prototype.createOscillator; let n = 0;
     AudioContext.prototype.createOscillator = function () { n++; return cu.call(this); };
-    const cam = ['nhay', 'lach', 'dinh', 'trung', 'chan', 'ne', 'ha', 'truot', 'khong', 'toc', 'khien', 'go', 'suong', 'ten', 'trong', 'coc', 'nom', 'canh']
+    const cam = ['nham', 'lach', 'dinh', 'trung', 'chan', 'ha', 'khong', 'toc', 'khien', 'go', 'suong', 'ten', 'trong', 'coc', 'nom', 'canh']
       .filter(k => { const c = n; G.tran.hieu(k); return n === c; });
     AudioContext.prototype.createOscillator = cu;
     return cam.join();
@@ -87,8 +135,10 @@ try {
   // ngón thứ hai bấm Nhảy trong khi vẫn giữ cần
   const [nx, ny] = await p.chay(`(() => { const o = document.getElementById('nhay').getBoundingClientRect(); return [o.left + o.width / 2, o.top + o.height / 2]; })()`);
   await den('G.me.st <= 0 && G.me.h <= 0', 5, 'đứng dậy');
+  // ghi độ cao ở từng khung hình: máy bận thì nhiều khung chạy dồn một lượt, hẹn giờ sẽ lỡ mất cú nhảy
+  await p.chay('window.caoNhat = 0; { const f = () => { caoNhat = Math.max(caoNhat, G.me.h); requestAnimationFrame(f); }; f(); } 0');
   await cham('touchStart', [215, 270, 0], [nx, ny, 1]);
-  await den('G.me.h > 0', 1, 'nhảy trong khi giữ cần');
+  await den('caoNhat > .3', 4, 'nhảy trong khi giữ cần');
   await cham('touchMove', [130, 270, 0], [nx, ny, 1]);
   q = await phim();
   ok(q.l && !q.r, 'đổi sang trái: ' + JSON.stringify(q));

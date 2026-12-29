@@ -5,14 +5,14 @@ function tha() { this.array = null; }
 function thaAnh(t) { t.source.data.data = null; }
 
 // Đóng gói cảnh tĩnh để vẽ nhanh: gộp vật liệu, chia ô, cắt dần theo khoảng cách
-export function DONGGOI({T, scene, IM, P, INS, ms, truoc, tranh}) {
+export function DONGGOI({T, scene, IM, P, INS, ms, themTuyen, truoc, tranh}) {
   for (const i of INS)
     i.visible = true;
   const t0 = performance.now(),
     TAM = [1e9, 900, 170, 85, 40],
     cay = new Set([...IM.values()].map(e => e.o)),
     bo = new Set(tranh);
-  const xaDuong = doXaDuong(P, ms);
+  const xaDuong = doXaDuong(P, ms, themTuyen);
 
   const L = [], LD = [], con = [];
   scene.updateMatrixWorld(true);

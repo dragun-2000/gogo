@@ -1,4 +1,4 @@
-// Biểu tượng 24 chiêu, khóa là `id` của chiêu. Ảnh gốc cỡ lớn: thiet-ke/chieu-24/bieu-tuong/
+// Biểu tượng 24 chiêu, khóa là `id` của chiêu. Mã ghép hình: thiet-ke/chon-tuong/icon.py
 import bach_dang from './bach-dang.webp';
 import boc_trung from './boc-trung.webp';
 import canh_tien from './canh-tien.webp';

@@ -218,5 +218,6 @@ export function khoChieu(game) {
     return da;
   };
 
+  Object.assign(game, {layHinh: lay, catHinh: cat}); // xã mượn hình chiêu ở đây (village/skills.js)
   return {veRieng, dungSan};
 }

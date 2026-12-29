@@ -7,5 +7,4 @@ import {CHG} from './ui/scene-switch.js';
 
 const DUNG = {1: dungChang1, 2: dungChang2, 3: dungChang3};
 
-// chờ một nhịp để trang kịp hiện dòng "Đang dựng đường chạy"
-setTimeout(() => vaoTran(DUNG[CHG](), CHG), 30);
+DUNG[CHG]().then(canh => vaoTran(canh, CHG)).catch(e => { window.TAI.hong(e); throw e; });

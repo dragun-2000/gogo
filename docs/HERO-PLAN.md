@@ -27,18 +27,18 @@ Ngày 28/12/2026. Thứ tự: **chơi được với đủ kỹ năng trước, 
 | Tăng tốc | nhanh thêm 35%, 4 giây | 15 giây |
 
 - Vừa bị chậm hoặc trói thì được miễn chiêu 3 giây, để không ai bị khóa liên tục.
-- Chiêu có báo trước khoảng nửa giây và né được bằng nhảy hoặc đổi làn, tuỳ kiểu.
+- Chiêu có báo trước khoảng nửa giây và **nhảy không né được** (người dùng chốt ngày 29/12/2026: nhảy chỉ để qua bẫy). Đuổi và vòng: đã nhắm là trúng, chỉ khiên chắn được. Mưa và bẫy: chạy ra ngoài vùng thì thoát.
 - Đang bị trói thì không tăng tốc được. Đang chậm mà tăng tốc thì hết chậm.
 
 ### Ý tưởng thêm: cùng sức mạnh, khác cách đánh
 
 Nếu 14 người chỉ khác tên và màu thì chơi mau chán. Tôi đề xuất giữ nguyên các con số trên, nhưng mỗi chiêu có một **kiểu ra đòn** hợp với truyền thuyết:
 
-| Kiểu | Trúng ai | Cách né |
+| Kiểu | Trúng ai | Cách thoát |
 |---|---|---|
-| Đuổi | người gần nhất phía trước và nhóm quanh người đó | nhảy đúng lúc |
+| Đuổi | người gần nhất phía trước và nhóm quanh người đó | chỉ khiên |
 | Sóng | cả một làn đường phía trước | đổi làn |
-| Vòng | mọi người ở gần | nhảy |
+| Vòng | mọi người ở gần | chỉ khiên |
 | Mưa | một khoảng đường phía trước | chạy ra mép đường |
 | Bẫy | người chạm vào chỗ đặt ngay trước mặt đối thủ gần nhất | tránh sang làn khác |
 
@@ -71,7 +71,7 @@ Mỗi bước xong là có bản `game.html` chơi thử được.
 - `src/data/heroes.js`: tên, màu, 3 chiêu, kiểu ra đòn của từng người. Thêm anh hùng là thêm một mục ở đây.
 - `src/race/skills/skill-rules.js`: chọn mục tiêu, báo trước, né, trúng, hồi chiêu; người và máy dùng chung.
 - `src/race/skills/skill-visuals.js`: mỗi kiểu một hiệu ứng đơn giản, nhuộm màu anh hùng.
-- *Đạt khi:* mỗi chiêu cho đúng con số ở mục 3, né được, chạy hết trận không lỗi.
+- *Đạt khi:* mỗi chiêu cho đúng con số ở mục 3, đúng luật thoát, chạy hết trận không lỗi.
 - *Đã thêm khi làm:* 5 giây đầu trận chưa ai ra được chiêu, vì cả đoàn còn đứng sát nhau. Tăng tốc từ chiêu và từ vật phẩm không cộng dồn, lấy cái mạnh hơn.
 - *Tạm thời:* mới có 3 anh hùng nên trong trận mỗi người xuất hiện 2 lần.
 

@@ -4,7 +4,7 @@ import * as T from 'three';
 
 
 export function matDat(canh) {
-  const {tx, D, rr, gm, gyn, gx, GS, GV, cu, GD, RB, geo, LC, H, sdt, wd, zp, gb, rN, bil, Pt, M, DP, dirt, N, tn, urb, dens, gr, gy, asph, Nr, rnd} = canh;
+  const {ghep, YT, tx, D, rr, gm, gyn, gx, GS, GV, cu, GD, RB, geo, LC, H, sdt, wd, zp, gb, rN, bil, Pt, M, DP, dirt, N, tn, urb, dens, gr, gy, asph, Nr, rnd} = canh;
 
   const PAL = {
     c: [88, 112, 54], f: [52, 68, 38], g: [92, 114, 56], m: [112, 114, 66], s: [132, 108, 74], p: [158, 140, 106],
@@ -59,13 +59,13 @@ export function matDat(canh) {
     }
 
   {
-    const v = [], u = [], id = [], s = 2, n = 100, m = 125, fh = [];
+    const v = [], u = [], id = [], s = 2, n = 100, m = (152 - YT) / s, fh = [];
     for (let j = 0; j <= m; j++)
       for (let i = 0; i <= n; i++) {
-        const x = LC[0] - 78 + i * s, y = LC[1] - 98 + j * s, e = i == 0 || j == 0 || i == n || j == m;
+        const x = LC[0] - 78 + i * s, y = LC[1] + YT + j * s, e = i == 0 || j == 0 || i == n || j == m;
         fh.push(H(x, y));
         const sq = sdt(x - LC[0], y - LC[1], 30),
-          lo = sq && Math.abs(sq[1]) < wd(sq[0]) + 1.7 && sq[0] > -68 ? zp(sq[0]) - 1 : 1e9;
+          lo = sq && Math.abs(sq[1]) < wd(sq[0]) + 1.7 && sq[0] > (ghep ? -300 : -68) ? zp(sq[0]) - 1 : 1e9;
         v.push(x, e ? Math.min(H(x, y), gb(x, y)) - .3 : Math.min(lo, H(x, y)) - (rN(x, y, 40)?.d < 4.6 ? 1 : 0), -y);
         u.push(...cu(x, y));
         if (i < n && j < m) {
@@ -74,7 +74,7 @@ export function matDat(canh) {
         }
       }
     geo(v, u, id, gM);
-    canh.FM = bil({x: LC[0] - 78, y: LC[1] - 98, s, nx: n + 1, ny: m + 1, h: fh});
+    canh.FM = bil({x: LC[0] - 78, y: LC[1] + YT, s, nx: n + 1, ny: m + 1, h: fh});
   }
 
   const OF = [-41, -32, -24, -18, -13.5, -10, -7.5, -5.6, -4, -2.6, 2.6, 4, 5.6, 7.5, 10, 13.5, 18, 24, 32, 41];
@@ -191,12 +191,13 @@ export function matDat(canh) {
     );
     canh.songT = song;
     canh.songH = r.z[0] > r.z[r.z.length - 1] ? -1 : 1;
-    geo(v, u, id, M('#fff', {map: song, roughness: .42, metalness: 0, envMapIntensity: .3, side: T.DoubleSide}));
+    if (!ghep) // trong xã thì sông do village/region/ground.js vẽ
+      geo(v, u, id, M('#fff', {map: song, roughness: .42, metalness: 0, envMapIntensity: .3, side: T.DoubleSide}));
 
     // đá cuội, đá tảng hai mép nước
     const b = i => Math.abs(Math.sin(i * 57.31) * 43758.5) % 1, da = [];
     r.p.forEach((q, i) => {
-      if (!i || i > r.p.length - 2 || gr(q[0], q[1])[0] > 100)
+      if (!i || i > r.p.length - 2 || ghep || gr(q[0], q[1])[0] > 100)
         return;
       const a = r.p[i - 1], e = r.p[i + 1], l = Math.hypot(e[0] - a[0], e[1] - a[1]) || 1;
       for (const s of[-1, 1])
@@ -222,7 +223,7 @@ export function matDat(canh) {
   }
 
   // núi xa
-  {
+  if (!ghep) {
     const g = D.g2, v = [], u = [], id = [];
     const cm = DP.rungX.map,
       cm0 = tx(

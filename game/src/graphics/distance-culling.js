@@ -7,9 +7,9 @@ export const XA = [1e9, 420, 200, 110, 55]; // món cỡ đó còn được gi�
 
 export const hang = co => co >= NG[0] ? 0 : co >= NG[1] ? 1 : co >= NG[2] ? 2 : co >= NG[3] ? 3 : 4;
 
-// khoảng cách tới đoạn đường chạy ms = [đầu, cuối], tính theo ô 16 m
-export function doXaDuong(P, ms) {
-  const D = [], kD = new Map();
+// khoảng cách tới đoạn đường chạy ms = [đầu, cuối], tính theo ô 16 m. `them`: [x, z, x, z...] các tuyến khác cũng có người đi
+export function doXaDuong(P, ms, them = []) {
+  const D = [...them], kD = new Map();
   for (let m = ms[0]; m <= ms[1]; m += 8) {
     const p = P(m, 0);
     D.push(p.x, p.z);
@@ -49,6 +49,7 @@ export function thanhPhan(g) {
       }
       return i;
     };
+  const LT = new Int32Array(n * 3); // toạ độ làm tròn 2 mm: hai đỉnh cùng số là một
   const san = A instanceof Float32Array && p.itemSize == 3, X = san ? A : new Float32Array(n * 3);
   for (let i = 0; i < n; i++) {
     if (!san) {
@@ -56,7 +57,7 @@ export function thanhPhan(g) {
       X[i * 3 + 1] = p.getY(i);
       X[i * 3 + 2] = p.getZ(i);
     }
-    const a = Math.round(X[i * 3] * 500), b = Math.round(X[i * 3 + 1] * 500), c = Math.round(X[i * 3 + 2] * 500);
+    const a = LT[i * 3] = Math.round(X[i * 3] * 500), b = LT[i * 3 + 1] = Math.round(X[i * 3 + 1] * 500), c = LT[i * 3 + 2] = Math.round(X[i * 3 + 2] * 500);
     let h = (Math.imul(a, 73856093) ^ Math.imul(b, 19349663) ^ Math.imul(c, 83492791)) & (H - 1);
     cha[i] = i;
     for (; ; ) {
@@ -65,7 +66,7 @@ export function thanhPhan(g) {
         B[h] = i;
         break;
       }
-      if (Math.round(X[j * 3] * 500) == a && Math.round(X[j * 3 + 1] * 500) == b && Math.round(X[j * 3 + 2] * 500) == c) {
+      if (LT[j * 3] === a && LT[j * 3 + 1] === b && LT[j * 3 + 2] === c) {
         cha[i] = j;
         break;
       }

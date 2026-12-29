@@ -7,14 +7,14 @@ import {NGHI} from '../../ui/idle-pause.js';
 import {CHATLUONG} from '../../graphics/quality.js';
 
 
-export function khoiDong(game) {
+export async function khoiDong(game) {
   const {cl, chg, RC, me, batdau, tick, ve, nhay, phim, V0, W, TRUNG, NGUY, TBAY, CO, EV, taoBay, tung, chonAnhHung, DON, CHO, phai, veHud, dinh, goiM, LOAI, scene, P, INS, TRUOC, tranh, tam, R, sun, HET, nho, cam, veMenu} = game;
 
   const hh = new URLSearchParams(location.hash.slice(1));
   game.man = cl(+(hh.get('man') ?? MAN.findIndex(q => q.c == chg)), 0, MAN.length - 1);
   game.M = MAN[game.man].c == chg ? MAN[game.man] : MAN.find(q => q.c == chg);
 
-  const G = window.G = {
+  const G = {
     auto: false,
     RC,
     me,
@@ -53,7 +53,9 @@ export function khoiDong(game) {
     IM: window.DBG.IM,
     P,
     INS,
-    ms: doanDung(chg, game.chiMan),
+    ms: doanDung(chg, game.vung ? null : game.chiMan),
+    // trong xã người ta còn đi trên đường vào trường mầm non và quanh Thác Mây
+    themTuyen: game.ghep?.c3.D.L.flatMap(([x, y]) => [x + game.ghep.dx, -y - game.ghep.dy]).concat(game.thacMay?.tuyen || []),
     truoc: TRUOC,
     tranh
   });
@@ -62,10 +64,9 @@ export function khoiDong(game) {
   NGHI.gan(() => { if (game.pha == 'chay' && !game.dung)
     tam(true); } );
   const CL = window.CL = /hq/.test(location.hash) ? null : CHATLUONG({R, sun, HET, TY: window.DBG.TY, DGC, nho});
-  if (CL && HET.nhe) {
-    R.setRenderTarget(null);
-    R.compile(scene, cam);
-  }
+  await HET.bienDich();
+  await HET.napDan();
+  window.G = G; // có G nghĩa là trận đã sẵn sàng chạy
   for (let i = INS.length; i--; )
     if (!INS[i].parent)
       INS.splice(i, 1);

@@ -1,5 +1,6 @@
 // Hình 3D của anh hùng: nạp lưới có xương, trộn động tác thu từ người thật với các dáng riêng của game.
-// Dữ liệu nằm ở window.HEROES (xem tools/build.mjs), đóng gói bằng pack-hero.py.
+// Dữ liệu nằm ở window.HEROES (xem tools/build.mjs), đóng gói bằng pack-hero.py. Bản web tải từng người một
+// qua window.KHO (ui/loading/assets.js): ai chưa về thì chưa hiện, về tới là hiện ngay.
 // Mọi xương đặt thẳng theo trục thế giới. Dáng được tính bằng góc xoay của từng xương so với dáng chữ A,
 // rồi mới đổi sang góc so với xương cha. Nhờ vậy tám người dùng chung một bộ động tác.
 import * as T from 'three';
@@ -9,13 +10,15 @@ import {heroMaterial, setExposure} from './hero-shading.js';
 const STRIDE = 4.3; // một vòng chạy (hai bước) dài bấy nhiêu mét
 const ARM_DOWN = .7; // từ dáng chữ A hạ tay xuống sát thân, tính bằng radian
 
+const UNIT = 1 / 16000; // một đơn vị toạ độ trong tệp anh hùng dài bấy nhiêu mét
+
 export function heroModel(game) {
   const {cl, VJ = 5.1} = game;
   const DATA = window.HEROES, BONES = DATA.motions.bones, N = BONES.length;
   const at = n => BONES.indexOf(n);
   const {loadExtras, addExtras, dropExtras, holdProp, poseExtras} = heroExtras();
 
-  const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const bytes = s => typeof s == 'string' ? Uint8Array.from(atob(s), c => c.charCodeAt(0)) : s;
   const arr = (C, s) => new C(bytes(s).buffer);
 
   const CLIP = {};
@@ -30,7 +33,7 @@ export function heroModel(game) {
       return store[id];
     const d = DATA[id], g = new T.BufferGeometry();
     const set = (k, a, n, norm) => g.setAttribute(k, new T.BufferAttribute(a, n, norm));
-    set('position', Float32Array.from(arr(Int16Array, d.p), x => x / 16000), 3);
+    set('position', arr(Int16Array, d.p), 3); // số nguyên cho nhẹ, lưới tự thu lại theo UNIT
     set('normal', arr(Int8Array, d.n), 3, true);
     set('uv', arr(Uint16Array, d.u), 2, true);
     set('skinIndex', arr(Uint8Array, d.j), 4);
@@ -45,6 +48,8 @@ export function heroModel(game) {
       map.image = im;
       map.needsUpdate = true;
       store[id].ready = true;
+      if (d.img.startsWith('blob:'))
+        URL.revokeObjectURL(d.img);
     };
     im.src = d.img;
     const heads = d.heads.map(h => new T.Vector3(...h)), extras = loadExtras(d);
@@ -52,19 +57,44 @@ export function heroModel(game) {
     return store[id] = {
       g, heads, extras, parent: d.parent,
       stand: d.stand && {q: d.stand.q.map(e => new T.Quaternion(...e)), y: d.stand.y},
-      mat: heroMaterial({map}),
+      mat: heroMaterial({map}, 1, d.shine ? 1 : 0),
       inv: heads.map(h => new T.Matrix4().makeTranslation(-h.x, -h.y, -h.z))
     };
   };
 
+  // ---- tải từng người (bản web)
+  const KHO = window.KHO, waiting = new Map(), wants = new Map(); // id → đang tải; hình → anh hùng đang chờ
+  const has = id => !!(store[id] || DATA[id]);
+  const fetchHero = (id, priority) => {
+    if (has(id))
+      return Promise.resolve();
+    if (!waiting.has(id))
+      waiting.set(id, KHO.anhHung(id, priority).then(d => {
+        DATA[id] = d;
+        for (const [o, w] of wants)
+          if (w == id)
+            setHero(o, id);
+      }).finally(() => waiting.delete(id)));
+    return waiting.get(id);
+  };
+
   const setHero = (o, id) => {
-    if (o.hero?.id == id)
+    if (o.hero?.id == id) {
+      wants.delete(o);
       return;
+    }
     if (o.hero) {
       o.g.remove(o.hero.root);
       o.hero.mesh.skeleton.dispose();
       dropExtras(o.hero);
+      o.hero = null;
     }
+    if (!has(id)) {
+      wants.set(o, id);
+      fetchHero(id, 'high').catch(() => {});
+      return;
+    }
+    wants.delete(o);
     const m = model(id), root = new T.Group();
     const bones = m.heads.map((h, i) => {
       const b = new T.Bone(), p = m.parent[i];
@@ -78,7 +108,8 @@ export function heroModel(game) {
     mesh.frustumCulled = false;
     mesh.receiveShadow = true;
     root.add(mesh);
-    mesh.bind(new T.Skeleton(bones, m.inv), new T.Matrix4());
+    mesh.scale.setScalar(UNIT);
+    mesh.bind(new T.Skeleton(bones, m.inv), new T.Matrix4().makeScale(UNIT, UNIT, UNIT));
     o.g.add(root);
     o.hero = {id, root, mesh, bones, m, time: game.tg || 0, idle: 1, jump: 0, pose: 0, arms: 0};
     addExtras(o.hero, bones, at);
@@ -187,14 +218,19 @@ export function heroModel(game) {
   };
 
   // Nạp sẵn cả tám người lúc còn ở menu, mỗi nhịp một người để trang không khựng
-  const ids = Object.keys(DATA);
-  (function next() {
+  // Bản web thì tải về trước đã, lúc cảnh dựng xong
+  const ids = KHO ? KHO.dsAnhHung.slice() : Object.keys(DATA);
+  const next = async () => {
     const id = ids.pop();
     if (!id)
       return;
-    model(id);
+    if (KHO)
+      try { await fetchHero(id, 'low'); } catch {} // chưa về được thì ai chọn tới sẽ tải lại
+    if (has(id))
+      model(id);
     setTimeout(next, 60);
-  })();
+  };
+  KHO ? game.khiXong.push(() => setTimeout(next, 300)) : next();
 
   Object.assign(game, {setHero, poseHero});
 }

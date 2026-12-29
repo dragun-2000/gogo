@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import * as T from 'three';
 import {MAN} from '../src/data/tracks.js';
-import {LUAT, MAN_CHUNG, SO_NGUOI} from '../src/network/protocol.js';
+import {LUAT, SO_NGUOI} from '../src/network/protocol.js';
 import {nen} from '../src/race/core/base.js';
 import {vatPham} from '../src/race/world/trap-models.js';
 import {trangThai} from '../src/race/core/state.js';
@@ -15,11 +15,11 @@ import {nhip} from '../src/race/core/tick.js';
 
 const khong = () => {};
 const SO_DO = JSON.parse(fs.readFileSync(new URL('./cover-spots.json', import.meta.url), 'utf8'));
-if (SO_DO.man !== MAN_CHUNG) throw Error('cover-spots.json là của đường khác, chạy lại: npm run export-cover');
 
 // Số đo nhà cửa hai bên đường, trả lời giống hệt hàm dò tường trên máy người chơi
-function choNap(W) {
-  const {a, xa, cao, CHO} = SO_DO;
+function choNap(man) {
+  if (!SO_DO[man]) throw Error(`cover-spots.json thiếu bản đồ ${man}, chạy lại: npm run export-cover`);
+  const {a, xa, cao, CHO} = SO_DO[man];
   const o = (B, m, s) => {
     const L = B[s < 0 ? 0 : 1];
     return L[Math.max(0, Math.min(L.length - 1, Math.round(m - a)))];
@@ -34,12 +34,10 @@ function choNap(W) {
   };
 }
 
-const W = 3.7;
-
-export function taoTran({rieng, bao, keu, hieu}) {
+export function taoTran(man, {rieng, bao, keu, hieu}) {
   const nguoi = new T.Group();
   const game = {
-    chg: 1, soNguoi: SO_NGUOI, luatRieng: LUAT, chiMan: MAN_CHUNG, choNap: choNap(W), rieng,
+    chg: MAN[man].c, soNguoi: SO_NGUOI, luatRieng: LUAT, chiMan: man, choNap: choNap(man), rieng,
     bong: {}, // xem chonBong trong room.js
     scene: Object.assign(new T.Scene(), {fog: new T.Fog('#fff', 1, 9)}),
     sun: {shadow: {}}, D: {S: 0}, PO: [], gy: () => 0, rN: () => null,
@@ -53,10 +51,9 @@ export function taoTran({rieng, bao, keu, hieu}) {
   vatPham(game);
   Object.assign(game, {cX: new T.Group(), cD: new T.Group()});
   for (const phan of [trangThai, bay, phucKich, chieuLuat, tranDau, nhip]) phan(game);
-  if (game.W !== W) throw Error('bề rộng đường đã đổi, sửa W trong headless-race.js');
   game.bao = bao;
   game.kho = 'vua';
-  game.M = MAN[MAN_CHUNG];
+  game.M = MAN[man];
   game.G = {auto: false};
   return game;
 }

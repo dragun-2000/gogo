@@ -15,10 +15,28 @@ Bản đầu (TripoSR) bị người dùng loại ngày 28/12/2026 vì khối qu
 ## Chiêu: vùng rộng hơn, hình kiểu tu tiên (người dùng duyệt ngày 29/12/2026)
 
 - Chiêu nhắm người phía trước: tầm 20 → 32 m, trúng cả nhóm cách mục tiêu không quá 6 m. Sóng quanh mình: 8 → 15 m. Phủ đường: dài 8 → 15 m, rộng hơn. Thạch Hãm: đặt trước mặt đối thủ thay vì sau lưng mình, chỉ khi không có ai phía trước mới chặn phía sau.
-- Số giây chậm, giữ chân, hồi chiêu và cách né giữ nguyên. Đo 16 ván mỗi mức: độ khó gần như không đổi.
+- Số giây chậm, giữ chân, hồi chiêu giữ nguyên.
+- **Nhảy không còn né được chiêu**, chỉ để qua bẫy (người dùng chốt ngày 29/12/2026). Chiêu đuổi và sóng chỉ khiên chắn được; mưa và Thạch Hãm thì chạy ra ngoài vùng.
 - Người sẽ trúng có vòng ngắm dưới chân, nút chiêu sáng viền khi có mục tiêu.
 - Mọi chiêu có thêm lớp hình chung ở `effects/aura.js`. Tranh linh thú vẽ mới bằng máy vẽ tại chỗ, không lấy hình trong phim. Tranh tướng quân bị loại (mũ kiểu Hy Lạp), Hưng Đạo dùng rồng vàng.
 - Tăng tốc: ai cũng cưỡi vật bay riêng (`effects/mounts.js`): chim lạc lửa, đỉnh núi, rồng nước, ngựa sắt, hạc ngọc, gươm thần, hổ lửa, rồng vàng. Chỉ là hình: tốc độ và luật nhảy, dính bẫy không đổi.
+
+## Màn chọn tướng (29/12/2026, chờ người dùng duyệt)
+
+- Màn tạo nhân vật của bản web làm lại thành màn chọn tướng: nhân vật 3D đứng trên bục trống đồng, sau lưng là linh thú và phông tranh riêng từng người. Kéo để xoay. Bấm một chiêu là nhân vật ra thử chiêu đó.
+- Tên, danh hiệu, sự tích ngắn, ba chiêu ở bên trái; tám thẻ chân dung, ô tên và nút Vào xã ở bên phải. Điện thoại ngang và dọc có bố cục riêng.
+- Thẻ chân dung cắt từ ảnh mẫu `thiet-ke/mau-8`, dùng chung cho menu chơi đơn và phòng chờ.
+- Bấm Quay lại thì giữ anh hùng cũ (trước đây đổi luôn dù chưa lưu).
+- Tóc rời của Âu Cơ vá lại bằng `tools/hero/smooth-hair.py`; chạy lại `add-extras.py` cho Âu Cơ thì phải chạy tệp này sau.
+- Ba phông nền vẽ bằng máy vẽ tại chỗ (`~/video-to-3d/draw.py`), năm phông còn lại ghép từ các tranh đó. 24 biểu tượng chiêu làm lại từ tranh linh thú. Mã ghép và tranh gốc: `thiet-ke/chon-tuong/`.
+- Máy vẽ có lúc cần hơn 13 GB bộ nhớ, làm đầy ổ C. Đừng chạy cùng lúc với trình duyệt hay các bài thử.
+
+## Tải trang và vào cảnh nhanh hơn (29/12/2026)
+
+- Bản web chia gói, chỉ tải phần cần. Cách chia và quy ước: `STRUCTURE.md`, mục Tải trang và Vào cảnh nhanh.
+- Đo trên máy có card Intel UHD 750, trình duyệt sạch, trang vào xã: dữ liệu tải 8,3 → 2,7 MB; vào được sau 26,6 → 18,9 giây; mạng 10 Mbps 35,0 → 19,7 giây.
+- Xem toàn cảnh đã vào hẳn thì bản cũ và mới như nhau, khoảng 60 hình mỗi giây trên máy này.
+- Còn lại: trang xã chiếm khoảng 2,5 GB ở card đồ họa. Mở hai trang xã trên máy 16 GB có thể hết bộ nhớ, trình duyệt thu lại bộ vẽ 3D. `flow.mjs` vì vậy cho hai người vào lần lượt và dọn rác giữa hai lần.
 
 ## Đã xong
 
@@ -36,3 +54,9 @@ Bản đầu (TripoSR) bị người dùng loại ngày 28/12/2026 vì khối qu
 
 - Chưa thử trên điện thoại thật.
 - Mức Vừa và Khó vẫn khó hơn mong muốn.
+
+## Cầu Quảng Công (29/12/2026, chờ người dùng duyệt)
+
+- Dựng theo ảnh thật ở Km 513+379, mét 34 tới 68 phía bắc ngã tư: `game/src/scenes/common/quang-cong-bridge.js`. Lòng suối đào trong `scenes/stage-1/terrain.js` và `ground.js`.
+- Cảnh 3 (đường vào trường mầm non) chỉ có lan can và biển, không đào suối.
+- Bài thử `flow.mjs` đang hỏng ở "vào trận" cả khi bỏ cầu ra; phần chiêu trong xã đang sửa dở lúc đó.

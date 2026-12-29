@@ -11,24 +11,28 @@ export function khoiTao(canh) {
   const rr = (a, b) => a + rnd() * (b - a);
   canh.rr = rr;
   const INS = [];
-  const R = new T.WebGLRenderer({
+  const {cha} = canh; // cảnh ghép vào cảnh khác (stage-1/kindergarten-road.js) dùng chung máy vẽ và vật liệu của cảnh đó
+  const R = cha ? cha.R : new T.WebGLRenderer({
     antialias: !/hq/.test(location.hash), preserveDrawingBuffer: /hq/.test(location.hash),
     powerPreference: 'high-performance'
   });
-  R.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+  if (!cha)
+    R.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   R.shadowMap.enabled = true;
   R.debug.checkShaderErrors = /hq|soi/.test(location.hash);
-  R.shadowMap.type = T.PCFSoftShadowMap;
+  R.shadowMap.type = T.PCFShadowMap; // PCFSoft đã bị three.js bỏ: nó tự đổi sang PCF ở lần đổ bóng đầu, làm mọi vật liệu phải biên dịch lại
   R.toneMapping = T.ACESFilmicToneMapping;
   R.toneMappingExposure = 1.04;
-  document.body.prepend(R.domElement);
-  const scene = new T.Scene();
-  const cam = new T.PerspectiveCamera(60, 1, .3, 12000);
+  if (!cha)
+    document.body.prepend(R.domElement);
+  const scene = cha ? new T.Group() : new T.Scene();
+  const cam = cha ? cha.cam : new T.PerspectiveCamera(60, 1, .3, 12000);
   scene.fog = new T.Fog('#c9d7dd', 120, 5200);
   canh.sc = scene;
-  const DP = DEP(R, scene, cam);
+  const DP = cha ? Object.assign(Object.create(cha.DP), {innV: cha.DP.innV, them: canh.them}) : DEP(R, scene, cam);
   const HET = DP.HET;
-  Object.assign(DP, NHA(DP));
+  if (!cha)
+    Object.assign(DP, NHA(DP));
   const KL = {A: 'cay', B: 'cay', C: 'cay', S: 'bui', H: 'hoa', T: 'tre', G: 'co', L: 'lua', M: 'mia', P: 'cay'};
 
   const TRG = (ty, x, y, z, h, r) => {
@@ -200,10 +204,17 @@ export function khoiTao(canh) {
     c.textBaseline = 'middle';
     for (const [t, x, y, s, col, ol] of rows) {
       let z = s * H;
-      do {
+      const vua = W * (o.mw || .92), do_ = () => {
         c.font = `700 ${z}px "Segoe UI",Arial`;
         z *= .96;
-      } while (c.measureText(t).width > W * (o.mw || .92));
+        return c.measureText(t).width;
+      };
+      const w0 = do_();
+      if (w0 > vua) { // chữ rộng gần như tỉ lệ với cỡ: nhảy qua những cỡ chắc chắn còn quá rộng
+        for (let n = Math.floor(Math.log(vua / w0) / Math.log(.96)) - 2; n > 0; n--)
+          z *= .96;
+        while (do_() > vua);
+      }
       if (ol) {
         c.strokeStyle = ol;
         c.lineWidth = z * .12;

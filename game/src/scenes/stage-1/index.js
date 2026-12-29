@@ -1,11 +1,16 @@
 // Cảnh 1: đường Hồ Chí Minh qua Thạch Quảng tới Thạch Lâm.
 // Thứ tự trong danh sách là thứ tự dựng: phần sau dùng kết quả của phần trước, đừng đảo.
+import {dungLanLuot} from '../common/build-steps.js';
 import {khoiTao} from '../common/scene-setup.js';
 import {ngoThachLam} from './thach-lam-lane.js';
 import {tuyenDuong} from '../common/route.js';
+import {tranhDuong} from '../common/clear-road.js';
 import {luoi} from '../common/mesh-tools.js';
 import {vatThe} from '../common/props.js';
 import {diaHinh} from './terrain.js';
+import {ghepDuongMamNon, dungDuongMamNon} from './kindergarten-road.js';
+import {ghepThacMay, dungThacMay} from './may-waterfall.js';
+import {chonDiaDanh, dungDiaDanh} from './real-places.js';
 import {matDat} from './ground.js';
 import {phoThachQuang} from '../common/thach-quang-town.js';
 import {venDuong} from './roadside.js';
@@ -16,13 +21,28 @@ import {thachLamTruongQuan} from './thach-lam-school-shops.js';
 import {thachLamCay} from './thach-lam-plants.js';
 import {mocDuong} from './landmarks.js';
 
+// bề rộng mặt đường nhánh như trong ground.js
+const CHINH = ['primary', 'secondary', 'tertiary'];
+function nhaTranhDuong({D, vung}) {
+  // bản một người: bỏ nhà bổ sung quanh đường vào trường và nhà khuất xa đường chạy cho nhẹ máy
+  D.b = D.b.filter(b => vung || !b.ghep && !(b.them && b.r > 300));
+  const duong = D.rd.map(r => ({p: r.q, r: CHINH.includes(r.c) ? 3.2 : r.c == 'unclassified' ? 2.2 : 1.6}));
+  duong.push({p: D.L, r: 4.6});
+  tranhDuong(D.b.filter(b => !b.lam && !b.them), duong);
+  D.b = D.b.filter(b => !b.boDi);
+}
+
 const CAC_PHAN = [
   khoiTao,
   ngoThachLam,
   tuyenDuong,
+  nhaTranhDuong,
   luoi,
   vatThe,
   diaHinh,
+  ghepDuongMamNon,
+  ghepThacMay,
+  chonDiaDanh,
   matDat,
   phoThachQuang,
   venDuong,
@@ -31,11 +51,15 @@ const CAC_PHAN = [
   thachLamNha,
   thachLamTruongQuan,
   thachLamCay,
+  dungDuongMamNon,
+  dungThacMay,
+  dungDiaDanh,
   mocDuong,
 ];
 
-export function dungChang1({chiMan} = {}) {
-  const canh = {chg: 1, chiMan, D: window.DATA};
-  for (const phan of CAC_PHAN) phan(canh);
-  return canh;
+const VIEC = new Map([[khoiTao, 'Bật nắng, mở trời'], [diaHinh, 'Đắp đồi núi'], [matDat, 'Trải đất, kẻ vạch đường'], [phoThachQuang, 'Dựng phố Thạch Quảng'], [venDuong, 'Dựng nhà ven đường'], [cayCo, 'Trồng cây'], [thachLamNen, 'Dựng Thạch Lâm'], [dungDuongMamNon, 'Mở đường vào trường mầm non'], [dungThacMay, 'Thả nước Thác Mây'], [dungDiaDanh, 'Dựng bến xe, cây xăng, trụ sở'], [mocDuong, 'Cắm cột mốc, biển báo']]);
+
+export function dungChang1({chiMan, vung} = {}) {
+  const canh = {chg: 1, chiMan, vung, D: window.DATA};
+  return dungLanLuot(CAC_PHAN, canh, VIEC, 'canh');
 }

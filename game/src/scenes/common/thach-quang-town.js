@@ -1,27 +1,27 @@
 // Khu phố ngã tư Thạch Quảng; cảnh 1 và cảnh 3 dùng chung, phần khác nhau nằm trong tuyPho
 import * as T from 'three';
 import {hoaTiet} from './textures.js';
+import {cauQuangCong} from './quang-cong-bridge.js';
 
 
 export function phoThachQuang(canh) {
-  const {HG, dens, tuyPho, strip, dM, aM, grp, st, WE, box, wall, inn, shM, win, M, add, rr, cyl, dark, wheel, goods, fr, stool, roofM, sign, gable, glass, EA, moto, banTai, DP, tx, chau, xy, umb, stall, rail, flag, pole} = canh;
+  const {HG, dens, tuyPho, strip, dM, aM, grp, st, WE, box, wall, inn, shM, win, M, add, rr, cyl, dark, wheel, goods, fr, stool, roofM, sign, gable, glass, EA, moto, banTai, DP, tx, chau, xy, umb, stall, flag, pole} = canh;
 
   canh.sc = HG;
-  const side = dens([[-2, 8.2], [70, -21.5], [84, -28.5]]);
-  if (tuyPho.duongNhanh) {
-    strip(side, 10.5, dM, .012);
-    strip(side, 7, tuyPho.matSan, .045);
-  }
-
+  // Đường nhánh vào trường mầm non: phễu mở ra ở ngã tư rồi hẹp dần, hai mép đọc trên ảnh vệ tinh 6/2026 (toạ độ quanh ngã tư)
+  if (tuyPho.duongNhanh)
+    strip(dens([[-2, 8.2], [14, 2.3], [30, -3.6], [58.5, -15.7], [73, -22.4], [84, -28]]), 10.5, dM, .012);
   {
-    const s = new T.Shape([[6.33, 16.1], [.9, -14.3], [9.5, -4], [13, -1.5], [14.5, 4.5], [8, 8]].map(p => new T.Vector2(...p))),
-      g = new T.ShapeGeometry(s);
+    const s = new T.Shape([
+      [5.9, 13.5], [15.2, 10], [25.4, 5.6], [33.5, -.6], [45, -6], [60, -12.6], [74.4, -19.2], [85.3, -24.3],
+      [82.3, -31], [71.6, -25.8], [57, -19.2], [28.5, -7.1], [12.6, -1.3], [7.6, .4], [4.6, -2.6], [1.6, -10.4]
+    ].map(p => new T.Vector2(...p))), g = new T.ShapeGeometry(s);
     g.rotateX(-Math.PI / 2);
     const u = g.attributes.uv;
     for (let i = 0; i < u.count; i++)
       u.setXY(i, u.getX(i) / 6, u.getY(i) / 6);
     const e = new T.Mesh(g, tuyPho.matSan);
-    e.position.y = .056;
+    e.position.y = .045;
     e.receiveShadow = true;
     canh.sc.add(e);
   }
@@ -207,12 +207,12 @@ export function phoThachQuang(canh) {
         add(g, new T.CylinderGeometry(.42, .42, .25, 16), dark, x, .42, z, {r: [0, 0, Math.PI / 2]});
   }
 
-  // ---- đông: tạp hóa Bản Nhân  s 1.6..-5.1
+  // ---- đông: tạp hóa Bản Nhân, đúng góc ngã tư, hông nhà chạy dọc đường nhánh
   {
-    const g = grp(st(-1.8, 9.2), EA), w = 7.4;
-    box(g, w, 3.6, tuyPho.sauNha, wall('#cfd4d2'), 0, 0, -tuyPho.sauNha / 2);
+    const g = grp(xy(7.9, -3.8), Math.atan2(-.93, -.37)), w = 7.4;
+    box(g, w, 3.6, 8, wall('#cfd4d2'), 0, 0, -4);
     box(g, 4.6, 2.9, .1, inn, .35, 0, .02);
-    gable(g, w, tuyPho.sauNha, 3.6, tuyPho.caoMai, 'tile', 0, -tuyPho.sauNha / 2);
+    gable(g, w, 8, 3.6, 1.4, 'tile', 0, -4);
     add(g, new T.BoxGeometry(w + 1, .1, 3.2), roofM('grey', w, 3), 0, 3.15, 1.3, {r: [.06, 0, 0]});
     for (const x of[-4, 4])
       cyl(g, .05, 3.1, '#8a8d8f', x, 0, 2.7);
@@ -243,8 +243,8 @@ export function phoThachQuang(canh) {
 
   // quán dưới tán cây s -5.5..-22
   {
-    const g = grp(st(-11.5, 11), EA), w = 11;
-    box(g, w, 3, 6, wall('#8f8a78'), 0, 0, -3);
+    const g = grp(st(-13.2, 11), EA), w = 11;
+    box(g, w, 3, 3, wall('#8f8a78'), 0, 0, -1.5);
     box(g, w - 1, 2.5, .1, inn, 0, 0, .03);
     add(g, new T.BoxGeometry(w, .1, 4.5), roofM('grey', w, 4), 0, 2.95, 1.5, {r: [.08, 0, 0]});
     for (const x of[-5.3, 0, 5.3])
@@ -260,7 +260,7 @@ export function phoThachQuang(canh) {
         for (const b of[-.17, .17])
           box(g, .04, .42, .04, '#3f8f86', x + a, 0, z + b);
     }
-    const q = grp(st(-20, 10.5), EA);
+    const q = grp(st(-21.4, 10.5), EA);
     box(q, 4, 2.6, 4, '#6a5b48', 0, 0, -2);
     add(q, new T.BoxGeometry(4.6, .1, 5), roofM('grey', 4, 4), 0, 2.7, -1.2, {r: [.1, 0, 0]});
     box(q, 3, 1.5, .4, '#d3622a', -.4, .4, .5, {r: [.1, 0, 0]});
@@ -272,13 +272,13 @@ export function phoThachQuang(canh) {
   moto(st(-14, 9.6), EA + .3, '#8c2a30');
   moto(st(-15, 9.8), EA + .5, '#333a40');
   moto(st(27, -8), WE + .2, '#6c7075');
-  moto(st(9, 12.5), 1, '#7a2430');
+  moto(xy(13.2, 12.6), 1, '#7a2430');
   moto(st(60, RC + 1.6), WE + 0.02, '#2a4f86');
 
   // ---- Minh Sơn Mobile + dãy bên
   {
-    const a = [19.5, 17],
-      b = [36, 8],
+    const a = [16.5, 12.4],
+      b = [33.3, 4.5],
       L = Math.hypot(b[0] - a[0], b[1] - a[1]),
       dir = [(b[0] - a[0]) / L, (b[1] - a[1]) / L],
       n = [dir[1], -dir[0]],
@@ -320,16 +320,17 @@ export function phoThachQuang(canh) {
       box(g, .9, .5 + (i % 3) * .25, .6, ['#23364d', '#8a2f2a', '#c9ccca'][i % 3], -7.6 + i * 1.5, 0, .5);
     sign(g, 1.3, 1.9, '#e9b92b', [['ÉP KÍNH', .5, .3, .16, '#8a1f1a'], ['THAY PIN', .5, .6, .15, '#1d1c1b']], 1.6, 0, 2.3, {px: 256, ry: .2});
     add(g, new T.BoxGeometry(w, .1, 2.4), roofM('grey', w, 2), 0, 3.35, 1.2, {r: [.08, 0, 0]});
-    const s = [17, 24.5],
-      e = [19.3, 17.3],
+    const s = [14, 20],
+      e = [16.3, 12.8],
       l = Math.hypot(e[0] - s[0], e[1] - s[1]),
       h = grp(xy((s[0] + e[0]) / 2 - .3, (s[1] + e[1]) / 2), -Math.PI / 2 - .28);
     sign(h, 3.4, 2.5, '#3b8fb0', [['vinaphone', .5, .5, .32, '#fff']], -1.9, 3, 0);
     sign(h, 3.7, 2.7, '#c4cdd1', [['CHUYỂN TIỀN', .5, .33, .24, '#3a4a57'], ['RÚT TIỀN', .5, .68, .24, '#3a4a57']], 1.75, 3, 0);
     box(h, 7.4, 3, .2, wall('#a8a698'), 0, 0, -.4);
-    const k = grp(xy(43.5, 4.2), ry);
+    const k = grp(xy(40.8, .7), ry);
     box(k, 14, 6.4, 9, wall('#d8a92c'), 0, 0, -5);
     box(k, 14, .4, 9.6, '#2b2927', 0, 6.4, -5);
+    gable(k, 14, 9.6, 6.8, 1.7, 'red', 0, -5, .3, '#d8a92c');
     box(k, 14.1, .5, .3, '#2b2927', 0, 3.1, -.35);
     for (const x of[-6.8, 6.8])
       box(k, .4, 3.1, .3, '#2b2927', x, 0, -.38);
@@ -341,16 +342,16 @@ export function phoThachQuang(canh) {
     }
     box(k, 12, 2.8, .1, inn, 0, 0, -.45);
     sign(k, 8, 1, '#1d1c1b', [['TRÀ SỮA · CAFE', .5, .5, .5, '#e8e6df']], 0, 3, -.2);
-    const u = grp(xy(26, 27), ry);
+    const u = grp(xy(24, 22.6), ry);
     box(u, 8, 6.6, 8, wall('#d5d8d8'), 0, 0, 0);
     gable(u, 8, 8, 6.6, 1.8, 'grey');
     win(u, 1.4, 1.5, 0, 4.3, 4.05);
   }
 
   for (const [x, y, c] of[
-    [10.6, 11, '#e4e0d3'], [13.6, 10, '#e9e5da'], [16.6, 11.6, '#ded9ca'], [14.6, 14, '#e6e2d6'],
-    [8.4, 18.4, '#d3d0c6'], [11, 20.8, '#5b8fb4'], [8, 22.8, '#3d4246'], [12.6, 17.6, '#dcd8cc'],
-    [13.6, 22, '#cfcabd'], [9.4, 26.4, '#4a6d8f'], [27, 5.5, '#c9756f'], [33, 3.2, '#c9756f']
+    [9.4, 17.4, '#3d4a78'], [12.3, 17.8, '#c9756f'], [11.6, 14.9, '#e4dcd0'], [8.8, 14.6, '#dcd8cc'],
+    [8.6, 20.6, '#d3d0c6'], [11.6, 21.2, '#5b8fb4'], [8.4, 23.8, '#3d4246'], [15, 23.4, '#e6e2d6'],
+    [12, 24.6, '#cfcabd'], [9.4, 27.2, '#4a6d8f'], [15.6, 26.6, '#c9756f'], [12.4, 28, '#ded9ca']
   ]) {
     umb(xy(x, y), c);
     if (y > 6)
@@ -358,7 +359,7 @@ export function phoThachQuang(canh) {
   }
 
   for (let i = 0; i < 9; i++)
-    stool(xy(rr(9, 17), rr(8.6, 24)), ['#b33644', '#3b6fa8'][i % 2]);
+    stool(xy(rr(8.2, 13), rr(13.6, 24)), ['#b33644', '#3b6fa8'][i % 2]);
   {
     const g = grp(xy(13, 25.5), Math.atan2(-13, 25.5) * 1 + .0);
     g.rotation.y = Math.atan2(-13, 25.5);
@@ -366,20 +367,18 @@ export function phoThachQuang(canh) {
     for (const x of[-1.7, 1.7])
       cyl(g, .06, 5, '#555', x, 0, -.1);
   }
-  rail(13, 76, 4.6);
-  rail(45, 78, RC - 6.2);
   const flagT = hoaTiet.flagT(canh);
   canh.flagT = flagT;
-  for (let s = 30; s < 80; s += 5) {
+  cauQuangCong(canh);
+  for (const s of[72, 77]) {
     flag(st(s, 5.6));
-    if (s > 42)
-      flag(st(s, RC - 7));
+    flag(st(s, RC - 7));
   }
   for (const s of[-34, -46, -58]) {
     flag(st(s, 7));
     flag(st(s, RC - 7.5));
   }
-  for (const [x, y] of[[8.2, -2.3], [10.2, -2.6]]) {
+  for (const [x, y] of[[8.2, .5], [10.6, -.3]]) {
     const g = grp(xy(x, y), 0);
     box(g, .24, .55, .24, '#e6e2d8', 0, 0, 0);
     box(g, .25, .18, .25, '#c4312c', 0, .55, 0);
@@ -389,9 +388,9 @@ export function phoThachQuang(canh) {
   pole(st(16, -7.6), 6.2, -1);
   flag(st(16.2, -7.3), 4.6);
   pole(st(-30, -8.8), 6, -1);
-  const PS = [-90, -55, -22, 11, 44, 78, 112, 150].map(s => st(s, -9.3 + (s == 11 ? -.3 : 0)));
+  const PS = [-90, -55, -22, 11, 41, 78, 112, 150].map(s => st(s, -9.3 + (s == 11 ? -.3 : 0)));
   PS.forEach(p => pole(p, 8.5, 0));
-  const PE = [xy(8.8, 25), xy(19, 4.4 + 1.5), xy(47, -5.4), xy(78, -20)];
+  const PE = [xy(8.8, 25), xy(15, 11.6), xy(47.6, -5), xy(78, -20)];
   PE.forEach(p => pole(p, 8, 0));
 
   {
@@ -454,8 +453,8 @@ export function phoThachQuang(canh) {
   const big = [
     [st(-12.5, 8.3), 12.5, 6], [st(-17, 9.5), 11, 5], [st(-27, 9), 10, 5], [st(-31, -10), 8.5, 4.2],
     [st(-38, -10.5), 8, 4], [st(-24, -15), 11, 5], [xy(17.5, 36), 11, 6], [xy(22, 31), 10.5, 5.5],
-    [xy(13.5, 42), 10, 5.5], [xy(20, 43), 10.5, 5.5], [st(8.5, -19), 10, 3.6], [st(50, -13), 10, 4.6],
-    [st(58, -13), 9.5, 4.6], [st(33, -22), 11, 4.5],
+    [xy(13.5, 42), 10, 5.5], [xy(20, 43), 10.5, 5.5], [st(8.5, -19), 10, 3.6], [st(40, -14), 10, 4.6],
+    [st(65.5, -14.5), 9.5, 4.6], [st(33, -22), 11, 4.5],
     // tán rợp hai bên phố như ảnh tháng 8/2025
     [st(-51, 9), 11, 4.8], [st(-71, 10), 12, 5.4], [st(-83, 9.5), 11, 5], [st(-107, 9.5), 12, 5.2], [st(-124, 10), 11, 4.8],
     [st(-52.8, -11.5), 10, 4.2], [st(-70, -11.5), 9, 3.6], [st(-103, -11), 11.5, 5], [st(-117, -11.5), 11, 4.8], [st(-130, -11), 11, 4.8],
@@ -463,7 +462,7 @@ export function phoThachQuang(canh) {
     [st(101, 10.5), 11, 4.8], [st(118, 9.5), 10, 4.4]
   ];
 
-  for (const [s, t, h] of[[47, -12, 9], [53, -11, 8]]) {
+  for (const [s, t, h] of[[43, -11.5, 9], [64, -10.5, 8]]) {
     const g = grp(st(s, t), 0);
     cyl(g, .2, h, '#8a7a62', 0, 0, 0, {r1: .14});
     for (let i = 0; i < 14; i++) {

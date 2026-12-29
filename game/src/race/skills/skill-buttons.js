@@ -1,6 +1,7 @@
 // Ba nút chiêu và phần chọn anh hùng trong menu
 import {ANH_HUNG, KIEU, LOAI_CHIEU} from '../../data/heroes.js';
 import {BIEU_TUONG} from '../../ui/icons/index.js';
+import {CHAN_DUNG} from '../../ui/portraits/index.js';
 
 
 export function nutChieu(game) {
@@ -27,12 +28,13 @@ export function nutChieu(game) {
     });
   };
 
+  const hoa = s => s[0].toUpperCase() + s.slice(1);
   const moTa = c => {
     const L = LOAI_CHIEU[c.loai];
     if (c.loai == 'nhanh')
-      return `${c.ta}. Bạn nhanh thêm ${Math.round((L.he - 1) * 100)}% trong ${L.giay} giây, đang bị chậm thì hết chậm.`;
+      return `${hoa(c.ta)}. Bạn nhanh thêm ${Math.round((L.he - 1) * 100)}% trong ${L.giay} giây, đang bị chậm thì hết chậm.`;
     const k = KIEU[c.kieu];
-    return `${c.ta}. ${k.ai[0].toUpperCase() + k.ai.slice(1)} ${c.loai == 'giu' ? 'đứng yên' : `chậm ${Math.round((1 - L.he) * 100)}%`} ${String(L.giay).replace('.', ',')} giây. Cách né: ${k.ne}.`;
+    return `${hoa(c.ta)}. ${hoa(k.ai)} ${c.loai == 'giu' ? 'đứng yên' : `chậm ${Math.round((1 - L.he) * 100)}%`} ${String(L.giay).replace('.', ',')} giây. ${k.ne ? `Muốn thoát phải ${k.ne}` : 'Đã nhắm là trúng, chỉ khiên chắn được'}.`;
   };
 
   const chonAnhHung = id => {
@@ -47,12 +49,14 @@ export function nutChieu(game) {
       nutC[i].querySelector('b').textContent = c.ten;
       nutC[i].querySelector('img').src = BIEU_TUONG[c.id];
       nutC[i].setAttribute('aria-label', `${c.ten}, ${LOAI_CHIEU[c.loai].ten.toLowerCase()}`);
-      const e = document.createElement('div'), b = document.createElement('b'), h = new Image(), p = document.createElement('p');
+      const e = document.createElement('div'), b = document.createElement('b'), l = document.createElement('small'), h = new Image(), p = document.createElement('p');
       h.src = BIEU_TUONG[c.id];
       h.alt = '';
-      b.textContent = `${i + 1} ${c.ten}`;
-      p.append(b, `: ${moTa(c)}`);
-      e.append(h, p);
+      b.textContent = c.ten;
+      l.textContent = `${LOAI_CHIEU[c.loai].ten}, hồi ${LOAI_CHIEU[c.loai].hoi} giây`;
+      p.textContent = moTa(c);
+      e.className = c.loai;
+      e.append(h, b, l, p);
       $('mtc').append(e);
     });
   };
@@ -60,8 +64,14 @@ export function nutChieu(game) {
   for (const a of ANH_HUNG) {
     const b = document.createElement('button');
     b.dataset.nv = a.id;
-    b.textContent = a.ten;
+    b.type = 'button';
+    const h = new Image(), t = document.createElement('b');
+    h.src = CHAN_DUNG[a.id];
+    h.alt = '';
+    t.textContent = a.ten;
+    b.append(h, t);
     b.style.setProperty('--m', a.mau);
+    b.style.setProperty('--s', a.sang);
     b.onclick = () => chonAnhHung(a.id);
     $('anh').append(b);
   }

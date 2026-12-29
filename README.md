@@ -14,7 +14,7 @@ Game chạy đua 3D trên trình duyệt: 6 anh hùng Việt chạy đua, có b�
 | `game/` | Toàn bộ mã nguồn game và công cụ |
 | `thiet-ke/` | Ảnh mẫu và nguồn dựng nhân vật, không đưa lên git |
 | `nhan-vat-3d/` | Xưởng nhân vật cũ: thiết kế 14 anh hùng, công cụ Blender (không đưa lên git, có thể vắng mặt trên máy này) |
-| `docs/` | `STRUCTURE.md`: sửa gì ở đâu. `HEROES-3D.md`: cách dựng nhân vật 3D. `HERO-PLAN.md`: kế hoạch 14 anh hùng. `MULTIPLAYER.md`: bản chơi nhiều người |
+| `docs/` | `STRUCTURE.md`: sửa gì ở đâu. `HEROES-3D.md`: cách dựng nhân vật 3D. `HERO-PLAN.md`: kế hoạch 14 anh hùng. `MULTIPLAYER.md`: bản chơi nhiều người. `FLOW.md`: luồng vào xã, vào phòng. `MAP.md`: bản đồ xã |
 | `luu-tru/` | Bản cũ trước khi sắp lại. Không phần nào ở trên cần tới nó |
 
 ## Sửa game
@@ -31,7 +31,8 @@ Chạy trong thư mục `game`:
 | `npm run test` | Chạy thử cả 7 đường và từng chiêu, báo lỗi nếu có (khoảng nửa phút) |
 | `npm run test:online` | Cho 14 người máy đua một trận qua mạng (khoảng 2,5 phút) |
 | `npm run test:mobile` | Thử chơi chung trên điện thoại giả lập: thêm bớt máy, xoay ngang, cần điều khiển (khoảng nửa phút) |
+| `npm run test:flow` | Thử luồng vào xã, tạo nhân vật, vào phòng, đua, về xã |
 | `npm run test:memory` | Đo bộ nhớ từng cảnh, báo hỏng nếu phình lại |
 | `npm run balance` | Đo độ khó Dễ, Vừa, Khó |
 
-Dữ liệu bản đồ: OpenStreetMap contributors, Overture Maps, Terrain Tiles (AWS).
+Dữ liệu bản đồ: OpenStreetMap contributors, Overture Maps, ESA WorldCover 2021, Terrain Tiles (AWS).

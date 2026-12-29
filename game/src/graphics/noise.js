@@ -25,8 +25,10 @@ export function nhieu(dh) {
     g = g * g * (3 - 2 * g);
     i = ((i % p) + p) % p;
     j = ((j % p) + p) % p;
-    const k = (i + 1) % p, l = (j + 1) % p;
-    return mix(mix(L[j * p + i], L[j * p + k], f), mix(L[l * p + i], L[l * p + k], f), g);
+    const k = i + 1 == p ? 0 : i + 1, l = j + 1 == p ? 0 : (j + 1) * p;
+    j *= p;
+    const a = L[j + i], b = L[l + i], c = a + (L[j + k] - a) * f, d = b + (L[l + k] - b) * f; // như mix, viết thẳng cho nhanh
+    return c + (d - c) * g;
   };
 
   const fbm = (x, y, p, o = 4) => {

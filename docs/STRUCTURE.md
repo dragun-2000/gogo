@@ -21,6 +21,8 @@ Mỗi lần mở trang chỉ dựng một cảnh, ghi trong địa chỉ (`#c=1`
 | `race/world/` | Bẫy, hộp quà, quân phục kích, cổng xuất phát và cổng đích |
 | `race/skills/` | Luật chiêu, nút chiêu, hình chiêu (`effects/`, mỗi anh hùng một tệp) |
 | `ui/` | Khung trang, kiểu dáng, bảng thông tin, nút bấm, menu |
+| `ui/hero-select/` | Màn chọn tướng của bản web: `stage.js` là sân khấu 3D, `index.js` nối với bảng chọn, `backdrops/` là phông nền từng người |
+| `village/` | Bản web: đi lại trong xã, bản đồ nhỏ, bản đồ lớn. `village/region/` dựng phần xã nằm ngoài dải dọc đường Hồ Chí Minh. Xem `MAP.md` |
 | `network/` | Chơi chung: dữ liệu gửi qua mạng, phòng chờ. Máy chủ nằm ở `game/server/`. Xem `MULTIPLAYER.md` |
 | `data/` | Bảy đường chạy, ba mức khó, dữ liệu bản đồ |
 | `models/heroes/` | Tám nhân vật 3D và bộ động tác chung, đã đóng gói |
@@ -33,29 +35,48 @@ Mỗi lần mở trang chỉ dựng một cảnh, ghi trong địa chỉ (`#c=1`
 | Luật bẫy, sự kiện bất ngờ | `race/world/traps.js`; hình bẫy: `race/world/trap-models.js` |
 | Quân phục kích | `race/world/ambush.js` |
 | Anh hùng, tên chiêu, màu, thời gian hồi, tầm đánh | `data/heroes.js` |
-| Luật chiêu, cách máy ra chiêu và né chiêu | `race/skills/skill-rules.js` (người và máy dùng chung) |
-| Dấu báo né và hình chiêu đơn giản (khi ở xa) | `race/skills/skill-visuals.js` |
+| Luật chiêu, cách máy ra chiêu và tránh vùng chiêu | `race/skills/skill-rules.js` (người và máy dùng chung) |
+| Dấu báo chiêu và hình chiêu đơn giản (khi ở xa) | `race/skills/skill-visuals.js` |
 | Hình riêng của từng chiêu | `race/skills/effects/`, mỗi anh hùng một tệp; quy ước ghi ở `index.js` |
 | Lớp hình kiểu tu tiên của mọi chiêu (trận pháp, linh thú, cột sáng, sét, sóng), màu từng anh hùng | `race/skills/effects/aura.js`, bảng `KHI`; tranh linh thú: `effects/spirits/` (nền đen, chỗ sáng là chỗ hiện) |
 | Vật cưỡi bay khi tăng tốc, độ cao bay | `race/skills/effects/mounts.js` (rồng nước ở `lac-long-quan.js`); khối chim, hổ, ngựa, rồng: `effects/models.js` |
 | Vùng trúng của chiêu | `KIEU` trong `data/heroes.js` |
 | Trời sầm lại khi ra chiêu | `phuToi` trong `race/skills/effects/pool.js` |
 | Số hình chiêu vẽ đầy đủ cùng lúc | `race/skills/effects/pool.js` |
-| Biểu tượng chiêu | `ui/icons/` (ảnh gốc ở `thiet-ke/chieu-24/bieu-tuong/`) |
-| Nút chiêu, chọn anh hùng | `race/skills/skill-buttons.js` |
+| Biểu tượng chiêu | `ui/icons/` (mã ghép: `thiet-ke/chon-tuong/icon.py`) |
+| Nút chiêu, thẻ chọn anh hùng và danh sách chiêu (dùng chung cho menu, màn chọn tướng, phòng chờ) | `race/skills/skill-buttons.js`; kiểu dáng: `#anh`, `#mtc` trong `ui/style.css`; chân dung: `ui/portraits/` |
+| Màn chọn tướng: bố cục, chữ, cỡ điện thoại | `ui/hero-select/style.css`; khung chữ: `#nv` trong `network/lobby.html` |
+| Sân khấu chọn tướng: bục trống đồng, ánh sáng, máy quay, xem thử chiêu | `ui/hero-select/stage.js`. Cảnh này vẽ riêng qua `HET.san`, không vẽ xã |
+| Danh hiệu, sự tích ngắn của anh hùng | `hieu`, `tich` trong `data/heroes.js` |
 | Hình và động tác nhân vật | `race/hero/hero-model.js`; dáng riêng (dính bẫy, cưỡi ngựa, lướt rồng): `race/hero/runner-rig.js`. Cách dựng: `HEROES-3D.md` |
 | Mặt đường nhựa, lề đất, tường, mái | `graphics/building-materials.js`; màu tán cây: `graphics/foliage.js` |
 | Thác Mây (cảnh 2) | bậc đá: `scenes/stage-2/terrain.js`; nước, đá: `waterfall.js`; cây quanh thác: `waterfall-plants.js`; quán: `huts-shops.js`; sông: `ground.js` |
 | Khu ngã tư Thạch Quảng (cảnh 1 và 3) | `scenes/common/thach-quang-town.js`; hai cửa hàng riêng và biển lớn: `scenes/stage-1/roadside.js` |
+| Ngã ba Trường Tiểu học: cổng, sân, dãy lớp, cửa hàng quanh ngã ba | `scenes/stage-3/primary-school.js`; ranh giới khu, tim ngõ rẽ: `primary-school-area.js` |
+| Cầu Quảng Công phía bắc ngã tư | `scenes/common/quang-cong-bridge.js`; lòng suối: `scenes/stage-1/terrain.js`, `ground.js` |
+| Món nhỏ bị bỏ khi ở xa đường | `graphics/distance-culling.js`. Trong xã tính cả đường vào trường mầm non (`themTuyen` trong `race/core/start.js`) |
 | Máy quay | `race/core/render-frame.js` |
+| Màn tải: hình, mẹo chơi, thanh tiến độ, danh sách chờ người chơi | `ui/loading/index.js`; khung `#tai` trong `ui/page.html`, `style.css`; thời gian mẫu: `default-times.js` |
+| Tải dữ liệu bản web: tải gì trước, thử lại khi lỗi, lấy sẵn bản đồ kế | `ui/loading/assets.js`, `online.js`; chia gói: `tools/build.mjs`. Xem mục Tải trang bên dưới |
+| Dựng cảnh từng phần để màn tải chạy được | `scenes/common/build-steps.js` |
+| Nhà đè lên đường: tự đẩy ra hoặc thu nhỏ | `scenes/common/clear-road.js` |
 | Chữ, nút, menu | `ui/page.html`, `style.css`, `menu.js`, `hud.js`, `controls.js` |
 | Đường chạy, độ khó | `data/tracks.js` |
 | Mức đồ họa Nhẹ, Vừa, Đẹp | `graphics/quality.js` |
+| Xã: đất, đường, nhà, cây, cột điện ngoài trung tâm | `village/region/ground.js`, `houses.js`, `index.js`, `roadside.js` |
+| Màu, chữ, khung chung của giao diện (nền sơn tối, vàng đồng, đỏ son) | các biến `--vang`, `--kem`, `--go`, `--son`, `--tua` ở đầu `ui/style.css`; màn nào cũng lấy từ đây |
+| Chiêu khi đi lại trong xã (không hồi chiêu), tốc độ bay | `village/skills.js` |
+| Tên địa danh, nơi tới nhanh trên bản đồ | `village/region/places.js` |
+| Trục ngã tư vào trường mầm non trong xã | `scenes/stage-1/kindergarten-road.js` (ghép cảnh 3 vào cảnh 1) |
+| Thác Mây trong xã | `scenes/stage-1/may-waterfall.js` (ghép cảnh 2 vào cảnh 1); đổi gốc toạ độ: `scenes/common/graft.js` |
+| Bến xe, cây xăng Dũng Thủy, Điện Máy Xanh, nhà mái vòm, sân bóng, uỷ ban Thạch Lâm trong xã | `scenes/stage-1/real-places.js` |
+| Sông, suối trong xã: lòng sông, mặt nước, bờ cát, cây ven bờ | `village/region/data.js` (`tamSong`), `ground.js`, `index.js` (`oBo`) |
+| Màn chào, tạo nhân vật, phòng | `network/lobby.*`; luồng: `FLOW.md` |
 | Nhà cửa một cảnh | tệp cùng tên địa danh trong `scenes/stage-N/` |
 
 ## Thêm một anh hùng
 
-Thêm một mục vào `ANH_HUNG` trong `data/heroes.js`: tên, `mau` (áo và nút), `sang` (hiệu ứng), ba chiêu theo thứ tự chậm, giữ, nhanh, mỗi chiêu một `id`. `sang` phải khác mọi anh hùng khác. Rồi thêm hình của ba `id` đó vào `race/skills/effects/` và ba biểu tượng vào `ui/icons/`. Menu, nút, máy và bài kiểm tra tự nhận. Chỉ khi cần kiểu ra đòn mới thì mới sửa `KIEU`, `skill-rules.js` và `skill-visuals.js`.
+Thêm một mục vào `ANH_HUNG` trong `data/heroes.js`: tên, `mau` (áo và nút), `sang` (hiệu ứng), ba chiêu theo thứ tự chậm, giữ, nhanh, mỗi chiêu một `id`. `sang` phải khác mọi anh hùng khác. Thêm `hieu` (danh hiệu), `tich` (sự tích), chân dung vào `ui/portraits/` và phông nền vào `ui/hero-select/backdrops/`. Rồi thêm hình của ba `id` đó vào `race/skills/effects/` và ba biểu tượng vào `ui/icons/`. Menu, nút, máy và bài kiểm tra tự nhận. Chỉ khi cần kiểu ra đòn mới thì mới sửa `KIEU`, `skill-rules.js` và `skill-visuals.js`.
 
 ## Thư mục `game/legacy`
 
@@ -69,6 +90,27 @@ Chiêu và mô hình cũ (Nga Mi, tám môn phái). Game không dùng, lệnh d�
 4. **Cảnh dùng số ngẫu nhiên cố định** (`rnd`, `rr`) để lần nào cũng ra cùng một cảnh. Thêm lời gọi ở giữa sẽ làm cây cối phía sau đổi chỗ.
 5. Giống nhau từ hai cảnh trở lên thì đưa vào `scenes/common/`.
 6. Không vá chuỗi trong mã đã dựng. Cần đổi thì sửa thẳng trong `src`.
+
+## Tải trang (bản web)
+
+`game.html` vẫn là một tệp chạy được khi không có mạng. Bản web thì chia gói:
+
+| Gói | Lúc nào tải |
+|---|---|
+| `index.html`: khung trang, kiểu dáng, màn tải | Trước hết, chỉ vài chục KB nên màn tải hiện ngay |
+| Mã game | Ngay sau khung trang |
+| Dữ liệu bản đồ | Chỉ của bản đồ đang vào. Trong phòng, chủ phòng chọn đường nào thì lấy sẵn đường đó |
+| Anh hùng | Của mình trước; bảy người kia tải nền sau khi đã vào chơi |
+| Tranh, chân dung, phông nền | Khi màn hình cần tới |
+
+- Các gói nằm ở `server/public/t/`, tên có mã theo nội dung. Trình duyệt giữ lại mãi, chỉ tải lại gói nào đổi. Đừng sửa tay thư mục này.
+- Dựng lại bản web xong phải khởi động lại máy chủ, vì nó giữ các gói trong bộ nhớ.
+- Hình nào thêm bằng `import` thì `build.mjs` tự tách, không phải khai báo.
+
+## Vào cảnh nhanh
+
+- `HET.bienDich()` (`graphics/post-processing.js`) cho card đồ họa chuẩn bị mọi vật liệu cùng lúc khi màn tải còn hiện. Đổi kiểu đổ bóng, thêm đèn, đổi chế độ màu sau bước này sẽ làm khung hình đầu đứng vài giây.
+- Hàm được gọi hàng trăm nghìn lần khi dựng cảnh (`Nr` trong `scenes/common/route.js`, `zp` ở Thác Mây, `ganSong` trong `village/region/data.js`, `traiRa` trong `mesh-tools.js`) đã viết lại để tính nhanh, kết quả giống từng số. Sửa chúng thì phải giữ đúng kết quả cũ.
 
 ## Giữ bộ nhớ thấp
 
@@ -100,4 +142,7 @@ Chiêu và mô hình cũ (Nga Mi, tám môn phái). Game không dùng, lệnh d�
 - `build.mjs`: dựng game. Thêm `--de-doc` để mã không bị nén khi dò lỗi.
 - `tests/memory.mjs`: đo bộ nhớ từng cảnh, báo hỏng nếu phình.
 - `tests/tracks.mjs` (cả 7 đường), `skills.mjs` (từng chiêu), `balance.mjs` (độ khó): chạy ẩn Edge hoặc Chrome.
+- `tests/flow.mjs`: luồng vào xã, vào phòng, đua, về xã.
+- `map/`: tải và đóng gói dữ liệu bản đồ của xã, xem `MAP.md`.
+- `map/fill-corridor.mjs`: thêm khối nhà và ngõ còn thiếu dọc đường Hồ Chí Minh vào `data/stage-1.json`, theo hình nhà thật. Chạy lại được nhiều lần: phần thêm lần trước (`them: 1`) được thay mới. Xong thì chạy `npm run export-cover`.
 - `hero/`: dựng nhân vật 3D từ ảnh mẫu, xem `HEROES-3D.md`.

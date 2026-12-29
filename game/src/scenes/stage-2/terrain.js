@@ -1,6 +1,6 @@
 // Cao độ mặt đất, lòng suối, thác
 export function diaHinh(canh) {
-  const {D, hr, dens, Nr, ss, lerp, N, dem, rN, Lp, bil, dem2} = canh;
+  const {ghep, D, hr, dens, Nr, ss, lerp, N, dem, rN, Lp, bil, dem2} = canh;
 
   const LC = D.TH;
   const PNx = 1e6;
@@ -24,6 +24,7 @@ export function diaHinh(canh) {
   const SU = (() => {
     const p = dens(
       muot([
+        ...(ghep ? [[-10, -262], [-12, -235], [-18, -205], [-16, -178]] : []), // trong xã suối chảy tiếp ra tới sông
         [-14, -150], [-15, -112], [-10, -80], [-5, -62], [3, -45], [4, -22], [4.6, 0], [7, 14], [11, 30], [30, 48],
         [48, 71], [66, 90], [84, 97], [89, 116], [97, 142]
       ]),
@@ -42,15 +43,27 @@ export function diaHinh(canh) {
   const BAC = [
     [-100, 1.6], [-88, 1.4], [-72, 1], [-63, 1], [-54, 1.1], [-45, 1], [-36, .9], [-27, 1.1], [-17, 1.1],
     [-6.5, 1.2], [8, .35], [19, .9], [25, 1.2], [31, 1.1], [37, 1.2], [43, 1.4], [49, 1.4], [55, 1.5], [62, 1.4],
-    [70, 1.5], [78, 1.2], [100, 2.6], [108, 3.2], [116, 3.2], [124, 2.8], [132, 2.2]
+    [70, 1.5], [78, 1.2], [100, 2.6], [108, 3.2], [116, 3.2], [124, 2.8], [132, 2.2],
+    ...(ghep ? [[-116, 1.6], [-130, 1.5], [-148, 1.3], [-166, 1.2], [-184, 1.2], [-203, 1.3], [-222, 1.3], [-241, 1.2]] : [])
   ];
-  const bn = (d, t, k) => 1.5 * Math.sin(t * .42 + k * 1.7) + .8 * Math.sin(t * 1.13 + k * 2.9) + 1.5 * Math.abs(Math.sin(t * .5 + k * 2.1)) - .9;
+  // Mép bậc lượn theo t. Dựng dòng suối hỏi 15 lần liền với cùng một t, nên nhớ lại cả bộ của t vừa tính.
+  const LO = BAC.map(b => b[0] - .42), HI = BAC.map(b => b[0] + .42), LUON = new Float64Array(BAC.length);
+  let tCu = NaN;
+  const bn = (t, k) => 1.5 * Math.sin(t * .42 + k * 1.7) + .8 * Math.sin(t * 1.13 + k * 2.9) + 1.5 * Math.abs(Math.sin(t * .5 + k * 2.1)) - .9;
   const TG0 = BAC.filter(b => b[0] < 0).reduce((a, b) => a + b[1], 0);
   const zp = (d, t = null) => {
+    if (t != null && t !== tCu) {
+      tCu = t;
+      for (let k = 0; k < BAC.length; k++)
+        LUON[k] = bn(t, k) * (BAC[k][0] > 12 ? 1 : .35);
+    }
     let z = z0 - .45 - TG0;
     for (let k = 0; k < BAC.length; k++) {
-      const [b, h] = BAC[k];
-      z += h * ss(b - .42, b + .42, t == null ? d : d + bn(d, t, k) * (b > 12 ? 1 : .35));
+      const x = t == null ? d : d + LUON[k];
+      if (x >= HI[k]) // đã qua hẳn bậc này
+        z += BAC[k][1];
+      else if (x > LO[k])
+        z += BAC[k][1] * ss(LO[k], HI[k], x);
     }
     return z;
   };
@@ -79,11 +92,11 @@ export function diaHinh(canh) {
 
   const thacH = (x, y, h) => {
     const X = x - LC[0], Y = y - LC[1];
-    if (X < -110 || X > 160 || Y < -160 || Y > 175)
+    if (X < -110 || X > 160 || Y < (ghep ? -262 : -160) || Y > 175)
       return h;
     const q = sdt(X, Y);
     if (q) {
-      const [d, t] = q, a = Math.abs(t), w = wd(d), z = zp(d), e = ss(150, 128, d) * ss(-84, -76, d);
+      const [d, t] = q, a = Math.abs(t), w = wd(d), z = zp(d), e = ss(150, 128, d) * (ghep ? 1 : ss(-84, -76, d));
       h = lerp(h, a < w + 1.6 ? z - 1.1 + ss(w - .6, w + 1.6, a) * 1.75 : z + .65 + (a - w) * .05, e * ss(w + 42, w + 7, a));
     }
     h = lerp(h, z0 + .35, san(X, Y, -11, 1, 9, 20) * ss(4.5, 8.5, Math.hypot(X - 4.6, Y)));
@@ -126,7 +139,7 @@ export function diaHinh(canh) {
   const gyn = D.ny * D.CS / GS + 1;
   const GI = new Int16Array(gx * gyn).fill(-1);
   const GD = new Float32Array(gx * gyn).fill(1e4);
-  const RB = 335;
+  const RB = ghep ? 700 : 335; // khu ghép vào xã thì dựng kín cả ô vuông
 
   for (let n = 0; n < N; n++) {
     const a = (Lp[n][0] - D.X0) / GS, b = (Lp[n][1] - D.Y0) / GS, k = n % 6 ? 9 : Math.ceil(RB / GS) + 1;
@@ -146,9 +159,10 @@ export function diaHinh(canh) {
   };
   const GH = new Float32Array(gx * gyn);
   const GV = new Float32Array(gx * gyn);
+  const YT = ghep ? -250 : -98; // mép nam của lưới đất mịn quanh suối
   const tn = (x, y) => {
     const X = x - LC[0], Y = y - LC[1];
-    return X > -78 && X < 122 && Y > -98 && Y < 152;
+    return X > -78 && X < 122 && Y > YT && Y < 152;
   };
   for (let k = 0; k < gx * gyn; k++)
     if (GD[k] < RB + 15) {
@@ -170,5 +184,5 @@ export function diaHinh(canh) {
   };
   canh.gy = gy;
   const cl = (x, y) => D.cls[Math.floor((y - D.Y0) / D.CS) * D.nx + Math.floor((x - D.X0) / D.CS)] || 'f';
-  Object.assign(canh, {LC, PNx, PNy, muot, z0, SU, BAC, zp, wd, sdt, RN, urb, H, GS, gx, gyn, GD, RB, gr, GH, GV, tn, gb, cl});
+  Object.assign(canh, {LC, PNx, PNy, muot, z0, SU, BAC, zp, wd, sdt, RN, urb, H, GS, gx, gyn, GD, RB, gr, GH, GV, tn, YT, gb, cl});
 }

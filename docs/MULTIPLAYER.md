@@ -13,7 +13,7 @@ Bấm đúp `game/play-online.bat`, hoặc trong thư mục `game` gõ `npm run 
 
 ## Luật
 
-- Một người bấm Sẵn sàng thì trận bắt đầu sau 10 giây; mọi người trong phòng đều sẵn sàng thì sau 3 giây. Ai có mặt trong phòng cũng được vào trận.
+- Cả game chỉ có một phòng. Chủ phòng chọn bản đồ, số máy và bấm Bắt đầu khi những người khác đã sẵn sàng. Quyền trong phòng: xem `FLOW.md`.
 - Trận chỉ có người thật và số máy đã chọn (nút − và + ở mỗi đội). Đội đủ 7 mà có người vào thêm thì máy nhường chỗ. Phòng vắng hết người thì số máy về 0.
 - Người về bét được 1 điểm, hơn mỗi người thêm 1 điểm. Hai đội lệch số người thì so điểm trung bình. Bằng điểm thì đội có người về nhất thắng. Chỉ có một đội thì không tính điểm đội.
 - Chiêu không trúng đồng đội. Bẫy của đường và quân phục kích thì trúng mọi người.
@@ -33,10 +33,12 @@ Bấm đúp `game/play-online.bat`, hoặc trong thư mục `game` gõ `npm run 
 |---|---|
 | `src/network/protocol.js` | Số người, đường chạy, tên đội, cách tính điểm, dạng dữ liệu gửi đi |
 | `src/network/client.js` | Đoán trước, khớp với máy chủ, dựng lại bẫy và chiêu |
-| `src/network/lobby.*` | Phòng chờ và bảng kết quả |
+| `src/network/lobby.*` | Màn chào, tạo nhân vật, phòng chờ, bảng kết quả |
+| `src/village/` | Đi lại trong xã, xem `MAP.md` |
+| `server/world.js` | Người đang đi lại trong xã: nhận và gửi vị trí |
 | `server/room.js` | Ghế, hẹn giờ, trận, gửi thay đổi. Các mốc thời gian nằm ở đầu tệp |
 | `server/headless-race.js` | Chạy luật mà không vẽ |
-| `server/ws.mjs`, `index.mjs` | Đường truyền, phát trang web |
+| `server/ws.mjs`, `index.mjs` | Đường truyền, phát trang web. Các gói trong `public/t/` được nén sẵn khi khởi động; dựng lại web thì khởi động lại máy chủ |
 | `server/cover-spots.json` | Số đo nhà cửa cho quân phục kích, do lệnh tạo ra |
 
 Khi sửa:

@@ -1,0 +1,125 @@
+/* màn chọn tướng (#nv): sân khấu 3D nằm sau, chữ và thẻ nổi trên nền tranh */
+#nv{--vang:#e9c477;--kem:#fbf1dc;padding:0;overflow:hidden;color:var(--kem);
+  background:linear-gradient(90deg,rgba(13,8,6,.86),rgba(13,8,6,.5) 24%,transparent 40%,transparent 58%,rgba(13,8,6,.55) 74%,rgba(13,8,6,.88)),linear-gradient(transparent 70%,rgba(13,8,6,.65))}
+#nv form{flex:1;min-width:0;display:grid;gap:14px 26px;
+  grid-template:"dau dau dau" auto "ten san anh" auto "chieu san anh" 1fr "chieu san go" auto / minmax(290px,370px) minmax(0,1fr) minmax(330px,450px);
+  padding:calc(20px + var(--at)) calc(34px + var(--ar)) calc(26px + var(--ab)) calc(34px + var(--al))}
+#nv-anh{display:contents}
+#nv-dau{grid-area:dau;display:flex;align-items:center;gap:18px}
+#nv #nv-td{flex:none;margin:0;font:700 24px/1.2 "Palatino Linotype",Palatino,Georgia,"Noto Serif",serif;color:var(--vang)}
+#nv #nv-dau::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(233,196,119,.7),transparent)}
+#nv #nv-thoi{min-height:44px;padding:6px 18px 6px 12px;border:1px solid rgba(233,196,119,.55);border-radius:4px;background:rgba(20,12,9,.6);color:var(--kem);font-size:16px}
+#nv #nv-thoi::before{content:"";display:inline-block;width:9px;height:9px;margin:0 9px 1px 4px;border:solid var(--vang);border-width:0 0 2px 2px;transform:rotate(45deg)}
+#nv #nv-thoi:hover{background:rgba(70,38,22,.85)}
+
+/* tên tướng */
+#nv-ten-tuong{grid-area:ten;align-self:start;margin-top:6px}
+#nv-hieu{margin:0;font-weight:600;font-size:17px;color:var(--vang)}
+#nv-ai{margin:0 0 10px;font:700 clamp(38px,4.1vw,60px)/1.12 "Palatino Linotype",Palatino,Georgia,"Noto Serif",serif;text-wrap:balance;
+  color:#fff;text-shadow:0 0 26px color-mix(in srgb,var(--s) 75%,transparent),0 2px 4px rgba(0,0,0,.8)}
+#nv #nv-ai{font-size:clamp(38px,4.1vw,60px)}
+#nv-tich{margin:0;font-size:16px;line-height:1.5;color:#eadfc9;max-width:36ch;text-shadow:0 1px 3px #000}
+
+/* chiêu */
+#nv #mtc{grid-area:chieu;align-content:start;gap:4px;font-size:15px;color:var(--kem);margin-left:-10px}
+#nv #mtc>div{grid-template-columns:58px 1fr;gap:0 14px;padding:9px 10px;border-radius:6px;cursor:pointer;border:1px solid transparent}
+#nv #mtc>div:hover{background:rgba(255,236,200,.09)}
+#nv #mtc>.mo{background:linear-gradient(90deg,color-mix(in srgb,var(--m) 62%,transparent),transparent);border-color:rgba(233,196,119,.4) transparent rgba(233,196,119,.4) rgba(233,196,119,.4)}
+#nv #mtc>div:focus-visible,#nv button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#nv #mtc img{width:58px;height:58px;border-radius:50%;box-shadow:0 0 0 2px #5d3f1d,0 0 0 4px var(--vang),0 3px 12px rgba(0,0,0,.7)}
+#nv #mtc b{font-size:18px;color:#fff}
+#nv #mtc small{color:var(--vang);font-size:14px;font-weight:600}
+#nv #mtc p{margin:4px 0 0;color:#e6dbc6;line-height:1.42}
+#nv #mtc>div:not(.mo) p{display:none}
+
+/* sân khấu: vùng trống giữa màn để kéo xoay */
+#nv-san{grid-area:san;position:relative;cursor:grab;touch-action:none;min-height:0}
+#nv-san:active{cursor:grabbing}
+#nv-san::after{content:"Kéo để xoay nhân vật";position:absolute;left:0;right:0;bottom:-6px;text-align:center;font-size:14px;color:#eadfc9;text-shadow:0 1px 4px #000;transition:opacity .4s;pointer-events:none}
+#nv-san.da::after{opacity:0}
+
+/* thẻ tướng */
+#nv #anh{grid-area:anh;align-self:start;grid-template-columns:repeat(4,1fr);gap:11px}
+
+#nv #anh button{aspect-ratio:3/4}
+#nv #anh b{font-size:14px}
+
+/* đặt tên và vào xã */
+#nv-go{grid-area:go;display:grid;gap:10px}
+#nv-go label{color:var(--vang)}
+#nv #nv-ten{min-height:54px;border:1px solid rgba(233,196,119,.7);border-radius:4px;background:rgba(14,9,7,.78);color:#fff;font-size:20px;padding:4px 16px}
+#nv #nv-ten::placeholder{color:#b9ab92}
+#nv #nv-ten:focus-visible{outline:2px solid var(--vang);outline-offset:0}
+#nv #nv-loi{margin:0;padding:8px 14px;border-radius:4px;background:#7c1712;color:#fff!important;font-size:16px}
+#nv #nv-xong{width:100%;min-height:64px;border:1px solid #f3d592;border-radius:4px;font:700 25px/1.2 "Palatino Linotype",Palatino,Georgia,"Noto Serif",serif!important;color:#fff6df;
+  background:linear-gradient(#c93a27,#8c1713);box-shadow:inset 0 0 0 4px #7a120f,inset 0 0 0 5px rgba(243,213,146,.75),0 8px 26px rgba(0,0,0,.5);text-shadow:0 2px 3px rgba(0,0,0,.5)}
+#nv #nv-xong:hover{background:linear-gradient(#de4b33,#a31e18)}
+#nv #nv-xong:active{transform:translateY(1px)}
+
+@media(prefers-reduced-motion:no-preference){
+  .hien #nv-ten-tuong{animation:nv-vao .45s cubic-bezier(.2,.8,.3,1) both}
+  @keyframes nv-vao{from{opacity:0;transform:translateX(-26px)}}
+}
+
+@media(max-width:1180px) and (min-height:501px){
+  #nv form{grid-template-columns:minmax(240px,290px) minmax(0,1fr) minmax(270px,320px);gap:12px 16px;padding-left:calc(20px + var(--al));padding-right:calc(20px + var(--ar))}
+  #nv #anh{gap:8px}
+}
+
+/* điện thoại nằm ngang */
+@media(max-height:500px) and (orientation:landscape){
+  #nv form{grid-template:"dau dau dau" auto "ten san anh" auto "chieu san anh" 1fr "chieu san go" auto / minmax(190px,29vw) minmax(0,1fr) minmax(270px,37vw);
+    gap:6px 12px;padding:calc(8px + var(--at)) calc(14px + var(--ar)) calc(10px + var(--ab)) calc(14px + var(--al))}
+  #nv #nv-td{font-size:18px}
+  #nv #nv-thoi{min-height:44px;font-size:15px}
+  #nv-ten-tuong{margin:0}
+  #nv-hieu{font-size:14px;line-height:1.2}
+  #nv #nv-ai{font-size:clamp(23px,3.6vw,31px);margin:0}
+  #nv-tich,#nv-san::after{display:none}
+  #nv #mtc{grid-template-columns:repeat(3,auto);justify-content:start;gap:3px 12px;margin:2px 0 0}
+  #nv #mtc>div,#nv #mtc>.mo{display:contents}
+  #nv #mtc img{grid-row:1;width:48px;height:48px;margin:4px;opacity:.72;cursor:pointer}
+  #nv #mtc>.mo img{opacity:1;box-shadow:0 0 0 2px #5d3f1d,0 0 0 4px var(--vang),0 0 16px 3px var(--s)}
+  #nv #mtc>div:not(.mo) :is(b,small,p){display:none}
+  #nv #mtc>.mo :is(b,small,p){grid-column:1/-1;margin:0}
+  #nv #mtc>.mo b{font-size:17px;margin-top:4px}
+  #nv #mtc>.mo small,#nv #mtc>.mo p{font-size:14px;line-height:1.35}
+  #nv #anh{gap:6px}
+  #nv #anh button{aspect-ratio:1}
+  #nv #anh b{font-size:11px;letter-spacing:-.04em;padding:10px 0 3px}
+  #nv-go{gap:6px;grid-template-columns:1fr auto}
+  #nv-go .truong{display:contents}
+  #nv-go label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  #nv #nv-loi{grid-column:1/-1;grid-row:1;padding:4px 10px;font-size:15px}
+  #nv #nv-ten{min-height:50px;font-size:17px}
+  #nv #nv-xong{min-height:50px;width:auto;font-size:19px!important;padding:4px 18px;white-space:nowrap}
+}
+
+/* cầm dọc: nhân vật ở trên, thẻ tướng và ô tên ở dưới */
+@media(orientation:portrait){
+  #nv{background:linear-gradient(rgba(13,8,6,.75),transparent 20%,transparent 42%,rgba(13,8,6,.88) 64%,rgba(13,8,6,.95))}
+  #nv form{grid-template:"dau" auto "ten" auto "san" minmax(0,1fr) "chieu" auto "anh" auto "go" auto / minmax(0,1fr);gap:8px;padding:calc(10px + var(--at)) calc(14px + var(--ar)) calc(14px + var(--ab)) calc(14px + var(--al))}
+  #nv #nv-td{font-size:20px}
+  #nv-ten-tuong{margin:0;text-align:center}
+  #nv-hieu{font-size:15px}
+  #nv #nv-ai{font-size:clamp(30px,9vw,54px);margin:0}
+  #nv-tich,#nv-san::after{display:none}
+  #nv #mtc{grid-template-columns:repeat(3,1fr);grid-auto-flow:row;gap:4px 8px;margin:0;text-align:center}
+  #nv #mtc>div,#nv #mtc>.mo{display:contents}
+  #nv #mtc img{grid-row:1;justify-self:center;width:54px;height:54px;margin:4px;opacity:.72;cursor:pointer}
+  #nv #mtc>.mo img{opacity:1;box-shadow:0 0 0 2px #5d3f1d,0 0 0 4px var(--vang),0 0 16px 3px var(--s)}
+  #nv #mtc>div:not(.mo) :is(b,small,p){display:none}
+  #nv #mtc>.mo :is(b,small,p){grid-column:1/-1;margin:0}
+  #nv #mtc>.mo p{min-height:2.84em;font-size:15px}
+  #nv #anh{gap:7px}
+  #nv #anh button{aspect-ratio:1}
+  #nv #anh b{font-size:12.5px;letter-spacing:-.02em;padding:10px 0 4px}
+  #nv-go{gap:8px}
+  #nv-go label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  #nv #nv-ten{min-height:50px}
+  #nv #nv-xong{min-height:56px;font-size:22px!important}
+}
+@media(orientation:portrait) and (min-width:701px){
+  #nv form{padding-left:9vw;padding-right:9vw}
+  #nv #anh button{aspect-ratio:1}
+}

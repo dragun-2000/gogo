@@ -1,14 +1,16 @@
-// Máy chủ chơi chung: phát trang game và giữ một phòng 14 người.
+// Máy chủ chơi chung: phát trang game, giữ xã chung và phòng đua.
 //   node server/index.mjs            mở ở cổng 8090
 //   CONG=9000 node server/index.mjs  mở ở cổng khác
 import {createHash} from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
+import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {promisify} from 'node:util';
 import zlib from 'node:zlib';
 import {DT} from '../src/network/protocol.js';
-import {Phong} from './room.js';
+import {TheGioi} from './world.js';
 import {batTay} from './ws.mjs';
 
 const CONG = +(process.env.CONG || process.env.PORT || 8090);
@@ -20,14 +22,27 @@ if (!fs.existsSync(TRANG)) {
   console.error('Chưa dựng trang chơi chung. Chạy: npm run build');
   process.exit(1);
 }
-const html = fs.readFileSync(TRANG);
-const nen = {
-  br: zlib.brotliCompressSync(html, {params: {[zlib.constants.BROTLI_PARAM_QUALITY]: 9, [zlib.constants.BROTLI_PARAM_LGWIN]: 24}}),
-  gzip: zlib.gzipSync(html, {level: 9})
+// Trang vỏ luôn hỏi lại máy chủ. Tệp trong t/ có mã nội dung trong tên nên trình duyệt giữ mãi, khỏi hỏi.
+// Đọc hết vào bộ nhớ lúc mở: dựng lại game giữa chừng thì người đang chơi vẫn lấy được tệp của bản họ đang chạy.
+const LOAI = {html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', json: 'application/json', hero: 'application/octet-stream', webp: 'image/webp'};
+const doc = tep => {
+  const than = fs.readFileSync(tep), duoi = path.extname(tep).slice(1);
+  return {than, loai: LOAI[duoi], etag: '"' + createHash('sha1').update(than).digest('base64url') + '"', nen: duoi != 'webp', br: null};
 };
-const etag = '"' + createHash('sha1').update(html).digest('base64url') + '"';
+const TEP = new Map([['/', doc(TRANG)]]), KHO = path.join(path.dirname(TRANG), 't');
+for (const f of fs.existsSync(KHO) ? fs.readdirSync(KHO) : [])
+  if (LOAI[path.extname(f).slice(1)])
+    TEP.set('/t/' + f, doc(path.join(KHO, f)));
 
-const phong = new Phong();
+// Nén chặt từng tệp ở luồng phụ sau khi đã mở cổng. Tệp nào chưa xong mà có người hỏi thì tạm phát bản gzip.
+const nenBr = promisify(zlib.brotliCompress);
+const nenDan = async () => {
+  for (const tep of TEP.values())
+    if (tep.nen)
+      tep.br = await nenBr(tep.than, {params: {[zlib.constants.BROTLI_PARAM_QUALITY]: 9, [zlib.constants.BROTLI_PARAM_LGWIN]: 22}});
+};
+
+const tg = new TheGioi();
 const noiDang = new Set();
 const do_ = {ms: 0, nhip: 0, tre: 0};
 
@@ -37,16 +52,22 @@ const may = http.createServer((req, res) => {
   if (duong === '/tinh-trang') {
     res.writeHead(200, {'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store'});
     res.end(JSON.stringify({
-      pha: phong.pha, dangNoi: noiDang.size, nguoi: phong.ghe.filter(g => g?.noi).length,
+      dangNoi: noiDang.size, trongXa: tg.trongXa.length, pha: tg.phong.pha, trongPhong: tg.phong.nguoi.length, man: tg.phong.man,
       msMoiNhip: +(do_.nhip ? do_.ms / do_.nhip : 0).toFixed(3), treNhatMs: Math.round(do_.tre), ramMB: Math.round(process.memoryUsage().rss / 1e6)
     }));
     return;
   }
-  if (duong !== '/') { res.writeHead(404, {'content-type': 'text/plain; charset=utf-8'}).end('Không có trang này'); return; }
-  const dau = {'content-type': 'text/html; charset=utf-8', etag, 'cache-control': 'no-cache', vary: 'accept-encoding', 'x-content-type-options': 'nosniff'};
-  if (req.headers['if-none-match'] === etag) { res.writeHead(304, dau).end(); return; }
-  const nhan = String(req.headers['accept-encoding'] || ''), k = /\bbr\b/.test(nhan) ? 'br' : /\bgzip\b/.test(nhan) ? 'gzip' : '';
-  const than = k ? nen[k] : html;
+  const tep = TEP.get(duong);
+  if (!tep) { res.writeHead(404, {'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store'}).end('Không có trang này'); return; }
+  const dau = {
+    'content-type': tep.loai, etag: tep.etag, vary: 'accept-encoding', 'x-content-type-options': 'nosniff',
+    'cache-control': duong === '/' ? 'no-cache' : 'public, max-age=31536000, immutable'
+  };
+  if (req.headers['if-none-match'] === tep.etag) { res.writeHead(304, dau).end(); return; }
+  const nhan = String(req.headers['accept-encoding'] || ''), k = !tep.nen ? '' : tep.br && /\bbr\b/.test(nhan) ? 'br' : /\bgzip\b/.test(nhan) ? 'gzip' : '';
+  if (k === 'gzip')
+    tep.gzip ??= zlib.gzipSync(tep.than, {level: 6})
+  const than = k ? tep[k] : tep.than;
   res.writeHead(200, {...dau, ...(k && {'content-encoding': k}), 'content-length': than.length});
   res.end(req.method === 'HEAD' ? undefined : than);
 });
@@ -65,35 +86,35 @@ may.on('upgrade', (req, socket, dau) => {
     const s = Math.floor(performance.now() / 1000);
     if (s !== giay) { giay = s; dem = 0; }
     if (++dem > TIN_MOI_GIAY) return noi.dong(1008);
-    if (nhi) { if (g) phong.bam(g, d); return; }
+    if (nhi) { if (g) tg.nhi(g, d); return; }
     let x;
     try { x = JSON.parse(d.toString()); } catch { return noi.dong(1003); }
     if (!x || typeof x != 'object') return noi.dong(1003);
     if (x.k === 'vao') {
       if (g) return;
-      g = phong.vao(noi, x);
-      if (!g) noi.chu({k: 'day'});
-    } else if (g) phong.lenh(g, x);
+      g = tg.vao(noi, x);
+    } else if (g) tg.lenh(g, x);
   };
   noi.khiDong = () => {
     noiDang.delete(noi);
-    if (g) phong.ra(g, noi);
+    if (g) tg.matMang(g, noi);
   };
 });
 
 setInterval(() => { for (const n of noiDang) n.hoi(); }, 10000);
-setInterval(() => phong.canh(), 200);
+setInterval(() => tg.canh(), 200);
+setInterval(() => tg.guiCho(), 100);
 
 // Vòng lặp trận: đồng hồ hệ thống không đều nên chạy bù cho đủ 50 nhịp mỗi giây
 let ke = performance.now();
 setInterval(() => {
   const nay = performance.now();
-  if (phong.pha !== 'dua') { ke = nay; return; }
+  if (tg.phong.pha !== 'dua') { ke = nay; return; }
   do_.tre = Math.max(do_.tre * .999, nay - ke);
   if (nay - ke > 1000) ke = nay - 1000; // máy vừa ngủ dậy
-  while (ke <= nay && phong.pha === 'dua') {
+  while (ke <= nay && tg.phong.pha === 'dua') {
     const t = performance.now();
-    phong.buoc();
+    tg.phong.buoc();
     do_.ms += performance.now() - t;
     do_.nhip++;
     ke += DT * 1000;
@@ -105,6 +126,7 @@ may.on('error', e => {
   process.exit(1);
 });
 may.listen(CONG, () => {
+  nenDan();
   const {port} = may.address();
   console.log(`Chơi chung đang mở:\n  Máy này:      http://localhost:${port}`);
   for (const L of Object.values(os.networkInterfaces()))

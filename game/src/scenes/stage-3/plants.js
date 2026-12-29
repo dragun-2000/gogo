@@ -1,10 +1,11 @@
 // Cây, cỏ, ruộng, bãi mía
 import {hoaTiet} from '../common/textures.js';
 import * as T from 'three';
+import {trongKhuTieuHoc} from './primary-school-area.js';
 
 
 export function cayCo(canh) {
-  const {lm, nfix, crown, card, mat, gy, Nr, D, SN, HN, HV, rN, LE, ZH, uv, PNx, PNy, PQ, rnd, rice, mia, rr, dem2, Pt, big, XY, zs, palm, VG, flat, scene, N, tx} = canh;
+  const {ghep, TRG, lm, nfix, crown, card, mat, gy, Nr, D, SN, HN, HV, rN, LE, ZH, uv, PNx, PNy, PQ, rnd, rice, mia, rr, dem2, Pt, big, XY, zs, palm, VG, flat, scene, N, tx} = canh;
 
   const wt = hoaTiet.wt(canh);
   canh.wt = wt;
@@ -24,18 +25,18 @@ export function cayCo(canh) {
   const kc = new T.Color();
   canh.kc = kc;
   const cnt = {};
-  const TC = new Map();
   const tr = (ty, x, y, h, r, z = null) => {
-    const k = ty + Math.floor(x / 120) + '_' + Math.floor(y / 120);
-    TC.has(k) || TC.set(k, {ty, a: []});
-    TC.get(k).a.push([x, y, z ?? gy(x, y), h, r]);
+    if (h > .01 && (!ghep || ghep.trong(x, y)) && !trongKhuTieuHoc(x, y))
+      TRG(ty, x, y, z ?? gy(x, y), h, r);
   };
-  const BN = new Nr(D.b.map(b => [b.x, b.y]), 20);
+  // cả nhà bổ sung của xã (data/stage-1.json) đứng quanh đường này
+  const nhaB = [...D.b, ...(ghep ? canh.cha.D.b.filter(b => b.ghep).map(b => ({...b, x: b.x - ghep.dx, y: b.y - ghep.dy})) : [])];
+  const BN = new Nr(nhaB.map(b => [b.x, b.y]), 20);
 
   const bad = (x, y, p) => {
     const q = BN.q(x, y, 18);
     if (q) {
-      const b = D.b[q[0]], c = Math.cos(b.a), s = Math.sin(b.a), dx = x - b.x, dy = y - b.y;
+      const b = nhaB[q[0]], c = Math.cos(b.a), s = Math.sin(b.a), dx = x - b.x, dy = y - b.y;
       if (Math.abs(dx * c + dy * s) < b.w / 2 + p && Math.abs(-dx * s + dy * c) < b.d / 2 + p)
         return true;
     }
@@ -101,7 +102,7 @@ export function cayCo(canh) {
         tr('B', x, y, rr(3.5, 6.5), rr(1.4, 2.4));
     }
 
-  for (let i = 0; i < 9000; i++) {
+  for (let i = 0; i < 9000 && !ghep; i++) {
     const x = rr(-1900, 1500), y = rr(-1600, 1800);
     if (x > D.X0 - 6 && x < D.X0 + D.nx * D.CS + 6 && y > D.Y0 - 6 && y < D.Y0 + D.ny * D.CS + 6)
       continue;
@@ -225,5 +226,5 @@ export function cayCo(canh) {
   });
 
   nfix(hoaM);
-  Object.assign(canh, {gmM, tuft, cnt, TC, BN, trong});
+  Object.assign(canh, {gmM, tuft, cnt, BN, trong});
 }

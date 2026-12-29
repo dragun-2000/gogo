@@ -1,13 +1,19 @@
 // Đo bộ nhớ từng cảnh sau khi dọn rác. Hỏng nếu vượt mức: thường là do có hàm sống lâu còn giữ lưới dựng tạm.
 //   node tools/tests/memory.mjs
+import {spawn} from 'node:child_process';
 import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {mo} from './browser.mjs';
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const mot = path.join(GOC, '..', 'game.html');
+// bản web chia thành nhiều gói nên phải mở qua máy chủ
+const CONG = 13000 + process.pid % 1000;
+const mc = spawn(process.execPath, [path.join(GOC, 'server', 'index.mjs')], {env: {...process.env, CONG}, stdio: ['ignore', 'pipe', 'inherit']});
+await new Promise((r, hong) => { mc.stdout.once('data', r); mc.once('exit', () => hong(Error('máy chủ không mở được'))); });
+process.on('exit', () => mc.kill());
 const CAC = [ // tên, trang, phần sau #, mức cho phép (MB)
-  ['Chơi chung', path.join(GOC, 'server', 'public', 'index.html'), '', 170],
+  ['Chơi chung', `http://localhost:${CONG}/`, '', 220],
   ['Cảnh 1', mot, '#c=1', 280],
   ['Cảnh 2', mot, '#c=2', 230],
   ['Cảnh 3', mot, '#c=3', 130],
@@ -17,11 +23,19 @@ const do_ = async ([ten, tep, h, muc]) => {
   const b = await mo(960, 540);
   try {
     const p = await b.tab();
-    await p.vao(pathToFileURL(tep).href + h);
+    await p.vao((tep.startsWith('http') ? tep : pathToFileURL(tep).href) + h);
     await p.chay('chayKhung(6)');
     await p.goi('HeapProfiler.enable');
-    for (let i = 0; i < 2; i++) await p.goi('HeapProfiler.collectGarbage');
-    const r = await p.goi('Runtime.getHeapUsage'), mb = Math.round((r.usedSize + (r.backingStorageSize || 0)) / 1048576);
+    // lưới gốc đã thả thì trình duyệt mất vài giây mới dọn hết: đo lại tới khi hết giảm
+    let mb = 1e9;
+    for (let i = 0; i < 12; i++) {
+      await p.chay('chayKhung(6)');
+      await p.goi('HeapProfiler.collectGarbage');
+      const r = await p.goi('Runtime.getHeapUsage');
+      mb = Math.min(mb, Math.round((r.usedSize + (r.backingStorageSize || 0)) / 1048576));
+      if (mb <= muc) break;
+      await new Promise(r => setTimeout(r, 1000));
+    }
     if (mb > muc) hong++;
     console.log(`${ten}: ${mb} MB (được phép ${muc})${mb > muc ? '  HỎNG' : ''}`);
   } finally {

@@ -6,7 +6,7 @@ export function mocDuong(canh) {
 
   const PO = [
     [D.S, 'Ngã tư', 'Ngã tư trung tâm Thạch Quảng'], [km(62), 'Phố nhỏ', 'Đoạn phố đầu đường'],
-    [km(165), 'Lối rẽ trái', 'Chỗ đường nhỏ nhập vào từ bên trái'],
+    [km(168), 'Trường tiểu học', 'Ngã ba Trường Tiểu học Thạch Quảng'],
     [km(232), 'Tường vàng', 'Đoạn tường vàng, hàng cây'],
     [km(292), 'Cổng trụ đỏ', 'Cổng trụ đỏ có băng rôn'], [km(395), 'Tường trắng', 'Đoạn tường trắng dài'],
     [km(470), 'Khúc cua', 'Khúc cua cuối phố'], [km(520), 'Bãi mía', 'Đoạn cạnh bãi mía'],

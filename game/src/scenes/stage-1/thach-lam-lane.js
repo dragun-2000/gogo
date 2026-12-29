@@ -65,7 +65,7 @@ export function ngoThachLam(canh) {
   };
   for (const b of D.b) {
     const X = b.x - LC[0], Y = b.y - LC[1];
-    b.lam = X > -190 && X < 62 && Y > 0 && Y < 165 && b.sd < 0 || Math.hypot(X - 60, Y - 99) < 3 || Math.hypot(X - 71, Y - 130) < 3;
+    b.lam = !b.them && (X > -190 && X < 62 && Y > 0 && Y < 165 && b.sd < 0 || Math.hypot(X - 60, Y - 99) < 3 || Math.hypot(X - 71, Y - 130) < 3);
   }
   Object.assign(canh, {Z0, LC, LAN, zl, dL, lamX});
 }

@@ -5,7 +5,7 @@ import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 
 export function cayCo(canh) {
-  const {LC, sdt, wd, RN, D, BN, SN, rnd, gr, RB, rN, tn, urb, rr, gy, N, Lp, dem2, cl, Pt, nfix, crown, card, mat, M, TRG} = canh;
+  const {ghep, LC, sdt, wd, RN, D, BN, SN, rnd, gr, RB, rN, tn, urb, rr, gy, N, Lp, dem2, cl, Pt, nfix, crown, card, mat, M, TRG} = canh;
 
   // ===== cây =====
   const leaf = hoaTiet.leaf(canh);
@@ -66,7 +66,7 @@ export function cayCo(canh) {
         tr(d < 60 ? 'A' : 'B', f, x, y, gy(x, y) - .2, rr(4, 8), rr(1.6, 2.8));
     }
 
-  for (let i = 0; i < 15000; i++) {
+  for (let i = 0; i < 15000 && !ghep; i++) {
     const n = rnd() * N | 0,
       a = rnd() * 6.28,
       r = RB + Math.sqrt(rnd()) * 650,
@@ -94,6 +94,18 @@ export function cayCo(canh) {
       tr('C', D.Z, x, y, z - 1, h, h * (.55 + b(i + 77) * .25));
     }
   }
+  // khu ghép vào xã: tán cây phủ kín quanh thác và trên sườn như ảnh vệ tinh 9/2025
+  if (ghep)
+    for (let y = ghep.r.y0 + 3; y < ghep.r.y1 - 3; y += 6.5)
+      for (let x = ghep.r.x0 + 3; x < ghep.r.x1 - 3; x += 6.5) {
+        const X = x + rr(-3, 3), Y = y + rr(-3, 3), a = X - LC[0], b = Y - LC[1], k = cl(X, Y);
+        // ruộng bậc thang phía đông bắc và phía tây nam để trống
+        const ruong = Math.hypot((a - 150) / 70, (b - 150) / 60) < 1 || Math.hypot((a + 130) / 95, (b + 175) / 45) < 1 || Math.hypot((a - 90) / 40, (b + 170) / 60) < 1;
+        if (rnd() < (ruong ? .96 : k == 'p' || k == 's' ? .7 : k == 'f' ? .12 : .4) || (rN(X, Y, 30)?.d ?? 99) < 6 || bad(X, Y, 1.6))
+          continue;
+        const h = rr(6, 11.5);
+        tr('A', D.Z, X, Y, gy(X, Y) - .3, h, h * rr(.36, .5));
+      }
   for (let i = 6; i < N - 6; i++) {
     const s = rnd() < .5 ? -1 : 1, t = s * rr(4.6 + 2 * urb[i], 7.5 + 3 * urb[i]);
     if (rnd() > ('f' == cl(...Pt(i, t)) ? .16 : .05))
@@ -185,7 +197,7 @@ export function cayCo(canh) {
   for (const {ty, a}of TC.values()) {
     cnt[ty] = (cnt[ty] || 0) + a.length;
     for (const [x, y, z, h, r] of a)
-      if (h > .01)
+      if (h > .01 && (!ghep || ghep.trong(x, y)))
         TRG(ty, x, y, z, h, r);
   }
   Object.assign(canh, {gmM, tuft, TC, cnt});

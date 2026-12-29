@@ -28,14 +28,14 @@ export function heroExtras() {
       g.setIndex(d.prop.i);
       const flat = g.toNonIndexed(); // cạnh lưỡi phải sắc nên không làm mượt hướng mặt
       flat.computeVertexNormals();
-      out.prop = {bone: d.prop.bone, g: flat, mat: heroMaterial({map}, 1.05), stand: d.prop.stand && {q: new T.Quaternion(...d.prop.stand.q), c: new T.Vector3(...d.prop.stand.c)}};
+      out.prop = {bone: d.prop.bone, g: flat, mat: heroMaterial({map}, 1.05, d.prop.shine ? 2 : 0), stand: d.prop.stand && {q: new T.Quaternion(...d.prop.stand.q), c: new T.Vector3(...d.prop.stand.c)}};
     }
     for (const [kind, s] of [['skirt', d.skirt], ['cape', d.cape], ['hair', d.hair]]) {
       if (!s)
         continue;
       const {nc, nr, p, pin} = s, uv = [], index = [], links = [];
       const id = (r, c) => r * nc + c;
-      const link = (a, b, k) => links.push([a, b, Math.hypot(p[a * 3] - p[b * 3], p[a * 3 + 1] - p[b * 3 + 1], p[a * 3 + 2] - p[b * 3 + 2]), k]);
+      const link = (a, b, k) => links.push(a, b, Math.hypot(p[a * 3] - p[b * 3], p[a * 3 + 1] - p[b * 3 + 1], p[a * 3 + 2] - p[b * 3 + 2]), k);
       for (let r = 0; r < nr; r++)
         for (let c = 0; c < nc; c++) {
           uv.push(c / (nc - 1), 1 - r / (nr - 1));
@@ -51,7 +51,7 @@ export function heroExtras() {
           if (c < nc - 4) link(id(r, c), id(r, c + 4), .3);
         }
       const map = texture(s.img);
-      out.sheets.push({kind, bone: s.bone ?? 1, nc, nr, arm: s.arm ?? .11, wind: s.wind ?? 1, rest: Float32Array.from(p), pin, uv, index, links, mat: heroMaterial({map, alphaTest: kind == 'cape' ? 0 : .5})});
+      out.sheets.push({kind, bone: s.bone ?? 1, nc, nr, arm: s.arm ?? .11, wind: s.wind ?? 1, rest: Float32Array.from(p), pin, uv: Float32Array.from(uv), index: Uint16Array.from(index), links: Float32Array.from(links), mat: heroMaterial({map, alphaTest: kind == 'cape' ? 0 : .5, alphaToCoverage: kind != 'cape'}, 1, s.shine ? 1 : 0)});
     }
     return out;
   };
@@ -68,8 +68,8 @@ export function heroExtras() {
       const g = new T.BufferGeometry(), pos = cape.rest.slice();
       g.setAttribute('position', new T.BufferAttribute(pos, 3).setUsage(T.DynamicDrawUsage));
       g.setAttribute('normal', new T.BufferAttribute(new Float32Array(pos.length), 3).setUsage(T.DynamicDrawUsage));
-      g.setAttribute('uv', new T.Float32BufferAttribute(cape.uv, 2));
-      g.setIndex(cape.index);
+      g.setAttribute('uv', new T.BufferAttribute(cape.uv, 2));
+      g.setIndex(new T.BufferAttribute(cape.index, 1));
       const mesh = new T.Mesh(g, cape.mat);
       mesh.frustumCulled = false;
       mesh.receiveShadow = true;
@@ -178,8 +178,8 @@ export function heroExtras() {
         }
       }
       for (let it = 0; it < 5; it++) {
-        for (const [i, j, len, k] of links) {
-          const p = i * 3, q = j * 3, x = pos[q] - pos[p], y = pos[q + 1] - pos[p + 1], z = pos[q + 2] - pos[p + 2];
+        for (let e = 0; e < links.length; e += 4) { // mỗi mối nối bốn số: hai đầu, độ dài, độ cứng
+          const p = links[e] * 3, q = links[e + 1] * 3, len = links[e + 2], k = links[e + 3], x = pos[q] - pos[p], y = pos[q + 1] - pos[p + 1], z = pos[q + 2] - pos[p + 2];
           const l = Math.hypot(x, y, z) || 1e-6, s = (l - len) / l * .5 * k;
           pos[p] += x * s;
           pos[p + 1] += y * s;

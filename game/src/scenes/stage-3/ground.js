@@ -1,10 +1,11 @@
 // Mặt đất, mặt đường, núi xa
 import {hoaTiet} from '../common/textures.js';
 import * as T from 'three';
+import {NGO} from './primary-school-area.js';
 
 
 export function matDat(canh) {
-  const {D, tx, rr, XY, noise, gm, gyn, gx, GH, cu, geo, DP, rnd, inn0, M, asph, dirt, N, Pt, ss, lerp, dens, rN, HN, gy} = canh;
+  const {ghep, D, tx, rr, XY, noise, gm, gyn, gx, GH, cu, geo, DP, rnd, inn0, M, asph, dirt, N, Pt, ss, lerp, dens, rN, HN, gy} = canh;
 
   // lớp phủ: ô 4 m rồi vẽ đè các mảng đã nhận ra trên ảnh
   const PAL = {c: [84, 108, 54], f: [62, 80, 44], g: [100, 122, 62], m: [112, 114, 76], s: [140, 116, 80], p: [170, 154, 124]};
@@ -76,17 +77,18 @@ export function matDat(canh) {
     for (let j = c; j <= e; j++)
       for (let i = 0; i < gx; i++) {
         const x = D.X0 + i * D.CS, y = D.Y0 + j * D.CS;
-        v.push(x, GH[j * gx + i], -y);
+        v.push(x, ghep ? ghep.caoLuoi(x, y) : GH[j * gx + i], -y);
         u.push(...cu(x, y));
-        if (j < e && i < gx - 1) {
+        if (j < e && i < gx - 1 && (!ghep || ghep.oDat(x, y, D.CS))) {
           const a = (j - c) * gx + i;
           id.push(a, a + 1, a + gx, a + 1, a + gx + 1, a + gx);
         }
       }
-    geo(v, u, id, gM);
+    if (id.length)
+      geo(v, u, id, gM);
   }
 
-  {
+  if (!ghep) {
     const g = D.g2, v = [], u = [], id = [];
     const cm = DP.rungX.map,
       cm0 = tx(
@@ -151,12 +153,13 @@ export function matDat(canh) {
     const d = f * 4;
     return 2.9 + (d < 330 ? 1.7 * ss(8, 30, d) : 1.7 - 1 * ss(330, 440, d));
   };
-  rib(0, N - 1, [f => -LE(f) - .25 * Math.sin(f * 1.7), -2.6], (x, y, h) => h - .03, dM);
-  rib(0, N - 1, [2.6, f => LE(f) + .25 * Math.sin(f * 1.3)], (x, y, h) => h - .03, dM);
-  rib(0, N - 1, [f => -2.8 - .16 * Math.sin(f * 2.3), -1, 1, f => 2.8 + .16 * Math.sin(f * 1.9)], (x, y, h) => h + .05, bui, 7);
+  const dau = ghep ? ghep.dau : 0; // đoạn sát ngã tư đã có trong khu phố của cảnh 1
+  rib(dau, N - 1, [f => -LE(f) - .25 * Math.sin(f * 1.7), -2.6], (x, y, h) => h - .03, dM);
+  rib(dau, N - 1, [2.6, f => LE(f) + .25 * Math.sin(f * 1.3)], (x, y, h) => h - .03, dM);
+  rib(dau, N - 1, [f => -2.8 - .16 * Math.sin(f * 2.3), -1, 1, f => 2.8 + .16 * Math.sin(f * 1.9)], (x, y, h) => h + .05, bui, 7);
 
   // đường Hồ Chí Minh đoạn qua ngã tư
-  {
+  if (!ghep) {
     const ln = (w0, w1, y, m, a = 0, b = D.HC.length - 1, st = 1) => {
       const v = [], u = [], id = [];
       let n = 0;
@@ -224,11 +227,15 @@ export function matDat(canh) {
     if (r.id == 535652687)
       continue;
     if (r.id == 535652695) {
-      const e = Pt(41, -3);
-      q = [[e[0], e[1]], [-262, 333], [-228, 352], ...q.filter(p => p[0] > -205)];
+      duong(NGO, 5.2, bui, .09); // đoạn đầu ngõ, cạnh trường tiểu học
+      q = [NGO.at(-1), ...q.filter(p => p[0] > -205)];
     }
     if (r.id == 954814232)
       q = q.slice(1);
+    if (ghep) // phần trong hành lang đã có ở cảnh 1
+      q = dens(q, 4).filter(p => ghep.rieng(...p) && !ghep.sat(...p));
+    if (q.length < 2)
+      continue;
     duong(q, r.c == 'tertiary' ? 5.4 : 3.4, dA);
   }
   Object.assign(canh, {con, bui, aM, dM, LE, SR, duong});

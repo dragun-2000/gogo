@@ -2,14 +2,12 @@
 // Tiếng báo hiệu, thay cho chữ khi chơi trên điện thoại: mỗi loại tin một tiếng dễ phân biệt.
 // Loa điện thoại gần như không phát được tiếng dưới 200 Hz. Mỗi nốt: [trễ, cao độ, dài, kiểu, to, cao độ cuối]
 export const HIEU = {
-  nhay: [[0, 520, .1, 'square', .07, 780], [.12, 780, .17, 'square', .07, 1250]], // hai tiếng vút lên: nhảy
+  nham: [[0, 520, .1, 'square', .07, 780], [.12, 780, .17, 'square', .07, 1250]], // hai tiếng vút lên: đang bị nhắm
   lach: [[0, 950, .09, 'square', .06], [.12, 600, .09, 'square', .07], [.24, 950, .11, 'square', .06]], // cao, thấp, cao: lách
   dinh: [[0, 420, .32, 'sawtooth', .1, 90]],
   trung: [[0, 520, .12, 'sawtooth', .08, 260], [.12, 330, .18, 'sawtooth', .08, 160]],
   chan: [[0, 500, .16, 'triangle', .1, 900], [.12, 1400, .25, 'sine', .08]],
-  ne: [[0, 1200, .07, 'sine', .08], [.08, 1650, .12, 'sine', .08]],
   ha: [[0, 980, .16, 'triangle', .09, 420]],
-  truot: [[0, 480, .14, 'triangle', .06, 340]],
   khong: [[0, 230, .08, 'square', .05]],
   toc: [[0, 520, .08, 'triangle', .1], [.07, 700, .08, 'triangle', .1], [.14, 1040, .16, 'triangle', .1]],
   khien: [[0, 700, .14, 'sine', .11], [.1, 1050, .35, 'sine', .1]],

@@ -3,7 +3,7 @@ import * as T from 'three';
 
 
 export function cayQuanhThac(canh) {
-  const {crown, rnd, rr, Q, thanh, flat, scene, lay, sdt, wd, CU, ptS, zp, DI, cau, LC, gy, tuft, gmM, o3, kc, nb, add, tx, W3, botT, guong} = canh;
+  const {ghep, crown, rnd, rr, Q, thanh, flat, scene, lay, sdt, wd, CU, ptS, zp, DI, cau, LC, gy, tuft, gmM, o3, kc, nb, add, tx, W3, botT, guong} = canh;
 
   // ---- cây lớn, tre, rêu quanh thác
   const K1 = crown(190, .58);
@@ -60,7 +60,8 @@ export function cayQuanhThac(canh) {
       ]);
   }
 
-  for (let d = -62; d < 140; d += .7)
+  const dau = ghep ? -258 : -62; // trong xã suối còn chảy tiếp xuống sông
+  for (let d = dau; d < 140; d += .7)
     for (const s of[-1, 1]) {
       const e = ptS(d), w = wd(d);
       for (let k = 0; k < 2; k++) {
@@ -113,7 +114,7 @@ export function cayQuanhThac(canh) {
         || X > -17 && X < -2 && Y > -12 && Y < 13 || X > -20 && X < -1 && Y > -55 && Y < -32 || X > 7 && X < 27 && Y > -21 && Y < 15 || X > 14 && X < 28 && Y > -34 && Y < -14;
     };
     const RAM = [], CAY = [];
-    for (let i = 0, d = -60; d < 142; d += 1.25, i++)
+    for (let i = 0, d = dau + 2; d < 142; d += 1.25, i++)
       for (const s of[-1, 1]) {
         const e = ptS(d), w = wd(d);
         for (let k = 0; k < 2; k++) {
@@ -121,7 +122,7 @@ export function cayQuanhThac(canh) {
           if (!tranh(X, Y))
             RAM.push([X, Y, (1.1 + b * 1.5 + k * .5) * (s < 0 && d < 12 ? .5 : 1), 1 + bam(i, k + 7) * .7]);
         }
-        if (i % 4 == (s > 0 ? 0 : 2) && d > 14) {
+        if (i % 4 == (s > 0 ? 0 : 2) && (d > 14 || d < -98)) {
           const b = bam(i, s + 9), t = s * (w + 3.4 + b * 4), X = e.x + e.nx * t, Y = e.y + e.ny * t;
           if (!tranh(X, Y))
             CAY.push([X, Y, 10 + b * 5, 4 + b * 1.4]);

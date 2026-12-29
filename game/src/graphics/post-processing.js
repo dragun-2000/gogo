@@ -2,8 +2,10 @@
 import * as T from 'three';
 
 
+const NAP_MOI_DOT = 24e6; // byte mỗi đợt đưa lên card đồ họa
+
 export function hauKy(dh) {
-  const {HQ, capNhat, R, scene, cam} = dh;
+  const {HQ, capNhat, R} = dh;
 
   // ---- ảnh hậu kỳ: bóng tiếp xúc + chỉnh màu
   const qc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -56,9 +58,12 @@ vec3 g=gl_FragColor.rgb;float l=dot(g,vec3(.3,.59,.11));g=mix(vec3(l),g,.98);g=m
   dh.cham = 0;
   dh.muc = 0;
 
+  // HET.san = {scene, cam}: vẽ một cảnh khác thay cho cảnh đường chạy (màn chọn tướng)
   const HET = () => {
-    const f = capNhat(HET.ep);
-    HET.ep = 0;
+    const scene = HET.san?.scene || dh.scene, cam = HET.san?.cam || dh.cam;
+    const f = !HET.san && capNhat(HET.ep);
+    if (!HET.san)
+      HET.ep = 0;
     if (HET.nhe) {
       R.setRenderTarget(null);
       R.render(scene, cam);
@@ -112,6 +117,67 @@ vec3 g=gl_FragColor.rgb;float l=dot(g,vec3(.3,.59,.11));g=mix(vec3(l),g,.98);g=m
           R.setPixelRatio(dh.muc == 3 ? .78 : .66);
         R.setSize(innerWidth, innerHeight);
       }
+    }
+  };
+
+  // Nhờ card đồ họa biên dịch mọi kiểu vật liệu của cảnh cùng lúc, trong khi màn tải vẫn chạy.
+  // Không làm trước thì khung hình đầu phải chờ từng kiểu một, trang đứng hình vài giây.
+  HET.bienDich = () => {
+    capNhat(1);
+    R.setRenderTarget(HET.nhe ? null : rt);
+    const xong = R.compileAsync(dh.scene, dh.cam);
+    R.setRenderTarget(null);
+    HET.ep = 1;
+    return Promise.race([xong, new Promise(r => setTimeout(r, 20000))]);
+  };
+
+  // Đưa lưới và ảnh của cảnh lên card đồ họa từng đợt nhỏ. Dồn hết vào khung hình đầu thì bộ nhớ vọt lên gấp ba,
+  // máy yếu mất luôn bộ vẽ 3D (trình duyệt còn chặn không cho trang mở lại), máy khỏe cũng đứng hình một nhịp.
+  HET.napDan = async () => {
+    const {scene, cam} = dh, gl = R.getContext(), an = [], L = [];
+    scene.traverse(e => {
+      if (!e.geometry)
+        return;
+      an.push([e, e.visible, e.frustumCulled]);
+      if (!e.isInstancedMesh && !e.isSkinnedMesh && !e.isSprite)
+        L.push(e);
+      e.visible = false;
+      e.frustumCulled = false;
+    });
+    const nang = e => {
+      let n = 0;
+      for (const k in e.geometry.attributes)
+        n += e.geometry.attributes[k].array?.byteLength || 0;
+      for (const m of [].concat(e.material))
+        for (const k of ['map', 'normalMap', 'alphaMap', 'emissiveMap'])
+          n += (m[k]?.image?.width || 0) * (m[k]?.image?.height || 0) * 4;
+      return n;
+    };
+    const bong = R.shadowMap.needsUpdate;
+    R.shadowMap.needsUpdate = false;
+    R.setRenderTarget(HET.nhe ? null : rt);
+    if (HET.nhe)
+      R.setViewport(0, 0, 1, 1); // màn tải đang che, chỉ cần chép dữ liệu chứ không cần vẽ ra hình
+    for (let i = 0; i < L.length;) {
+      const dot = [];
+      for (let n = 0; i < L.length && n < NAP_MOI_DOT && dot.length < 400; i++) {
+        n += nang(L[i]);
+        L[i].visible = true;
+        dot.push(L[i]);
+      }
+      R.render(scene, cam);
+      gl.finish(); // chờ chép xong để trình duyệt thả bản trung gian
+      for (const e of dot)
+        e.visible = false;
+      await new Promise(r => setTimeout(r));
+    }
+    R.setRenderTarget(null);
+    if (HET.nhe)
+      R.setViewport(0, 0, innerWidth, innerHeight);
+    R.shadowMap.needsUpdate = bong;
+    for (const [e, v, f] of an) {
+      e.visible = v;
+      e.frustumCulled = f;
     }
   };
 

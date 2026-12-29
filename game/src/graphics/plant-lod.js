@@ -78,29 +78,40 @@ export function quanLyCay(dh) {
 
   const them = (ty, x, y, z, h, r, o = {}) => {
     const d = DS[ty] ??= {n: 0, x: [], z: [], m: [], c: [], v: [], g: new Map()},
-      i = d.n++,
+      moi = !d.bo?.length, // ô trống của cây đã bỏ thì dùng lại
+      i = moi ? d.n++ : d.bo.pop(),
       t = TY[ty],
       hs = Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1,
       h2 = Math.abs(Math.sin(x * 39.3 + z * 11.1) * 24634.63) % 1;
-    d.x.push(x);
-    d.z.push(z);
+    d.x[i] = x;
+    d.z[i] = z;
     const s = ty == 'co' || ty == 'lua' || ty == 'mia' ? r : r / .4,
       a = hs * 6.283,
       ca = Math.cos(a) * s,
       sa = Math.sin(a) * s;
-    d.m.push(ca, 0, -sa, 0, 0, h, 0, 0, sa, 0, ca, 0, x, y, z, 1);
+    [ca, 0, -sa, 0, 0, h, 0, 0, sa, 0, ca, 0, x, y, z, 1].forEach((q, k) => { d.m[i * 16 + k] = q; });
     let v = 0;
     if (ty == 'cay') {
       const k = o.k ?? (h2 < .34 ? 0 : h2 < .62 ? 1 : h2 < .9 ? 2 : 3);
       v = k * 2 + (hs < .5 ? 0 : 1);
     } else
       v = hs * t.v.length | 0;
-    d.v.push(v);
+    d.v[i] = v;
     const l = o.c || [.82 + .3 * h2, .86 + .24 * hs, .72 + .3 * h2];
-    d.c.push(...l);
+    l.forEach((q, k) => { d.c[i * 3 + k] = q; });
     const k = Math.floor(x / CE) * 65536 + Math.floor(z / CE);
     d.g.has(k) || d.g.set(k, []);
     d.g.get(k).push(i);
+    return i;
+  };
+  // bỏ một cây trồng tạm (xã nạp dần quanh người chơi)
+  const boCay = (ty, i) => {
+    const d = DS[ty], k = Math.floor(d.x[i] / CE) * 65536 + Math.floor(d.z[i] / CE), L = d.g.get(k), n = L.indexOf(i);
+    L[n] = L[L.length - 1];
+    L.pop();
+    if (!L.length)
+      d.g.delete(k);
+    (d.bo ??= []).push(i);
   };
 
   const IM = new Map();
@@ -210,5 +221,5 @@ export function quanLyCay(dh) {
     return xoay ? 0 : 1;
   };
 
-  Object.assign(dh, {DS, them, IM, capNhat});
+  Object.assign(dh, {DS, them, boCay, IM, capNhat});
 }

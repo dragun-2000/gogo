@@ -26,13 +26,15 @@ const GIA_LAP = `(() => {
   window.datHat = x => { s = x | 0; };
   // bộ nhớ riêng cho từng trang: game nhớ bộ bẫy của ván trước nên không được dùng chung
   const nho = {'chaybay.dohoa': 'vua'};
+  // riêng mã người chơi thì giữ thật, vì đổi bản đồ là tải lại trang
+  const that = {lay: Storage.prototype.getItem, dat: Storage.prototype.setItem}, giu = k => /^chaybay\.(ghe|ten|nv|dk)$/.test(k) && location.protocol === 'http:';
   let lanDau = true;
   Storage.prototype.getItem = k => {
     // three.js cũng lấy số ngẫu nhiên khi tạo vật thể, nên đặt lại hạt đúng lúc trận bắt đầu khởi tạo
     if (lanDau && k === 'chaybay.tat') { lanDau = false; s = 7; }
-    return nho[k] ?? null;
+    return giu(k) ? that.lay.call(sessionStorage, k) : nho[k] ?? null;
   };
-  Storage.prototype.setItem = (k, v) => { nho[k] = String(v); };
+  Storage.prototype.setItem = (k, v) => { giu(k) ? that.dat.call(sessionStorage, k, v) : nho[k] = String(v); };
   let gio = 0, hang = [];
   performance.now = () => gio;
   window.requestAnimationFrame = f => hang.push(f);
@@ -54,7 +56,7 @@ export async function mo(rong = 960, cao = 540) {
   if (!tep) throw Error('Không tìm thấy Edge hoặc Chrome. Đặt biến TRINH_DUYET trỏ tới tệp chạy của trình duyệt.');
   const hoSo = fs.mkdtempSync(path.join(os.tmpdir(), 'kiem-tra-'));
   const tt = spawn(tep, ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + hoSo,
-    '--no-first-run', '--hide-scrollbars', '--mute-audio', 'about:blank'], {stdio: 'ignore'});
+    '--no-first-run', '--disable-sync', '--disable-extensions', '--disable-component-update', '--disable-features=msImplicitSignin,msEdgeIdentity', '--hide-scrollbars', '--mute-audio', 'about:blank'], {stdio: 'ignore'});
   const tepCong = path.join(hoSo, 'DevToolsActivePort');
   for (let i = 0; i < 100 && !fs.existsSync(tepCong); i++) await cho(100);
   await cho(100);

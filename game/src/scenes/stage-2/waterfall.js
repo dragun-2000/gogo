@@ -3,7 +3,7 @@ import * as T from 'three';
 
 
 export function thac(canh) {
-  const {LC, W3, gy, tx, noise, rr, rnd, ss, z0, scene, SU, zp, wd, dens, muot, lerp, M, rep, C, add, INS} = canh;
+  const {ghep, LC, W3, gy, tx, noise, rr, rnd, ss, z0, scene, SU, zp, wd, dens, muot, lerp, M, rep, C, add, INS} = canh;
 
   // ===== Thác Mây: dựng tay theo ảnh 360° 5/2022, 8/2020 và ảnh từ trên cao =====
   const LG = new T.Group();
@@ -170,7 +170,7 @@ export function thac(canh) {
   };
 
   const ptS = poly(SU.p, SU.d);
-  suoi(ptS, 0, -66, 146, .3, (d, t) => zp(d, t), wd, d => d < 13 ? .16 : .08, {cu: CU, nt: 50});
+  suoi(ptS, 0, ghep ? -262 : -66, 146, .3, (d, t) => zp(d, t), wd, d => d < 13 ? .16 : .08, {cu: CU, nt: 50});
 
   // nhánh cạn phía tây, nước chảy mỏng trên đá vàng
   {

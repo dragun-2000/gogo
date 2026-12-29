@@ -1,5 +1,6 @@
 // Cao độ mặt đất
 import * as T from 'three';
+import {CAU_QC, daoSuoi} from '../common/quang-cong-bridge.js';
 
 
 export function diaHinh(canh) {
@@ -38,7 +39,7 @@ export function diaHinh(canh) {
   for (let i = 0; i < N; i++)
     urb[i] = Math.min(1, urb[i]);
 
-  const H = (x, y) => {
+  const Hn = (x, y) => {
     let h = dem(x, y);
     for (const r of RV) {
       const q = r.n.q(x, y, r.w + 26);
@@ -75,6 +76,16 @@ export function diaHinh(canh) {
     return q && (onB(q.f) ? q.d < 6 : z < 215) ? Math.min(hc, q.h - .12 + Math.max(0, q.d - 9) * .3) : hc;
   };
 
+  // lòng suối dưới cầu Quảng Công
+  const H = (x, y) => {
+    const h = Hn(x, y);
+    if (Math.abs(x - PNx) > 90 || Math.abs(y - PNy) > 90)
+      return h;
+    const q = rN(x, y, 46);
+    return q ? daoSuoi((q.f - D.ih) * 4 + CAU_QC.lech, q.t, h, q.h) : h;
+  };
+  canh.suoi = true;
+
   const GS = 10;
   const gx = Math.round((D.nx * D.CS) / GS) + 1;
   const gyn = Math.floor(D.ny * D.CS / GS) + 1;
@@ -99,5 +110,5 @@ export function diaHinh(canh) {
   };
   canh.gy = gy;
   const cl = (x, y) => D.cls[Math.floor((y - D.Y0) / D.CS) * D.nx + Math.floor((x - D.X0) / D.CS)] || 'f';
-  Object.assign(canh, {HG, RV, onB, da, PNx, PNy, hz, urb, H, GS, gx, gyn, GH, GV, gb, Hp, cl});
+  Object.assign(canh, {HG, RV, onB, da, PNx, PNy, hz, urb, H, Hn, GS, gx, gyn, GH, GV, gb, Hp, cl});
 }

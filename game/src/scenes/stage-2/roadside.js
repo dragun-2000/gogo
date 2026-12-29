@@ -4,7 +4,7 @@ import * as T from 'three';
 
 
 export function venDuong(canh) {
-  const {M, tx, rr, noise, rep, tile, box, cyl, hip, D, gy, hr, grp, W3, rnd, wall, add, roofM, gable, trang, shM, win, moto, flag, V, Pt, SN, Nr, dem, N, urb, hd, VG, TG, lerp, scene, flat} = canh;
+  const {ghep, M, tx, rr, noise, rep, tile, box, cyl, hip, D, gy, hr, grp, W3, rnd, wall, add, roofM, gable, trang, shM, win, moto, flag, V, Pt, SN, Nr, dem, N, urb, hd, VG, TG, lerp, scene, flat} = canh;
 
   const flagT = hoaTiet.flagT(canh);
   canh.flagT = flagT;
@@ -192,13 +192,14 @@ export function venDuong(canh) {
   const kn = (lo) => lo;
   for (const [m, l, t] of[[2820, 60, 3.6], [3900, 46, 3.5], [5320, 40, 3.4], [6700, 50, -3.5], [7700, 44, 3.5], [8500, 40, 3.5]]) {
     const f = D.S + m / 4;
-    rt(f, f + l / 4, t);
+    if (f >= 0)
+      rt(f, f + l / 4, t);
   }
   const triM = hoaTiet.triM(canh);
   const bend = [];
   {
     const wr = a => Math.atan2(Math.sin(a), Math.cos(a));
-    let i = D.S;
+    let i = Math.max(0, D.S);
     while (i < D.Z - 14) {
       const a = wr(hd(i + 14) - hd(i));
       if (Math.abs(a) > .42) {

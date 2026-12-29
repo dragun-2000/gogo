@@ -13,6 +13,6 @@ export function khuPhanLo(canh) {
   const muong = [XY(-10.5, -4.5), XY(-3 - 10, -26), XY(-19, -70), XY(-30, -150)];
   duong(muong, 2.7, con, .35);
   const SN = new Nr(SR);
-  const tuyPho = {duongNhanh: false, matSan: bui, sauNha: 6, caoMai: 1.3};
+  const tuyPho = {duongNhanh: false, matSan: bui};
   Object.assign(canh, {PQ, SN, tuyPho});
 }

@@ -1,4 +1,4 @@
-// Kiểm từng chiêu của từng anh hùng: đúng con số, né được, miễn chiêu, hồi chiêu. Mất vài giây.
+// Kiểm từng chiêu của từng anh hùng: đúng con số, nhảy không né được, miễn chiêu, hồi chiêu. Mất vài giây.
 //   node tools/tests/skills.mjs [--anh=THƯ_MỤC]
 import fs from 'node:fs';
 import path from 'node:path';
@@ -84,16 +84,19 @@ const DO = `(() => {
       const m = q.mien = G.tDua + 20;
       if (B.tung(r, i)) for (let n = 0; n < 150; n++) nhip();
       ok(q.mien === m, ten + ': trúng cả khi đang miễn');
-      // 4. né đúng cách thì không dính
+      // 4. đang nhảy vẫn dính; chiêu phủ vùng đường thì đứng ngoài vùng không dính
+      xepTran(a.id, cach);
+      B.tung(r, i);
+      for (const x = G.tDua; !dinh(c.loai) && G.tDua < x + 4;) { giu.h = .9; nhip(); }
+      ok(dinh(c.loai), ten + ': nhảy mà vẫn né được');
+      if (K.ne) {
       xepTran(a.id, cach);
       if (c.kieu === 'mua') giu.tQ = G.W - .3;
-      else if (c.kieu === 'bay') giu.tQ = K.bk + .3;
+      else giu.tQ = K.bk + .3;
       B.tung(r, i);
-      for (let n = 0, x = G.tDua; G.tDua < x + 4; n++) {
-        if (c.kieu === 'duoi' || c.kieu === 'vong') giu.h = .6;
-        nhip();
+      for (const x = G.tDua; G.tDua < x + 4;) nhip();
+      ok(!q.mien, ten + ': đứng ngoài vùng mà vẫn dính');
       }
-      ok(!q.mien, ten + ': né đúng cách mà vẫn dính');
       // 4b. trúng cả nhóm quanh mục tiêu, không trúng người ngoài vùng
       if (c.kieu === 'duoi') {
         xepTran(a.id, cach);

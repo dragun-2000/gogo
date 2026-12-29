@@ -3,10 +3,12 @@
 //   node tools/build.mjs --theo-doi   tự dựng lại mỗi khi sửa tệp trong src
 //   node tools/build.mjs --de-doc     không nén mã, để dò lỗi
 //   node tools/build.mjs --ra=TỆP     ghi ra chỗ khác
-//   node tools/build.mjs --mang       dựng bản chơi chung: server/public/index.html
+//   node tools/build.mjs --mang       dựng bản chơi chung: server/public/index.html và các tệp nhỏ trong server/public/t
 import fs from 'node:fs';
 import path from 'node:path';
+import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
+import zlib from 'node:zlib';
 import esbuild from 'esbuild';
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -18,10 +20,15 @@ const ra = path.resolve(process.argv.find(a => a.startsWith('--ra='))?.slice(5) 
 // "</script" nằm trong mã sẽ làm trình duyệt đóng thẻ sớm
 const the = ma => `<script>${ma.replace(/<\/script/g, '<\\/script')}</script>`;
 
-export function dung() {
-  const t = performance.now(), mang = co('mang');
-  const ma = esbuild.buildSync({
-    entryPoints: [src(mang ? 'main-online.js' : 'main.js')],
+const thay = (s, dau, moi) => {
+  if (s.split(dau).length !== 2) throw Error(`page.html phải có đúng một chỗ ${dau}`);
+  return s.replace(dau, () => moi);
+};
+
+function dungMot() {
+  const t = performance.now();
+  const goi = tep => esbuild.buildSync({
+    entryPoints: [src(...tep)],
     bundle: true,
     minify: !co('de-doc'),
     format: 'iife',
@@ -30,27 +37,115 @@ export function dung() {
     loader: {'.webp': 'dataurl'},
     logLevel: 'warning',
   }).outputFiles[0].text;
+  const ma = goi(['main.js']);
 
-  // bản chơi chung chỉ có một đường nên không mang theo dữ liệu hai cảnh kia
   const anhHung = fs.readdirSync(src('models', 'heroes')).filter(f => f.endsWith('.json'))
-    .map(f => `${JSON.stringify(f.slice(0, -5))}:${doc('models', 'heroes', f)}`);
-  const duLieu = `window.HEROES={${anhHung}};` + (mang ? `window.DATA=${doc('data', 'stage-1.json')}` : [
+    .map(f => `HEROES[${JSON.stringify(f.slice(0, -5))}]=${doc('models', 'heroes', f)}`);
+  // mỗi khối dữ liệu một thẻ, giữa các thẻ có mốc báo cho màn tải biết đã về được bao nhiêu
+  const khoi = ['window.HEROES={}', ...anhHung,
     `window.DATA=${doc('data', 'stage-1.json')}`,
     `window.DATA2=${doc('data', 'stage-2.json')}`,
     `window.DATA3=${doc('data', 'stage-3.json')}`,
-  ].join(';'));
+    ma
+  ], nang = khoi.map(k => zlib.gzipSync(k, {level: 1}).length), tong = nang.reduce((a, b) => a + b);
+  let da = 0;
+  const cacThe = khoi.map((k, i) => {
+    da += nang[i];
+    return the(i == khoi.length - 1 ? 'TAI.tep(1);' + k : k) + (i < khoi.length - 1 ? the(`TAI.tep(${(da / tong).toFixed(3)})`) : '');
+  }).join('');
 
-  const thay = (s, dau, moi) => {
-    if (s.split(dau).length !== 2) throw Error(`page.html phải có đúng một chỗ ${dau}`);
-    return s.replace(dau, () => moi);
-  };
   let trang = doc('ui', 'page.html');
-  trang = thay(trang, '/*KIEU*/', '\n' + doc('ui', 'style.css') + (mang ? doc('network', 'lobby.css') : ''));
-  trang = thay(trang, '<!--MA-->', (mang ? doc('network', 'lobby.html') : '') + the(duLieu) + the(ma));
+  trang = thay(trang, '/*KIEU*/', '\n' + doc('ui', 'style.css'));
+  trang = thay(trang, '<!--MA-->', cacThe);
+  trang = thay(trang, '<!--BAN-->', 'mot');
+  trang = thay(trang, '<!--TAI-->', the(goi(['ui', 'loading', 'index.js'])));
   fs.mkdirSync(path.dirname(ra), {recursive: true});
   fs.writeFileSync(ra, trang);
   console.log(`Đã dựng ${ra}: ${(Buffer.byteLength(trang) / 1e6).toFixed(2)} MB, ${Math.round(performance.now() - t)} ms`);
 }
+
+// Bản web: trang vỏ nhỏ để màn tải hiện ngay, mọi thứ khác là tệp riêng trong t/, tên có mã nội dung.
+// Trang nào chỉ tải thứ trang đó cần, xem src/ui/loading/assets.js.
+function dungMang() {
+  const t = performance.now(), goc = path.dirname(ra), kho = path.join(goc, 't'), dung_ = new Set();
+  fs.mkdirSync(kho, {recursive: true});
+  const ghi = (ten, duoi, b) => {
+    b = Buffer.from(b);
+    const f = `${ten}-${createHash('sha256').update(b).digest('hex').slice(0, 10)}.${duoi}`;
+    if (!fs.existsSync(path.join(kho, f)))
+      fs.writeFileSync(path.join(kho, f), b);
+    dung_.add(f);
+    return ['/t/' + f, b.length];
+  };
+  const goi = (...tep) => {
+    const {outputFiles} = esbuild.buildSync({
+      entryPoints: [src(...tep)],
+      bundle: true,
+      minify: !co('de-doc'),
+      format: 'iife',
+      target: 'es2022',
+      write: false,
+      outdir: goc,
+      loader: {'.webp': 'file'},
+      assetNames: 't/[name]-[hash]',
+      publicPath: '/',
+      logLevel: 'warning',
+    });
+    for (const f of outputFiles)
+      if (f.path.endsWith('.webp')) {
+        dung_.add(path.basename(f.path));
+        if (!fs.existsSync(f.path))
+          fs.writeFileSync(f.path, f.contents);
+      }
+    return outputFiles.find(f => f.path.endsWith('.js')).text;
+  };
+  const gon = f => JSON.stringify(JSON.parse(f)); // bỏ khoảng trắng thừa nếu có
+  const data = {motions: ghi('motions', 'json', gon(doc('models', 'heroes', 'motions.json')))}, hero = {};
+  for (const k of ['stage-1', 'stage-2', 'stage-3', 'village'])
+    data[k] = ghi(k, 'json', gon(doc('data', k + '.json')));
+  for (const f of fs.readdirSync(src('models', 'heroes')))
+    if (f.endsWith('.json') && f != 'motions.json')
+      hero[f.slice(0, -5)] = ghi(f.slice(0, -5), 'hero', dongHero(JSON.parse(doc('models', 'heroes', f))));
+  const [ma] = ghi('main', 'js', goi('main-online.js'));
+
+  let trang = doc('ui', 'page.html');
+  trang = thay(trang, '/*KIEU*/', '\n' + doc('ui', 'style.css') + doc('network', 'lobby.css'));
+  trang = thay(trang, '<!--MA-->', doc('network', 'lobby.html') + `<script defer src="${ma}" onerror="TAI.hong(Error('Không tải được mã game'))"></script>`);
+  trang = thay(trang, '<!--BAN-->', 'mang');
+  trang = thay(trang, '<!--TAI-->', the(`window.BANG=${JSON.stringify({data, hero})};` + goi('ui', 'loading', 'online.js')));
+  // bản dựng cũ: chỉ dọn tệp đúng kiểu tên của mình
+  for (const f of fs.readdirSync(kho))
+    if (!dung_.has(f) && /^[\w-]+-[0-9a-zA-Z]{8,10}\.(js|json|hero|webp)$/.test(f))
+      fs.unlinkSync(path.join(kho, f));
+  fs.writeFileSync(ra, trang);
+  const nang = [...dung_].reduce((s, f) => s + fs.statSync(path.join(kho, f)).size, 0);
+  console.log(`Đã dựng ${ra}: ${(Buffer.byteLength(trang) / 1e3).toFixed(0)} KB và ${dung_.size} tệp (${(nang / 1e6).toFixed(2)} MB), ${Math.round(performance.now() - t)} ms`);
+}
+
+// Mảng số và ảnh trong tệp anh hùng là chữ base64; gửi qua mạng thì đóng thẳng thành nhị phân:
+// [4 byte: dài phần đầu][4 byte trống][phần đầu JSON][các khối]. Mở ở src/ui/loading/assets.js.
+function dongHero(d) {
+  const khoi = [];
+  let n = 0;
+  const xep = b => {
+    khoi.push(b);
+    n += b.length;
+    return [n - b.length, b.length];
+  };
+  const dau = Buffer.from(JSON.stringify(d, (_, v) => {
+    if (typeof v != 'string' || v.length < 64)
+      return v;
+    const anh = /^data:([\w/+]+);base64,/.exec(v);
+    if (anh)
+      return {$i: [...xep(Buffer.from(v.slice(anh[0].length), 'base64')), anh[1]]};
+    return /^[A-Za-z0-9+/]+=*$/.test(v) ? {$b: xep(Buffer.from(v, 'base64'))} : v;
+  }));
+  const so = Buffer.alloc(8);
+  so.writeUInt32LE(dau.length);
+  return Buffer.concat([so, dau, ...khoi]);
+}
+
+export const dung = () => co('mang') ? dungMang() : dungMot();
 
 dung();
 

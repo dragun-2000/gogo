@@ -6,6 +6,55 @@ import * as T from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 
+// Bản sao không index của `o` đã đổi sang toạ độ cảnh, chỉ giữ position, normal, uv.
+// Bằng đúng toNonIndexed() rồi applyMatrix4() của three.js nhưng nhanh hơn nhiều: một cảnh có hàng vạn món.
+const NM = new T.Matrix3();
+function traiRa(o, M) {
+  const {position, normal, uv} = o.attributes, ix = o.index;
+  if ([position, normal, uv].some(a => a && (!(a.array instanceof Float32Array) || a.isInterleavedBufferAttribute || a.normalized)) || o.attributes.tangent || Object.keys(o.morphAttributes).length) {
+    const g = ix ? o.toNonIndexed() : o.clone();
+    for (const k in g.attributes)
+      if (!['position', 'normal', 'uv'].includes(k))
+        g.deleteAttribute(k);
+    return g.applyMatrix4(M);
+  }
+  const g = new T.BufferGeometry(), E = M.elements, N = NM.getNormalMatrix(M).elements;
+  for (const k in o.attributes) { // giữ thứ tự thuộc tính như lưới gốc
+    if (k != 'position' && k != 'normal' && k != 'uv')
+      continue;
+    const a = o.attributes[k], s = a.itemSize;
+    let A = a.array;
+    if (k == 'position') {
+      A = new Float32Array(A.length);
+      for (let i = 0; i < A.length; i += 3) {
+        const x = a.array[i], y = a.array[i + 1], z = a.array[i + 2], w = 1 / (E[3] * x + E[7] * y + E[11] * z + E[15]);
+        A[i] = (E[0] * x + E[4] * y + E[8] * z + E[12]) * w;
+        A[i + 1] = (E[1] * x + E[5] * y + E[9] * z + E[13]) * w;
+        A[i + 2] = (E[2] * x + E[6] * y + E[10] * z + E[14]) * w;
+      }
+    } else if (k == 'normal') {
+      A = new Float32Array(A.length);
+      for (let i = 0; i < A.length; i += 3) {
+        const x = a.array[i], y = a.array[i + 1], z = a.array[i + 2];
+        const p = N[0] * x + N[3] * y + N[6] * z, q = N[1] * x + N[4] * y + N[7] * z, r = N[2] * x + N[5] * y + N[8] * z, l = 1 / (Math.sqrt(p * p + q * q + r * r) || 1);
+        A[i] = p * l;
+        A[i + 1] = q * l;
+        A[i + 2] = r * l;
+      }
+    }
+    if (ix) {
+      const I = ix.array, n = I.length, B = new Float32Array(n * s);
+      for (let i = 0, j = 0; i < n; i++)
+        for (let v = 0, t = I[i] * s; v < s; v++)
+          B[j++] = A[t + v];
+      A = B;
+    } else if (k == 'uv')
+      A = A.slice();
+    g.setAttribute(k, new T.BufferAttribute(A, s));
+  }
+  return g;
+}
+
 export function luoi(canh) {
   const {DP, scene, D, INS, W3, Pt, hd, tx} = canh;
 
@@ -66,7 +115,7 @@ export function luoi(canh) {
   const xaDuong = doXaDuong((m, t) => {
     const p = Pt(D.S + m / 4, t, .06);
     return {x: p[0], z: -p[1]};
-  }, doanDung(canh.chg, canh.chiMan));
+  }, doanDung(canh.chg, canh.vung ? null : canh.chiMan), canh.loi?.flatMap(([x, y]) => [x, -y])); // trong xã đi được khắp nơi nên giữ chi tiết suốt tuyến
   const DO = new Map(); // nhóm đang dựng dở → phần đã gộp sẵn
 
   // Tách nhóm G thành từng mảng theo vật liệu, xếp tiếp vào `by`
@@ -92,11 +141,7 @@ export function luoi(canh) {
       }
       if (!e.isMesh)
         return;
-      let g = e.geometry.index ? e.geometry.toNonIndexed() : e.geometry.clone();
-      for (const k in g.attributes)
-        if (!['position', 'normal', 'uv'].includes(k))
-          g.deleteAttribute(k);
-      g.applyMatrix4(e.matrixWorld);
+      const g = traiRa(e.geometry, e.matrixWorld);
       if (Array.isArray(e.material))
         e.material.forEach((q, i) => {
           const h = new T.BufferGeometry();

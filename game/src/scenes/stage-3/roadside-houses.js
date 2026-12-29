@@ -1,9 +1,10 @@
 // Nhà cửa hai bên đường
 import * as T from 'three';
+import {trongKhuTieuHoc} from './primary-school-area.js';
 
 
 export function nhaVenDuong(canh) {
-  const {M, Pt, gy, hr, grp, W3, face, box, wall, trang, gable, rnd, inn, shM, goods, add, roofM, cyl, sign, DP, car, hd, moto, win, hip, C, tile, geo, con, V, lerp, flag, scene, rN, PQ, D, uv, N, PNx, PNy, rr} = canh;
+  const {ghep, M, Pt, gy, hr, grp, W3, face, box, wall, trang, gable, rnd, inn, shM, goods, add, roofM, cyl, sign, DP, car, hd, moto, win, hip, C, tile, geo, con, V, lerp, flag, scene, rN, PQ, D, uv, N, PNx, PNy, rr} = canh;
 
   const pmM = M('#5f8443', {side: T.DoubleSide});
   canh.sc = null;
@@ -112,7 +113,7 @@ export function nhaVenDuong(canh) {
     cyl(g, .03, h + .25, '#888', 0, 0, 0);
   };
   // bên trái
-  quan(46, -9, 9, 8, {c: '#bdb6a4', m: 'green', s: [['', .5, .5, .42, '#fff']], sb: '#7a3f86', op: true});
+  quan(55.4, -9, 6.6, 8, {c: '#bdb6a4', m: 'green', s: [['', .5, .5, .42, '#fff']], sb: '#7a3f86', op: true});
 
   {
     const g = o(63, -8.5, 8, 6);
@@ -137,9 +138,8 @@ export function nhaVenDuong(canh) {
   }
   tuong(68, 71.5, -7.2, 1.2, wCu);
   tuong(77, 112, -7, 1.1, wXa);
-  quan(124, -7.4, 11, 9, {c: '#c2b8a0', m: 'grey', s: [['', .5, .5, .3, '#fff']], sb: '#8d1f28', sh: 2.2, a: 3.4, op: true});
-  quan(137, -7.6, 10, 8, {c: '#cfc7b4', m: 'red', a: 3, k: 'grey', op: true});
-  quan(149, -8, 8, 8, {c: '#b9c3be', m: 'green', a: 2.4});
+  quan(121, -7.8, 9, 9, {c: '#c2b8a0', m: 'grey', s: [['', .5, .5, .3, '#fff']], sb: '#8d1f28', sh: 2.2, a: 3.4, op: true});
+  // d 132 đến 192: ngã ba trường tiểu học, dựng ở primary-school.js
   {
     const g = o(134, -5);
     box(g, 1.7, .8, .75, '#d7dadb', 0, .35, 0);
@@ -147,7 +147,6 @@ export function nhaVenDuong(canh) {
     box(g, 1.9, .07, .95, '#5c6468', 0, 1.95, 0);
     sign(g, 1.6, .5, '#e9eef2', [['XÔI · BÁNH MÌ', .5, .5, .5, '#1f5fa8']], 0, .5, .36);
   }
-  quan(176, -7, 10, 8, {c: '#a9a493', m: 'grey', a: 2.6, k: 'green', op: true});
   quan(187, -7, 11, 8, {c: '#dcdad0', m: 'green', n: 4, op: false, s: [['', .5, .5, .4, '#fff']], sb: '#6f8f3a', sw: 4.5, sx: 2.4, a: 1.2});
   quan(198, -7, 9, 8, {c: '#d6d2c6', m: 'green', op: false, a: 1.6});
   tuong(204, 276, -6.6, 2, wOc, {n: '#a08a58'});
@@ -282,13 +281,13 @@ export function nhaVenDuong(canh) {
 
   // bên phải
   {
-    const g = o(27, 6.8, 13, 9);
-    box(g, 13, 3.4, 9, wall('#b8b2a2'), 0, 0, -4.5);
-    add(g, new T.BoxGeometry(13.4, .1, 11.5), roofM('grey', 12, 8), 0, 3.6, -3.6, {r: [.06, 0, 0]});
+    const g = o(27.6, 6.8, 13, 6);
+    box(g, 13, 3.4, 6, wall('#b8b2a2'), 0, 0, -3);
+    add(g, new T.BoxGeometry(13.2, .1, 7.8), roofM('red', 12, 6), 0, 3.6, -2.3, {r: [.06, 0, 0]});
     for (let i = 0; i < 3; i++)
       box(g, 3.7, 2.8, .1, i == 1 ? inn : shM, -4.2 + i * 4.2, .25, .04);
     box(g, 13, .25, 1.5, '#9b968a', 0, 0, .75);
-    sign(g, 12, 2, '#dcdcd8', [['', .5, .5, .3, '#aaa']], 0, 3.5, 1.6);
+    sign(g, 12, 1.6, '#e6e8e6', [['ĐIỆN THOẠI · SIM THẺ · PHỤ KIỆN', .5, .52, .5, '#1f5fa8']], 0, 3.5, 1.6);
     sign(g, 1.5, 1.2, '#1f7fc0', [['vinaphone', .5, .5, .24, '#fff']], -2.1, 2.2, .12);
   }
 
@@ -306,14 +305,7 @@ export function nhaVenDuong(canh) {
   }
   quan(97, 8.5, 9, 9, {c: '#cbbd9c', m: 'red', op: true});
   quan(108, 8.5, 8, 8, {c: '#b7bfb4', m: 'green'});
-  tuong(114, 164, 6.2, 1.15, wXa);
-  quan(170, 6.8, 6, 5, {c: '#a48f77', m: 'red', op: false, a: 1});
-  tuong(176, 190, 6.2, 1.7, wXa);
-  {
-    const g = o(184, 8, 13, 7);
-    box(g, 13, 4.2, 7, wall('#e0cfa2'), 0, 0, -3.5);
-    hip(g, 13, 7, 4.2, 1.8, til2(), .5);
-  }
+  tuong(114, 145, 6.2, 1.15, wXa);
   function til2() {
     return M('#fff', {map: C.red, side: T.DoubleSide});
   }
@@ -394,7 +386,7 @@ export function nhaVenDuong(canh) {
     [244, 5.9, 1.6], [312, 6.3, 1.4], [226, 6, 1.5], [455, 6.2, 1.5]
   ])
     xe(d, t, r, ['#a22d2d', '#2b3f66', '#333a40', '#c9cccf'][d % 4]);
-  for (const [d, t] of[[100, -5.2], [172, -4.9], [214, -5], [262, -5.2], [305, 5.6], [345, -5.4], [362, 6.4], [415, 6.2]])
+  for (const [d, t] of[[100, -5.2], [214, -5], [262, -5.2], [305, 5.6], [345, -5.4], [362, 6.4], [415, 6.2]])
     den(d, t);
   for (const [d, t] of[[82, -5.4], [186, -4.8], [290, -5.4], [334, 6], [425, 6]])
     flag((() => {
@@ -406,7 +398,7 @@ export function nhaVenDuong(canh) {
   const PL = [];
 
   for (const [d, t] of[
-    [90, -5.3], [128, -4.9], [163, 5.1], [205, 5], [248, 5.4], [286, 5.3], [324, 5.4], [366, 5.6], [404, 5.5],
+    [90, -5.3], [128, -4.9], [169, 7.6], [205, 5], [248, 5.4], [286, 5.3], [324, 5.4], [366, 5.6], [404, 5.5],
     [446, 5.2], [482, -4.7], [520, -4.8], [556, -5.2], [582, -5.6], [628, -5.8], [668, -5], [708, -5],
     [748, -5], [788, -5], [828, -5]
   ]) {
@@ -467,9 +459,6 @@ export function nhaVenDuong(canh) {
   };
   nha3(1225, 1045, 1340, 962, 9, 2, 0, {c: '#e6d595'});
   nha3(1285, 1065, 1370, 1003, 9, 2, 0, {c: '#e6d595'});
-  nha3(430, 575, 490, 465, 8, 2, 0, {});
-  nha3(445, 595, 555, 660, 8, 2, 1, {});
-  nha3(590, 470, 635, 505, 5, 1, 1, {});
   nha3(1486, 1068, 1560, 1012, 5, 1, 0, {c: '#ddd'});
   // nhà còn lại theo dữ liệu mặt bằng
   canh.nhaT = 0;
@@ -480,7 +469,7 @@ export function nhaVenDuong(canh) {
       [u, v] = uv(b.x, b.y),
       z0 = gy(b.x, b.y),
       R0 = Math.max(b.w, b.d) / 2;
-    if (u > -58 && u < 60 && v > 0 && v < 106)
+    if (u > -58 && u < 60 && v > 0 && v < 106 || ghep && !ghep.trong(b.x, b.y) || trongKhuTieuHoc(b.x, b.y))
       continue;
     if (q && q.f < N - 2 && (q.d < 3.4 + Math.min(b.w, b.d) / 2 || ZH.some(([d, t, w, e, s]) => Math.sign(q.t) == s && Math.abs(q.f * 4 - d) < w / 2 + b.w * .42 && Math.abs(q.d - t) < e / 2 + b.d * .42)))
       continue;
@@ -524,5 +513,5 @@ export function nhaVenDuong(canh) {
     }
   }
 
-  Object.assign(canh, {CH, ZH, til2, PL, HV});
+  Object.assign(canh, {CH, ZH, til2, PL, HV, caNha});
 }

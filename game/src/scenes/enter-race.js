@@ -2,7 +2,7 @@
 import * as T from 'three';
 import {chayTran} from '../race/index.js';
 
-export function vaoTran(canh, chg, {chen, ...them} = {}) {
+export async function vaoTran(canh, chg, {chen, ...them} = {}) {
   const {scene, cam, HET, R, Pt, D, sky, sun, INS, DP, PO, gy, rN} = canh;
 
   const doiCo = () => {
@@ -21,14 +21,15 @@ export function vaoTran(canh, chg, {chen, ...them} = {}) {
   const cho = () => {
     if (++n < 3) return requestAnimationFrame(cho);
     window.ready = 1;
-    document.getElementById('tai').remove();
+    window.TAI.xong();
   };
-  requestAnimationFrame(cho);
 
-  return chayTran({
+  const game = await chayTran({
     T, scene, cam, HET, R, Pt, D, sky, sun, INS, DP, PO, gy, rN, chg,
     tranh: canh.guong ? [canh.guong] : [],
-    nuoc: canh.nuoc || null,
+    nuoc: canh.nuoc || null, ghep: canh.ghep, thacMay: canh.thacMay,
     ...them,
   }, chen);
+  requestAnimationFrame(cho);
+  return game;
 }

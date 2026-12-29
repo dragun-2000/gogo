@@ -1,5 +1,6 @@
 // Cảnh 2: Thạch Lâm tới Thác Mây.
 // Thứ tự trong danh sách là thứ tự dựng: phần sau dùng kết quả của phần trước, đừng đảo.
+import {dungLanLuot} from '../common/build-steps.js';
 import {khoiTao} from '../common/scene-setup.js';
 import {giaiMa} from './decode.js';
 import {tuyenDuong} from '../common/route.js';
@@ -32,8 +33,9 @@ const CAC_PHAN = [
   mocDuong,
 ];
 
+const VIEC = new Map([[khoiTao, 'Bật nắng, mở trời'], [diaHinh, 'Đắp đồi núi'], [matDat, 'Trải đất, đổ đường bê tông'], [venDuong, 'Dựng nhà sàn ven đường'], [cayCo, 'Trồng cây'], [thac, 'Thả nước Thác Mây'], [lanQuan, 'Dựng lán quán'], [mocDuong, 'Cắm cột mốc, biển báo']]);
+
 export function dungChang2({chiMan} = {}) {
   const canh = {chg: 2, chiMan, D: window.DATA2};
-  for (const phan of CAC_PHAN) phan(canh);
-  return canh;
+  return dungLanLuot(CAC_PHAN, canh, VIEC, 'canh');
 }

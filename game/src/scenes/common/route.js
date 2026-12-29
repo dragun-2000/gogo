@@ -14,29 +14,105 @@ export function tuyenDuong(canh) {
     constructor(p, c = 20) {
       this.p = p;
       this.c = c;
-      this.b = new Map();
+      this.uv = new Map();
+      this.X = Float64Array.from(p, q => q[0]);
+      this.Y = Float64Array.from(p, q => q[1]);
+      const b = new Map();
       p.forEach((q, i) => {
         const k = Math.floor(q[0] / c) * 8192 + Math.floor(q[1] / c);
-        this.b.has(k) || this.b.set(k, []);
-        this.b.get(k).push(i);
+        b.has(k) || b.set(k, []);
+        b.get(k).push(i);
       });
+      // các ô có điểm, xếp đúng thứ tự quét
+      this.o = [...b].map(([k, L]) => {
+        const q = p[L[0]];
+        return {a: Math.floor(q[0] / c), k: Math.floor(q[1] / c), L};
+      }).sort((u, v) => u.a - v.a || u.k - v.k);
+      // bảng tra ô theo hàng, cột: dựng cảnh hỏi hàng triệu lần nên phải nhanh
+      this.a0 = this.k0 = 1e9;
+      let a1 = -1e9, k1 = -1e9;
+      for (const {a, k} of this.o) {
+        this.a0 = Math.min(this.a0, a);
+        this.k0 = Math.min(this.k0, k);
+        a1 = Math.max(a1, a);
+        k1 = Math.max(k1, k);
+      }
+      this.na = a1 - this.a0 + 1;
+      this.nk = k1 - this.k0 + 1;
+      this.bang = Array(Math.max(0, this.na * this.nk)).fill(null);
+      for (const {a, k, L} of this.o)
+        this.bang[(a - this.a0) * this.nk + k - this.k0] = L;
+    }
+    ungVien(a, k) {
+      const {X, Y, c, uv} = this, khoa = a * 1048576 + k;
+      let L = uv.get(khoa);
+      if (L)
+        return L;
+      // điểm nào mà cả ô đều gần nó hơn chỗ gần nhất của điểm khác thì điểm khác đó khỏi xét
+      const x0 = a * c, y0 = k * c, x1 = x0 + c, y1 = y0 + c;
+      let xa = Infinity;
+      for (let i = 0; i < X.length; i++) {
+        const dx = Math.max(X[i] - x0, x1 - X[i]), dy = Math.max(Y[i] - y0, y1 - Y[i]), d = dx * dx + dy * dy;
+        if (d < xa)
+          xa = d;
+      }
+      xa += 1e-3;
+      L = [];
+      for (const o of this.o)
+        for (const i of o.L) {
+          const dx = Math.max(x0 - X[i], 0, X[i] - x1), dy = Math.max(y0 - Y[i], 0, Y[i] - y1);
+          if (dx * dx + dy * dy <= xa)
+            L.push(i);
+        }
+      uv.set(khoa, L);
+      return L;
     }
     q(x, y, r) {
       let b = -1, m = r * r;
-      const c = this.c,
+      const c = this.c, X = this.X, Y = this.Y,
         a0 = Math.floor((x - r) / c),
         a1 = Math.floor((x + r) / c),
         k0 = Math.floor((y - r) / c),
         k1 = Math.floor((y + r) / c);
-      for (let a = a0; a <= a1; a++)
-        for (let k = k0; k <= k1; k++)
-          for (const i of this.b.get(a * 8192 + k) || []) {
-            const dx = x - this.p[i][0], dy = y - this.p[i][1], d = dx * dx + dy * dy;
+      // tìm xa: mỗi ô nhớ sẵn vài điểm có thể là gần nhất với chỗ nào đó trong ô
+      if ((a1 - a0 + 1) * (k1 - k0 + 1) > 16) {
+        const L = this.ungVien(Math.floor(x / c), Math.floor(y / c));
+        for (let n = 0; n < L.length; n++) {
+          const i = L[n], dx = x - X[i], dy = y - Y[i], d = dx * dx + dy * dy;
+          if (d < m) {
+            m = d;
+            b = i;
+          }
+        }
+        return b < 0 ? null : [b, Math.sqrt(m)];
+      }
+      const {bang, nk} = this;
+      // điểm gần nhất trong ô giữa cho biết ngay ô nào chắc chắn xa hơn để khỏi xét
+      let gan = m;
+      {
+        const a = Math.floor(x / c) - this.a0, k = Math.floor(y / c) - this.k0, L = a >= 0 && k >= 0 && a < this.na && k < nk && bang[a * nk + k];
+        for (let n = 0; L && n < L.length; n++) {
+          const dx = x - X[L[n]], dy = y - Y[L[n]], d = dx * dx + dy * dy;
+          if (d < gan)
+            gan = d;
+        }
+      }
+      for (let a = Math.max(0, a0 - this.a0), a2 = Math.min(this.na - 1, a1 - this.a0); a <= a2; a++)
+        for (let k = Math.max(0, k0 - this.k0), k2 = Math.min(nk - 1, k1 - this.k0); k <= k2; k++) {
+          const L = bang[a * nk + k];
+          if (!L)
+            continue;
+          const ox = (a + this.a0) * c, oy = (k + this.k0) * c, ex = Math.max(ox - x, 0, x - ox - c), ey = Math.max(oy - y, 0, y - oy - c);
+          if (ex * ex + ey * ey > Math.min(m, gan) + 1e-6)
+            continue;
+          for (let n = 0; n < L.length; n++) {
+            const i = L[n], dx = x - X[i], dy = y - Y[i], d = dx * dx + dy * dy;
             if (d < m) {
               m = d;
               b = i;
             }
           }
+        }
       return b < 0 ? null : [b, Math.sqrt(m)];
     }
   }

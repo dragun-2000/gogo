@@ -122,7 +122,8 @@ export function venDuong(canh) {
       add(g, new T.BoxGeometry(w + .6, .1, d + .6), roofM(k, w, d), 0, h + .2, 0, {r: [.08, 0, 0]});
     else
       gable(g, w, d, h, Math.min(2.6, d * .2), k == 'red' && d < 13 ? 'tile' : k, 0, 0, .5, c);
-    if (b.r > 260 || small && !b.fr)
+    // bản một người không tới gần được các nhà bổ sung phía sau: bỏ cửa, thềm cho nhẹ máy
+    if (b.r > (b.them && !canh.vung ? 120 : 260) || small && !b.fr)
       continue;
     trang(g, w, h, d, {tall: tall && w < 11, f: b.fr});
     if (b.r > 120)

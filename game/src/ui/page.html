@@ -1,6 +1,7 @@
 <!DOCTYPE html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover"><title>Chạy bẫy Thạch Quảng</title>
 <style>/*KIEU*/</style>
-<div id="tai">Đang dựng đường chạy, mất khoảng vài giây</div>
+<div id="tai" data-ban="<!--BAN-->"><div id="tai-anh"></div><div id="tai-hop"><p id="tai-loai">Chạy bẫy</p><h1 id="tai-ten">Thạch Quảng</h1><p id="tai-ta"></p><ul id="tai-nguoi"></ul><div id="tai-meo"></div><div id="tai-duoi"><span id="tai-viec" role="status">Đang tải dữ liệu</span></div><div id="tai-thanh" role="progressbar" aria-label="Tiến độ tải" aria-valuemin="0" aria-valuemax="100"><i id="tai-day"></i></div></div></div>
+<!--TAI-->
 <footer>Mô hình minh họa theo hiện trạng khoảng 8/2025; ngõ Thạch Lâm, đường vào thác và Thác Mây theo ảnh 5/2022, đường tới Trường Mầm non theo ảnh 7/2024. Đường, sông: © OpenStreetMap contributors. Nhà, địa điểm: Overture Maps. Địa hình: Terrain Tiles (AWS). Lớp phủ: tham chiếu ảnh Esri, Vantor, Copernicus Sentinel-2.</footer>
 <div id="nhan"></div>
 <div class="choi" id="bang"><div id="tl"><b id="hg">1</b>/6</div><div class="o2"><small>Thời gian</small><b id="gio2">0:00,0</b></div><div class="o2"><small>Còn lại</small><b id="conl"></b></div><div id="duong"></div></div>
@@ -13,11 +14,11 @@
 <div id="mtc"></div>
 <div id="ds"></div>
 <div class="nv dh"><span>Đồ họa</span><button data-dh="tu">Tự động</button><button data-dh="nhe">Nhẹ</button><button data-dh="vua">Vừa</button><button data-dh="dep">Đẹp</button></div>
-<p>Ba chiêu làm chậm, giữ chân và tăng tốc chỉ cần chờ hồi. 5 đối thủ cũng là anh hùng và cũng ra chiêu: tên chiêu hiện lên kèm cách né.</p>
+<p>Ba chiêu làm chậm, giữ chân và tăng tốc chỉ cần chờ hồi. 5 đối thủ cũng là anh hùng và cũng ra chiêu: nhảy không né được chiêu, chỉ khiên chắn được hoặc chạy ra khỏi vùng chiêu trên đường.</p>
 <div class="pt"><div><i style="background:#ef8a17"></i>Tăng tốc 4 giây</div><div><i style="background:#1f7fc4"></i>Khiên chắn 1 bẫy</div><div><i style="background:#2f8f4e"></i>Gỡ bẫy 60 m phía trước</div></div>
-<p class="kb">Nhân vật tự chạy. A D hoặc ← → để né, Space để nhảy, S chạy chậm lại, 1 2 3 ra chiêu.</p>
+<p class="kb">Nhân vật tự chạy. A D hoặc ← → để lách, Space để nhảy qua bẫy, S chạy chậm lại, 1 2 3 ra chiêu.</p>
 <p class="tch">Cầm máy ngang, nhân vật tự chạy. Tay trái đẩy cần sang trái hoặc phải để né, kéo xuống để chạy chậm. Tay phải bấm Nhảy và ba nút chiêu.</p>
-<div class="tch"><p>Trên điện thoại, game báo bằng tiếng thay cho chữ. Hãy bật tiếng, iPhone thì tắt chế độ im lặng. Khi bị ra chiêu, nghe tiếng mà né:</p><div class="nv"><button data-nghe="nhay">Nghe tiếng "nhảy"</button><button data-nghe="lach">Nghe tiếng "lách"</button></div></div>
+<div class="tch"><p>Trên điện thoại, game báo bằng tiếng thay cho chữ. Hãy bật tiếng, iPhone thì tắt chế độ im lặng. Hai tiếng khi bị ra chiêu:</p><div class="nv"><button data-nghe="nham">Nghe tiếng "bị nhắm"</button><button data-nghe="lach">Nghe tiếng "lách"</button></div></div>
 <div class="day2"><button data-kho="de">Dễ</button><button data-kho="vua">Vừa</button><button data-kho="kho">Khó</button><button class="tmh" hidden>Toàn màn hình</button><button id="bd">Bắt đầu chạy</button></div></div></div>
 <div id="dg" hidden><div class="hopn"><h2>Đang tạm dừng</h2><div class="day2"><button id="chtiep" class="chinh2">Chơi tiếp</button><button id="dlai">Chạy lại từ đầu</button><button class="vmenu">Chọn đường khác</button><button class="tmh" hidden>Toàn màn hình</button></div></div></div>
 <div id="kq" hidden><div class="hopn"><h2 id="kqt"></h2><p id="kqp"></p><table><tbody id="kqb"></tbody></table><div class="day2"><button id="lai" class="chinh2">Chạy lại</button><button id="tiepm">Đường tiếp theo</button><button class="vmenu">Chọn đường khác</button></div></div></div>

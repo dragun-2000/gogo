@@ -1,5 +1,6 @@
 // Trận đua. Mỗi phần nhận chung một đối tượng `game`: đọc thứ mình cần, ghi thêm thứ mình làm ra.
 // Thứ tự trong danh sách là thứ tự khởi tạo, đừng đảo.
+import {dungLanLuot} from '../scenes/common/build-steps.js';
 import {nen} from './core/base.js';
 import {nguoiChay} from './hero/runner-rig.js';
 import {heroModel} from './hero/hero-model.js';
@@ -43,11 +44,12 @@ const CAC_PHAN = [
 ];
 
 // `chen` là phần thêm vào ngay trước phần điều khiển (chơi chung dùng để thay nhịp trận bằng dữ liệu mạng)
-export function chayTran(dauVao, chen) {
-  const game = {...dauVao};
-  for (const phan of CAC_PHAN) {
-    if (chen && phan === dieuKhien) chen(game);
-    phan(game);
-  }
+// Các phần không chạy liền một mạch (nhường cho màn tải vẽ), việc nào cần đủ mọi phần thì xếp vào game.khiXong.
+export async function chayTran(dauVao, chen) {
+  const game = {...dauVao, khiXong: []}, L = [...CAC_PHAN];
+  if (chen)
+    L.splice(L.indexOf(dieuKhien), 0, chen);
+  await dungLanLuot(L, game, new Map([[nguoiChay, 'Gọi tám anh hùng'], [vatPham, 'Giấu bẫy dưới đường'], [chieuHinh, 'Khắc trận pháp'], [chen, game.vung ? 'Dựng làng xóm khắp xã' : 'Nối vào phòng'], [khoiDong, 'Thắp sáng khung cảnh']]), 'tran');
+  game.khiXong.forEach(f => f());
   return game;
 }

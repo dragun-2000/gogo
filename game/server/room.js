@@ -1,31 +1,38 @@
-// Một phòng chơi: 14 ghế, ghế 0–6 là Đội Rồng, 7–13 là Đội Tiên. Ghế trống để trống, trừ khi trong phòng có người thêm máy.
-import {randomBytes} from 'node:crypto';
+// Một phòng chơi: 14 ghế, ghế 0–6 là Đội Rồng, 7–13 là Đội Tiên. Ghế trống để trống, trừ khi chủ phòng thêm máy.
+// Người chơi (`g`) do world.js tạo và giữ; phòng chỉ xếp họ vào ghế.
 import {ANH_HUNG} from '../src/data/heroes.js';
-import {DOI, DT, ganPhim, goiViTri, NGUOI, NHAY, NHIP_GUI, PHIEN_BAN, SO_NGUOI, tinhDiem, VAT, doiCua} from '../src/network/protocol.js';
+import {DOI, DT, ganPhim, goiViTri, NGUOI, NHAY, MAN_PHONG, NHIP_GUI, SO_NGUOI, tinhDiem, VAT, doiCua} from '../src/network/protocol.js';
 import {taoTran} from './headless-race.js';
 
 const TEN_MAY = ['An', 'Bình', 'Chi', 'Dũng', 'Hà', 'Khánh', 'Lan', 'Minh', 'Ngọc', 'Phúc', 'Quân', 'Sơn', 'Thảo', 'Vân'];
-const CHO_THEM = 10; // có người bấm Sẵn sàng thì chờ thêm bấy nhiêu giây cho người khác vào
-const CHO_DU = 3; // mọi người đều sẵn sàng rồi
 const SAU_NHAT = 45; // có người về đích rồi thì những người còn lại có bấy nhiêu giây
 const TOI_DA = 300; // trận dài nhất
-const XEM_KQ = 15;
-const GIU_GHE = 60; // rớt mạng giữa trận thì giữ ghế bấy nhiêu giây
+const CHO_TAI = 45; // chờ mọi người tải bản đồ lâu nhất bấy nhiêu giây, ai chậm thì vào sau
+const GIU_GHE = 60; // rớt mạng khi đang tải bản đồ hoặc đang đua thì giữ ghế bấy nhiêu giây
+const GIU_CHO = 12; // rớt mạng lúc đang chờ trong phòng
 const BO_TAY = 100; // không thấy phím bấm nào tới trong bấy nhiêu nhịp thì máy chạy thay
 
 const tron = x => typeof x == 'number' ? Math.round(x * 1000) / 1000 : x;
-const sachTen = s => String(s ?? '').normalize('NFC').replace(/[\p{C}\p{Zl}\p{Zp}]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 14);
 
 export class Phong {
-  constructor({gio = () => performance.now() / 1000} = {}) {
+  constructor({gio = () => performance.now() / 1000, khiDoi = () => {}}) {
     this.gio = gio;
+    this.khiDoi = khiDoi; // báo cho người trong xã biết phòng vừa đổi
     this.ghe = Array(SO_NGUOI).fill(null);
     this.may = [0, 0]; // số máy muốn có ở mỗi đội
-    this.pha = 'cho'; // cho → dua → kq → cho
+    this.man = MAN_PHONG[0]; // bản đồ chủ phòng chọn
+    this.chu = null; // chủ phòng
+    this.pha = 'cho'; // cho → tai (mọi người tải bản đồ) → dua → cho
     this.hen = null;
     this.nhip = 0;
     this.nghe = null; // thông báo đang dành cho ai
-    this.game = taoTran({
+    this.game = null;
+  }
+
+  // Trận chỉ dựng khi cần, và dựng lại khi đổi bản đồ
+  dungTran() {
+    if (this.game?.chiMan === this.man) return;
+    this.game = taoTran(this.man, {
       rieng: (r, f) => {
         const g = this.ghe[r.ghe];
         if (!g?.noi || !r.nguoi) return;
@@ -46,7 +53,6 @@ export class Phong {
       const lam = EV[k][1];
       EV[k][1] = () => { this.tin(['e', k]); lam(); };
     }
-    this.xoaSo();
   }
 
   tin(x) {
@@ -57,31 +63,20 @@ export class Phong {
     const s = JSON.stringify(x);
     for (const g of this.ghe) g?.noi?.chu(s);
   }
-  get coNguoi() { return this.ghe.some(g => g?.noi); }
+  get nguoi() { return this.ghe.filter(Boolean); }
 
   // ---- vào, ra, chọn
-  vao(noi, {ten, anh, ve} = {}) {
-    let i = ve ? this.ghe.findIndex(g => g?.ve === ve) : -1;
-    if (i >= 0) {
-      const cu = this.ghe[i].noi;
-      this.ghe[i].noi = noi;
-      this.ghe[i].roi = 0;
-      if (cu) { cu.khiDong = () => {}; cu.dong(4001); }
-    } else {
-      const so = [0, 1].map(d => this.ghe.filter((g, k) => g && doiCua(k) === d).length);
-      i = this.gheTrong(so[1] < so[0] ? 1 : 0) ?? this.gheTrong(so[1] < so[0] ? 0 : 1) ?? -1;
-      if (i < 0) return null;
-      this.ghe[i] = {noi, ve: randomBytes(12).toString('hex'), ten: sachTen(ten) || 'Khách', anh: this.hopAnh(anh), san: false, tin: [], roi: 0};
-      this.lamMoiPhim(this.ghe[i]);
-    }
-    const g = this.ghe[i];
-    noi.chu({k: 'chao', ghe: i, ve: g.ve, pb: PHIEN_BAN});
-    if (this.pha === 'dua' && g.dangDua) {
-      g.boNhip = this.nhip;
-      this.guiTran(g);
-    } else if (this.pha === 'kq') noi.chu(this.kq);
+  // Trả false nếu phòng đã đủ người
+  vao(g) {
+    const so = [0, 1].map(d => this.ghe.filter((q, k) => q && doiCua(k) === d).length), it = so[1] < so[0] ? 1 : 0;
+    const i = this.gheTrong(it) ?? this.gheTrong(1 - it);
+    if (i === undefined) return false;
+    this.ghe[i] = g;
+    Object.assign(g, {phong: this, san: false, dangDua: false, tin: [], roi: 0});
+    this.lamMoiPhim(g);
+    this.chu ??= g;
     this.baoPhong();
-    return g;
+    return true;
   }
   gheTrong(d) {
     const i = this.ghe.findIndex((g, k) => !g && doiCua(k) === d);
@@ -89,40 +84,73 @@ export class Phong {
   }
   // Số máy thật sự ra sân: người vào thêm thì máy nhường chỗ
   soMay(d) { return Math.min(this.may[d], this.ghe.filter((g, k) => !g && doiCua(k) === d).length); }
-  hopAnh(id) { return ANH_HUNG.some(a => a.id === id) ? id : ANH_HUNG[0].id; }
   lamMoiPhim(g) { Object.assign(g, {phim: new Map(), cuoi: 0, moiNhat: 0, boNhip: 0, nhay: false}); }
 
-  ra(g, noi) {
-    if (g.noi !== noi) return;
-    g.noi = null;
-    g.san = false;
-    g.roi = this.gio();
-    if (this.pha !== 'dua' || !g.dangDua) this.ghe[this.ghe.indexOf(g)] = null;
+  // Rời hẳn. Đang đua thì máy chạy nốt thay.
+  ra(g) {
+    const i = this.ghe.indexOf(g);
+    if (i < 0) return;
+    this.ghe[i] = null;
+    Object.assign(g, {phong: null, san: false, dangDua: false});
+    if (this.chu === g) {
+      const L = this.nguoi.sort((a, b) => !a.noi - !b.noi || a.luc - b.luc);
+      this.chu = L[0] ?? null;
+      if (this.chu) this.chu.san = false;
+    }
     this.baoPhong();
   }
+  matMang(g) {
+    g.san = false;
+    g.roi = this.gio();
+    this.baoPhong();
+  }
+  noiLai(g) {
+    g.roi = 0;
+    if (this.pha === 'dua' && g.dangDua) {
+      g.boNhip = this.nhip;
+      if (this.trongTran(g)) this.guiTran(g);
+    }
+    this.baoPhong();
+  }
+  // Đang đua và máy của họ đã dựng đúng bản đồ
+  trongTran(g) { return !!(g?.noi && g.dangDua && g.canh === this.man); }
 
   lenh(g, x) {
-    const i = this.ghe.indexOf(g), r = this.DU[i], dua = this.pha === 'dua' && g.dangDua;
-    if (x.k === 'ping') return g.noi.chu({k: 'pong', t: +x.t || 0});
-    if (x.k === 't') { if (dua && r.nguoi && [0, 1, 2].includes(x.i)) this.game.tung(r, x.i); return; }
-    if (dua) return;
-    if (x.k === 'ten') g.ten = sachTen(x.ten) || 'Khách';
-    else if (x.k === 'anh') g.anh = this.hopAnh(x.id);
-    else if (x.k === 'san') {
-      if (this.pha === 'cho') g.san = !!x.v;
-    } else if (x.k === 'may') {
-      if (this.pha === 'dua' || ![0, 1].includes(x.d) || !Number.isInteger(x.n)) return;
-      this.may[x.d] = Math.max(0, Math.min(SO_NGUOI / 2, x.n));
-      this.may[x.d] = this.soMay(x.d);
-    } else if (x.k === 'doi') {
+    const i = this.ghe.indexOf(g), dua = this.pha === 'dua' && g.dangDua, laChu = this.chu === g;
+    if (x.k === 't') {
+      const r = this.DU?.[i];
+      if (dua && r.nguoi && [0, 1, 2].includes(x.i)) this.game.tung(r, x.i);
+      return;
+    }
+    if (this.pha !== 'cho') return;
+    if (x.k === 'san') g.san = !laChu && !!x.v;
+    else if (x.k === 'doi') {
       const j = this.gheTrong(1 - doiCua(i));
-      if (j === undefined || this.pha === 'dua') return;
+      if (j === undefined) return;
       this.ghe[i] = null;
       this.ghe[j] = g;
-      g.noi.chu({k: 'chao', ghe: j, ve: g.ve, pb: PHIEN_BAN});
+    } else if (!laChu) return;
+    else if (x.k === 'man') {
+      if (MAN_PHONG.includes(x.man)) this.man = x.man;
+    } else if (x.k === 'may') {
+      if (![0, 1].includes(x.d) || !Number.isInteger(x.n)) return;
+      this.may[x.d] = Math.max(0, Math.min(SO_NGUOI / 2, x.n));
+      this.may[x.d] = this.soMay(x.d);
+    } else if (x.k === 'moira') {
+      const q = this.ghe.find(q => q?.id === x.id);
+      if (!q || q === g) return;
+      this.ra(q);
+      q.noi?.chu({k: 'roi', vi: 'Chủ phòng đã mời bạn ra.'});
+    } else if (x.k === 'bd') {
+      if (!this.choBatDau) return;
+      this.pha = 'tai';
+      this.hen = this.gio() + CHO_TAI;
+      this.baoPhong();
+      return this.canh();
     } else return;
     this.baoPhong();
   }
+  get choBatDau() { return this.pha === 'cho' && this.nguoi.every(g => g === this.chu || g.san || !g.noi); }
 
   // Phím bấm ghi rõ dành cho nhịp nào. Tới trễ thì nhịp đó đã chạy bằng phím cũ, chỉ giữ lại cú nhảy.
   bam(g, d) {
@@ -139,39 +167,30 @@ export class Phong {
   }
 
   baoPhong() {
-    const nay = this.gio();
     this.gui({
-      k: 'phong', pha: this.pha, con: this.hen ? Math.max(0, this.hen - nay) : null, may: [this.soMay(0), this.soMay(1)],
-      ghe: this.ghe.map(g => g && {ten: g.ten, anh: g.anh, san: g.san, mat: !g.noi})
+      k: 'phong', man: this.man, pha: this.pha, chu: this.chu?.id, may: [this.soMay(0), this.soMay(1)],
+      con: this.pha === 'tai' ? Math.max(0, this.hen - this.gio()) : null,
+      ghe: this.ghe.map(g => g && {id: g.id, ten: g.ten, anh: g.anh, san: g.san, mat: !g.noi, tai: g.canh === this.man, dua: g.dangDua})
     });
+    this.khiDoi();
   }
-
-  // ---- nhịp chậm: phòng chờ, hẹn giờ
+  // ---- nhịp chậm: bỏ người rớt mạng lâu, chờ mọi người tải xong bản đồ
   canh() {
     const nay = this.gio();
-    for (let i = 0; i < SO_NGUOI; i++) {
-      const g = this.ghe[i];
-      if (g && !g.noi && nay - g.roi > GIU_GHE) { this.ghe[i] = null; this.baoPhong(); }
-    }
-    if (!this.ghe.some(Boolean)) this.may = [0, 0]; // phòng vắng thì về như mới
-    if (this.pha === 'cho') {
-      const L = this.ghe.filter(Boolean), san = L.filter(g => g.san).length, cu = this.hen;
-      if (!san) this.hen = null;
-      else this.hen = Math.min(this.hen ?? Infinity, nay + (san === L.length ? CHO_DU : CHO_THEM));
-      if (this.hen !== cu) this.baoPhong();
-      if (this.hen && nay >= this.hen) this.batDau();
-    } else if (this.pha === 'kq' && (nay >= this.hen || !this.coNguoi)) {
+    for (const g of this.nguoi)
+      if (!g.noi && nay - g.roi > (this.pha === 'cho' ? GIU_CHO : GIU_GHE)) this.ra(g);
+    const L = this.nguoi;
+    if (!L.length) { // phòng vắng thì về như mới
       this.pha = 'cho';
-      this.hen = null;
-      this.baoPhong();
-    } else if (this.pha === 'dua' && !this.coNguoi && !this.ghe.some(Boolean)) {
-      this.pha = 'cho';
-      this.hen = null;
+      this.may = [0, 0];
+    } else if (this.pha === 'tai') {
+      if (L.every(g => g.noi && g.canh === this.man) || nay > this.hen) this.batDau();
     }
   }
 
   // ---- trận
   batDau() {
+    this.dungTran();
     const {game} = this, {RC} = game;
     this.pha = 'dua';
     this.hen = null;
@@ -206,7 +225,7 @@ export class Phong {
     game.datVach();
     this.xoaSo();
     this.dongBo(); // ghi sổ trạng thái đầu trận
-    for (const g of this.ghe) if (g?.noi) this.guiTran(g);
+    for (const g of this.ghe) if (this.trongTran(g)) this.guiTran(g);
     this.baoPhong();
   }
 
@@ -228,7 +247,7 @@ export class Phong {
     this.nhip++;
     for (const r of RC) {
       const g = this.ghe[r.ghe];
-      r.nguoi = !!(g?.noi && g.dangDua && this.nhip - g.boNhip < BO_TAY);
+      r.nguoi = !!(this.trongTran(g) && this.nhip - g.boNhip < BO_TAY);
       if (!g?.dangDua) continue;
       const b = g.phim.get(this.nhip);
       g.phim.delete(this.nhip);
@@ -257,20 +276,19 @@ export class Phong {
     const {game} = this;
     game.xep();
     this.guiNhip();
-    this.pha = 'kq';
-    this.hen = this.gio() + XEM_KQ;
+    this.pha = 'cho';
+    this.hen = null;
     const diem = tinhDiem(game.RC);
-    this.kq = {
-      k: 'kq', diem, thang: diem[0] === diem[1] ? doiCua(game.hang[0].ghe) : diem[0] > diem[1] ? 0 : 1,
+    const kq = {
+      k: 'kq', man: this.man, diem, thang: diem[0] === diem[1] ? doiCua(game.hang[0].ghe) : diem[0] > diem[1] ? 0 : 1,
       hang: game.hang.map(r => ({ghe: r.ghe, ten: r.ten, anh: r.anh.ten, nguoi: !!this.ghe[r.ghe]?.dangDua, xong: tron(r.xong), dinh: r.dinh}))
     };
-    for (let i = 0; i < SO_NGUOI; i++) {
-      const g = this.ghe[i];
-      if (!g) continue;
+    const nay = this.gio();
+    for (const g of this.nguoi) {
+      if (g.dangDua) g.noi?.chu(kq);
       g.dangDua = false;
-      if (!g.noi) this.ghe[i] = null;
+      if (!g.noi) g.roi = nay;
     }
-    this.gui(this.kq);
     this.baoPhong();
   }
 
@@ -335,12 +353,12 @@ export class Phong {
     const ds = {nguoi: this.game.RC.map(r => [r.ghe, Object.fromEntries(NGUOI.map(f => [f, this.giaTri('', r, f) ?? null]))])};
     for (const loai in VAT)
       ds[loai] = {them: [...this.so[loai]].map(([o, {id}]) => [id, Object.fromEntries(VAT[loai].map(f => [f, this.giaTri(loai, o, f)]).filter(x => x[1] !== undefined))]), doi: [], bo: []};
-    g.noi.chu({k: 'tran', ds, suong: tron(this.game.suong)});
+    g.noi.chu({k: 'tran', man: this.man, ds, suong: tron(this.game.suong)});
     this.guiViTri([g]);
   }
   guiNhip() {
     const d = this.dongBo(), chung = Object.keys(d).length ? JSON.stringify({k: 'sk', d}) : null;
-    const L = this.ghe.filter(g => g?.noi && g.dangDua);
+    const L = this.ghe.filter(g => this.trongTran(g));
     for (const g of L) {
       if (chung) g.noi.chu(chung);
       if (g.tin.length) g.noi.chu({k: 'tin', d: g.tin});

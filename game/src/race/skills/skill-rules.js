@@ -1,4 +1,5 @@
-// Luật chiêu dùng chung cho mọi người: chọn mục tiêu, báo trước, trúng, né, hồi chiêu.
+// Luật chiêu dùng chung cho mọi người: chọn mục tiêu, báo trước, trúng, hồi chiêu.
+// Nhảy không né được chiêu. Chiêu đuổi và sóng đã nhắm là trúng; mưa và vùng nứt thì chạy ra ngoài vùng mới thoát.
 // Số liệu nằm ở data/heroes.js. Hình nằm ở skill-visuals.js.
 import {ANH_HUNG, KHOA_DAU, KIEU, LOAI_CHIEU, MIEN} from '../../data/heroes.js';
 
@@ -10,7 +11,7 @@ export function chieuLuat(game) {
   game.DON_CHIEU = [];
   const NGHI_ME = {de: 8, vua: 5.5, kho: 4}; // máy nhắm trúng người thật rồi thì tha bấy nhiêu giây
   const CHO_MAY = {de: [4, 9], vua: [1.5, 5], kho: [.3, 2.5]}; // hồi xong máy còn chần chừ bao lâu
-  const TI_LE_NE = .55; // máy tay nghề 0,82 né được chừng này
+  const TI_LE_NE = .55; // máy tay nghề 0,82 tránh được vùng chiêu trên đường chừng này
 
   const datLai = r => Object.assign(r, {
     cham: 0, troi: 0, nhanh: 0, mien: 0, ra: null, mauDinh: '', nham: 0,
@@ -115,8 +116,8 @@ export function chieuLuat(game) {
       if (p.nguoi && doiThu(r, p) && nguyCho(p, e)) {
         p.nham = Math.max(p.nham, game.tDua + 1.6);
         rieng(p, () => {
-          game.bao(`${c.ten}: ${k.ne}!`, 'chieu');
-          hieu(k.nhay ? 'nhay' : 'lach');
+          game.bao(k.ne ? `${c.ten}: ${k.ne}!` : `${c.ten} đang nhắm vào bạn!`, 'chieu');
+          hieu(k.ne ? 'lach' : 'nham');
         });
       }
     return true;
@@ -163,29 +164,14 @@ export function chieuLuat(game) {
     });
   };
 
-  const neDuoc = (q, e) => {
-    rieng(q, () => {
-      game.bao('Bạn né được ' + e.c.ten, 'tot');
-      hieu('ne');
-    });
-    rieng(e.r, () => {
-      game.bao(q.ten + ' né được!');
-      hieu('truot');
-    });
-  };
-
   const xetDon = e => {
     const x = game.tDua - e.t0;
     if (e.kieu == 'duoi') {
       if (x < e.no)
         return true;
       for (const q of RC)
-        if (!e.da.has(q) && dinhDuoc(q) && trongNhom(q, e)) {
-          if (q.h > .3)
-            neDuoc(q, e);
-          else
-            trung(q, e);
-        }
+        if (!e.da.has(q) && dinhDuoc(q) && trongNhom(q, e))
+          trung(q, e);
       return false;
     }
     if (x < e.k.bao)
@@ -199,12 +185,9 @@ export function chieuLuat(game) {
         if (d > e.k.tam || d > (x - e.k.bao) * e.k.lan)
           continue;
         e.da.add(q);
-        if (q.h > .25)
-          neDuoc(q, e);
-        else
-          trung(q, e);
+        trung(q, e);
       } else if (e.kieu == 'mua' ? q.m > e.a && q.m < e.b && Math.abs(q.t) < e.w
-        : q.h < .25 && trongHo(q, e)) {
+        : trongHo(q, e)) {
         e.da.add(q);
         trung(q, e);
       }
@@ -246,24 +229,16 @@ export function chieuLuat(game) {
     game.DON_CHIEU = game.DON_CHIEU.filter(xetDon);
   };
 
-  // Máy né chiêu: nhảy, hoặc thêm vùng cần tránh [cách, tâm, nửa bề rộng] vào V
+  // Máy tránh vùng chiêu trên mặt đường: thêm vùng cần tránh [cách, tâm, nửa bề rộng] vào V
   const neChieu = (r, V) => {
     for (const e of game.DON_CHIEU) {
-      if (e.da.has(r) || !dinhDuoc(r) || e.kieu == 'duoi' && !trongNhom(r, e))
+      if (!e.k.ne || e.da.has(r) || !dinhDuoc(r))
         continue;
       if (!r.ne.has(e))
         r.ne.set(e, Math.random() < TI_LE_NE * r.kn / .82);
       if (!r.ne.get(e))
         continue;
-      const x = game.tDua - e.t0;
-      if (e.kieu == 'duoi') {
-        if (e.no - x < .25)
-          game.nhay(r);
-      } else if (e.kieu == 'vong') {
-        const d = Math.abs(r.m - e.r.m), con = e.k.bao + d / e.k.lan - x;
-        if (d < e.k.tam + .5 && con < .2 && con > -.05)
-          game.nhay(r);
-      } else if (e.kieu == 'mua') {
+      if (e.kieu == 'mua') {
         if (r.m < e.b && e.a - r.m < 14)
           V.push([Math.max(0, e.a - r.m), 0, e.w + .2]);
       } else if (e.m > r.m - e.k.dai && e.m - r.m < 14)

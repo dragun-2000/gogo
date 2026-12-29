@@ -36,19 +36,21 @@ class NguoiMay {
     const w = this.w = new WebSocket(`ws://localhost:${CONG}/noi`);
     w.binaryType = 'arraybuffer';
     this.gui = x => { const d = x instanceof ArrayBuffer ? x : JSON.stringify(x); byteDi += d.byteLength ?? d.length; ra(() => { if (w.readyState === 1) w.send(d); }); };
-    w.onopen = () => this.gui({k: 'vao', ten: 'Người ' + i, anh: ['trung-trac', 'son-tinh', 'lac-long-quan'][i % 3]});
+    w.onopen = () => this.gui({k: 'vao', canh: 1, ten: 'Người ' + i, anh: ['trung-trac', 'son-tinh', 'lac-long-quan'][i % 3]});
     w.onmessage = e => { byteVe += e.data.byteLength ?? Buffer.byteLength(e.data); vao(() => this.nhan(e.data)); };
   }
   nhan(d) {
     if (typeof d == 'string') {
       const x = JSON.parse(d);
-      if (x.k === 'chao') this.ghe = x.ghe;
-      else if (x.k === 'day') this.day = true;
+      if (x.k === 'chao') { this.id = x.id; this.gui({k: 'vaophong'}); }
+      else if (x.k === 'phong') { this.p = x; this.ghe = x.ghe.findIndex(g => g?.id === this.id); }
+      else if (x.k === 'loi') this.day = true;
       else if (x.k === 'tran') { this.tran = x; this.ke = performance.now(); this.hen = setInterval(() => { for (; this.ke <= performance.now(); this.ke += 20) this.lai(); }, 5); }
       else if (x.k === 'tin') this.tin += x.d.length;
       else if (x.k === 'kq') { clearInterval(this.hen); this.kq = x; this.khiXong(); }
       return;
     }
+    if (new Uint8Array(d, 0, 1)[0] !== 2) return; // vị trí mọi người trong xã
     const g = moViTri(d);
     if (g.nguoi.length !== DUA) loi.push(`gói vị trí có ${g.nguoi.length} người, phải là ${DUA}`);
     this.goi++;
@@ -73,16 +75,28 @@ let thua;
 try {
   await cho(800 + 3 * (TRE + RUNG));
   const ghe = new Set(L.map(p => p.ghe));
-  if (ghe.size !== SO || ghe.has(undefined)) loi.push(`chỉ ${ghe.size}/${SO} người có ghế`);
+  if (ghe.size !== SO || ghe.has(undefined) || ghe.has(-1)) loi.push(`chỉ ${ghe.size}/${SO} người có ghế`);
   if (SO === SO_NGUOI) {
     thua = new NguoiMay(99);
     await cho(300 + 3 * (TRE + RUNG));
     if (!thua.day) loi.push('người thứ 15 không bị từ chối');
     thua.w.close();
   }
-  if (MAY0) L[0].gui({k: 'may', d: 0, n: MAY0});
-  if (MAY1) L[0].gui({k: 'may', d: 1, n: MAY1});
+  const chu = L.find(p => p.id === p.p?.chu);
+  if (!chu) throw Error('phòng không có chủ');
+  if (SO > 1) { // người không phải chủ thì không đổi được gì, chưa ai sẵn sàng thì chưa chạy
+    const k = L.find(p => p !== chu);
+    k.gui({k: 'man', man: 3});
+    k.gui({k: 'bd'});
+    chu.gui({k: 'bd'});
+    await cho(300 + 3 * (TRE + RUNG));
+    if (k.p.man !== 1 || k.p.pha !== 'cho') loi.push(`luật chủ phòng sai: bản đồ ${k.p.man}, ${k.p.pha}`);
+  }
+  if (MAY0) chu.gui({k: 'may', d: 0, n: MAY0});
+  if (MAY1) chu.gui({k: 'may', d: 1, n: MAY1});
   L.forEach(p => p.gui({k: 'san', v: true}));
+  await cho(200 + 3 * (TRE + RUNG));
+  chu.gui({k: 'bd'});
   const t0 = performance.now(), b0 = byteVe, d0 = byteDi;
   const het = await Promise.race([Promise.all(L.map(p => p.xong)).then(() => 1), cho(330000).then(() => 0)]);
   const giay = (performance.now() - t0) / 1000;

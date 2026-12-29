@@ -1,28 +1,44 @@
 # Tám nhân vật 3D: cách dựng và cách làm lại
 
-Dựng từ ảnh mẫu `thiet-ke/mau-8/`. Ảnh mẫu chỉ có mặt trước; mặt lưng là hình vẽ thêm theo mô tả trang phục, nên không có gì để so đúng sai ngoài mắt người xem.
+Dựng từ ảnh mẫu `thiet-ke/mau-8/`. Ảnh mẫu chỉ có mặt trước; mặt lưng, hai bên và phần bị tay che là đoán và vẽ thêm theo trang phục, nên không có gì để so đúng sai ngoài mắt người xem.
 
 ## Trong game
 
 | Tệp | Việc |
 |---|---|
-| `game/src/models/heroes/<id>.json` | Lưới 9.000 tam giác, xương, ảnh màu 1024 của một anh hùng |
+| `game/src/models/heroes/<id>.json` | Lưới 16.000 tam giác, xương, ảnh màu 1536 của một anh hùng; kèm `prop` (vũ khí), `cape` (áo choàng), `hair` (mái tóc rời) nếu có |
 | `game/src/models/heroes/motions.json` | Chạy, đứng, nhảy: thu từ người thật (mocap.cs.cmu.edu), dùng chung cho cả tám |
 | `game/src/race/hero/hero-model.js` | Nạp hình, trộn động tác |
+| `game/src/race/hero/hero-extras.js` | Gắn vũ khí vào tay; tính áo choàng và tóc bay |
 | `game/src/race/hero/runner-rig.js` | Dáng riêng của game: dính bẫy, bị giữ, về đích, cưỡi ngựa, lướt rồng. Chỉ là khớp, không có hình |
 
-- `id` của tệp phải trùng `id` trong `data/heroes.js`. Lệnh dựng tự nhặt mọi tệp trong thư mục.
+- `id` của tệp phải trùng `id` trong `data/heroes.js`. Lệnh dựng tự nhặt mọi tệp `.json` trong thư mục.
 - Mọi người cùng một bộ 18 xương, xương đặt thẳng theo trục thế giới. Động tác lưu dưới dạng góc xoay so với dáng chữ A nên ai cũng dùng được.
 - Hai người chọn cùng anh hùng thì dùng chung lưới và ảnh.
 
 ## Dựng một người
 
-Công cụ ngoài game: skill `video-to-3d-character` (Blender, TripoSR, máy vẽ `~/video-to-3d/draw.py`). Nguồn và kết quả từng bước cất ở `thiet-ke/mau-8/dung-3d/`.
+Cần Blender và Python của skill `video-to-3d-character`, cộng TripoSG (giấy phép MIT, chạy bằng CPU, 15 đến 20 phút một khối). Nguồn từng người ở `thiet-ke/mau-8/dung-3d/<id>/`, công cụ ở `thiet-ke/mau-8/dung-3d/cong-cu/`. Hai thư mục này chỉ có trên máy, không đưa lên git.
 
-1. **Tách nền, bỏ vũ khí và áo choàng rời** khỏi ảnh mẫu: `<id>-truoc.png`.
-2. **Dựng khối:** `run.py image <id>-truoc.png m-<id> --keep`.
-   Riêng Hưng Đạo: chạy thêm `flatten-hump.py` một lần để ép cục gù do đoán sai.
-3. **Chụp lưng thô:** `blender -b -P game/tools/hero/render-back.py -- <id>` rồi cho `draw.py` vẽ lại (độ đổi 0,58, khoảng 4 phút một hình). `fix-back.py` sửa chỗ vẽ sai so với mẫu.
-4. **Phủ màu:** `bake-texture.py <id>` chiếu ảnh mẫu lên mặt trước, hình vẽ lên lưng, làm mượt phần lưng.
-5. **Gắn xương:** `run.py animate n-<id>/model.glb n-<id>/joints.json c-<id> run=clips/run.json --in-place`.
-6. **Đóng gói:** `blender -b -P game/tools/hero/pack-hero.py -- c-<id>/character.blend game/src/models/heroes/<id>.json`, rồi `npm run build`.
+`T` là tên tắt: tt, st, lq, tg, ac, ll, nh, hd.
+
+1. **Tách người** khỏi ảnh mẫu, bỏ vũ khí và áo choàng: `T-nguoi.png`.
+2. **Dựng khối:** `triposg_cpu.py T-nguoi.png T-khoi --steps 25 --cfg 7 --seed 7`.
+3. **Nắn khối theo ảnh:** `nan1.sh T` khớp góc máy (`khop.py`), kéo viền và nét mặt theo ảnh mẫu (`nan.py`), rút còn 16.000 mặt (`luoi.py`).
+4. **Vẽ lưng:** `goc.sh T` lật màu mặt trước ra sau và tô vùng theo `vung-T.json`; máy vẽ (`draw.py`) vẽ lại thành tranh lưng.
+5. **Đo khớp xương:** `do.sh T` rồi sửa điểm sai trong `khop-T.json`.
+6. **Phủ màu, gắn xương, đóng gói, thêm món rời:** `lam.sh`. Bước cuối là `game/tools/hero/add-extras.py`, đọc `mon-T.json`.
+7. `npm run build`, rồi **chụp trong game đủ bốn hướng và khi chạy, đặt cạnh ảnh mẫu**.
+
+## Bài học
+
+- Không tăng độ dày lưới riêng cho đầu: tay áo và váy sẽ vỡ.
+- Biến môi trường `VIEN`: 1 cho người để trần (bỏ mạnh viền sáng quanh da), 2 cho người mặc giáp viền vàng (bỏ nhẹ, kẻo mất viền vàng). Trưng Trắc không dùng.
+- Váy dài: mục `vay` trong `mon-T.json` treo vải ở hông và trả lại dáng xoè gốc. Không có mục này thì gấu váy cuộn theo bàn chân.
+- Tóc dài để xoã: mục `toc_xuong` cho tóc theo đầu và lưng, không theo tay.
+- Tay áo phồng chọc qua áo choàng: tăng `tay` trong mục `ao_choang`.
+- Lưng áo hay ống tay chọc qua áo choàng: thêm `ep` (mét) trong `ao_choang` để ép phần lưng và chân nằm dưới vải. Nới áo ra xa không ăn thua.
+- Tóc rời (`toc`) đè lên áo choàng chỉ dùng khi tóc của khối quá ngắn (Trưng Trắc, Lê Lợi). Ở Nguyễn Huệ và Hưng Đạo nó vênh ra như tấm bìa nên đã bỏ.
+- Khiên dính vào thân làm hỏng bước gắn xương. Viết `khien-T.json` (đường viền khiên), `tach-khien.py` cắt khiên ra, `mon-roi.py` gắn cứng lại vào cẳng tay. Có tệp `gan2-T` thì `gan.sh` gắn xương bằng khối kín (`kin.py`, `animate2.py`).
+- Cắt mảng dính tóc với tay chỉ ở sau lưng; cắt cả phía trước thì hở ngực và nách.
+- Các tệp `bake-texture.py`, `fix-back.py`, `flatten-hump.py`, `render-back.py` trong `game/tools/hero/` thuộc cách dựng cũ, không còn dùng.

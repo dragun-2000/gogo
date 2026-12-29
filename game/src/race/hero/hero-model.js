@@ -3,6 +3,7 @@
 // Mọi xương đặt thẳng theo trục thế giới. Dáng được tính bằng góc xoay của từng xương so với dáng chữ A,
 // rồi mới đổi sang góc so với xương cha. Nhờ vậy tám người dùng chung một bộ động tác.
 import * as T from 'three';
+import {heroExtras} from './hero-extras.js';
 
 const STRIDE = 4.3; // một vòng chạy (hai bước) dài bấy nhiêu mét
 const ARM_DOWN = .7; // từ dáng chữ A hạ tay xuống sát thân, tính bằng radian
@@ -11,6 +12,7 @@ export function heroModel(game) {
   const {cl, VJ = 5.1} = game;
   const DATA = window.HEROES, BONES = DATA.motions.bones, N = BONES.length;
   const at = n => BONES.indexOf(n);
+  const {loadExtras, addExtras, dropExtras, poseExtras} = heroExtras();
 
   const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   const arr = (C, s) => new C(bytes(s).buffer);
@@ -44,10 +46,10 @@ export function heroModel(game) {
       store[id].ready = true;
     };
     im.src = d.img;
-    const heads = d.heads.map(h => new T.Vector3(...h));
+    const heads = d.heads.map(h => new T.Vector3(...h)), extras = loadExtras(d);
     delete DATA[id]; // phần chữ đã giải mã xong, không giữ lại
     return store[id] = {
-      g, heads, parent: d.parent,
+      g, heads, extras, parent: d.parent,
       mat: new T.MeshStandardMaterial({map, roughness: .78, side: T.DoubleSide, emissiveMap: map, emissive: '#fff', emissiveIntensity: .12}),
       inv: heads.map(h => new T.Matrix4().makeTranslation(-h.x, -h.y, -h.z))
     };
@@ -59,6 +61,7 @@ export function heroModel(game) {
     if (o.hero) {
       o.g.remove(o.hero.root);
       o.hero.mesh.skeleton.dispose();
+      dropExtras(o.hero);
     }
     const m = model(id), root = new T.Group();
     const bones = m.heads.map((h, i) => {
@@ -76,6 +79,7 @@ export function heroModel(game) {
     mesh.bind(new T.Skeleton(bones, m.inv), new T.Matrix4());
     o.g.add(root);
     o.hero = {id, root, mesh, bones, m, time: game.tg || 0, idle: 1, jump: 0, pose: 0, arms: 0};
+    addExtras(o.hero, bones, at);
   };
 
   // ---- trộn dáng
@@ -133,7 +137,7 @@ export function heroModel(game) {
     const h = o.hero;
     if (!h)
       return;
-    h.mesh.visible = !!h.m.ready; // ảnh màu chưa giải mã xong thì chưa vẽ, kẻo ra người đen
+    h.root.visible = !!h.m.ready; // ảnh màu chưa giải mã xong thì chưa vẽ, kẻo ra người đen
     const dt = cl(game.tg - h.time, 0, .1), ease = (a, b, k) => a + (b - a) * (1 - Math.exp(-dt * k));
     h.time = game.tg;
     const special = r.st > 0 || r.dangC || r.xong && r.v < .5;
@@ -157,6 +161,7 @@ export function heroModel(game) {
     b.set(head.x, head.y + hipY * head.y / .86, head.z);
     if (h.pose > .002)
       b.lerp(v.copy(head).applyQuaternion(o.th.quaternion).add(o.th.position), h.pose);
+    poseExtras(h, bones, r, dt, game.tg);
   };
 
   // Nạp sẵn cả tám người lúc còn ở menu, mỗi nhịp một người để trang không khựng

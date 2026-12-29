@@ -1,0 +1,197 @@
+// Món rời của anh hùng: vũ khí gắn vào xương tay; áo choàng và mái tóc sau lưng là hai tấm mềm tự bay.
+// Dữ liệu do tools/hero/add-extras.py ghi vào tệp anh hùng (prop, cape, hair).
+import * as T from 'three';
+
+const STEP = 1 / 60, G = 9.8;
+
+export function heroExtras() {
+  const texture = src => {
+    const map = new T.Texture(), im = new Image();
+    map.colorSpace = T.SRGBColorSpace;
+    map.anisotropy = 4;
+    im.onload = () => {
+      map.image = im;
+      map.needsUpdate = true;
+    };
+    im.src = src;
+    return map;
+  };
+
+  // phần dùng chung cho mọi người chọn cùng anh hùng
+  const loadExtras = d => {
+    const out = {sheets: []};
+    if (d.prop) {
+      const g = new T.BufferGeometry(), map = texture(d.prop.img);
+      g.setAttribute('position', new T.Float32BufferAttribute(d.prop.p, 3));
+      g.setAttribute('uv', new T.Float32BufferAttribute(d.prop.u, 2));
+      g.setIndex(d.prop.i);
+      const flat = g.toNonIndexed(); // cạnh lưỡi phải sắc nên không làm mượt hướng mặt
+      flat.computeVertexNormals();
+      out.prop = {bone: d.prop.bone, g: flat, mat: new T.MeshStandardMaterial({map, roughness: d.prop.rough ?? .42, metalness: d.prop.rough ? 0 : .25, side: T.DoubleSide, emissiveMap: map, emissive: '#fff', emissiveIntensity: .18})};
+    }
+    for (const [kind, s] of [['cape', d.cape], ['hair', d.hair]]) {
+      if (!s)
+        continue;
+      const {nc, nr, p, pin} = s, uv = [], index = [], links = [];
+      const id = (r, c) => r * nc + c;
+      const link = (a, b, k) => links.push([a, b, Math.hypot(p[a * 3] - p[b * 3], p[a * 3 + 1] - p[b * 3 + 1], p[a * 3 + 2] - p[b * 3 + 2]), k]);
+      for (let r = 0; r < nr; r++)
+        for (let c = 0; c < nc; c++) {
+          uv.push(c / (nc - 1), 1 - r / (nr - 1));
+          if (c < nc - 1) link(id(r, c), id(r, c + 1), 1);
+          if (r < nr - 1) link(id(r, c), id(r + 1, c), 1);
+          if (r < nr - 1 && c < nc - 1) {
+            link(id(r, c), id(r + 1, c + 1), .4);
+            link(id(r, c + 1), id(r + 1, c), .4);
+            index.push(id(r, c), id(r + 1, c), id(r, c + 1), id(r, c + 1), id(r + 1, c), id(r + 1, c + 1));
+          }
+          if (r < nr - 2) link(id(r, c), id(r + 2, c), .25);
+          if (c < nc - 2) link(id(r, c), id(r, c + 2), .6);
+          if (c < nc - 4) link(id(r, c), id(r, c + 4), .3);
+        }
+      const map = texture(s.img);
+      out.sheets.push({kind, bone: s.bone ?? 1, nc, nr, arm: s.arm ?? .075, rest: Float32Array.from(p), pin, uv, index, links, mat: new T.MeshStandardMaterial({map, roughness: kind == 'hair' ? .55 : .85, side: T.DoubleSide, alphaTest: kind == 'hair' ? .5 : 0, emissiveMap: map, emissive: '#fff', emissiveIntensity: .1})});
+    }
+    return out;
+  };
+
+  const addExtras = (hero, bones, at) => {
+    const {prop, sheets} = hero.m.extras;
+    if (prop) {
+      const mesh = new T.Mesh(prop.g, prop.mat);
+      mesh.frustumCulled = false;
+      bones[prop.bone].add(mesh);
+      hero.prop = mesh;
+    }
+    hero.sheets = sheets.map(cape => {
+      const g = new T.BufferGeometry(), pos = cape.rest.slice();
+      g.setAttribute('position', new T.BufferAttribute(pos, 3).setUsage(T.DynamicDrawUsage));
+      g.setAttribute('normal', new T.BufferAttribute(new Float32Array(pos.length), 3).setUsage(T.DynamicDrawUsage));
+      g.setAttribute('uv', new T.Float32BufferAttribute(cape.uv, 2));
+      g.setIndex(cape.index);
+      const mesh = new T.Mesh(g, cape.mat);
+      mesh.frustumCulled = false;
+      mesh.receiveShadow = true;
+      hero.root.add(mesh);
+      return {d: cape, mesh, pos, old: pos.slice(), goal: pos.slice(), left: 0, fresh: true, at};
+    });
+  };
+
+  const dropExtras = hero => hero.sheets.forEach(s => s.mesh.geometry.dispose());
+
+  // ---- vải: tính trong khung của người chạy (z dương là phía trước), nên gió chính là tốc độ chạy
+  const m4 = new T.Matrix4(), inv = new T.Matrix4(), v = new T.Vector3();
+  const a = Array.from({length: 13}, () => new T.Vector3());
+
+  const poseExtras = (hero, bones, r, dt, time) => {
+    if (!hero.sheets.length)
+      return;
+    hero.root.updateWorldMatrix(true, true);
+    inv.copy(hero.root.matrixWorld).invert();
+    for (const c of hero.sheets)
+      poseSheet(c, hero, bones, r, dt, time);
+  };
+
+  const layOver = (pos, n, {d, pos: low}) => {
+    const {nc, nr} = d;
+    for (let i = 0; i < n; i++) {
+      const k = i * 3, x = pos[k], y = pos[k + 1];
+      if (y > low[(nc >> 1) * 3 + 1] + .05)
+        continue;
+      let row = 0;
+      while (row < nr - 2 && low[((row + 1) * nc + (nc >> 1)) * 3 + 1] > y)
+        row++;
+      let z = 9;
+      for (let q = row; q < row + 2; q++) {
+        let near = q * nc;
+        for (let c = 1; c < nc; c++)
+          if (Math.abs(low[(q * nc + c) * 3] - x) < Math.abs(low[near * 3] - x))
+            near = q * nc + c;
+        z = Math.min(z, low[near * 3 + 2]);
+      }
+      pos[k + 2] = Math.min(pos[k + 2], z - .025);
+    }
+  };
+
+  const poseSheet = (c, hero, bones, r, dt, time) => {
+    const d = c.d, hair = d.kind == 'hair', under = hair && hero.sheets.find(s => s.d.kind == 'cape');
+    const {nc, nr, pin, links} = d, {pos, old, goal, at} = c, n = nc * nr;
+    // lấy vị trí các xương ngay trong khung người chạy
+    const spot = (i, name) => a[i].setFromMatrixPosition(bones[at(name)].matrixWorld).applyMatrix4(inv);
+    m4.multiplyMatrices(inv, bones[d.bone].matrixWorld).multiply(hero.m.inv[d.bone]);
+    for (let i = 0; i < n; i++)
+      v.fromArray(d.rest, i * 3).applyMatrix4(m4).toArray(goal, i * 3);
+    if (c.fresh || dt <= 0 && c.left > 1) {
+      pos.set(goal);
+      old.set(goal);
+      c.fresh = false;
+    }
+    spot(0, 'LeftUpLeg');
+    spot(1, 'LeftLeg');
+    spot(2, 'LeftFoot');
+    spot(3, 'RightUpLeg');
+    spot(4, 'RightLeg');
+    spot(5, 'RightFoot');
+    spot(6, 'Hips');
+    a[7].addVectors(a[1], a[4]).multiplyScalar(.5).lerp(a[6], .35);
+    spot(8, 'Spine');
+    spot(9, 'LeftArm');
+    spot(10, 'LeftForeArm');
+    spot(11, 'RightArm');
+    spot(12, 'RightForeArm');
+    const caps = [[a[0], a[1], .115], [a[1], a[2], .09], [a[3], a[4], .115], [a[4], a[5], .09], [a[6], a[7], .2], [a[8], a[6], .13], [a[9], a[10], d.arm], [a[11], a[12], d.arm]];
+
+    c.left = Math.min(c.left + dt, STEP * 4);
+    while (c.left >= STEP) {
+      c.left -= STEP;
+      const wind = Math.min(r.v || 0, 13) * (hair ? .45 : 1), t = time - c.left;
+      for (let i = 0; i < n; i++) {
+        const row = i / nc | 0, col = i % nc, k = i * 3, u = row / (nr - 1);
+        const flutter = Math.sin(t * 11 - row * .75 + col * .55 + r.i) + .5 * Math.sin(t * 17 + col * 1.4);
+        const push = [flutter * .12 * wind * u, wind * .16 * u + flutter * .12 * wind * u, -wind * (.72 + .08 * flutter)];
+        for (let e = 0; e < 3; e++) {
+          const p = pos[k + e], vel = (p - old[k + e]) * .955;
+          old[k + e] = p;
+          pos[k + e] = p + vel + (push[e] - (e == 1 ? G : 0)) * STEP * STEP;
+        }
+      }
+      for (let it = 0; it < 5; it++) {
+        for (const [i, j, len, k] of links) {
+          const p = i * 3, q = j * 3, x = pos[q] - pos[p], y = pos[q + 1] - pos[p + 1], z = pos[q + 2] - pos[p + 2];
+          const l = Math.hypot(x, y, z) || 1e-6, s = (l - len) / l * .5 * k;
+          pos[p] += x * s;
+          pos[p + 1] += y * s;
+          pos[p + 2] += z * s;
+          pos[q] -= x * s;
+          pos[q + 1] -= y * s;
+          pos[q + 2] -= z * s;
+        }
+        for (let i = 0; i < n; i++) {
+          const w = pin[i], k = i * 3;
+          if (w > 0)
+            for (let e = 0; e < 3; e++)
+              pos[k + e] += (goal[k + e] - pos[k + e]) * w;
+          if (hair || i < nc)
+            continue;
+          for (let j = w >= .5 ? 6 : 0; j < caps.length; j++) { // đẩy vải ra khỏi hông, chân, tay, luôn về phía sau; chỗ ghim chặt chỉ tránh tay
+            const [s, f, R] = caps[j];
+            const bx = f.x - s.x, by = f.y - s.y, bz = f.z - s.z, px = pos[k] - s.x, py = pos[k + 1] - s.y, pz = pos[k + 2] - s.z;
+            const h = Math.max(0, Math.min(1, (px * bx + py * by + pz * bz) / (bx * bx + by * by + bz * bz + 1e-6)));
+            const x = px - bx * h, y = py - by * h, z = pz - bz * h;
+            if (x * x + y * y < R * R && z > -Math.sqrt(R * R - x * x - y * y) && z < R * 1.6)
+              pos[k + 2] += (-Math.sqrt(R * R - x * x - y * y) - z) * .7;
+          }
+          if (pos[k + 1] < .03)
+            pos[k + 1] = .03;
+        }
+      }
+      if (under) // tóc luôn nằm ngoài áo choàng, kể cả hàng ghim ở gáy
+        layOver(pos, n, under);
+    }
+    const g = c.mesh.geometry;
+    g.attributes.position.needsUpdate = true;
+    g.computeVertexNormals();
+  };
+
+  return {loadExtras, addExtras, dropExtras, poseExtras};
+}

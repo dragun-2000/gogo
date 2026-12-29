@@ -119,9 +119,10 @@ Chiêu và mô hình cũ (Nga Mi, tám môn phái). Game không dùng, lệnh d�
 
 ## Giữ bộ nhớ thấp
 
-- **`SUC` trong `graphics/device.js`** là mức cắt giảm: 0 máy tính, 1 điện thoại và máy từ 4 GB bộ nhớ, 2 khi lần tải trước bị trình duyệt tắt giữa chừng. Sập ba lần liền thì trang dừng và báo người chơi, không tự tải mãi.
+- **`SUC` trong `graphics/device.js`** là mức cắt giảm: 0 máy tính, 1 điện thoại và máy từ 4 GB bộ nhớ, 2 (siêu nhẹ) cho điện thoại từ 4 GB trở xuống hoặc khi lần tải trước bị trình duyệt tắt giữa chừng. Mức 2 bỏ vân nổi và món nhỏ chỉ thấy trong 85 m (xe máy, bàn ghế, biển nhỏ). Sập ba lần liền thì trang dừng và báo người chơi, không tự tải mãi.
 - Ảnh vẽ bằng `tx()` bị thu nhỏ ở mức 1 và 2; bề ngang thật nằm ở `canvas.goc`.
 
+- Dựng lưới nhiều đỉnh thì gom số bằng `Mang` (`village/region/grow-array.js`), đừng `push` vào mảng thường: tốn gấp nhiều lần bộ nhớ.
 - **Lưới gốc là đồ tạm.** `graphics/mesh-packing.js` gộp cảnh rồi thả hết lưới gốc. Đừng để hàm sống suốt trận (vật liệu, vòng lặp, nút bấm) nằm chung hàm với danh sách lưới gốc: nó giữ lại tất cả.
 - **Dựng nhiều món rời thì gọi `gopDan(các nhóm)` giữa chừng**, xem `stage-1/roadside.js`. Chỉ gọi khi mọi món đã đặt xong vị trí.
 - `flat(nhóm, scene)` làm rỗng nhóm sau khi gộp và bỏ món nhỏ ở xa đường (`graphics/distance-culling.js`).

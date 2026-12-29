@@ -273,6 +273,17 @@ function napCay(DP, ty, n, b, bang) {
   });
 }
 
+// Máy ít bộ nhớ: bỏ những món chỉ thấy trong vòng 85 m (gân cửa, bậc thềm, bu lông...), giữ n chỉ số đầu.
+// Đỉnh được đánh số theo thứ tự gặp nên cắt được luôn phần đỉnh phía sau.
+function catNho(a, n) {
+  let v = 0;
+  a.index = a.index.slice(0, n);
+  for (const i of a.index) if (i >= v) v = i + 1;
+  const cu = a.position.length / 3;
+  for (const k of ['position', 'normal', 'uv', 'color', 'aL'])
+    if (a[k]) a[k] = a[k].slice(0, v * a[k].length / cu);
+}
+
 function thaMang() { this.array = null; }
 
 // Thay cho DONGGOI: cùng cách ẩn hiện theo khoảng cách, chỉ khác là lưới chưa có thì nạp.
@@ -284,7 +295,7 @@ export function quanLy(san, {scene, R}) {
   for (const k of D.khoi) {
     const c = {x: k.o[0], y: k.o[1], z: k.o[2]}, r = k.o[3];
     if (k.A) P.push({k, c, r, q: k.A, moc: k.f & 4 ? null : [k.a[0], k.a[1], k.a[1], k.a[1], k.a[1]], xa: k.f & 4 ? 130 : k.a[0] ? 1e9 : TAM[1], m: null, cho: 0});
-    if (k.B) P.push({k, c, r, q: k.B, moc: [0, 0, ...k.b], xa: TAM[2], m: null, cho: 0});
+    if (k.B && (SUC < 2 || k.b[0])) P.push({k, c, r, q: k.B, moc: SUC > 1 ? [0, 0, k.b[0], k.b[0], k.b[0]] : [0, 0, ...k.b], xa: TAM[2], m: null, cho: 0});
   }
   for (const q of D.cay) // cỏ, bụi: trồng một lần, nhẹ nên khỏi thả
     if (q.o) P.push({cay: q, c: {x: q.o[0] + D.coO / 2, y: 0, z: q.o[1] + D.coO / 2}, r: D.coO * .71, q: [q.p], xa: q.xa, m: null, cho: 0});
@@ -298,7 +309,7 @@ export function quanLy(san, {scene, R}) {
   const cach = (e, x, z) => Math.max(0, Math.hypot(e.c.x - x, e.c.z - z) - e.r);
 
   const nap = async e => {
-    const {k, q: [i, co, nv, ni]} = e;
+    const {k, q} = e, [i, co, nv, ni] = q;
     e.cho = 1;
     dang++;
     if (e.cay) {
@@ -317,7 +328,10 @@ export function quanLy(san, {scene, R}) {
     }
     try {
       const [b, m] = await Promise.all([phan(i), giuVL(k.v)]);
-      const a = docLuoi(b, co, nv, ni), g = new T.BufferGeometry(), them = (t, s, chuan) => a[t] && g.setAttribute(t, new T.BufferAttribute(a[t], s, chuan));
+      const a = docLuoi(b, co, nv, ni);
+      if (SUC > 1 && e.moc && q === k.B)
+        catNho(a, k.b[0]);
+      const g = new T.BufferGeometry(), them = (t, s, chuan) => a[t] && g.setAttribute(t, new T.BufferAttribute(a[t], s, chuan));
       them('position', 3);
       them('normal', 4, true);
       them('uv', 2);

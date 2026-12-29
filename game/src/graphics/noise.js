@@ -1,5 +1,6 @@
 // Nhiễu và vẽ vân bề mặt theo điểm ảnh
 import * as T from 'three';
+import {SUC} from './device.js';
 
 
 export function nhieu(dh) {
@@ -61,6 +62,7 @@ export function nhieu(dh) {
   // dh.luoi: chưa vẽ ngay, chờ tới lúc ảnh được đưa lên card. Xã dựng sẵn chỉ dùng một phần các ảnh này.
   const tp = (n, f, ns = 2) => {
     if (dh.luoi) {
+      if (SUC > 1) n >>= 1; // máy ít bộ nhớ: nhẹ và vẽ nhanh gấp bốn
       let r;
       const ve = () => r ??= vePhang(n, f, ns);
       return {map: dt(() => ve()[0], n, n, 1), normalMap: dt(() => ve()[1], n, n, 0)};

@@ -79,8 +79,8 @@ export function docDuLieu(G, D, gy, ghep, thacMay) {
   const vuot = L => { for (let k = 0; k < 2; k++) L = [L[0], ...L.slice(1).flatMap((b, i) => [[L[i][0] * .75 + b[0] * .25, L[i][1] * .75 + b[1] * .25], [L[i][0] * .25 + b[0] * .75, L[i][1] * .25 + b[1] * .75]]), L.at(-1)]; return L; };
   const song = G.song.map(r => {
     const p = day(vuot(cap(r.slice(1))), 10), w = RONG_SONG[r[0]];
-    let z = p.map(([x, y]) => Math.min(tam(x, y), tam(x + 18, y), tam(x - 18, y), tam(x, y + 18), tam(x, y - 18)) - [.8, 1.4, 2.2][r[0]]);
-    for (let k = 0; k < 80; k++) z = z.map((v, i) => (z[Math.max(0, i - 1)] + v * 2 + z[Math.min(z.length - 1, i + 1)]) / 4);
+    const z = p.map(([x, y]) => Math.min(tam(x, y), tam(x + 18, y), tam(x - 18, y), tam(x, y + 18), tam(x, y - 18)) - [.8, 1.4, 2.2][r[0]]);
+    for (let k = 0; k < 80; k++) for (let i = 0, truoc = z[0]; i < z.length; i++) { const v = z[i]; z[i] = (truoc + v * 2 + z[Math.min(z.length - 1, i + 1)]) / 4; truoc = v; }
     return {p, w, z};
   });
   // chỗ hai dòng gặp nhau: mặt nước dòng nhỏ kéo cho bằng dòng lớn
@@ -156,9 +156,10 @@ export function docDuLieu(G, D, gy, ghep, thacMay) {
   for (const h of ho) for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) if (trongDa(X0 + i * O, Y0 + j * O, h.p)) H[j * M + i] = h.z - 1.6;
 
   // ---- ô 4 m: 1 đường, 2 nhà, 4 sân, 8 nước
-  const OM = 4, NO = N * O / OM, che = new Uint8Array(NO * NO);
-  const danh = (x, y, v) => { const i = Math.floor((x - X0) / OM), j = Math.floor((y - Y0) / OM); if (i >= 0 && j >= 0 && i < NO && j < NO) che[j * NO + i] |= v; };
-  const coGi = (x, y) => { const i = Math.floor((x - X0) / OM), j = Math.floor((y - Y0) / OM); return i >= 0 && j >= 0 && i < NO && j < NO ? che[j * NO + i] : 255; };
+  // bảng đánh dấu chia mảnh 128 × 128 ô, mảnh nào có đường, nhà, sông mới tạo: cả bảng thì tốn 17 MB mà phần lớn trống
+  const OM = 4, NO = N * O / OM, MANH = Math.ceil(NO / 128), che = new Array(MANH * MANH).fill(null);
+  const danh = (x, y, v) => { const i = Math.floor((x - X0) / OM), j = Math.floor((y - Y0) / OM); if (i >= 0 && j >= 0 && i < NO && j < NO) (che[(j >> 7) * MANH + (i >> 7)] ??= new Uint8Array(16384))[(j & 127) * 128 + (i & 127)] |= v; };
+  const coGi = (x, y) => { const i = Math.floor((x - X0) / OM), j = Math.floor((y - Y0) / OM); return i >= 0 && j >= 0 && i < NO && j < NO ? che[(j >> 7) * MANH + (i >> 7)]?.[(j & 127) * 128 + (i & 127)] || 0 : 255; };
   for (const s of song) for (const p of s.p) for (let a = -s.w - 3; a <= s.w + 3; a += 3) for (let b = -s.w - 3; b <= s.w + 3; b += 3) if (a * a + b * b < (s.w + 3) ** 2) danh(p[0] + a, p[1] + b, 8);
   for (const h of ho) { const xs = h.p.map(q => q[0]), ys = h.p.map(q => q[1]); for (let x = Math.min(...xs); x < Math.max(...xs); x += 3) for (let y = Math.min(...ys); y < Math.max(...ys); y += 3) if (trongDa(x, y, h.p)) danh(x, y, 8); }
 

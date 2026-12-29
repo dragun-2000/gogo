@@ -1,6 +1,7 @@
 // Nhà của vùng quanh xã. Mọi nhà có khối tường và mái (nhìn được từ xa); nhà ở gần thêm sân, tường rào, hiên, bồn nước.
 import * as T from 'three';
 import {bam} from './data.js';
+import {Mang, chiSo} from './grow-array.js';
 
 const TUONG = ['#e6dcc4', '#d9dfd8', '#e2cc92', '#dcc9a8', '#d5d8d2', '#ece3cf', '#bcd2c4', '#e8d3c0', '#c9d6de'].map(c => new T.Color(c));
 const TON = ['#a3463a', '#96402f', '#8d3b38', '#b0584a', '#7f93a3', '#8b979e', '#6f8796', '#4d7a68', '#5b8070'].map(c => new T.Color(c));
@@ -50,16 +51,22 @@ function anhMatNha() {
   const t = new T.CanvasTexture(c);
   t.colorSpace = T.SRGBColorSpace;
   t.anisotropy = 8;
+  t.onUpdate = () => { c.width = c.height = 0; }; // đã lên card thì bỏ bản trong máy
   return t;
 }
 
 // Gom mặt phẳng vào một lưới
 class Khoi {
-  constructor() { this.P = []; this.N = []; this.U = []; this.C = []; this.I = []; }
+  constructor() { this.P = new Mang(Float32Array); this.N = new Mang(Int8Array); this.U = new Mang(Float32Array); this.C = new Mang(Uint8Array); this.I = new Mang(Uint32Array); }
   mat(L, n, U, c) {
     const b = this.P.length / 3;
-    L.forEach((p, i) => { this.P.push(...p); this.N.push(...n); this.U.push(...U[i]); this.C.push(c.r, c.g, c.b); });
-    for (let i = 2; i < L.length; i++) this.I.push(b, b + i - 1, b + i);
+    const n3 = L.length * 3, p = this.P.them(n3), q = this.N.them(n3), u = this.U.them(L.length * 2), m = this.C.them(n3), P = this.P.a, N = this.N.a, V = this.U.a, C = this.C.a;
+    for (let i = 0; i < L.length; i++) {
+      for (let k = 0; k < 3; k++) { P[p + i * 3 + k] = L[i][k]; N[q + i * 3 + k] = Math.round(n[k] * 127); }
+      V[u + i * 2] = U[i][0]; V[u + i * 2 + 1] = U[i][1];
+      C[m + i * 3] = Math.round(c.r * 255); C[m + i * 3 + 1] = Math.round(c.g * 255); C[m + i * 3 + 2] = Math.round(c.b * 255);
+    }
+    for (let i = 2, k = this.I.them((L.length - 2) * 3); i < L.length; i++) { const I = this.I.a; I[k++] = b; I[k++] = b + i - 1; I[k++] = b + i; }
   }
   // hộp đặt theo khung của nhà: f(a ngang, b trước, cao) → toạ độ cảnh
   hop(f, a0, a1, b0, b1, z0, z1, c, duoi) {
@@ -74,11 +81,11 @@ class Khoi {
   luoi(m, bong = true) {
     if (!this.I.length) return null;
     const g = new T.BufferGeometry();
-    g.setAttribute('position', new T.Float32BufferAttribute(this.P, 3));
-    g.setAttribute('normal', new T.BufferAttribute(Int8Array.from(this.N, v => Math.round(v * 127)), 3, true));
-    g.setAttribute('uv', new T.Float32BufferAttribute(this.U, 2));
-    g.setAttribute('color', new T.BufferAttribute(Uint8Array.from(this.C, v => Math.round(v * 255)), 3, true));
-    g.setIndex(this.I);
+    g.setAttribute('position', new T.BufferAttribute(this.P.xong(), 3));
+    g.setAttribute('normal', new T.BufferAttribute(this.N.xong(), 3, true));
+    g.setAttribute('uv', new T.BufferAttribute(this.U.xong(), 2));
+    g.setAttribute('color', new T.BufferAttribute(this.C.xong(), 3, true));
+    g.setIndex(new T.BufferAttribute(chiSo(this.I, this.P.length / 3), 1));
     g.computeBoundingSphere();
     const e = new T.Mesh(g, m);
     e.castShadow = bong;
@@ -155,13 +162,17 @@ export function dungNha(V, {scene, DP}) {
   const KX = 560, kho = new Map();
   for (const h of V.nha) {
     const k = Math.floor(h.x / KX) + ',' + Math.floor(h.y / KX);
-    if (!kho.has(k)) kho.set(k, [new Khoi(), new Khoi(), new Khoi()]);
-    khoiNha(h, ...kho.get(k));
+    kho.has(k) || kho.set(k, []);
+    kho.get(k).push(h);
   }
   // W, N, L: mặt tam giác có thể ngược chiều ở hai mặt đối nhau nên tường vẽ hai mặt
   tuongM.side = vatM.side = sanM.side = T.DoubleSide;
   tuongM.shadowSide = vatM.shadowSide = T.DoubleSide;
-  for (const [W, N, L] of kho.values()) for (const [k, m] of [[W, tuongM], [N, ngoiM], [L, tonM]]) { const e = k.luoi(m); if (e) G.add(e); }
+  for (const L of kho.values()) { // xong ô nào nhả ô đó
+    const K = [new Khoi(), new Khoi(), new Khoi()];
+    for (const h of L) khoiNha(h, ...K);
+    [tuongM, ngoiM, tonM].forEach((m, i) => { const e = K[i].luoi(m); if (e) G.add(e); });
+  }
   kho.clear();
 
   // ---- chi tiết khi lại gần: trả về các lưới của những nhà trong ô

@@ -1,6 +1,7 @@
 // Linh sủng có xương: nạp tệp models/mounts/*.linh (lưới, xương, ảnh màu), dựng hình, giữ phần dùng chung.
 // Tệp chỉ tải khi trong trận hoặc trong xã có người dùng tới. Cách làm ra tệp: docs/HEROES-3D.md.
 import * as T from 'three';
+import {SUC} from '../../../graphics/device.js';
 import {PARS, exposure, SHINE} from '../../hero/hero-shading.js';
 
 // Tô sáng: màu lấy từ tranh, đồ vàng có ánh kim, thêm viền sáng quanh mình cho nổi khỏi nền.
@@ -40,7 +41,7 @@ const nap = url => kho[url] ??= (async () => {
   dat('normal', mang(Int8Array, 3), 3, true);
   dat('skinIndex', mang(Uint8Array, 4), 4);
   dat('skinWeight', mang(Uint8Array, 5), 4, true);
-  const map = new T.Texture(await createImageBitmap(new Blob([mang(Uint8Array, 6)], {type: 'image/webp'}), {imageOrientation: 'none', colorSpaceConversion: 'none'}));
+  const map = new T.Texture(await createImageBitmap(new Blob([mang(Uint8Array, 6)], {type: 'image/webp'}), {imageOrientation: 'none', colorSpaceConversion: 'none', ...(SUC > 1 && {resizeWidth: 512, resizeHeight: 512, resizeQuality: 'high'})}));
   map.flipY = false;
   map.colorSpace = T.SRGBColorSpace;
   map.anisotropy = 4;

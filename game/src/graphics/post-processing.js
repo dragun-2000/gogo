@@ -1,8 +1,9 @@
 // Vẽ khung hình: bóng tiếp xúc, chỉnh màu, tự giảm độ nét
 import * as T from 'three';
+import {SUC} from './device.js';
 
 
-const NAP_MOI_DOT = 24e6; // byte mỗi đợt đưa lên card đồ họa
+const NAP_MOI_DOT = [24e6, 16e6, 6e6][SUC]; // byte mỗi đợt đưa lên card đồ họa
 
 export function hauKy(dh) {
   const {HQ, capNhat, R} = dh;
@@ -122,10 +123,28 @@ vec3 g=gl_FragColor.rgb;float l=dot(g,vec3(.3,.59,.11));g=mix(vec3(l),g,.98);g=m
 
   // Nhờ card đồ họa biên dịch mọi kiểu vật liệu của cảnh cùng lúc, trong khi màn tải vẫn chạy.
   // Không làm trước thì khung hình đầu phải chờ từng kiểu một, trang đứng hình vài giây.
+  // Máy ít bộ nhớ: bỏ vân nổi (màn nhỏ không thấy, mà tốn thêm một tấm ảnh và một kiểu vật liệu), biên dịch mỗi lượt vài kiểu
+  const tungNhom = async () => {
+    const co = new Map();
+    dh.scene.traverse(e => {
+      for (const m of [].concat(e.material || [])) {
+        if (m.normalMap)
+          m.normalMap = null;
+        co.has(m) || co.set(m, e);
+      }
+    });
+    const L = [...new Set(co.values())];
+    while (L.length) {
+      R.setRenderTarget(HET.nhe ? null : rt);
+      const cho = L.splice(0, 6).map(e => R.compileAsync(e, dh.cam, dh.scene));
+      R.setRenderTarget(null);
+      await Promise.all(cho);
+    }
+  };
   HET.bienDich = () => {
     capNhat(1);
     R.setRenderTarget(HET.nhe ? null : rt);
-    const xong = R.compileAsync(dh.scene, dh.cam);
+    const xong = SUC > 1 ? tungNhom() : R.compileAsync(dh.scene, dh.cam);
     R.setRenderTarget(null);
     HET.ep = 1;
     return Promise.race([xong, new Promise(r => setTimeout(r, 20000))]);

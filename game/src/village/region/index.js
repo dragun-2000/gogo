@@ -9,7 +9,7 @@ import {venDuongXa} from './roadside.js';
 const O = 120; // ô nạp dần, chia hết cho ô 40 m của graphics/plant-lod.js
 
 export function vungXa(G, {scene, DP, D, gy, HET, R, ghep, thacMay}) {
-  const V = docDuLieu(G, D, gy, ghep, thacMay), anh = veDat(V, [3072, 2048, 1536][SUC]), dat = dungDat(V, anh, {scene, DP, gy, nhe: HET.nhe || SUC}), nha = dungNha(V, {scene, DP}), ven = venDuongXa(V, O, {DP});
+  const V = docDuLieu(G, D, gy, ghep, thacMay), anh = veDat(V, [3072, 2048, 1024][SUC]), dat = dungDat(V, anh, {scene, DP, gy, nhe: HET.nhe || SUC}), nha = dungNha(V, {scene, DP}), ven = venDuongXa(V, O, {DP});
   const o = {V, anh, nap: 0};
   V.anh = anh;
   // lưới đứng yên: chép sang card đồ họa xong thì nhả
@@ -95,7 +95,7 @@ export function vungXa(G, {scene, DP, D, gy, HET, R, ghep, thacMay}) {
     moi = true;
   };
   o.capNhat = (x, y, tuCao, ngay) => {
-    const rC = tuCao > 1100 ? 0 : tuCao ? 760 : HET.nhe ? 300 : 440, rG = tuCao > 160 ? 0 : HET.nhe ? 100 : 165, key = [Math.floor(x / 30), Math.floor(y / 30), rC, rG].join();
+    const rC = tuCao > 1100 ? 0 : tuCao ? [760, 760, 400][SUC] : SUC > 1 ? 200 : HET.nhe ? 300 : 440, rG = tuCao > 160 ? 0 : SUC > 1 ? 60 : HET.nhe ? 100 : 165, key = [Math.floor(x / 30), Math.floor(y / 30), rC, rG].join();
     if (key !== cu) {
       cu = key;
       const xa_ = q => Math.hypot(Math.max(q.i * O - x, 0, x - (q.i + 1) * O), Math.max(q.j * O - y, 0, y - (q.j + 1) * O));

@@ -1,4 +1,5 @@
-// Sức máy: 0 máy tính, 1 điện thoại, máy bảng và máy tính từ 4 GB bộ nhớ trở xuống, 2 là lần tải trước bị trình duyệt tắt giữa chừng nên cắt mạnh hơn.
+// Sức máy: 0 máy tính; 1 điện thoại, máy bảng và máy tính từ 4 GB bộ nhớ trở xuống;
+// 2 siêu nhẹ: điện thoại từ 4 GB trở xuống, hoặc lần tải trước bị trình duyệt tắt giữa chừng.
 // Trình duyệt điện thoại tắt trang dùng quá nhiều bộ nhớ rồi tự mở lại: không giảm thì người chơi thấy tải mãi không vào.
 // Chỉ đổi độ nét ảnh và những món nhỏ ở xa đường, không đụng luật chơi.
 const KHOA = 'chaybay.napdo'; // số lần liền nhau tải dở
@@ -9,7 +10,8 @@ const ghi = n => { try { n ? sessionStorage.setItem(KHOA, n) : sessionStorage.re
 // không thì gói sau đọc phải số mà batDauNap của gói trước vừa ghi
 export const LAN_SAP = window.LAN_SAP ??= doc();
 // history.state.ve: ui/loading đang tự tải lại vì hỏng WebGL. deviceMemory: trình duyệt báo số GB bộ nhớ của máy (Safari và Firefox không báo)
-export const SUC = Math.min(2, (matchMedia('(pointer:coarse)').matches || navigator.deviceMemory <= 4 ? 1 : 0) + (LAN_SAP || history.state?.ve ? 1 : 0));
+const YEU = navigator.deviceMemory <= 4;
+export const SUC = Math.min(2, (matchMedia('(pointer:coarse)').matches ? 1 : 0) + (YEU ? 1 : 0) + (LAN_SAP || history.state?.ve ? 1 : 0));
 export const batDauNap = () => ghi(LAN_SAP + 1);
 export const napXong = () => {
   window.KHOE = 1;

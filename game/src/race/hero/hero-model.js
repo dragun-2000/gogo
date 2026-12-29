@@ -4,11 +4,21 @@
 // Mọi xương đặt thẳng theo trục thế giới. Dáng được tính bằng góc xoay của từng xương so với dáng chữ A,
 // rồi mới đổi sang góc so với xương cha. Nhờ vậy tám người dùng chung một bộ động tác.
 import * as T from 'three';
+import {SUC} from '../../graphics/device.js';
 import {heroExtras} from './hero-extras.js';
 import {heroMaterial, setExposure} from './hero-shading.js';
 
 const STRIDE = 4.3; // một vòng chạy (hai bước) dài bấy nhiêu mét
 const ARM_DOWN = .7; // từ dáng chữ A hạ tay xuống sát thân, tính bằng radian
+
+// máy ít bộ nhớ: ảnh áo quần cạnh dài không quá n điểm
+const thuNho = (im, n) => {
+  const c = document.createElement('canvas'), k = Math.min(1, n / Math.max(im.width, im.height));
+  c.width = Math.round(im.width * k);
+  c.height = Math.round(im.height * k);
+  c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+  return c;
+};
 
 const UNIT = 1 / 16000; // một đơn vị toạ độ trong tệp anh hùng dài bấy nhiêu mét
 
@@ -45,7 +55,7 @@ export function heroModel(game) {
     map.anisotropy = 8;
     const im = new Image();
     im.onload = () => {
-      map.image = im;
+      map.image = SUC > 1 ? thuNho(im, 512) : im;
       map.needsUpdate = true;
       store[id].ready = true;
       if (d.img.startsWith('blob:'))
@@ -230,7 +240,9 @@ export function heroModel(game) {
       model(id);
     setTimeout(next, 60);
   };
-  KHO ? game.khiXong.push(() => setTimeout(next, 300)) : next();
+  // điện thoại thì khỏi: mỗi người tốn cả chục MB, ai xuất hiện mới tải người đó
+  if (!KHO) next();
+  else if (!SUC) game.khiXong.push(() => setTimeout(next, 300));
 
   Object.assign(game, {setHero, poseHero});
 }

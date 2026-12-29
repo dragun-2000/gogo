@@ -2,6 +2,7 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {BUOC_KHOI, bam} from './data.js';
+import {Mang, chiSo} from './grow-array.js';
 
 // màu đọc trên ảnh vệ tinh, pha sáng hơn một chút cho hợp ánh sáng trong game
 const MAU = {f: [54, 76, 40], b: [68, 90, 48], g: [94, 116, 58], s: [118, 114, 84], p: [150, 136, 108], w: [92, 104, 84]};
@@ -81,13 +82,14 @@ export function veDat(V, ANH) {
 export function dungDat(V, anh, {scene, DP, gy, nhe}) {
   const {X0, Y0, O, N, M, H, KH, oHL, oSong} = V, G = new T.Group();
   scene.add(G);
-  const luoi = (P, U, I, m, C, bong = true) => {
+  const luoi = (P, U, I, m, Q, bong = true) => {
     const g = new T.BufferGeometry();
-    g.setAttribute('position', new T.Float32BufferAttribute(P, 3));
-    if (U) g.setAttribute('uv', new T.Float32BufferAttribute(U, 2));
-    if (C) g.setAttribute('color', new T.Float32BufferAttribute(C, 3));
-    g.setIndex(I);
-    g.computeVertexNormals();
+    const mang = a => a instanceof Mang ? a.xong() : Float32Array.from(a), P_ = mang(P);
+    g.setAttribute('position', new T.BufferAttribute(P_, 3));
+    if (U) g.setAttribute('uv', new T.BufferAttribute(mang(U), 2));
+    g.setIndex(I instanceof Mang ? new T.BufferAttribute(chiSo(I, P_.length / 3), 1) : I);
+    if (Q) g.setAttribute('normal', new T.BufferAttribute(mang(Q), 3));
+    else g.computeVertexNormals();
     g.computeBoundingSphere();
     const e = new T.Mesh(g, m);
     e.receiveShadow = bong;
@@ -104,7 +106,7 @@ export function dungDat(V, anh, {scene, DP, gy, nhe}) {
   const h = (i, j) => H[Math.max(0, Math.min(N, j)) * M + Math.max(0, Math.min(N, i))];
   for (let J = 0; J < N; J += BUOC_KHOI)
     for (let I = 0; I < N; I += BUOC_KHOI) {
-      const P = [], U = [], Q = [], K = [], n = BUOC_KHOI + 1;
+      const P = new Mang(Float32Array), U = new Mang(Float32Array), Q = new Mang(Float32Array), K = new Mang(Uint32Array), n = BUOC_KHOI + 1;
       for (let j = J; j <= J + BUOC_KHOI; j++)
         for (let i = I; i <= I + BUOC_KHOI; i++) {
           P.push(X0 + i * O, h(i, j), -(Y0 + j * O));
@@ -116,12 +118,10 @@ export function dungDat(V, anh, {scene, DP, gy, nhe}) {
             K.push(a, a + 1, a + n, a + 1, a + n + 1, a + n);
           }
         }
-      if (K.length) {
-        const e = luoi(P, U, K, datM);
-        e.geometry.setAttribute('normal', new T.Float32BufferAttribute(Q, 3));
-      }
+      if (K.length)
+        luoi(P, U, K, datM, Q);
       // ô có sông: lưới mịn, lòng sông khoét sâu
-      const p = [], u = [], c = [], q = [], so = new Map();
+      const p = new Mang(Float32Array), u = new Mang(Float32Array), c = new Mang(Uint32Array), q = new Mang(Float32Array), so = new Map();
       for (let j = J; j < J + BUOC_KHOI; j++)
         for (let i = I; i < I + BUOC_KHOI; i++) {
           if (!oSong[j * N + i]) continue;
@@ -142,7 +142,7 @@ export function dungDat(V, anh, {scene, DP, gy, nhe}) {
               c.push(dinh(s, t), dinh(s + 1, t), dinh(s, t + 1), dinh(s + 1, t), dinh(s + 1, t + 1), dinh(s, t + 1));
         }
       if (c.length)
-        luoi(p, u, c, datM).geometry.setAttribute('normal', new T.Float32BufferAttribute(q, 3));
+        luoi(p, u, c, datM, q);
     }
   // rèm đất che khe hở nơi giáp hành lang
   {
@@ -227,7 +227,7 @@ export function dungDat(V, anh, {scene, DP, gy, nhe}) {
       const q = document.createElement('canvas');
       q.width = im.width; q.height = im.height;
       q.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(im.data.buffer, im.data.byteOffset, im.data.length), im.width, im.height), 0, 0);
-      c.drawImage(q, 0, 0, 512, 1024, 0, 0, 256, 512);
+      c.drawImage(q, 0, 0, im.width / 2, im.height, 0, 0, 256, 512);
     } else c.drawImage(im, 0, 0, 512, 1024, 0, 0, 256, 512);
     for (const x of [0, 226]) { const g = c.createLinearGradient(x, 0, x + 30, 0); g.addColorStop(x ? 1 : 0, 'rgba(112,92,66,.9)'); g.addColorStop(x ? 0 : 1, 'rgba(112,92,66,0)'); c.fillStyle = g; c.fillRect(x, 0, 30, 512); }
     c.fillStyle = '#d9a136'; c.fillRect(125, 60, 6, 200);
@@ -249,7 +249,7 @@ export function dungDat(V, anh, {scene, DP, gy, nhe}) {
       const a = r.p[Math.max(0, i - 1)], b = r.p[Math.min(r.p.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = (b[1] - a[1]) / l, ny = -(b[0] - a[0]) / l;
       const key = vlCua(r.loai) + ':' + Math.floor((q[0] - X0) / KM) + ':' + Math.floor((q[1] - Y0) / KM);
       let g = kho.get(key);
-      if (!g) kho.set(key, g = {m: vlCua(r.loai), P: [], U: [], K: []});
+      if (!g) kho.set(key, g = {m: vlCua(r.loai), P: new Mang(Float32Array), U: new Mang(Float32Array), K: new Mang(Uint32Array)});
       const hang = o => {
         const k = o.P.length / 3;
         for (const t of [-.5, 0, .5]) {

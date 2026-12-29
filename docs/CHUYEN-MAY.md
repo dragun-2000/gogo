@@ -4,7 +4,7 @@
 
 | Nhánh | Chứa gì |
 |---|---|
-| `dang-lam` | Bản mới nhất, gồm cả việc dở. **Làm tiếp ở đây** |
+| `develop` | Bản đầy đủ nhất, gồm cả việc dở. **Người dùng chỉ làm việc với nhánh này**: mọi thay đổi commit và đẩy vào đây |
 | `chuan-bi-render` | Bản để đưa lên web. Render lấy mã từ nhánh này; chỉ ghép vào khi người dùng đã duyệt |
 | `nguon-hinh` | Tranh, khối gốc, khung xương để sửa hình 3D (khoảng 600 MB). Không cần khi chỉ sửa game |
 | `main` | Bản đầu, không dùng để làm tiếp |
@@ -14,7 +14,7 @@
 Cần git, Node.js 22 trở lên, Chrome hoặc Edge. Ổ trống 2 GB.
 
 ```
-git clone --single-branch -b dang-lam https://github.com/dragun-2000/gogo.git
+git clone --single-branch -b develop https://github.com/dragun-2000/gogo.git
 cd gogo/game
 npm ci
 npm run build
@@ -39,7 +39,7 @@ Lệnh cuối in ra địa chỉ để mở game. Mở Claude trong thư mục `
 
 Trang: https://play-fun.onrender.com. Tên dịch vụ trên Render: `play-fun`, gói miễn phí, lấy nhánh `chuan-bi-render`. Bản web dựng sẵn nằm trong `game/server/public` nên phải `npm run build` rồi commit cả thư mục đó.
 
-1. Người dùng đồng ý. Ghép `dang-lam` vào `chuan-bi-render`, dựng, kiểm tra đủ, đẩy lên.
+1. Người dùng đồng ý. Ghép `develop` vào `chuan-bi-render`, dựng, kiểm tra đủ, đẩy lên.
 2. Mở https://play-fun.onrender.com/tinh-trang: `pha` khác `dua` nghĩa là không có trận nào đang đua.
 3. Trong trang quản lý Render, chọn dịch vụ `play-fun`, Manual Deploy, Deploy latest commit. Khoảng 40 giây.
 4. Mở lại trang, xem tên tệp `main-*.js` đã đổi chưa.
@@ -52,4 +52,4 @@ Sửa tệp trong `src/scenes`, `src/graphics` (trừ quality, post-processing, 
 
 Chạy song song được: `tracks`, `skills`, `online`. Chạy từng bài một: `test:mobile`, `test:flow`, `test:memory` (mỗi bài mở nhiều trang nặng). Không chạy khi máy đang vẽ hoặc dựng khối. Trình duyệt ở chỗ lạ thì đặt biến `TRINH_DUYET`.
 
-Đã thử trên Windows ngày 29/12/2026: tải nhánh `dang-lam` về thư mục trống, cài, dựng ra đúng bản đã lưu, sáu bài kiểm tra đều đạt. Trên Ubuntu chưa chạy trọn bộ kiểm tra.
+Đã thử trên Windows ngày 29/12/2026: tải nhánh `develop` về thư mục trống, cài, dựng ra đúng bản đã lưu, sáu bài kiểm tra đều đạt. Trên Ubuntu chưa chạy trọn bộ kiểm tra.

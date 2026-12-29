@@ -13,7 +13,7 @@ Trưng Trắc: phượng lửa. Sơn Tinh: voi chín ngà (trước là đỉnh 
 
 ## Việc chờ người dùng quyết
 
-- Đưa lên web: người dùng từng bảo ghép `develop` và deploy, rồi dừng lại để sửa rồng. Web chưa đổi. Hỏi lại trước khi deploy.
+- Đưa lên web: ngày 29/12/2026 đã deploy bản `e886003` (linh sủng mới, rồng có cánh, xã dựng sẵn) theo lời người dùng. Lần deploy sau vẫn phải hỏi trước.
 - Tên Lạc Hồng: tìm trên mạng hai lượt không thấy game nào trùng tên. Đây không phải tra cứu nhãn hiệu; muốn chắc thì tra ở Cục Sở hữu trí tuệ (ipvietnam.gov.vn).
 
 ## Hình nhân vật: cả tám đã vào game bằng cách mới

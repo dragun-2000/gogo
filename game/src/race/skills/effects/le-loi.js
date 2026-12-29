@@ -1,9 +1,10 @@
 // Lê Lợi: Thuận Thiên (ba vầng gươm), Rùa Vàng (mai rùa úp), Kiếm Quang Bộ (gươm ánh sáng)
 import * as T from 'three';
-import {TAU, V, K, L, S, nay, bat, R, RR, M, hat, dan, mo, dai} from './toolkit.js';
+import {TAU, V, K, L, S, nay, R, RR, M, hat, dan, mo, dai} from './toolkit.js';
 import {cv, VT} from './textures.js';
 import {rua, sang} from './models.js';
-import {nhom, dia, vetGio, vongNo, dom, toe} from './shared.js';
+import {nhom, dia, vongNo, toe} from './shared.js';
+import {nguKiem, nhac} from './mounts.js';
 
 const LAM = M('#4f8fff', 1.1), TRANG = M('#b8d8ff', 1.2), VANG = M('#ffc14a', 1.1);
 let vt;
@@ -86,23 +87,8 @@ export default {
     }
   },
   'kiem-quang': {
-    chay() {
-      const f = new T.Shape();
-      f.moveTo(0, -.2); f.lineTo(2.3, -.17); f.quadraticCurveTo(2.9, -.1, 3.2, 0); f.quadraticCurveTo(2.9, .1, 2.3, .17); f.lineTo(0, .2);
-      const luoi = (c, o) => new T.Mesh(new T.ShapeGeometry(f).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({color: new T.Color(...c), transparent: true, opacity: o, depthWrite: false, side: T.DoubleSide, fog: false})), a = luoi([.25, .5, 1.3], .6), b = luoi([1.1, 1.2, 1.4], .85), chan = new T.Mesh(new T.BoxGeometry(.09, .07, .8), new T.MeshStandardMaterial({color: '#ffc45a', emissive: '#a86a10', metalness: .7, roughness: .3}));
-      b.scale.set(.97, 1, .32);
-      b.position.y = .01;
-      a.renderOrder = b.renderOrder = 9;
-      const kg = nhom(a, b, chan), v = vetGio(M('#a8ccff', 1.2), 22), s = [...Array(4)].map((_, i) => dai(22, i % 2 ? VANG : LAM, .07)), no = [0, 1].map(() => dan(VT.vong(), 2, 2, LAM, {dung: true, ro: 9})), d = dia(LAM, 1.2), G = nhom(kg, v, ...s, ...no, d);
-      return {G, ve(x, k) {
-        kg.position.set(.55, 1.02, 0);
-        kg.scale.setScalar(nay(x, 0, .3) * k + .001);
-        kg.rotation.z = L(1.4, .02, S(x, .08, .3));
-        v.ve(x * 1.2, k);
-        d.ve((1 - S(x, .4, .8)) * k, x * 2);
-        no.forEach((e, i) => { const u = (x * 1.8 + i * .5) % 1; e.position.set(3 - u * 4.2, 1.02, 0); e.scale.setScalar(.15 + u * 1.05); mo(e, k * Math.sin(u * Math.PI) * .6); });
-        s.forEach((e, i) => e.dat(w => { const q = 1 - w, r = .1 + q * .95, g = i / 4 * TAU + q * 4 - x * 7; return [V(3.4 - q * 5.4, 1.02 + Math.sin(g) * r * .8, Math.cos(g) * r), .4 + w * .6]; }, undefined, k * .8, x));
-      }};
-    }
+    dang: 'luot',
+    nhac,
+    chay: nguKiem
   }
 };

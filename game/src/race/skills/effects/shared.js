@@ -1,6 +1,6 @@
 // Mảnh hiệu ứng nhiều chiêu dùng chung: mặt trống dưới chân, lửa, bụi, vệt gió, vòng nổ.
 import * as T from 'three';
-import {TAU, V, K, L, S, bat, R, RR, M, hat, dan, mo} from './toolkit.js';
+import {TAU, V, K, L, R, RR, hat, dan, mo} from './toolkit.js';
 import {VT} from './textures.js';
 import {gieo} from './models.js';
 

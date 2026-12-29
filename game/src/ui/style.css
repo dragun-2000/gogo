@@ -127,6 +127,7 @@ body[data-p=menu] .choi{display:none!important}
 #chieu b{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);width:max-content;max-width:calc(var(--c) + 8px);padding:1px 5px 2px;border-radius:6px;background:var(--dem);font-size:14px;line-height:1.05;text-align:center;z-index:1}
 #chieu button:before{content:"";position:absolute;inset:-2px;border-radius:50%;background:conic-gradient(rgba(8,14,12,.78) calc(var(--p,0)*360deg),transparent 0)}
 #chieu .cho{border-color:#8b9a93}
+#chieu .muc{border-color:#ffe27a;box-shadow:0 0 0 3px rgba(255,226,122,.45),0 0 18px 4px var(--anh)}
 #chieu u{position:absolute;inset:0 0 38%;display:grid;place-content:center;text-decoration:none;font-weight:700;font-size:calc(var(--c)*.34);text-shadow:0 1px 4px #000}
 #chieu .cho svg{opacity:.4}
 #chieu kbd{position:absolute;left:-4px;top:-4px;font:700 15px/22px inherit;font-size:15px;line-height:22px;min-width:22px;text-align:center;background:#fbfaf5;color:#1d2a30;border-radius:5px}

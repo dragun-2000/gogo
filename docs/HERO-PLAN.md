@@ -36,11 +36,11 @@ Nếu 14 người chỉ khác tên và màu thì chơi mau chán. Tôi đề xu�
 
 | Kiểu | Trúng ai | Cách né |
 |---|---|---|
-| Đuổi | người gần nhất phía trước | nhảy đúng lúc |
+| Đuổi | người gần nhất phía trước và nhóm quanh người đó | nhảy đúng lúc |
 | Sóng | cả một làn đường phía trước | đổi làn |
 | Vòng | mọi người ở gần | nhảy |
 | Mưa | một khoảng đường phía trước | chạy ra mép đường |
-| Bẫy | người chạm vào chỗ đặt sau lưng | tránh sang làn khác |
+| Bẫy | người chạm vào chỗ đặt ngay trước mặt đối thủ gần nhất | tránh sang làn khác |
 
 | # | Anh hùng | Làm chậm | Giữ chân | Tăng tốc |
 |---|---|---|---|---|

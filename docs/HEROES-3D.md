@@ -6,11 +6,12 @@ Dựng từ ảnh mẫu `thiet-ke/mau-8/`. Ảnh mẫu chỉ có mặt trước;
 
 | Tệp | Việc |
 |---|---|
-| `game/src/models/heroes/<id>.json` | Lưới 16.000 tam giác, xương, ảnh màu 1536 của một anh hùng; kèm `prop` (vũ khí), `cape` (áo choàng), `hair` (mái tóc rời) nếu có |
+| `game/src/models/heroes/<id>.json` | Lưới 16.000 tam giác, xương, ảnh màu 1536 của một anh hùng; kèm `prop` (vũ khí), `cape` (áo choàng), `skirt` (lớp váy hoặc tà áo sau), `hair` (mái tóc) nếu có, và `stand` (dáng đứng đúng ảnh mẫu) |
 | `game/src/models/heroes/motions.json` | Chạy, đứng, nhảy: thu từ người thật (mocap.cs.cmu.edu), dùng chung cho cả tám |
 | `game/src/race/hero/hero-model.js` | Nạp hình, trộn động tác |
-| `game/src/race/hero/hero-extras.js` | Gắn vũ khí vào tay; tính áo choàng và tóc bay |
-| `game/src/race/hero/runner-rig.js` | Dáng riêng của game: dính bẫy, bị giữ, về đích, cưỡi ngựa, lướt rồng. Chỉ là khớp, không có hình |
+| `game/src/race/hero/hero-extras.js` | Gắn vũ khí vào tay; tính áo choàng, váy sau và tóc bay. Thứ tự từ trong ra: váy, áo choàng, tóc |
+| `game/src/race/hero/hero-shading.js` | Tô sáng: giữ đúng màu trong ảnh, chỉ đậm nhạt nhẹ theo cảnh |
+| `game/src/race/hero/runner-rig.js` | Dáng riêng của game: dính bẫy, bị giữ, về đích, cưỡi (ngựa, hổ), đứng trên vật bay. Chỉ là khớp, không có hình |
 
 - `id` của tệp phải trùng `id` trong `data/heroes.js`. Lệnh dựng tự nhặt mọi tệp `.json` trong thư mục.
 - Mọi người cùng một bộ 18 xương, xương đặt thẳng theo trục thế giới. Động tác lưu dưới dạng góc xoay so với dáng chữ A nên ai cũng dùng được.
@@ -28,10 +29,15 @@ Cần Blender và Python của skill `video-to-3d-character`, cộng TripoSG (gi
 4. **Vẽ lưng:** `goc.sh T` lật màu mặt trước ra sau và tô vùng theo `vung-T.json`; máy vẽ (`draw.py`) vẽ lại thành tranh lưng.
 5. **Đo khớp xương:** `do.sh T` rồi sửa điểm sai trong `khop-T.json`.
 6. **Phủ màu, gắn xương, đóng gói, thêm món rời:** `lam.sh`. Bước cuối là `game/tools/hero/add-extras.py`, đọc `mon-T.json`.
-7. `npm run build`, rồi **chụp trong game đủ bốn hướng và khi chạy, đặt cạnh ảnh mẫu**.
+7. **Hai bên hông:** `ben.py` chụp hình gợi ý, `sua-ben.py` tô lại vệt đen, `draw.py` vẽ (`lenh-ben.json`), `ben2.sh T ID CAO VIEN` phủ màu. Bước này chỉ thay ảnh, không gắn xương lại.
+8. `npm run build`, rồi **chụp trong game đủ bốn hướng và khi chạy, đặt cạnh ảnh mẫu**.
 
 ## Bài học
 
+- **Người chơi nhìn lưng suốt trận nên phải soi lưng cỡ lớn khi đang chạy** (`lung.sh IDX,IDX`), không chỉ khi đứng.
+- Khối dựng từ một ảnh luôn vụn ở sau lưng. Tóc và váy dài thì cắt thẳng từ tranh lưng (`tam_hair`, `tam_skirt` trong `mon-T.json`), treo thành lớp mềm, và bỏ phần khối vụn bên dưới.
+- Hình gợi ý có vệt đen thì máy vẽ biến nó thành túi da hay găng tay: phải tô lại trước.
+- `lam.sh` và `mr.sh` lấy ảnh màu lúc gắn xương. Chạy xong phải `thay-mau.py T ID` để lấy ảnh mới nhất.
 - Không tăng độ dày lưới riêng cho đầu: tay áo và váy sẽ vỡ.
 - Biến môi trường `VIEN`: 1 cho người để trần (bỏ mạnh viền sáng quanh da), 2 cho người mặc giáp viền vàng (bỏ nhẹ, kẻo mất viền vàng). Trưng Trắc không dùng.
 - Váy dài: mục `vay` trong `mon-T.json` treo vải ở hông và trả lại dáng xoè gốc. Không có mục này thì gấu váy cuộn theo bàn chân.

@@ -1,12 +1,13 @@
 // Hưng Đạo Đại Vương: Hịch Tướng Sĩ (lời hịch vàng), Cọc Bạch Đằng, Hào Khí Đông A (đoàn quân ánh sáng)
 import * as T from 'three';
-import {TAU, V, K, L, S, nay, bat, R, RR, M, hat, dan, mo, dai} from './toolkit.js';
+import {TAU, V, K, L, S, nay, R, RR, M, hat, dan, mo, dai} from './toolkit.js';
 import {cv, VT} from './textures.js';
 import {gopKhoi} from './models.js';
-import {nhom, dia, vetGio, vongNo, dom, toe} from './shared.js';
+import {nhom, dia, vongNo, dom, toe} from './shared.js';
+import {rongVang, nhac} from './mounts.js';
 
 const VANG = M('#ffb83a', 1.15), NUOC = M('#7fe8c8', 1);
-let hichT, chuT, linhT, goT;
+let hichT, chuT, goT;
 const chu = () => chuT ??= ['HỊCH', 'TƯỚNG', 'SĨ', 'ĐỒNG', 'LÒNG', 'ĐÁNH', 'GIẶC', 'GIỮ', 'NƯỚC'].map(s => cv(256, 128, c => {
   c.textAlign = 'center';
   c.textBaseline = 'middle';
@@ -19,24 +20,6 @@ const chu = () => chuT ??= ['HỊCH', 'TƯỚNG', 'SĨ', 'ĐỒNG', 'LÒNG', 'Đ
   c.fillText(s, 128, 66, 236);
 }, true));
 const toChu = (i, c = 1.1) => dan(chu()[i % 9], c / 2, c, VANG, {dung: true, cong: 0, ro: 9});
-// lính Trần nhìn từ sau lưng: nón, áo giáp, giáo dựng
-const linh = () => linhT ??= cv(128, 256, c => {
-  c.fillStyle = '#fff';
-  const o = (...p) => { c.beginPath(); p.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.fill(); };
-  o([64, 40], [88, 66], [40, 66]);
-  c.beginPath(); c.arc(64, 73, 13, 0, TAU); c.fill();
-  o([40, 90], [88, 90], [94, 104], [86, 152], [94, 186], [34, 186], [42, 152], [34, 104]);
-  o([34, 96], [24, 100], [18, 140], [28, 142], [36, 112]);
-  o([92, 96], [104, 100], [108, 136], [100, 140], [90, 112]);
-  o([44, 186], [60, 186], [58, 246], [44, 246]);
-  o([68, 186], [84, 186], [90, 238], [76, 242]);
-  c.fillRect(102, 30, 5, 214);
-  o([104.5, 2], [112, 26], [104.5, 36], [97, 26]);
-  c.globalCompositeOperation = 'destination-out';
-  c.globalAlpha = .55;
-  for (const y of [112, 128, 144, 160]) c.fillRect(42, y, 44, 3);
-}, true);
-
 export default {
   'hich': {
     don(_, __, ___, tam) {
@@ -112,18 +95,8 @@ export default {
     }
   },
   'dong-a': {
-    chay() {
-      const l = hat(8, linh(), {cong: .3}), v = vetGio(M('#ffdc8a', 1.2), 22), s = [0, 1, 2, 3].map(() => dai(20, VANG, .09)), d = dia(VANG, 1.4), g = dom(22, VANG, 1.3, 2, .07), b = hat(18, VT.may(), {cong: .1, sau: -2}), G = nhom(l, v, ...s, d, g, b);
-      // quân chạy hai bên và phía sau, chừa giữa đường cho người chơi nhìn
-      const cho = [[.5, 1.15], [.5, -1.15], [-.6, 1.6], [-.6, -1.6], [-1.6, 1.1], [-1.6, -1.1], [-1.5, 2.1], [-1.5, -2.1]];
-      return {G, ve(x, k) {
-        l.dat((i, o) => { const n = S(x, i * .03, .25 + i * .03); o.x = cho[i][0] - (1 - n) * 2; o.z = cho[i][1]; o.y = .92 + .08 * Math.abs(Math.sin(x * 10 + i * 1.3)); o.s = 2.1; o.k = .5 * (i % 2 ? 1 : -1); o.r = .04 * Math.sin(x * 10 + i); o.a = k * n * .72; o.c = [1.3, .85, .25]; });
-        v.ve(x, k);
-        d.ve((1 - S(x, .4, .8)) * k, x * 2);
-        g.ve(x, k);
-        s.forEach((e, i) => e.dat(u => [V(.8 - (1 - u) * 3.6, .35 + (i >> 1) * .9 + .06 * Math.sin(x * 8 + u * 7 + i), (i % 2 ? 1 : -1) * (.7 + .1 * i)), u], undefined, k * .7, x));
-        b.dat((i, o) => { const u = (x * 1.7 + R(i, 1)) % 1; o.x = .3 - u * 2.6; o.y = .1 + u * .3; o.z = RR(i, 2, -1.6, 1.6); o.s = .25 + u * .5; o.r = i; o.a = k * (1 - u) * .4; o.c = [.75, .62, .42]; });
-      }};
-    }
+    dang: 'luot',
+    nhac,
+    chay: rongVang
   }
 };

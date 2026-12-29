@@ -12,11 +12,15 @@ export const MIEN = 3; // hết chậm hoặc hết trói thì được miễn c
 export const KHOA_DAU = 5; // đầu trận cả đoàn đứng sát nhau nên chưa ai được ra chiêu
 
 // Kiểu ra đòn. `bao` là giây báo trước, `tam` là tầm theo mét.
+//   duoi: nhắm người gần nhất phía trước, trúng cả những ai cách người đó không quá `nhom` mét
+//   vong: sóng lan quanh người ra chiêu
+//   mua: phủ `dai` mét đường, rộng `rong` phần lòng đường
+//   bay: vùng bầu dục nằm lại trên đường, nửa rộng `bk`, nửa dài `dai`. Có người phía trước thì đặt trước mặt họ
 export const KIEU = {
-  duoi: {ai: 'người gần nhất phía trước', ne: 'nhảy đúng lúc', nhay: 1, bao: .5, bay: .35, tam: 20},
-  vong: {ai: 'mọi người ở gần', ne: 'nhảy', nhay: 1, bao: .5, tam: 8, lan: 20},
-  mua: {ai: 'một khoảng đường phía trước', ne: 'chạy ra mép đường', bao: .85, tam: 28, dai: 8, rong: .55, giay: 2},
-  bay: {ai: 'người chạy sau giẫm phải', ne: 'tránh sang làn khác', bao: .5, tam: 30, bk: 1, giay: 8}
+  duoi: {ai: 'cả nhóm phía trước', ne: 'nhảy đúng lúc', nhay: 1, bao: .5, bay: .35, tam: 32, nhom: 6},
+  vong: {ai: 'mọi người ở gần', ne: 'nhảy', nhay: 1, bao: .5, tam: 15, lan: 28},
+  mua: {ai: 'cả đoạn đường phía trước', ne: 'chạy ra mép đường', bao: .85, tam: 36, dai: 15, rong: .74, giay: 2.4},
+  bay: {ai: 'đoạn đường trước mặt đối thủ', ne: 'tránh sang bên', bao: .5, tam: 32, bk: 1.45, dai: 3.6, giay: 8}
 };
 
 // `id` của chiêu dùng để tìm hình riêng (src/race/skills/effects/) và biểu tượng (src/ui/icons/).
@@ -27,7 +31,7 @@ export const ANH_HUNG = [
     chieu: [
       {id: 'hong-vu', ten: 'Hồng Vũ', loai: 'cham', kieu: 'mua', ta: 'mưa lông vũ đỏ'},
       {id: 'song-khoa', ten: 'Song Khóa', loai: 'giu', kieu: 'duoi', ta: 'hai vòng đồng khóa chân'},
-      {id: 'hong-phi', ten: 'Hồng Phi', loai: 'nhanh', ta: 'cánh chim lạc đỏ'}
+      {id: 'hong-phi', ten: 'Hồng Phi', loai: 'nhanh', ta: 'cưỡi chim lạc lửa bay lên'}
     ]
   },
   {
@@ -35,7 +39,7 @@ export const ANH_HUNG = [
     chieu: [
       {id: 'thach-ham', ten: 'Thạch Hãm', loai: 'cham', kieu: 'bay', ta: 'mặt đường nứt lún'},
       {id: 'son-phong', ten: 'Sơn Phong', loai: 'giu', kieu: 'duoi', ta: 'vách núi vây kín'},
-      {id: 'son-bo', ten: 'Sơn Bộ', loai: 'nhanh', ta: 'bậc đá đẩy chân'}
+      {id: 'son-bo', ten: 'Sơn Bộ', loai: 'nhanh', ta: 'đứng trên đỉnh núi bay'}
     ]
   },
   {
@@ -43,7 +47,7 @@ export const ANH_HUNG = [
     chieu: [
       {id: 'long-uy', ten: 'Long Uy', loai: 'cham', kieu: 'vong', ta: 'rồng nước gầm'},
       {id: 'long-troi', ten: 'Long Trói', loai: 'giu', kieu: 'duoi', ta: 'rồng nước quấn thân'},
-      {id: 'long-hanh', ten: 'Long Hành', loai: 'nhanh', ta: 'lướt lưng rồng'}
+      {id: 'long-hanh', ten: 'Long Hành', loai: 'nhanh', ta: 'cưỡi rồng nước'}
     ]
   },
   {
@@ -51,7 +55,7 @@ export const ANH_HUNG = [
     chieu: [
       {id: 'thiet-ky', ten: 'Thiết Kỵ', loai: 'cham', kieu: 'mua', ta: 'ngựa sắt phun lửa'},
       {id: 'dap-son', ten: 'Đạp Sơn', loai: 'giu', kieu: 'duoi', ta: 'dậm chân, tre vàng mọc thành lồng'},
-      {id: 'than-ma', ten: 'Thần Mã', loai: 'nhanh', ta: 'cưỡi ngựa sắt'}
+      {id: 'than-ma', ten: 'Thần Mã', loai: 'nhanh', ta: 'cưỡi ngựa sắt bay trên lửa'}
     ]
   },
   {
@@ -59,7 +63,7 @@ export const ANH_HUNG = [
     chieu: [
       {id: 'may-tien', ten: 'Mây Tiên', loai: 'cham', kieu: 'vong', ta: 'mây ngũ sắc và chim hạc'},
       {id: 'boc-trung', ten: 'Bọc Trăm Trứng', loai: 'giu', kieu: 'duoi', ta: 'trăm trứng ngọc kết thành vỏ'},
-      {id: 'canh-tien', ten: 'Cánh Tiên', loai: 'nhanh', ta: 'đôi cánh trắng nâng người'}
+      {id: 'canh-tien', ten: 'Cánh Tiên', loai: 'nhanh', ta: 'cưỡi hạc ngọc'}
     ]
   },
   {
@@ -67,7 +71,7 @@ export const ANH_HUNG = [
     chieu: [
       {id: 'thuan-thien', ten: 'Thuận Thiên', loai: 'cham', kieu: 'duoi', ta: 'ba vầng gươm xanh'},
       {id: 'rua-vang', ten: 'Rùa Vàng', loai: 'giu', kieu: 'duoi', ta: 'Rùa Vàng trồi lên úp mai'},
-      {id: 'kiem-quang', ten: 'Kiếm Quang Bộ', loai: 'nhanh', ta: 'người gươm hợp một'}
+      {id: 'kiem-quang', ten: 'Kiếm Quang Bộ', loai: 'nhanh', ta: 'đứng trên gươm thần mà bay'}
     ]
   },
   {
@@ -75,7 +79,7 @@ export const ANH_HUNG = [
     chieu: [
       {id: 'hoa-ho', ten: 'Hỏa Hổ', loai: 'cham', kieu: 'mua', ta: 'đầu hổ lửa'},
       {id: 'trong-tran', ten: 'Trống Trận', loai: 'giu', kieu: 'duoi', ta: 'sáu trống trận dội tiếng'},
-      {id: 'than-toc', ten: 'Thần Tốc', loai: 'nhanh', ta: 'vệt lửa và cờ đào'}
+      {id: 'than-toc', ten: 'Thần Tốc', loai: 'nhanh', ta: 'cưỡi hổ lửa'}
     ]
   },
   {
@@ -83,7 +87,7 @@ export const ANH_HUNG = [
     chieu: [
       {id: 'hich', ten: 'Hịch Tướng Sĩ', loai: 'cham', kieu: 'vong', ta: 'lời hịch vàng'},
       {id: 'bach-dang', ten: 'Cọc Bạch Đằng', loai: 'giu', kieu: 'duoi', ta: 'bãi cọc nhọn trồi lên'},
-      {id: 'dong-a', ten: 'Hào Khí Đông A', loai: 'nhanh', ta: 'đoàn quân ánh sáng'}
+      {id: 'dong-a', ten: 'Hào Khí Đông A', loai: 'nhanh', ta: 'cưỡi rồng vàng nhà Trần'}
     ]
   }
 ];

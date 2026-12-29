@@ -15,12 +15,14 @@ export function nutChieu(game) {
         cd = Math.max(0, me.cd[i] - game.tDua),
         p = Math.min(1, cd / LOAI_CHIEU[c.loai].hoi),
         s = cd > 0 ? Math.ceil(cd) + '' : '',
-        k = Math.round(p * 60) + ',' + s;
+        muc = !!game.coMuc(me, i),
+        k = Math.round(p * 60) + ',' + s + muc;
       if (b._k == k)
         return;
       b._k = k;
       b.style.setProperty('--p', p);
       b.classList.toggle('cho', cd > 0);
+      b.classList.toggle('muc', muc);
       b.querySelector('u').textContent = s;
     });
   };

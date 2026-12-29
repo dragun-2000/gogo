@@ -87,13 +87,27 @@ const DO = `(() => {
       // 4. né đúng cách thì không dính
       xepTran(a.id, cach);
       if (c.kieu === 'mua') giu.tQ = G.W - .3;
-      else if (c.kieu === 'bay') giu.tQ = 1.4;
+      else if (c.kieu === 'bay') giu.tQ = K.bk + .3;
       B.tung(r, i);
       for (let n = 0, x = G.tDua; G.tDua < x + 4; n++) {
         if (c.kieu === 'duoi' || c.kieu === 'vong') giu.h = .6;
         nhip();
       }
       ok(!q.mien, ten + ': né đúng cách mà vẫn dính');
+      // 4b. trúng cả nhóm quanh mục tiêu, không trúng người ngoài vùng
+      if (c.kieu === 'duoi') {
+        xepTran(a.id, cach);
+        const [,, g, x] = G.RC;
+        for (const z of [g, x]) Object.assign(z, {xong: 0, mien: 0, st: 0, troi: 0, cham: 0, t: 0, h: 0});
+        B.tung(r, i);
+        for (const h = G.tDua + K.bao + K.bay + .1; G.tDua < h;) {
+          g.m = q.m + K.nhom - 1; x.m = q.m + K.nhom + 3;
+          g.h = x.h = 0; g.kn = x.kn = 0; g.v = x.v = r.v;
+          nhip();
+        }
+        ok(c.loai === 'giu' ? g.troi > G.tDua : g.cham > G.tDua, ten + ': người đứng sát mục tiêu không dính');
+        ok(!x.mien, ten + ': người ngoài vùng vẫn dính');
+      }
       // 5. khiên
       xepTran(a.id, cach);
       q.kh = 1;

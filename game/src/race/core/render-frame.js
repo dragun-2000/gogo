@@ -54,7 +54,7 @@ export function khungHinh(game) {
         tayChieu(o, r);
       poseHero(o, r);
       o.bong.position.copy(P(r.m, r.t, .02));
-      o.bong.scale.setScalar(1 / (1 + r.h * .8) * (r.st > 0 ? 1.25 : 1));
+      o.bong.scale.setScalar(1 / (1 + r.h * .8) * (r.st > 0 ? 1.25 : 1 + .45 * (o.hero?.idle || 0)));
       o.kh.visible = !!r.kh;
       o.kh.material.opacity = .17 + .06 * Math.sin(game.tg * 5);
       r.cotT = Math.max(0, (r.cotT || 0) - dt * 1.3);

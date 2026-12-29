@@ -54,8 +54,10 @@ export function chieuLuat(game) {
     if (c.loai == 'nhanh')
       return {};
     const {tam} = KIEU[c.kieu];
-    if (c.kieu == 'bay')
-      return RC.some(q => doiThu(r, q) && !q.xong && r.m - q.m > 1 && r.m - q.m <= tam) ? {} : {vi: 'không có ai phía sau'};
+    if (c.kieu == 'bay') {
+      const q = nguoiTruoc(r, tam, dk);
+      return q || RC.some(q => doiThu(r, q) && !q.xong && r.m - q.m > 1 && r.m - q.m <= tam) ? {q} : {vi: 'không có ai ở gần'};
+    }
     if (c.kieu == 'vong')
       return RC.some(q => doiThu(r, q) && dinhDuoc(q) && Math.abs(q.m - r.m) <= tam) ? {} : {vi: `không có ai trong ${tam} m`};
     const q = nguoiTruoc(r, tam, dk);
@@ -100,15 +102,17 @@ export function chieuLuat(game) {
       e.w = W * k.rong;
       e.het = k.bao + k.giay;
     } else {
-      e.m = r.m - 1.2;
-      e.t = cl(r.t, -W + .5, W - .5);
+      // trước mặt đối thủ, đủ xa để họ kịp thấy; không có ai phía trước thì chặn sau lưng mình
+      e.m = q ? q.m + q.v * k.bao + k.dai + 1 : r.m - k.dai;
+      e.t = cl((q || r).t, -W + .5, W - .5);
+      e.q = null;
       e.het = k.bao + k.giay;
     }
     game.DON_CHIEU.push(e);
 
     rieng(r, () => keu(760, .25, 'triangle', .07, 1100));
     for (const p of RC)
-      if (p.nguoi && doiThu(r, p) && (q == p || c.kieu != 'duoi' && nguyCho(p, e))) {
+      if (p.nguoi && doiThu(r, p) && nguyCho(p, e)) {
         p.nham = Math.max(p.nham, game.tDua + 1.6);
         rieng(p, () => {
           game.bao(`${c.ten}: ${k.ne}!`, 'chieu');
@@ -118,10 +122,14 @@ export function chieuLuat(game) {
     return true;
   };
 
+  // chiêu nhắm trúng cả nhóm quanh mục tiêu, nhưng không trúng người ở sau lưng người ra chiêu
+  const trongNhom = (p, e) => p == e.q || Math.abs(p.m - e.q.m) <= e.k.nhom && p.m > e.r.m;
   const nguyCho = (p, e) => dinhDuoc(p) && (
-    e.kieu == 'vong' ? Math.abs(p.m - e.r.m) <= e.k.tam + 1
+    e.kieu == 'duoi' ? trongNhom(p, e) : e.kieu == 'vong' ? Math.abs(p.m - e.r.m) <= e.k.tam + 1
       : e.kieu == 'mua' ? p.m < e.b && e.a - p.m < 16
         : e.m > p.m && e.m - p.m < 16);
+
+  const trongHo = (q, e) => Math.hypot((q.m - e.m) / e.k.dai, (q.t - e.t) / e.k.bk) < 1;
 
   const trung = (q, e) => {
     const {r, c} = e, L = LOAI_CHIEU[c.loai], het = game.tDua + L.giay;
@@ -171,12 +179,13 @@ export function chieuLuat(game) {
     if (e.kieu == 'duoi') {
       if (x < e.no)
         return true;
-      if (dinhDuoc(e.q)) {
-        if (e.q.h > .3)
-          neDuoc(e.q, e);
-        else
-          trung(e.q, e);
-      }
+      for (const q of RC)
+        if (!e.da.has(q) && dinhDuoc(q) && trongNhom(q, e)) {
+          if (q.h > .3)
+            neDuoc(q, e);
+          else
+            trung(q, e);
+        }
       return false;
     }
     if (x < e.k.bao)
@@ -195,7 +204,7 @@ export function chieuLuat(game) {
         else
           trung(q, e);
       } else if (e.kieu == 'mua' ? q.m > e.a && q.m < e.b && Math.abs(q.t) < e.w
-        : q.h < .25 && Math.hypot(q.m - e.m, q.t - e.t) < e.k.bk) {
+        : q.h < .25 && trongHo(q, e)) {
         e.da.add(q);
         trung(q, e);
       }
@@ -215,9 +224,9 @@ export function chieuLuat(game) {
       if (c.loai == 'nhanh')
         nen = r.troi < game.tDua && (r.cham > game.tDua || duongTrong(r));
       else if (c.kieu == 'bay')
-        nen = RC.some(q => doiThu(r, q) && !q.xong && r.m - q.m > 2 && r.m - q.m < 14);
+        nen = RC.some(q => doiThu(r, q) && !q.xong && r.m - q.m > 4 && r.m - q.m < 14) || !!nguoiTruoc(r, 20, thaMe);
       else if (c.kieu == 'vong')
-        nen = RC.some(q => doiThu(r, q) && dinhDuoc(q) && thaMe(q) && Math.abs(q.m - r.m) < 6);
+        nen = RC.some(q => doiThu(r, q) && dinhDuoc(q) && thaMe(q) && Math.abs(q.m - r.m) < 11);
       if (!nen || !tung(r, i, thaMe)) {
         r.nghiC[i] = game.tDua + .3;
         continue;
@@ -240,7 +249,7 @@ export function chieuLuat(game) {
   // Máy né chiêu: nhảy, hoặc thêm vùng cần tránh [cách, tâm, nửa bề rộng] vào V
   const neChieu = (r, V) => {
     for (const e of game.DON_CHIEU) {
-      if (e.da.has(r) || !dinhDuoc(r) || e.kieu == 'duoi' && e.q != r)
+      if (e.da.has(r) || !dinhDuoc(r) || e.kieu == 'duoi' && !trongNhom(r, e))
         continue;
       if (!r.ne.has(e))
         r.ne.set(e, Math.random() < TI_LE_NE * r.kn / .82);
@@ -257,9 +266,18 @@ export function chieuLuat(game) {
       } else if (e.kieu == 'mua') {
         if (r.m < e.b && e.a - r.m < 14)
           V.push([Math.max(0, e.a - r.m), 0, e.w + .2]);
-      } else if (e.m > r.m - e.k.bk && e.m - r.m < 12)
-        V.push([Math.max(0, e.m - r.m), e.t, e.k.bk + .25]);
+      } else if (e.m > r.m - e.k.dai && e.m - r.m < 14)
+        V.push([Math.max(0, e.m - e.k.dai - r.m), e.t, e.k.bk + .25]);
     }
+  };
+
+  // Chiêu thứ i của r lúc này có ai để đánh không: để sáng nút và chỉ mục tiêu
+  const coMuc = (r, i) => {
+    const c = r.anh.chieu[i];
+    if (c.loai == 'nhanh' || r.cd[i] > game.tDua || game.pha != 'chay' || r.xong)
+      return null;
+    const {q, vi} = mucTieu(r, c);
+    return vi ? null : q || r;
   };
 
   // Hệ số tốc độ do chiêu và vật phẩm. Hai thứ tăng tốc không cộng dồn, lấy cái mạnh hơn.
@@ -272,5 +290,5 @@ export function chieuLuat(game) {
       * (r.cham > game.tDua ? LOAI_CHIEU.cham.he : 1);
   };
 
-  Object.assign(game, {ganAnhHung, chiaAnhHung, tung, capChieu, neChieu, heSoToc});
+  Object.assign(game, {ganAnhHung, chiaAnhHung, coMuc, tung, capChieu, neChieu, heSoToc});
 }

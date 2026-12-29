@@ -1,9 +1,10 @@
 // Thánh Gióng: Thiết Kỵ (ngựa sắt phun lửa), Đạp Sơn (lồng tre vàng), Thần Mã (cưỡi ngựa sắt)
 import * as T from 'three';
-import {TAU, V, K, L, S, nay, bat, R, RR, M, hat, dan, mo} from './toolkit.js';
+import {TAU, V, K, L, S, nay, R, RR, M, hat, dan, mo} from './toolkit.js';
 import {VT} from './textures.js';
 import {ngua, gopKhoi, nut1} from './models.js';
-import {nhom, dia, lua, LUA, quanhChan, bui, vetGio, vongNo, dom} from './shared.js';
+import {nhom, dia, lua, LUA, quanhChan, bui, vongNo, dom} from './shared.js';
+import {nguaBay, nhacNgua} from './mounts.js';
 
 const VANG = M('#ffb02e', 1.1);
 
@@ -89,29 +90,7 @@ export default {
   },
   'than-ma': {
     dang: 'cuoi',
-    nhac: (x, k) => k * (.5 + .07 * Math.abs(Math.sin(x * 16))),
-    chay() {
-      const n = ngua(), h = hat(70, VT.lua(), {cong: .5}), v = vetGio(M('#ffb05a', 1.1)), d = dia(VANG, 1.3), b = bui(14, [.4, .34, .28], .5), g = dom(16, [1.8, .8, .2], 1, 1.6, .06), G = nhom(n, h, v, d, b, g);
-      n.scale.setScalar(1.05);
-      return {G, ve(x, k) {
-        n.m.uniforms.tan.value = K(1 - S(x, 0, .3) * k);
-        n.position.set(.05, .03 + .07 * Math.abs(Math.sin(x * 16)), 0);
-        n.phi(x * 2.6);
-        v.ve(x, k);
-        d.ve((1 - S(x, .4, .8)) * k, x * 2);
-        b.ve((x * 2) % .7, k * .7, -.9);
-        g.ve(x, k);
-        h.dat((i, o) => {
-          const w = (x * 2.2 + R(i, 1)) % 1, z = i % 4, q = R(i, 3);
-          if (z == 0) { o.x = L(.95, .45, q) - w * .9; o.y = L(2, 1.45, q) + w * .3; o.s = .26; }
-          else if (z == 1) { o.x = -1.05 - w * 1.2; o.y = 1.25 + .2 * Math.sin(w * 5 + x * 6); o.s = .34; }
-          else { o.x = RR(i, 4, -.8, .8) - w * .8; o.y = .1 + w * .25; o.z = z == 2 ? .16 : -.16; o.s = .38; }
-          o.s *= 1 - w * .5;
-          o.a = k * (1 - w) * .85;
-          o.r = i + x * 3;
-          o.c = LUA(w);
-        });
-      }};
-    }
+    nhac: nhacNgua,
+    chay: nguaBay
   }
 };

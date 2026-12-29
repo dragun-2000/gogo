@@ -39,7 +39,7 @@ export const hat = (n, map, {cong = .35, sau = 0} = {}) => {
     return q;
   });
   const m = new T.ShaderMaterial({
-    ...PHA, uniforms: {m: {value: map}, cong: {value: cong}},
+    ...PHA, side: T.DoubleSide, uniforms: {m: {value: map}, cong: {value: cong}}, // k âm là lật hình, nên phải vẽ cả hai mặt
     vertexShader: 'attribute vec4 A,B;attribute vec2 C;varying vec2 u;varying vec4 c;void main(){u=uv;c=B;float a=cos(C.x),b=sin(C.x);vec2 p=position.xy*A.w*vec2(C.y,1.);p=vec2(a*p.x-b*p.y,b*p.x+a*p.y);vec4 q=modelViewMatrix*vec4(A.xyz,1.);q.xy+=p;gl_Position=projectionMatrix*q;}',
     fragmentShader: 'uniform sampler2D m;uniform float cong;varying vec2 u;varying vec4 c;void main(){vec4 t=texture2D(m,u);float A=t.a*c.a;if(A<.004)discard;gl_FragColor=vec4(t.rgb*c.rgb,1.);' + RA + '}'
   });

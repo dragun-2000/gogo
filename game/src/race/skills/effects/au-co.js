@@ -1,9 +1,10 @@
 // Âu Cơ: Mây Tiên (mây và chim hạc), Bọc Trăm Trứng (vỏ trứng ngọc), Cánh Tiên (cánh trắng)
 import * as T from 'three';
-import {TAU, V, K, L, S, nay, bat, R, RR, M, hat, dai} from './toolkit.js';
+import {TAU, V, K, L, S, nay, R, RR, M, hat, dai} from './toolkit.js';
 import {VT} from './textures.js';
 import {canh, sang} from './models.js';
-import {nhom, dia, vetGio, vongNo, dom, bayToi} from './shared.js';
+import {nhom, dia, vongNo, dom, bayToi} from './shared.js';
+import {hacNgoc, nhac} from './mounts.js';
 
 const NGOC = M('#5fe8d0', 1), MAY = [[.8, 1, .96], [1, .86, .94], [1, .96, .82], [.86, .92, 1], [1, 1, 1]], TIA = [M('#b8fff2', 1.1), M('#ffd6ee', 1.1), M('#fff0b0', 1.1)];
 const trung = n => {
@@ -91,21 +92,8 @@ export default {
     }
   },
   'canh-tien': {
-    nhac: (x, k) => k * (.22 + .05 * Math.sin(x * 6)),
-    chay() {
-      const c = canh(VT.longN(), .8, 1.1), v = vetGio(M('#d6fff6', 1.1)), l = [0, 1, 2].map(i => dai(22, [M('#7ff5e4', 1), M('#fff0c0', .95), M('#ffd0ea', .95)][i], .13)), h = hat(18, VT.longN(), {cong: 0}), m = hat(20, VT.may(), {cong: 0, sau: -1}), d = dia(NGOC, 1.1), G = nhom(c, v, ...l, h, m, d);
-      c.rotation.y = -Math.PI / 2;
-      return {G, ve(x, k) {
-        const n = nay(x, 0, .4) * k;
-        c.vo(K(n), .8 * Math.sin(x * 6));
-        c.scale.setScalar(.62 * n + .001);
-        c.position.set(-.2, 1.45, 0);
-        v.ve(x, k);
-        d.ve((1 - S(x, .4, .8)) * k, -x * 2);
-        l.forEach((e, i) => e.dat(u => [V(-.1 - (1 - u) * 3, .75 + i * .18 + .16 * Math.sin((1 - u) * 5 - x * 6 + i * 1.4) * (1.2 - u), (i - 1) * .35 + .18 * Math.sin((1 - u) * 4 - x * 5 + i)), .4 + .8 * Math.sin(u * Math.PI)], undefined, k * .85, x));
-        h.dat((i, o) => { const u = (x * RR(i, 1, .6, 1.1) + R(i, 2)) % 1; o.x = -.3 - u * 2.8; o.y = RR(i, 3, .6, 2.2) - u * .4; o.z = RR(i, 4, -1, 1); o.s = RR(i, 5, .18, .34); o.k = .27; o.r = 1.5 + Math.sin(x * 3 + i); o.a = k * Math.min(1, u * 7) * (1 - u); o.c = [.95, 1, 1]; });
-        m.dat((i, o) => { const u = (x * 1.4 + R(i, 1)) % 1; o.x = .4 - u * 2.8; o.y = .12 + .25 * R(i, 2); o.z = RR(i, 3, -.5, .5); o.s = .3 + u * .5; o.r = i; o.a = k * Math.sin(u * Math.PI) * .5; o.c = MAY[i % 5]; });
-      }};
-    }
+    dang: 'luot',
+    nhac,
+    chay: hacNgoc
   }
 };

@@ -1,6 +1,6 @@
 // Lạc Long Quân: Long Uy (rồng gầm), Long Trói (rồng quấn), Long Hành (cưỡi rồng nước)
 import * as T from 'three';
-import {TAU, V, K, L, S, nay, bat, R, RR, M, hat, dan, mo, dai} from './toolkit.js';
+import {TAU, V, K, L, S, bat, R, RR, M, hat, dan, mo} from './toolkit.js';
 import {VT} from './textures.js';
 import {rong, huong} from './models.js';
 import {nhom, dia, vetGio, vongNo, dom} from './shared.js';
@@ -83,14 +83,16 @@ export default {
   },
   'long-hanh': {
     dang: 'luot',
-    nhac: (x, k) => k * (.5 + .05 * Math.sin(x * 7)),
+    nhac: (x, k) => k * (.8 + .07 * Math.sin(x * 5)),
     chay() {
       const r = rong(70, .56), b = hat(36, VT.may(), {cong: .3, sau: -1}), g = hat(50, VT.toa(), {cong: .5}), v = vetGio(M('#8fefff', 1.1)), d = dia(NUOC, 1.2), G = nhom(r, b, g, v, d);
       return {G, ve(x, k) {
         r.dat(u => {
           const q = -2.6 + u * 4.2, giua = S(q, -1, -.2) * (1 - S(q, .5, 1.2));
-          return V(q, L(-.6, .3, k) + .12 * Math.sin(q * 1.9 - x * 7) * (1 - giua * .8) + .3 * S(q, .5, 1.6), .28 * Math.sin(q * 1.6 - x * 5) * (1 - giua));
-        }, u => .03 + .2 * Math.pow(Math.sin(Math.PI * Math.min(.58, .04 + u * .56)), .8), x * 3);
+          return V(q, L(-.6, .58, k) + .07 * Math.sin(x * 5) + .12 * Math.sin(q * 1.9 - x * 7) * (1 - giua * .8) + 1.15 * S(q, .55, 1.6), .28 * Math.sin(q * 1.6 - x * 5) * (1 - giua) * (1 - S(q, .5, 1)) + 1.02 * S(q, .35, 1.5));
+        }, u => .03 + .22 * Math.pow(Math.sin(Math.PI * Math.min(.58, .04 + u * .56)), .8), x * 3);
+        huong(r.dau, V(1, -.12 + .08 * Math.sin(x * 4), -.35 + .1 * Math.sin(x * 2.3)));
+        r.dau.scale.setScalar(.64 * k + .001);
         d.ve((1 - S(x, .4, .8)) * k, x * 2);
         v.ve(x, k);
         b.dat((i, o) => { const u = (x * 1.9 + R(i, 1)) % 1, s = i % 2 ? 1 : -1; o.x = 1.2 - u * 3.6; o.y = .1 + .35 * Math.sin(u * 3) * R(i, 2); o.z = s * (.25 + u * .7); o.s = .25 + u * .5; o.r = i; o.a = k * Math.sin(u * Math.PI) * .5; o.c = [.8, 1, 1.05]; });

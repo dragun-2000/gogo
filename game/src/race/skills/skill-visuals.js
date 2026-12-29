@@ -104,7 +104,7 @@ export function chieuHinh(game) {
     duoi(e, x, c, du) {
       const q = e.q, con = cl(1 - x / e.no, 0, 1);
       // vòng khép dần dưới chân mục tiêu: khép kín là lúc trúng
-      dat('vong', P(q.m, q.t, .05), 0, .55 + 1.5 * con, c, 1);
+      dat('vong', P(q.m, q.t, .05), 0, .55 + e.k.nhom * .6 * con, c, 1);
       dat('vong', P(q.m, q.t, .05), 0, .5, c, .5);
       if (x < e.k.bao || du)
         return;
@@ -119,6 +119,7 @@ export function chieuHinh(game) {
       const p = P(e.r.m, e.r.t, .05), con = cl(x / e.k.bao, 0, 1);
       if (x < e.k.bao) {
         dat('vong', p, 0, e.k.tam * (1 - con) + .5, c, con);
+        dat('vong', p, 0, e.k.tam, c, .6);
         return;
       }
       if (du)
@@ -163,8 +164,8 @@ export function chieuHinh(game) {
       if (d && !du) {
         d.visible = true;
         d.position.copy(p);
-        d.rotation.y = e.m;
-        d.scale.setScalar(e.k.bk * 1.15 * k);
+        d.rotation.y = huong(e.m);
+        d.scale.set(e.k.bk * 1.15 * k, 1, e.k.dai * 1.1 * k);
         d.material.color.set(c);
         d.material.opacity = tat;
       }
@@ -203,12 +204,29 @@ export function chieuHinh(game) {
     }
   };
 
+  // Vòng ngắm dưới chân người sẽ trúng nếu bấm chiêu lúc này, đúng màu anh hùng của mình
+  const veNgam = () => {
+    if (game.pha != 'chay' || me.xong)
+      return;
+    const co = new Set();
+    for (const i of [0, 1]) {
+      const q = game.coMuc(me, i);
+      if (q && q != me && q != true)
+        co.add(q);
+    }
+    for (const q of co) {
+      dat('vong', P(q.m, q.t, .05), 0, 1.05 + .12 * Math.sin(game.tg * 6), me.anh.sang, 1);
+      dat('vong', P(q.m, q.t, .05), 0, .72, me.anh.sang, .8);
+    }
+  };
+
   const veChieu = () => {
     for (const k in NH)
       NH[k].count = 0;
     for (const e of [...DAI, ...NUT])
       e.visible = false;
     const da = veRieng();
+    veNgam();
     if (game.pha != 'menu') {
       let soDai = 0, soNut = 0;
       for (const e of game.DON_CHIEU)

@@ -1,10 +1,11 @@
 // Sơn Tinh: Thạch Hãm (đất lún), Sơn Phong (núi vây), Sơn Bộ (bậc đá)
 import * as T from 'three';
-import {TAU, V, K, L, S, nay, bat, R, RR, M, hat, mo} from './toolkit.js';
+import {TAU, K, L, S, nay, R, RR, M, hat, mo} from './toolkit.js';
 import {VT} from './textures.js';
 import {gieo, vachNui, tang, gopKhoi, nut1, nut2} from './models.js';
 import {dan} from './toolkit.js';
-import {nhom, dia, bui, vetGio, toe} from './shared.js';
+import {nhom, bui, toe} from './shared.js';
+import {nuiBay, nhac} from './mounts.js';
 
 const REU = M('#9ad82e', 1), DAT = [.5, .45, .36], nut = (r, t) => dan(t, r * 2, r * 2, [1, 1, 1], {cong: 0, ro: 3});
 // phiến đá nghiêng quanh một vòng, gộp thành một khối
@@ -84,23 +85,8 @@ export default {
     }
   },
   'son-bo': {
-    nhac: (x, k) => k * (.3 + .1 * Math.abs(Math.sin(x * 9))),
-    chay() {
-      gieo(44);
-      const H = [...Array(5)].map(() => tang(.42, .5, true)), b = hat(24, VT.may(), {cong: 0, sau: -2}), t = hat(18, VT.da(), {cong: 0}), v = vetGio(M('#c8ff7a', 1)), d = dia(REU, 1.1), G = nhom(...H, b, t, v, d);
-      return {G, ve(x, k, r) {
-        // bậc đá đứng yên trên đường, nhô lên đúng lúc chân tới rồi sụt xuống phía sau
-        const buoc = 1.15, dau = Math.floor(r.m / buoc) - 2;
-        for (let i = dau; i < dau + 5; i++) {
-          const h = H[((i % 5) + 5) % 5], q = i * buoc - r.m;
-          h.position.set(q, L(-.56, -.22, bat(q, -2.6, -.7, .4, 1.5)) * k - (1 - k) * .6, i % 2 ? .12 : -.12);
-          h.rotation.y = i * 1.7;
-        }
-        b.dat((i, o) => { const u = (x * 1.8 + R(i, 1)) % 1; o.x = .2 - u * 2.6; o.y = .08 + u * .4 * R(i, 2); o.z = RR(i, 3, -.5, .5); o.s = .25 + u * .6; o.r = i; o.a = k * (1 - u) * .45; o.c = DAT; });
-        t.dat((i, o) => { const u = (x * RR(i, 1, 1, 1.8) + R(i, 2)) % 1; o.x = .2 - u * 2.4; o.y = .1 + Math.sin(u * Math.PI) * RR(i, 3, .2, .9); o.z = RR(i, 4, -.6, .6); o.s = RR(i, 5, .05, .12); o.r = x * 9; o.a = k * (1 - u); o.c = [.45, .42, .34]; });
-        v.ve(x, k);
-        d.ve((1 - S(x, .4, .8)) * k, x * 2);
-      }};
-    }
+    dang: 'luot',
+    nhac,
+    chay: nuiBay
   }
 };

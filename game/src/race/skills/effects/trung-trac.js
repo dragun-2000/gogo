@@ -1,8 +1,9 @@
 // Trưng Trắc: Hồng Vũ (mưa lông vũ), Song Khóa (vòng đồng), Hồng Phi (cánh chim lạc)
 import {TAU, V, K, L, S, nay, bat, R, RR, M, hat, dai} from './toolkit.js';
 import {VT} from './textures.js';
-import {vongDong, xich, canh} from './models.js';
-import {nhom, dia, vetGio, vongNo, toe, dom, bayToi} from './shared.js';
+import {vongDong, xich} from './models.js';
+import {nhom, dia, vongNo, toe, dom, bayToi} from './shared.js';
+import {chimLacLua, nhac} from './mounts.js';
 
 const DO = M('#ff3a22', 1.1), CAM = M('#ff9a2e', 1.2);
 
@@ -96,28 +97,8 @@ export default {
     }
   },
   'hong-phi': {
-    chay() {
-      const c = canh(VT.long(), .95), l = hat(26, VT.long(), {cong: 0}), v = vetGio(M('#ff7a4a', 1.1)), d = dia(DO, 1.1), G = nhom(c, l, v, d);
-      c.rotation.y = -Math.PI / 2;
-      return {G, ve(x, k) {
-        const m = nay(x, 0, .4) * k, nh = Math.sin(x * 9) * .8;
-        c.vo(K(m), nh);
-        c.scale.setScalar(.6 * m + .001);
-        c.position.set(-.2, 1.2, 0);
-        v.ve(x, k);
-        d.ve((1 - S(x, .4, .8)) * k, x * 2);
-        l.dat((i, o) => {
-          const u = (x * RR(i, 1, .8, 1.5) + R(i, 2)) % 1;
-          o.x = -.3 - u * 3;
-          o.y = RR(i, 3, .3, 2) - u * .4;
-          o.z = RR(i, 4, -1, 1);
-          o.s = RR(i, 5, .2, .38);
-          o.k = .27;
-          o.r = 1.5 + Math.sin(x * 4 + i);
-          o.a = k * Math.min(1, u * 8) * (1 - u);
-          o.c = [1.15, 1, .95];
-        });
-      }};
-    }
+    dang: 'luot',
+    nhac,
+    chay: chimLacLua
   }
 };

@@ -1,9 +1,10 @@
 // Nguyễn Huệ: Hỏa Hổ (đầu hổ lửa), Trống Trận (sáu trống vây), Thần Tốc (vệt lửa, cờ đào)
 import * as T from 'three';
-import {TAU, V, K, L, S, nay, bat, R, RR, M, hat, dan, mo} from './toolkit.js';
+import {TAU, K, L, S, R, RR, M, hat, dan, mo} from './toolkit.js';
 import {cv, matTrong, VT} from './textures.js';
 import {ho, gopKhoi} from './models.js';
-import {nhom, dia, lua, LUA, quanhChan, bui, vetGio, vongNo, dom} from './shared.js';
+import {nhom, dia, lua, LUA, quanhChan, bui, vongNo} from './shared.js';
+import {hoLua, nhacHo} from './mounts.js';
 
 const DO = M('#ff4a1c', 1.1), CAM = M('#ff7a2a', 1.2), KHOI = [.14, .1, .09];
 let matT, coT;
@@ -111,32 +112,8 @@ export default {
     }
   },
   'than-toc': {
-    chay() {
-      coT ??= cv(256, 192, (c, w, h) => {
-        c.fillStyle = '#d01a1c';
-        c.fillRect(0, 0, w, h);
-        c.strokeStyle = c.fillStyle = '#f5bf4e';
-        c.lineWidth = 12;
-        c.strokeRect(6, 6, w - 12, h - 12);
-        for (let i = 0; i < 8; i++) { c.beginPath(); c.moveTo(w, i * 24); c.lineTo(w - 22, i * 24 + 12); c.lineTo(w, i * 24 + 24); c.fill(); }
-      }, true);
-      const vai = new T.MeshStandardMaterial({map: coT, side: T.DoubleSide, roughness: .8, emissive: '#5a0806'}), can = new T.MeshStandardMaterial({color: '#6a3a1c'});
-      const C = [-1, 1].map(s => { const g = new T.PlaneGeometry(1, .7, 12, 4).translate(.5, 0, 0), e = new T.Mesh(g, vai), c = new T.Mesh(new T.CylinderGeometry(.02, .02, 2.3, 6), can), q = nhom(c, e); c.position.y = 1.15; q.position.set(-.5, 0, s * .95); return [q, g, g.attributes.position.array.slice()]; });
-      const h = hat(80, VT.lua(), {cong: .5}), v = vetGio(M('#ff9a5a', 1.2), 22), d = dia(DO, 1.2), dv = dan(VT.chay(), 3, .7, [1.7, .85, .6], {cong: .3}), t = dom(16, [1.8, .7, .15], 1, 1.8, .06), G = nhom(...C.map(q => q[0]), h, v, d, dv, t);
-      dv.position.x = -1.7;
-      return {G, ve(x, k) {
-        const n = nay(x, 0, .35) * k;
-        C.forEach(([q, g, P], i) => {
-          q.scale.setScalar(n + .001);
-          q.rotation.z = .2;
-          const p = g.attributes.position;
-          for (let j = 0; j < p.count; j++) { const X = P[j * 3]; p.setXYZ(j, -X * .95, P[j * 3 + 1] + 1.9 + .07 * X * Math.sin(X * 6 - x * 13 + i), .16 * X * Math.sin(X * 5.5 - x * 12 + i)); }
-          p.needsUpdate = true;
-        });
-
-        v.ve(x * 1.4, k); d.ve((1 - S(x, .4, .8)) * k, x * 2); mo(dv, k * .9); t.ve(x, k);
-        h.dat((i, o) => { const w = (x * 2.6 + R(i, 1)) % 1, y = R(i, 2); o.x = -.15 - w * 2.5; o.y = .1 + y * 1.5 + w * .1; o.z = RR(i, 4, -.35, .35) * (1 - w * .3); o.s = L(.5, .2, w); o.a = k * (1 - w) * .65 * Math.min(1, w * 5); o.r = i + x * 5; o.c = LUA(w); });
-      }};
-    }
+    dang: 'cuoi',
+    nhac: nhacHo,
+    chay: hoLua
   }
 };

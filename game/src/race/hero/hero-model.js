@@ -4,6 +4,7 @@
 // rồi mới đổi sang góc so với xương cha. Nhờ vậy tám người dùng chung một bộ động tác.
 import * as T from 'three';
 import {heroExtras} from './hero-extras.js';
+import {heroMaterial, setExposure} from './hero-shading.js';
 
 const STRIDE = 4.3; // một vòng chạy (hai bước) dài bấy nhiêu mét
 const ARM_DOWN = .7; // từ dáng chữ A hạ tay xuống sát thân, tính bằng radian
@@ -12,7 +13,7 @@ export function heroModel(game) {
   const {cl, VJ = 5.1} = game;
   const DATA = window.HEROES, BONES = DATA.motions.bones, N = BONES.length;
   const at = n => BONES.indexOf(n);
-  const {loadExtras, addExtras, dropExtras, poseExtras} = heroExtras();
+  const {loadExtras, addExtras, dropExtras, holdProp, poseExtras} = heroExtras();
 
   const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   const arr = (C, s) => new C(bytes(s).buffer);
@@ -38,7 +39,7 @@ export function heroModel(game) {
     const map = new T.Texture();
     map.colorSpace = T.SRGBColorSpace;
     map.flipY = true;
-    map.anisotropy = 4;
+    map.anisotropy = 8;
     const im = new Image();
     im.onload = () => {
       map.image = im;
@@ -50,7 +51,8 @@ export function heroModel(game) {
     delete DATA[id]; // phần chữ đã giải mã xong, không giữ lại
     return store[id] = {
       g, heads, extras, parent: d.parent,
-      mat: new T.MeshStandardMaterial({map, roughness: .78, side: T.DoubleSide, emissiveMap: map, emissive: '#fff', emissiveIntensity: .12}),
+      stand: d.stand && {q: d.stand.q.map(e => new T.Quaternion(...e)), y: d.stand.y},
+      mat: heroMaterial({map}),
       inv: heads.map(h => new T.Matrix4().makeTranslation(-h.x, -h.y, -h.z))
     };
   };
@@ -103,8 +105,23 @@ export function heroModel(game) {
     hipY += (y - hipY) * Math.min(1, w);
   };
 
+  // Đứng yên: đúng dáng trong ảnh mẫu (góc từng xương do tools/hero/stand-pose.py tính), thêm nhịp thở nhẹ
+  const mixStand = ({q: Q, y}, t, w) => {
+    if (w <= .002)
+      return;
+    const breath = Math.sin(t * 1.9);
+    for (let i = 0; i < N; i++) {
+      const top = !/Hips|Leg|Foot/.test(BONES[i]);
+      q.copy(Q[i]);
+      if (top)
+        q.premultiply(q1.setFromAxisAngle(X, .012 * breath + (/Arm|Hand/.test(BONES[i]) ? .012 * Math.sin(t * 1.9 - .7) : 0)));
+      w >= 1 ? world[i].copy(q) : world[i].slerp(q, w);
+    }
+    hipY += (y - hipY) * w;
+  };
+
   // Khung `o` (runner-rig.js) giữ các dáng riêng của game. Bên x dương của khung là tay trái, chân trái của nhân vật.
-  const Z = new T.Vector3(0, 0, 1);
+  const X = new T.Vector3(1, 0, 0), Z = new T.Vector3(0, 0, 1);
   const down = {Left: new T.Quaternion().setFromAxisAngle(Z, -ARM_DOWN), Right: new T.Quaternion().setFromAxisAngle(Z, ARM_DOWN)};
   const PUPPET = BONES.map(n => {
     const side = n.startsWith('Left') ? 'Left' : n.startsWith('Right') ? 'Right' : '', part = n.slice(side.length);
@@ -140,14 +157,18 @@ export function heroModel(game) {
     h.root.visible = !!h.m.ready; // ảnh màu chưa giải mã xong thì chưa vẽ, kẻo ra người đen
     const dt = cl(game.tg - h.time, 0, .1), ease = (a, b, k) => a + (b - a) * (1 - Math.exp(-dt * k));
     h.time = game.tg;
-    const special = r.st > 0 || r.dangC || r.xong && r.v < .5;
+    setExposure(game.R.toneMappingExposure);
+    const special = r.st > 0 || r.dangC;
     h.idle = ease(h.idle, r.v < 1 ? 1 : 0, 10);
     h.jump = ease(h.jump, r.h > .02 && !special ? 1 : 0, 20);
     h.pose = ease(h.pose, special ? 1 : 0, 16);
     h.arms = ease(h.arms, r.ra && !special ? 1 : 0, 22);
 
     mix('run', (r.m / STRIDE + r.i * .37) * CLIP.run.n, 1, true);
-    mix('idle', (game.tg + r.i * 1.3) / CLIP.idle.dt, h.idle, true);
+    if (h.m.stand)
+      mixStand(h.m.stand, game.tg + r.i * 1.3, h.idle);
+    else
+      mix('idle', (game.tg + r.i * 1.3) / CLIP.idle.dt, h.idle, true);
     mix('jump', cl((VJ - r.vh) / (2 * VJ), 0, 1) * (CLIP.jump.n - 1), h.jump);
     mixPuppet(o, h.arms, true);
     mixPuppet(o, h.pose);
@@ -158,9 +179,10 @@ export function heroModel(game) {
       p < 0 ? bones[i].quaternion.copy(world[i]) : bones[i].quaternion.copy(world[p]).invert().multiply(world[i]);
     }
     const head = m.heads[HIPS], b = bones[HIPS].position;
-    b.set(head.x, head.y + hipY * head.y / .86, head.z);
+    b.set(head.x, head.y + hipY * (h.m.stand ? h.idle + (1 - h.idle) * head.y / .86 : head.y / .86), head.z);
     if (h.pose > .002)
       b.lerp(v.copy(head).applyQuaternion(o.th.quaternion).add(o.th.position), h.pose);
+    holdProp(h, h.idle * (1 - h.pose) * (1 - h.arms));
     poseExtras(h, bones, r, dt, game.tg);
   };
 

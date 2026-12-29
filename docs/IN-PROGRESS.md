@@ -63,7 +63,7 @@ Bản đầu (TripoSR) bị người dùng loại ngày 28/12/2026 vì khối qu
 ## Siêu nhẹ cho điện thoại 4 GB (29/12/2026)
 
 - Người dùng báo: Android từ 4 GB trở xuống, tải rồi tự mở lại; muốn giảm bộ nhớ 100 lần. Không làm được tới đó: trang 3D trống đã tốn hơn mức ấy.
-- Đo giả lập điện thoại 4 GB, bản web `e886003` → bản này: trang vào xã 574 → khoảng 460 MB, đua 14 máy 618 → 538 MB; ảnh và lưới trên card lúc đua 355 → 178 MB; tiến trình đồ họa 1.616 → 1.072 MB; tải về 29,2 → 11,2 MB. Đua 27 → 31 hình mỗi giây.
+- Đo giả lập điện thoại 4 GB, bản web `e886003` → bản này: trang vào xã 574 → khoảng 460 MB, đua 14 máy 618 → 476-596 MB tùy lần đo (trên trang thật 596); ảnh và lưới trên card lúc đua 355 → 178 MB; tiến trình đồ họa 1.616 → 1.072 MB; tải về 29,2 → 11,2 MB. Đua 27 → 31 hình mỗi giây.
 - Khi đo đừng bật `Network.enable`: công cụ gỡ lỗi giữ bản tải về, cộng khống 100-150 MB.
 - Đã thử thêm nấc "cứu nguy" (chỉ dựng nhà trong 350 m): giảm không đáng kể nên bỏ.
 - **Chưa thử trên điện thoại thật.**

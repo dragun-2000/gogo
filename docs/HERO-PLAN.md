@@ -1,6 +1,6 @@
 # Kế hoạch: 14 anh hùng Việt
 
-Ngày 28/12/2026. Thứ tự: **chơi được với đủ kỹ năng trước, dựng hình nhân vật sau.** Tên, chiêu và mô tả lấy từ `nhan-vat-3d/du_an/co_trang/thiet_ke_14_nhan_vat.md`.
+Ngày 28/12/2026. Thứ tự: **chơi được với đủ kỹ năng trước, dựng hình nhân vật sau.** Tên, chiêu và mô tả lấy từ `nhan-vat-3d/du_an/co_trang/thiet_ke_14_nhan_vat.md` (tệp này không còn; nội dung cần dùng đã chép vào đây).
 
 ## 1. Đích đến
 

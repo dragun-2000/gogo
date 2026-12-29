@@ -5,7 +5,7 @@ import {VT} from './textures.js';
 import {gieo, vachNui, tang, gopKhoi, nut1, nut2} from './models.js';
 import {dan} from './toolkit.js';
 import {nhom, bui, toe} from './shared.js';
-import {nuiBay, nhac} from './mounts.js';
+import {voiThan, nhacVoi} from './mounts.js';
 
 const REU = M('#9ad82e', 1), DAT = [.5, .45, .36], nut = (r, t) => dan(t, r * 2, r * 2, [1, 1, 1], {cong: 0, ro: 3});
 // phiến đá nghiêng quanh một vòng, gộp thành một khối
@@ -85,8 +85,8 @@ export default {
     }
   },
   'son-bo': {
-    dang: 'luot',
-    nhac,
-    chay: nuiBay
+    dang: 'cuoi',
+    nhac: nhacVoi,
+    chay: voiThan
   }
 };

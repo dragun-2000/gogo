@@ -34,7 +34,7 @@ function dungMot() {
     format: 'iife',
     target: 'es2022',
     write: false,
-    loader: {'.webp': 'dataurl'},
+    loader: {'.webp': 'dataurl', '.linh': 'dataurl'},
     logLevel: 'warning',
   }).outputFiles[0].text;
   const ma = goi(['main.js']);
@@ -86,13 +86,13 @@ function dungMang() {
       target: 'es2022',
       write: false,
       outdir: goc,
-      loader: {'.webp': 'file'},
+      loader: {'.webp': 'file', '.linh': 'file'},
       assetNames: 't/[name]-[hash]',
       publicPath: '/',
       logLevel: 'warning',
     });
     for (const f of outputFiles)
-      if (f.path.endsWith('.webp')) {
+      if (/\.(webp|linh)$/.test(f.path)) {
         dung_.add(path.basename(f.path));
         if (!fs.existsSync(f.path))
           fs.writeFileSync(f.path, f.contents);
@@ -115,7 +115,7 @@ function dungMang() {
   trang = thay(trang, '<!--TAI-->', the(`window.BANG=${JSON.stringify({data, hero})};` + goi('ui', 'loading', 'online.js')));
   // bản dựng cũ: chỉ dọn tệp đúng kiểu tên của mình
   for (const f of fs.readdirSync(kho))
-    if (!dung_.has(f) && /^[\w-]+-[0-9a-zA-Z]{8,10}\.(js|json|hero|webp)$/.test(f))
+    if (!dung_.has(f) && /^[\w-]+-[0-9a-zA-Z]{8,10}\.(js|json|hero|webp|linh)$/.test(f))
       fs.unlinkSync(path.join(kho, f));
   fs.writeFileSync(ra, trang);
   const nang = [...dung_].reduce((s, f) => s + fs.statSync(path.join(kho, f)).size, 0);

@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "node tools/build.mjs && node tools/build.mjs --mang",
+    "nguon-hinh": "node tools/get-art-sources.mjs",
     "watch": "node tools/build.mjs --theo-doi",
     "play-online": "node tools/build.mjs --mang && node server/index.mjs",
     "test": "node tools/tests/tracks.mjs && node tools/tests/skills.mjs",

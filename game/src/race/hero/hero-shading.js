@@ -20,7 +20,7 @@ vec3 heroUntone(vec3 c){
 }`;
 
 // Ánh kim: nhận ra màu vàng và màu thép ngay từ ảnh màu, nên không cần thêm ảnh chất liệu nào
-const SHINE = `
+export const SHINE = `
 vec3 heroShine(vec3 c, vec3 n, vec3 v){
   float gr = c.g / max(c.r, .004), bg = c.b / max(c.g, .004), hi = max(c.r, max(c.g, c.b)), lo = min(c.r, min(c.g, c.b));
   float gold = smoothstep(.24, .4, gr) * (1. - smoothstep(.34, .5, bg)) * smoothstep(.05, .16, c.r);

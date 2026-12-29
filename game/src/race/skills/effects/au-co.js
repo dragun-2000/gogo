@@ -2,7 +2,7 @@
 import * as T from 'three';
 import {TAU, V, K, L, S, nay, R, RR, M, hat, dai} from './toolkit.js';
 import {VT} from './textures.js';
-import {canh, sang} from './models.js';
+import {sang} from './models.js';
 import {nhom, dia, vongNo, dom, bayToi} from './shared.js';
 import {hacNgoc, nhac} from './mounts.js';
 

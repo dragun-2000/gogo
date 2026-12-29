@@ -2,6 +2,34 @@
 
 Ghi ngày 29/12/2026.
 
+## Linh sủng mới cho chiêu tăng tốc (ĐANG DỞ, chưa đưa lên web)
+
+Người dùng yêu cầu ngày 29/12/2026: hình linh sủng đẹp và giống tranh truyền thuyết hơn, xem hình tham khảo trước rồi dựng lại, game không được nặng lên. Đã hứa: cho xem ảnh cũ và mới cạnh nhau, người dùng duyệt rồi mới đưa lên web.
+
+| Anh hùng | Vật cưỡi | Tình trạng |
+|---|---|---|
+| Thánh Gióng | Ngựa sắt | Xong, đã soi lúc phi |
+| Nguyễn Huệ | Hổ lửa | Xong |
+| Sơn Tinh | Voi chín ngà (trước là đỉnh núi bay) | Xong |
+| Lê Lợi | Đứng trên Rùa Vàng, bốn gươm hộ hai bên (trước là đứng trên gươm) | Xong |
+| Trưng Trắc | Chim lạc lửa | Thân xong. Đầu trông nát khi nhìn gần, đang làm đầu riêng `dau-phuong` |
+| Âu Cơ | Hạc ngọc | Thân xong. Đầu nát, cần đầu riêng `dau-hac`: tranh vẽ hỏng bốn lần vì máy hết bộ nhớ; không được thì dựng bằng mã (đầu tròn, mỏ dài, chỏm đỏ) |
+| Lạc Long Quân, Hưng Đạo | Rồng nước, rồng vàng | Thân xong (`effects/dragon-mount.js`). **Đầu đang là hình ngựa giữ chỗ** (`models/mounts/dau-rong.linh`): tranh `dau-rong_s11.png` đẹp, chưa dựng được khối vì hết bộ nhớ |
+
+Việc còn lại, theo thứ tự:
+1. Dựng khối ba cái đầu bằng skill `dung-hinh-3d` (tranh ở nhánh `nguon-hinh`, thư mục `linh-sung/tranh/`). Đầu rồng da xám: nhuộm vàng cho Hưng Đạo, xanh nước cho Lạc Long Quân. Đầu quay về trước (+x).
+2. Gắn đầu phượng và hạc vào xương `co`, bỏ đầu cũ của khối.
+3. Chỉnh độ cao chỗ ngồi với nhân vật thật (`LUNG` trong `effects/mounts.js`); hổ có thể cần nâng từ 1,02 lên khoảng 1,2.
+4. Chạy đủ `test`, `test:online`, `test:flow`, `test:mobile`, `test:memory`. Đo trước khi làm: chơi chung 218 MB trên mức cho phép 220 MB, nên phải đo kỹ. **Chưa chạy bài nào với linh sủng mới.**
+5. Chụp ảnh cũ và mới cạnh nhau (bản cũ: commit `e641218`), gửi người dùng duyệt.
+
+Cần nói với người dùng khi duyệt: hình vẽ bằng máy vẽ AI chạy tại chỗ, mặt khuất là đoán; Sơn Tinh và Lê Lợi đã đổi vật cưỡi.
+
+## Việc chờ người dùng quyết
+
+- Đưa lên web: ngày 29/12/2026 người dùng bảo **chưa**, vì còn sửa tiếp. Bản sửa cho điện thoại (`e641218`) cũng chưa lên web, trang thật đang chạy `c5f138d`.
+- Tên Lạc Hồng: tìm trên mạng hai lượt không thấy game nào trùng tên. Đây không phải tra cứu nhãn hiệu; muốn chắc thì tra ở Cục Sở hữu trí tuệ (ipvietnam.gov.vn).
+
 ## Hình nhân vật: cả tám đã vào game bằng cách mới
 
 Bản đầu (TripoSR) bị người dùng loại ngày 28/12/2026 vì khối quá thô. Cách mới dùng TripoSG (giấy phép MIT), rồi nắn khối và mặt theo ảnh mẫu.
@@ -19,7 +47,7 @@ Bản đầu (TripoSR) bị người dùng loại ngày 28/12/2026 vì khối qu
 - **Nhảy không còn né được chiêu**, chỉ để qua bẫy (người dùng chốt ngày 29/12/2026). Chiêu đuổi và sóng chỉ khiên chắn được; mưa và Thạch Hãm thì chạy ra ngoài vùng.
 - Người sẽ trúng có vòng ngắm dưới chân, nút chiêu sáng viền khi có mục tiêu.
 - Mọi chiêu có thêm lớp hình chung ở `effects/aura.js`. Tranh linh thú vẽ mới bằng máy vẽ tại chỗ, không lấy hình trong phim. Tranh tướng quân bị loại (mũ kiểu Hy Lạp), Hưng Đạo dùng rồng vàng.
-- Tăng tốc: ai cũng cưỡi vật bay riêng (`effects/mounts.js`): chim lạc lửa, đỉnh núi, rồng nước, ngựa sắt, hạc ngọc, gươm thần, hổ lửa, rồng vàng. Chỉ là hình: tốc độ và luật nhảy, dính bẫy không đổi.
+- Tăng tốc: ai cũng cưỡi vật bay riêng (`effects/mounts.js`): bản đang làm lại ở mục đầu trang. Chỉ là hình: tốc độ và luật nhảy, dính bẫy không đổi.
 
 ## Màn chọn tướng (29/12/2026, chờ người dùng duyệt)
 

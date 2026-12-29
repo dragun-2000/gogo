@@ -4,6 +4,8 @@ Game chạy đua 3D trên trình duyệt: 6 anh hùng Việt chạy đua, có b�
 
 **Tình trạng nhân vật 3D và việc còn lại:** đọc `docs/IN-PROGRESS.md`.
 
+**Mới tải về máy khác:** đọc `docs/CHUYEN-MAY.md`.
+
 **Chỉ muốn chơi:** mở `game.html` bằng Chrome hoặc Edge. Không cần cài gì, không cần mạng.
 
 **Chơi chung tối đa 14 người, hai đội, thêm bớt máy tùy ý (bản thử):** bấm đúp `game/play-online.bat`, cần Node.js. Xem `docs/MULTIPLAYER.md`.
@@ -12,10 +14,9 @@ Game chạy đua 3D trên trình duyệt: 6 anh hùng Việt chạy đua, có b�
 |---|---|
 | `game.html` | Bản chơi được, do lệnh dựng tạo ra. Đừng sửa trực tiếp |
 | `game/` | Toàn bộ mã nguồn game và công cụ |
-| `thiet-ke/` | Ảnh mẫu và nguồn dựng nhân vật, không đưa lên git |
-| `nhan-vat-3d/` | Xưởng nhân vật cũ: thiết kế 14 anh hùng, công cụ Blender (không đưa lên git, có thể vắng mặt trên máy này) |
+| `thiet-ke/` | Ảnh mẫu và nguồn hình 3D: nằm ở nhánh `nguon-hinh`, lấy về bằng `npm run nguon-hinh` |
+| `.claude/skills/` | Cách dựng hình 3D và công cụ, Claude tự nhận |
 | `docs/` | `STRUCTURE.md`: sửa gì ở đâu. `HEROES-3D.md`: cách dựng nhân vật 3D. `HERO-PLAN.md`: kế hoạch 14 anh hùng. `MULTIPLAYER.md`: bản chơi nhiều người. `FLOW.md`: luồng vào xã, vào phòng. `MAP.md`: bản đồ xã |
-| `luu-tru/` | Bản cũ trước khi sắp lại. Không phần nào ở trên cần tới nó |
 
 ## Sửa game
 

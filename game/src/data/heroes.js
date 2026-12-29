@@ -44,7 +44,7 @@ export const ANH_HUNG = [
     chieu: [
       {id: 'thach-ham', ten: 'Thạch Hãm', loai: 'cham', kieu: 'bay', ta: 'mặt đường nứt lún'},
       {id: 'son-phong', ten: 'Sơn Phong', loai: 'giu', kieu: 'duoi', ta: 'vách núi vây kín'},
-      {id: 'son-bo', ten: 'Sơn Bộ', loai: 'nhanh', ta: 'đứng trên đỉnh núi bay'}
+      {id: 'son-bo', ten: 'Sơn Bộ', loai: 'nhanh', ta: 'cưỡi voi chín ngà'}
     ]
   },
   {
@@ -80,7 +80,7 @@ export const ANH_HUNG = [
     chieu: [
       {id: 'thuan-thien', ten: 'Thuận Thiên', loai: 'cham', kieu: 'duoi', ta: 'ba vầng gươm xanh'},
       {id: 'rua-vang', ten: 'Rùa Vàng', loai: 'giu', kieu: 'duoi', ta: 'Rùa Vàng trồi lên úp mai'},
-      {id: 'kiem-quang', ten: 'Kiếm Quang Bộ', loai: 'nhanh', ta: 'đứng trên gươm thần mà bay'}
+      {id: 'kiem-quang', ten: 'Kiếm Quang Bộ', loai: 'nhanh', ta: 'đứng trên Rùa Vàng, gươm thần hộ hai bên'}
     ]
   },
   {

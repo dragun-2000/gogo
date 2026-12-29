@@ -4,7 +4,7 @@ import {TAU, V, K, L, S, nay, R, RR, M, hat, dan, mo, dai} from './toolkit.js';
 import {cv, VT} from './textures.js';
 import {rua, sang} from './models.js';
 import {nhom, dia, vongNo, toe} from './shared.js';
-import {nguKiem, nhac} from './mounts.js';
+import {ruaThan, nhacRua} from './mounts.js';
 
 const LAM = M('#4f8fff', 1.1), TRANG = M('#b8d8ff', 1.2), VANG = M('#ffc14a', 1.1);
 let vt;
@@ -88,7 +88,7 @@ export default {
   },
   'kiem-quang': {
     dang: 'luot',
-    nhac,
-    chay: nguKiem
+    nhac: nhacRua,
+    chay: ruaThan
   }
 };

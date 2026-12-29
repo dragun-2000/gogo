@@ -19,7 +19,7 @@ Dựng từ ảnh mẫu `thiet-ke/mau-8/`. Ảnh mẫu chỉ có mặt trước;
 
 ## Dựng một người
 
-Cần Blender và Python của skill `video-to-3d-character`, cộng TripoSG (giấy phép MIT, chạy bằng CPU, 15 đến 20 phút một khối). Nguồn từng người ở `thiet-ke/mau-8/dung-3d/<id>/`, công cụ ở `thiet-ke/mau-8/dung-3d/cong-cu/`. Hai thư mục này chỉ có trên máy, không đưa lên git.
+Cần Blender và Python của skill `video-to-3d-character`, cộng TripoSG (giấy phép MIT, chạy bằng CPU, 15 đến 20 phút một khối). Nguồn từng người ở `thiet-ke/mau-8/dung-3d/<id>/`, công cụ ở `thiet-ke/mau-8/dung-3d/cong-cu/`. Hai thư mục này nằm ở nhánh `nguon-hinh`, lấy về bằng `npm run nguon-hinh`. Bộ công cụ có bản dùng được trên mọi máy trong skill `.claude/skills/dung-hinh-3d`.
 
 `T` là tên tắt: tt, st, lq, tg, ac, ll, nh, hd.
 

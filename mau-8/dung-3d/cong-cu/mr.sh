@@ -1,0 +1,2 @@
+# mr.sh T ID : gắn xương -> đóng gói -> món rời -> chép vào game (không nướng lại màu)
+export PYTHONUTF8=1; ~/video-to-3d/tools/blender-4.5.18-windows-x64/blender.exe -b -P C:/gogo/game/tools/hero/pack-hero.py -- c-$1/character.blend $2.json --faces 16000 --tex 1536 2>&1 | grep -E "PACK|Error"; ~/video-to-3d/venv/Scripts/python.exe mon-roi.py $2.json n-$1/khung.json mon-$1.json 2>&1 | tail -n +2 && ~/video-to-3d/venv/Scripts/python.exe dung.py $2.json n-$1 mon-$1.json && cp $2.json /c/gogo/game/src/models/heroes/

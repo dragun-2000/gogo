@@ -1,0 +1,1 @@
+(cd /c/gogo/game && node tools/build.mjs); S=C:/Users/TEN-MAY/AppData/Local/Temp/claude/s/955970268421/scratchpad; for i in "$@"; do node $S/soi.mjs $S/soi $i & node $S/nv.mjs $S/ra $i; wait; done; cd $S; ~/video-to-3d/venv/Scripts/python.exe ghep.py

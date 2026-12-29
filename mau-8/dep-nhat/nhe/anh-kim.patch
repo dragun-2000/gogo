@@ -1,0 +1,74 @@
+diff -ru a/game/src/race/hero/hero-extras.js b/game/src/race/hero/hero-extras.js
+--- a/game/src/race/hero/hero-extras.js	2026-12-29 14:51:45.202997100 +0700
++++ b/game/src/race/hero/hero-extras.js	2026-12-29 14:51:45.221996400 +0700
+@@ -28,7 +28,7 @@
+       g.setIndex(d.prop.i);
+       const flat = g.toNonIndexed(); // cạnh lưỡi phải sắc nên không làm mượt hướng mặt
+       flat.computeVertexNormals();
+-      out.prop = {bone: d.prop.bone, g: flat, mat: heroMaterial({map}, 1.05), stand: d.prop.stand && {q: new T.Quaternion(...d.prop.stand.q), c: new T.Vector3(...d.prop.stand.c)}};
++      out.prop = {bone: d.prop.bone, g: flat, mat: heroMaterial({map}, 1.05, d.prop.shine ? 2 : 0), stand: d.prop.stand && {q: new T.Quaternion(...d.prop.stand.q), c: new T.Vector3(...d.prop.stand.c)}};
+     }
+     for (const [kind, s] of [['skirt', d.skirt], ['cape', d.cape], ['hair', d.hair]]) {
+       if (!s)
+@@ -51,7 +51,7 @@
+           if (c < nc - 4) link(id(r, c), id(r, c + 4), .3);
+         }
+       const map = texture(s.img);
+-      out.sheets.push({kind, bone: s.bone ?? 1, nc, nr, arm: s.arm ?? .11, wind: s.wind ?? 1, rest: Float32Array.from(p), pin, uv, index, links, mat: heroMaterial({map, alphaTest: kind == 'cape' ? 0 : .5, alphaToCoverage: kind != 'cape'})});
++      out.sheets.push({kind, bone: s.bone ?? 1, nc, nr, arm: s.arm ?? .11, wind: s.wind ?? 1, rest: Float32Array.from(p), pin, uv, index, links, mat: heroMaterial({map, alphaTest: kind == 'cape' ? 0 : .5, alphaToCoverage: kind != 'cape'}, 1, s.shine ? 1 : 0)});
+     }
+     return out;
+   };
+diff -ru a/game/src/race/hero/hero-model.js b/game/src/race/hero/hero-model.js
+--- a/game/src/race/hero/hero-model.js	2026-12-29 14:51:45.240996500 +0700
++++ b/game/src/race/hero/hero-model.js	2026-12-29 14:51:45.261001000 +0700
+@@ -52,7 +52,7 @@
+     return store[id] = {
+       g, heads, extras, parent: d.parent,
+       stand: d.stand && {q: d.stand.q.map(e => new T.Quaternion(...e)), y: d.stand.y},
+-      mat: heroMaterial({map}),
++      mat: heroMaterial({map}, 1, d.shine ? 1 : 0),
+       inv: heads.map(h => new T.Matrix4().makeTranslation(-h.x, -h.y, -h.z))
+     };
+   };
+diff -ru a/game/src/race/hero/hero-shading.js b/game/src/race/hero/hero-shading.js
+--- a/game/src/race/hero/hero-shading.js	2026-12-29 14:51:45.162000900 +0700
++++ b/game/src/race/hero/hero-shading.js	2026-12-29 14:51:45.182996900 +0700
+@@ -19,19 +19,33 @@
+   return max(c, 0.0) * 0.6 / heroExposure;
+ }`;
+ 
+-export function heroMaterial(o, lift = 1) {
++// Ánh kim: nhận ra màu vàng và màu thép ngay từ ảnh màu, nên không cần thêm ảnh chất liệu nào
++const SHINE = `
++vec3 heroShine(vec3 c, vec3 n, vec3 v){
++  float gr = c.g / max(c.r, .004), bg = c.b / max(c.g, .004), hi = max(c.r, max(c.g, c.b)), lo = min(c.r, min(c.g, c.b));
++  float gold = smoothstep(.24, .4, gr) * (1. - smoothstep(.34, .5, bg)) * smoothstep(.05, .16, c.r);
++  float steel = HERO_STEEL * (1. - smoothstep(.1, .3, (hi - lo) / max(hi, .004))) * smoothstep(.03, .12, hi);
++  float metal = max(gold, steel);
++  if (metal < .01) return c;
++  vec3 r = reflect(-v, n);
++  float sky = smoothstep(-.15, .75, r.y), glint = pow(max(dot(r, normalize(vec3(.35, .75, .55))), 0.), 18.);
++  return mix(c, c * (.72 + .5 * sky) + (c * 1.1 + .12) * glint, metal);
++}`;
++
++// shine: 0 không có ánh kim, 1 chỉ đồ vàng, 2 cả vàng lẫn thép (vũ khí)
++export function heroMaterial(o, lift = 1, shine = 0) {
+   const m = new T.MeshStandardMaterial({roughness: .8, side: T.DoubleSide, ...o});
+   m.onBeforeCompile = s => {
+     s.uniforms.heroExposure = exposure;
+     s.fragmentShader = s.fragmentShader
+-      .replace('#include <common>', '#include <common>' + PARS)
++      .replace('#include <common>', '#include <common>' + PARS + (shine ? SHINE.replace('HERO_STEEL', shine > 1 ? '1.' : '0.') : ''))
+       .replace('#include <opaque_fragment>', `
+         vec3 heroW = vec3(.2126, .7152, .0722);
+         float heroL = dot(reflectedLight.directDiffuse + reflectedLight.indirectDiffuse, heroW) / max(dot(diffuseColor.rgb, heroW), .004);
+         float heroS = mix(.74, 1.1, smoothstep(.15, 1.5, heroL)) * ${lift.toFixed(3)};
+-        outgoingLight = heroUntone(diffuseColor.rgb * heroS);
++        outgoingLight = heroUntone(${shine ? 'heroShine(diffuseColor.rgb, normal, normalize(vViewPosition))' : 'diffuseColor.rgb'} * heroS);
+         #include <opaque_fragment>`);
+   };
+-  m.customProgramCacheKey = () => 'hero' + lift;
++  m.customProgramCacheKey = () => 'hero' + lift + '/' + shine;
+   return m;
+ }

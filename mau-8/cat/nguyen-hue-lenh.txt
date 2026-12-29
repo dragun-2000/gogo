@@ -1,0 +1,22 @@
+=== 1. Bảng 4 góc toàn thân ===
+Use the attached picture as the exact reference for this character. Keep the same face, hair, body proportions, outfit, colours, ornaments and painted game-art style. Do not redesign anything.
+
+Character: adult man, strong build, long black hair, clean-shaven, fierce face.
+Outfit: red turban with gold ornament and red and cream feathers; red high-collar long-sleeved coat; dark brown chest armour with crossed gold straps; gold and red shoulder guards; wide red and gold belt; red knee-length coat panels with gold embroidery worn over dark trousers; bronze forearm guards; bronze knee and shin armour; sandals.
+
+Draw a character turnaround sheet for 3D modelling: the same character four times in one row, evenly spaced, all the same height and feet on the same line: (1) front view, (2) three-quarter front view, (3) exact left side view, (4) exact back view. Neutral A-pose: standing upright, arms straight and 45 degrees away from the body, fingers slightly apart, feet shoulder-width apart, face looking straight ahead, mouth closed. Empty hands. No weapon, no cape, no stone base, no text, no extra people. Hair and cloth hang straight down, no wind. Whole body visible from headwear to toes with a margin. Camera at chest height, orthographic look with no perspective distortion. Flat even light, no cast shadow, no glow. Plain light grey background #C8C8C8. Every ornament must match between views. Landscape image, highest resolution.
+
+=== 2. Ảnh riêng: chính diện ===
+Using the turnaround sheet you just made and the original reference, draw ONLY the exact front view, one figure, filling the height of a portrait image. Neutral A-pose: standing upright, arms straight and 45 degrees away from the body, fingers slightly apart, feet shoulder-width apart, face looking straight ahead, mouth closed. Empty hands. No weapon, no cape, no stone base, no text, no extra people. Hair and cloth hang straight down, no wind. Whole body visible from headwear to toes with a margin. Camera at chest height, orthographic look with no perspective distortion. Flat even light, no cast shadow, no glow. Plain light grey background #C8C8C8.
+
+=== 3. Ảnh riêng: bên trái ===
+Same character, same scale and pose. Draw ONLY the exact left side view (90 degrees, nose pointing to one side, only one eye visible), one figure, portrait image. Neutral A-pose: standing upright, arms straight and 45 degrees away from the body, fingers slightly apart, feet shoulder-width apart, face looking straight ahead, mouth closed. Empty hands. No weapon, no cape, no stone base, no text, no extra people. Hair and cloth hang straight down, no wind. Whole body visible from headwear to toes with a margin. Camera at chest height, orthographic look with no perspective distortion. Flat even light, no cast shadow, no glow. Plain light grey background #C8C8C8.
+
+=== 4. Ảnh riêng: sau lưng ===
+Same character, same scale and pose. Draw ONLY the exact back view (180 degrees, face not visible), one figure, portrait image. Show how the hair, straps, belt and cloth look from behind. Neutral A-pose: standing upright, arms straight and 45 degrees away from the body, fingers slightly apart, feet shoulder-width apart, face looking straight ahead, mouth closed. Empty hands. No weapon, no cape, no stone base, no text, no extra people. Hair and cloth hang straight down, no wind. Whole body visible from headwear to toes with a margin. Camera at chest height, orthographic look with no perspective distortion. Flat even light, no cast shadow, no glow. Plain light grey background #C8C8C8.
+
+=== 5. Đầu và mặt ===
+Same character. Draw a head sheet: head and neck three times in one row, same size: front, left side, back. Headwear in place, neutral expression, eyes open, mouth closed. Flat even light, plain light grey background #C8C8C8, no text.
+
+=== 6. Đồ rời ===
+Same art style. Draw only these separate items with no person: a straight sword with gold guard, and the long red cape. Show each item from the front and from the side, laid out apart and not overlapping, whole item visible. Flat even light, plain light grey background #C8C8C8, no text.

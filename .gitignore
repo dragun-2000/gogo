@@ -1,0 +1,28 @@
+# Tính lại được từ tệp gốc bằng công cụ trong .claude/skills/dung-hinh-3d
+*-luoi.npz
+ben-*.npz
+*lung0.npz
+linh-sung/khoi/*-luoi.glb
+linh-sung/khoi/*-xem.png
+linh-sung/khoi/*-khop.png
+linh-sung/khoi/*-mau.png
+linh-sung/khoi/*-soi.png
+linh-sung/khoi/*-vao.png
+linh-sung/khoi/*-sau.npz
+linh-sung/xem.png
+linh-sung/tsg.py
+*.log
+*.blend1
+__pycache__/
+# Bản dùng chính thức nằm trong skill dung-hinh-3d/cong-cu, gọi qua chay.py
+linh-sung/*.sh
+linh-sung/canh.ps1
+linh-sung/dung-cho
+linh-sung/nhe.py
+linh-sung/ve.py
+linh-sung/tach.py
+linh-sung/lam.py
+linh-sung/goi.py
+linh-sung/truc.py
+linh-sung/xem.py
+linh-sung/canh_hac.py

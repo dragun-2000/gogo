@@ -1,0 +1,69 @@
+{
+ "vu_khi": {
+  "anh": "C:/gogo/thiet-ke/mau-8/trung-trac.png",
+  "truc": [
+   [
+    455,
+    569
+   ],
+   [
+    115,
+    859
+   ]
+  ],
+  "nua": 50,
+  "het_chuoi": 104,
+  "ban_kinh_chuoi": 8,
+  "vong": 9,
+  "cam": 58,
+  "chan_kiem": 42,
+  "day_chan": 7,
+  "day_luoi": 4,
+  "mau_chuoi": [
+   74,
+   44,
+   32
+  ],
+  "mau_vang": [
+   206,
+   158,
+   78
+  ],
+  "xuong": "RightHand",
+  "goc": 50
+ },
+ "ao_choang": {
+  "cao": 0.03,
+  "gau": 0.4,
+  "rong_tren": 0.19,
+  "rong_duoi": 0.44,
+  "mau": [
+   158,
+   22,
+   28
+  ],
+  "mau_vang": [
+   206,
+   158,
+   78
+  ],
+  "toc_duoi": 1.0,
+  "tay": 0.115,
+  "ep": 0.075
+ },
+ "toc": {
+  "anh": "ve/tt_s7.png",
+  "khung": [
+   286,
+   196,
+   446,
+   556
+  ],
+  "om": 0.07,
+  "ep_khoi": 1
+ },
+ "mu_sau": {
+  "tren": 0.05,
+  "lap": 6
+ }
+}

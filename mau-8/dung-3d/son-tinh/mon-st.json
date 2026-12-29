@@ -1,0 +1,53 @@
+{
+ "vu_khi": {
+  "anh": "C:/gogo/thiet-ke/mau-8/son-tinh.png",
+  "truc": [
+   [
+    440,
+    728
+   ],
+   [
+    252.5,
+    216
+   ]
+  ],
+  "nua": 150,
+  "het_chuoi": 322,
+  "ban_kinh_chuoi": 14,
+  "vong": 16,
+  "vong2": 14,
+  "cam": 140,
+  "doan": [
+   [
+    322,
+    24,
+    "tron"
+   ],
+   [
+    378,
+    78,
+    "hop"
+   ]
+  ],
+  "mau_chuoi": [
+   84,
+   54,
+   40
+  ],
+  "mau_vang": [
+   206,
+   158,
+   78
+  ],
+  "xuong": "RightHand",
+  "goc": 80,
+  "mep": 21,
+  "da": [
+   238,
+   340,
+   52
+  ],
+  "nham": 0.95,
+  "da_anh": "ve/da-bua_s7.png"
+ }
+}

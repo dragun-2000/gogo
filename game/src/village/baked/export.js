@@ -1,8 +1,10 @@
 // Ghi xã đã dựng xong ra tệp. Chỉ tools/bake-village.mjs dùng: gói này được cài vào trang trước khi game chạy,
 // game gọi `XUAT` ở mesh-packing.js, ground-map.js, mesh-tools.js và race/core/start.js. Trang của người chơi không có tệp này.
-import {CO, Ghi, LUOI, ghiLuoi, mauCay, nen, soCay} from './coding.js';
+import {CAY, CO, DAT, Ghi, ghiLuoi, mauCay, soCay} from './coding.js';
+import {TAM} from '../town-center.js';
 
-const VUNG = 800; // mỗi tệp chứa lưới của một ô vuông cạnh chừng này mét
+const VUNG = {nen: 1200, xa: 400, gan: 300, co: 300, anh: 800}; // mỗi tệp chứa một ô vuông cạnh chừng này mét
+const XA_CAY = 1000; // loại cây còn thấy từ xa hơn mức này thì nạp cả xã một lần
 const LON = 500; // khối có bán kính lớn hơn thì vào tệp chung
 const HAI = 2; // tầng 0, 1 thấy từ xa; từ tầng 2 trở đi chỉ thấy quanh chỗ đứng
 
@@ -13,6 +15,7 @@ const ANH = ['map', 'normalMap', 'alphaMap', 'bumpMap', 'emissiveMap', 'roughnes
 const KIEU_ANH = ['wrapS', 'wrapT', 'rotation', 'anisotropy', 'colorSpace', 'flipY', 'minFilter', 'magFilter', 'generateMipmaps', 'channel'];
 
 const X = window.XUAT = {nen: []};
+const o_ = (loai, x, z) => loai + Math.floor(x / VUNG[loai]) + ',' + Math.floor(z / VUNG[loai]);
 const loi = s => { throw Error('Dựng sẵn: ' + s); };
 const b64 = async b => {
   const u = await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(new Blob([b])); });
@@ -38,6 +41,19 @@ X.khoi = ({KQ, MAU, GO, scene, truoc, DS, INS}) => {
     u.startsWith('data:image/webp') || loi('không ghi được webp');
     return Uint8Array.from(atob(u.slice(u.indexOf(',') + 1)), s => s.charCodeAt(0));
   };
+  // Ảnh đất: đất pha cỏ theo màu ảnh, lệch một chút là đồi đất thành đồi cỏ.
+  // Ảnh êm thì webp giữ được màu; ảnh lấm tấm thì phải ghi nguyên, chỉ làm tròn màu theo bậc 4.
+  const anhDat = (im, W, H) => {
+    const c = document.createElement('canvas'), x = (c.width = W, c.height = H, c.getContext('2d', {willReadFrequently: true}));
+    x.drawImage(im, 0, 0);
+    const a = x.getImageData(0, 0, W, H), d = a.data;
+    let e = 0;
+    for (let i = 0; i < d.length; i++) if (i % 4 < 3 && i > 3) e += Math.abs(d[i] - d[i - 4]);
+    if (e / d.length < 4) return webp(im, W, H, .97);
+    for (let i = 0; i < d.length; i++) if (i % 4 < 3) d[i] = Math.min(255, Math.round(d[i] / 4) * 4);
+    x.putImageData(a, 0, 0);
+    return webp(c, W, H, 1);
+  };
   const themAnh = (t, q) => {
     if (!soAnh.has(t.source)) {
       const im = t.image, k = san.get(t.source);
@@ -45,7 +61,7 @@ X.khoi = ({KQ, MAU, GO, scene, truoc, DS, INS}) => {
       else {
         if (!im?.width || im.data) loi('ảnh lạ ' + im?.width + ' ' + !!im?.data);
         soAnh.set(t.source, anh.length);
-        anh.push({w: im.width, h: im.height, b: webp(im, im.width, im.height, q)});
+        anh.push({w: im.width, h: im.height, b: q ? webp(im, im.width, im.height, q) : anhDat(im, im.width, im.height)});
       }
     }
     return soAnh.get(t.source);
@@ -62,11 +78,11 @@ X.khoi = ({KQ, MAU, GO, scene, truoc, DS, INS}) => {
   const chung = Object.getPrototypeOf(Object.getPrototypeOf(KQ[0].m.material));
   const ghiVL = m => {
     if (!soVL.has(m)) {
-      const goc = new m.constructor(), r = {t: m.type, p: {}}, dat = String(m.customProgramCacheKey()).startsWith('dat'); // đất pha cỏ theo màu ảnh, lệch một chút là đồi đất thành đồi cỏ: ghi nguyên
+      const goc = new m.constructor(), r = {t: m.type, p: {}}, dat = String(m.customProgramCacheKey()).startsWith('dat');
       for (const k of THAM) if (m[k] !== undefined && m[k] !== goc[k]) r.p[k] = m[k];
       for (const k of ['color', 'emissive']) if (m[k] && !m[k].equals(goc[k])) r[k] = m[k].toArray();
       if (m.normalScale && (m.normalScale.x != 1 || m.normalScale.y != 1)) r.ns = m.normalScale.toArray();
-      for (const k in m) if (m[k]?.isTexture) ANH.includes(k) ? (r.anh ??= {})[k] = ghiAnh(m[k], dat ? 1 : .9) : loi('chưa biết ghi ' + k);
+      for (const k in m) if (m[k]?.isTexture) ANH.includes(k) ? (r.anh ??= {})[k] = ghiAnh(m[k], dat ? 0 : .82) : loi('chưa biết ghi ' + k);
       const co = m.onBeforeCompile !== chung.onBeforeCompile;
       if (co) {
         if (m.customProgramCacheKey === chung.customProgramCacheKey) loi('vật liệu có mã riêng mà không có tên');
@@ -79,7 +95,7 @@ X.khoi = ({KQ, MAU, GO, scene, truoc, DS, INS}) => {
   };
 
   // ---- khối lưới: phần xa (A) và phần gần (B)
-  const phan = [], khoi = [];
+  const phan = [], khoi = [], noiDung = []; // noiDung: từng ảnh được dùng ở những ô nào
   const catKhoi = (g, v0, v1, i0, i1, tep) => {
     const d = {}, c = k => g.attributes[k] && g.attributes[k].array.slice(v0 * g.attributes[k].itemSize, v1 * g.attributes[k].itemSize);
     let co = 0;
@@ -90,21 +106,25 @@ X.khoi = ({KQ, MAU, GO, scene, truoc, DS, INS}) => {
     return [phan.length - 1, co, v1 - v0, i1 - i0];
   };
   for (const {m, c, r, moc} of KQ) {
-    const g = m.geometry, o = r > LON ? 'chung' : Math.floor(c.x / VUNG) + ',' + Math.floor(c.z / VUNG), tron = v => Math.round(v * 100) / 100;
+    const g = m.geometry, tron = v => Math.round(v * 100) / 100;
+    // món gần: khối rộng để tệp riêng, không thì đứng ở rìa nó phải tải cả ô
+    const o = loai => r > LON ? loai + 'chung' : o_(loai, c.x, c.z) + (loai != 'gan' || r < 60 ? '' : r < 150 ? 'v' : 'r' + Math.round(r / 100));
     const k = {v: ghiVL(m.material), o: [tron(c.x), tron(c.y), tron(c.z), tron(r)], f: (m.castShadow ? 1 : 0) | (m.receiveShadow ? 2 : 0) | (moc ? 0 : 4), ro: m.renderOrder || undefined};
-    if (!moc) k.A = catKhoi(g, 0, g.attributes.position.count, 0, 0, 'gan' + o);
+    if (moc && String(m.material.customProgramCacheKey()).startsWith('dat')) k.f |= 8; // mặt đất, đồi núi: bỏ đi thì chân trời thủng
+    if (!moc) k.A = catKhoi(g, 0, g.attributes.position.count, 0, 0, o('gan'));
     else {
       let v = 0;
       const giua = moc[HAI - 1], I = g.index.array;
       for (let i = 0; i < giua; i++) if (I[i] >= v) v = I[i] + 1;
-      if (giua) { k.A = catKhoi(g, 0, v, 0, giua, 'xa' + o); k.a = moc.slice(0, HAI); }
-      if (moc[4] > giua) { k.B = catKhoi(g, v, g.attributes.position.count, giua, moc[4], 'gan' + o); k.b = moc.slice(HAI).map(n => n - giua); }
+      if (giua) { k.A = catKhoi(g, 0, v, 0, giua, o(k.f & 8 ? 'nen' : 'xa')); k.a = moc.slice(0, HAI); }
+      if (moc[4] > giua) { k.B = catKhoi(g, v, g.attributes.position.count, giua, moc[4], o('gan')); k.b = moc.slice(HAI).map(n => n - giua); }
     }
     khoi.push(k);
+    for (const q of Object.values(vl[k.v].anh || {})) if (typeof q.a == 'number') (noiDung[q.a] ??= new Set()).add(r > LON ? 'anh' : o_('anh', c.x, c.z));
   }
 
   // ---- vật còn lại: cỏ rẽ, guồng nước, sương
-  const cay = [], cayIM = new Set([...window.DBG.IM.values()].map(e => e.o));
+  const cay = [], {TY} = window.DBG, cayIM = new Set([...window.DBG.IM.values()].map(e => e.o));
   const nut = o => {
     o.updateMatrix();
     const r = {m: o.matrix.toArray(), f: (o.castShadow ? 1 : 0) | (o.receiveShadow ? 2 : 0), c: []};
@@ -134,12 +154,13 @@ X.khoi = ({KQ, MAU, GO, scene, truoc, DS, INS}) => {
     return r;
   };
   const daGoi = new Set(KQ.map(k => k.m)), vat = [];
+  const nKhoi = vl.length; // vật liệu của lưới nhà cửa; từ đây trở đi là của vật luôn có mặt
   for (const o of truoc) if (o.parent === scene && !daGoi.has(o) && !cayIM.has(o) && o !== DP.sky && !o.isLight && !(o.isObject3D && o.type == 'Object3D')) vat.push(nut(o));
 
   // ---- cây
   const bang = [], soMau = new Map();
   for (const ty in DS) {
-    const d = DS[ty], n = d.n, w = new Ghi(), hs = new Uint8Array(n), h2 = new Uint8Array(n), mau = new Uint8Array(n), s = new Float64Array(n);
+    const d = DS[ty], n = d.n, hs = new Uint8Array(n), h2 = new Uint8Array(n), mau = new Uint8Array(n), s = new Float64Array(n);
     d.bo?.length && loi('có cây đã bỏ');
     for (let i = 0; i < n; i++) {
       const [a, b] = soCay(d.x[i], d.z[i]), c = mauCay(a, b), q = [0, 1, 2].map(k => d.c[i * 3 + k]);
@@ -153,46 +174,62 @@ X.khoi = ({KQ, MAU, GO, scene, truoc, DS, INS}) => {
       }
     }
     bang.length > 255 && loi('nhiều màu cây quá');
-    for (const f of [i => d.x[i], i => d.z[i], i => d.m[i * 16 + 13], i => d.m[i * 16 + 5], i => s[i]]) w.so(i => Math.round(f(i) * 256), n);
-    for (const a of [hs, h2, Uint8Array.from({length: n}, (_, i) => d.v[i]), mau]) w.byte(a);
-    phan.push({tep: 'cay', b: w.xong()});
-    cay.push({ty, n, p: phan.length - 1});
+    const O = new Map();
+    for (let i = 0; i < n; i++) {
+      const t = TY[ty].d.at(-1) > XA_CAY ? 'cay' : o_('co', d.x[i], d.z[i]);
+      O.has(t) || O.set(t, []);
+      O.get(t).push(i);
+    }
+    for (const [tep, I] of O) {
+      const w = new Ghi();
+      for (const f of [i => d.x[i], i => d.z[i], i => d.m[i * 16 + 13], i => d.m[i * 16 + 5], i => s[i]]) w.so(j => Math.round(f(I[j]) * CAY), I.length);
+      for (const f of [i => hs[i] >> 4, i => h2[i] >> 4, i => d.v[i], i => mau[i]]) w.byte(Uint8Array.from(I, f));
+      phan.push({tep, b: w.xong()});
+      cay.push({ty, n: I.length, p: phan.length - 1, ...(tep != 'cay' && {o: tep.slice(2).split(',').map(v => +v * VUNG.co), xa: TY[ty].d.at(-1)})});
+    }
   }
 
   // ---- mặt đất để đi lại
   const dat = X.nen.map(({M, ...q}) => {
     const w = new Ghi(), co = Uint8Array.from(M, m => m ? 1 : 0);
     w.tho(co);
-    for (const m of M) if (m) { w.so(i => Math.round(m.san[i] * LUOI / 4), m.san.length, 32); w.byte(m.co, 32); }
+    const L = M.filter(Boolean), N = 1024;
+    for (const m of L) w.so(i => Math.round(m.san[i] * DAT), N, 32);
+    for (const m of L) w.byte(m.co, 32);
     phan.push({tep: 'dat', b: w.xong()});
     return {...q, n: M.length, p: phan.length - 1};
   });
 
   if (X.da) X.da = ghiAnh(X.da);
-  const lopM = MAU.map(b => webp(b, 512, 512, .88)), lopG = GO.map(b => webp(b, 512, 512, .92));
+  const lopM = MAU.map(b => webp(b, 512, 512, .8)), lopG = GO.map(b => webp(b, 512, 512, .86));
   const tron = v => v.toArray().map(q => Math.round(q * 1e4) / 1e4);
   const tron2 = v => Math.round(v);
   const dau = {
-    mat: [tron2(game.cam.position.x), tron2(game.cam.position.z)], // máy quay lúc vừa vào xã
+    mat: (p => [tron2(p.x), tron2(p.y), tron2(p.z)])(game.P(TAM, 0)), // quanh chỗ người chơi vào xã
     vl, khoi, vat, cay, bang, dat, da: X.da,
     anh: anh.map(({w, h}) => [w, h]), lop: [lopM.length, lopG.length],
     nha: game.D.b.filter(b => b.dungSau),
-    cho: game.CHO.map(({p, n, ...q}) => ({...q, p: tron(p), n: tron(n)})), songH: c2.songH
+    coO: VUNG.co, cho: game.CHO.map(({p, n, ...q}) => ({...q, p: tron(p), n: tron(n)})), songH: c2.songH
   };
   X.tep = (async () => { // {tên: các mảnh nối nhau}; `dau` giữ chỗ của từng mảnh
     const tep = {}, them = (ten, b) => { const f = tep[ten] ??= {L: [], n: 0}; f.L.push(b); f.n += b.length; return [f.n - b.length, b.length]; };
     const ten = [];
     dau.phan = [];
     for (const {tep: t, b} of phan) {
-      const [i, n] = them(t, await nen(b));
+      const [i, n] = them(t, b);
       if (!ten.includes(t)) ten.push(t);
       dau.phan.push([ten.indexOf(t), i, n]);
     }
     dau.ten = ten;
-    // ảnh nặng để tệp riêng, tới gần chỗ dùng nó mới tải
-    dau.oAnh = anh.map((a, i) => a.b.length > 3e5 ? [...them('anhto' + i, a.b), 'anhto' + i] : them('anh', a.b));
+    // ảnh nặng để tệp riêng, ảnh chỉ một ô dùng thì để theo ô: tới gần mới tải
+    const chungAnh = new Set(vl.slice(nKhoi).flatMap(q => Object.values(q.anh || {}).map(q => q.a)));
+    if (X.da) chungAnh.add(X.da.a);
+    dau.oAnh = anh.map((a, i) => {
+      const o = [...noiDung[i] || []], t = a.b.length > 1e5 ? 'anhto' + i : o.length == 1 && !chungAnh.has(i) ? o[0] : 'anh';
+      return [...them(t, a.b), ...(t != 'anh' ? [t] : [])];
+    });
     dau.oLop = [...lopM, ...lopG].map(b => them('lop', b));
-    them('dau', await nen(new TextEncoder().encode(JSON.stringify(dau))));
+    them('dau', new TextEncoder().encode(JSON.stringify(dau)));
     X.lay = async t => b64(new Blob(tep[t].L));
     return Object.keys(tep);
   })();

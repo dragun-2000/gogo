@@ -1,6 +1,8 @@
 // Cách ghi số của xã dựng sẵn, dùng chung cho lúc ghi (export.js) và lúc nạp (load.js).
 // Số nguyên được ghi thành hiệu với số đứng trước rồi tách byte thấp, byte cao ra từng dải: phần lớn byte bằng 0 nên nén rất nhỏ.
-export const LUOI = 1024; // toạ độ làm tròn tới 1/1024 mét: hai lưới chạm nhau vẫn khít
+export const LUOI = 512; // toạ độ làm tròn tới 1/512 mét: hai lưới chạm nhau vẫn khít
+export const DAT = 64; // độ cao mặt đất để đi lại
+export const CAY = 64; // chỗ trồng và cỡ cây
 export const LUOI_ANH = 16384; // toạ độ ảnh
 
 const zz = v => (v << 1) ^ (v >> 31), bo = v => (v >>> 1) ^ -(v & 1);
@@ -19,6 +21,20 @@ export class Ghi {
       b[2 * n + i] = u >>> 16;
       b[3 * n + i] = u >>> 24;
     }
+    this.tho(b);
+  }
+  // như `so` nhưng ghi hết cột này mới tới cột kia: hợp với toạ độ, ba trục mỗi trục một kiểu
+  cot(f, n, cot) {
+    const b = new Uint8Array(n * 4), h = n / cot;
+    for (let c = 0; c < cot; c++)
+      for (let i = 0, cu = 0, o = c * h * 4; i < h; i++, o++) {
+        const v = f(i * cot + c), u = zz(v - cu | 0);
+        cu = v;
+        b[o] = u;
+        b[o + h] = u >>> 8;
+        b[o + 2 * h] = u >>> 16;
+        b[o + 3 * h] = u >>> 24;
+      }
     this.tho(b);
   }
   // byte, tách theo cột, mỗi cột ghi hiệu
@@ -52,6 +68,13 @@ export class Doc {
     }
     this.i = o + n * 4;
   }
+  cot(n, cot, ghi) {
+    const {b} = this, h = n / cot;
+    for (let c = 0; c < cot; c++)
+      for (let i = 0, cu = 0, o = this.i + c * h * 4; i < h; i++, o++)
+        ghi(i * cot + c, cu += bo(b[o] | b[o + h] << 8 | b[o + 2 * h] << 16 | b[o + 3 * h] << 24));
+    this.i += n * 4;
+  }
   byte(ra, cot = 1) {
     const n = ra.length / cot, {b, i: o} = this;
     for (let c = 0; c < cot; c++)
@@ -67,9 +90,9 @@ export const CO = {normal: 1, uv: 2, color: 4, aL: 8, index: 16};
 
 export function ghiLuoi({position, normal, uv, color, aL, index}, dau = 0) {
   const w = new Ghi();
-  w.so(i => Math.round(position[i] * LUOI), position.length, 3);
+  w.cot(i => Math.round(position[i] * LUOI), position.length, 3);
   if (normal) w.byte(normal, 4);
-  if (uv) w.so(i => Math.round(uv[i] * LUOI_ANH), uv.length, 2);
+  if (uv) w.cot(i => Math.round(uv[i] * LUOI_ANH), uv.length, 2);
   if (color) w.byte(Uint8Array.from(color, v => Math.round(Math.sqrt(v / 65535) * 255)), 4);
   if (aL) w.byte(aL, 4);
   if (index) { // đỉnh được đánh số theo thứ tự gặp lần đầu, nên ghi khoảng cách tới số mới nhất
@@ -88,11 +111,11 @@ export function ghiLuoi({position, normal, uv, color, aL, index}, dau = 0) {
 
 export function docLuoi(b, co, nv, ni) {
   const d = new Doc(b), r = {position: new Float32Array(nv * 3)};
-  d.so(nv * 3, 3, (i, v) => { r.position[i] = v / LUOI; });
+  d.cot(nv * 3, 3, (i, v) => { r.position[i] = v / LUOI; });
   if (co & CO.normal) r.normal = d.byte(new Int8Array(nv * 4), 4);
   if (co & CO.uv) {
     r.uv = new Float32Array(nv * 2);
-    d.so(nv * 2, 2, (i, v) => { r.uv[i] = v / LUOI_ANH; });
+    d.cot(nv * 2, 2, (i, v) => { r.uv[i] = v / LUOI_ANH; });
   }
   if (co & CO.color) {
     const c = d.byte(new Uint8Array(nv * 4), 4);
@@ -111,9 +134,6 @@ export function docLuoi(b, co, nv, ni) {
   }
   return r;
 }
-
-export const nen = async b => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
-export const mo = async b => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
 
 // cây: màu, góc quay, dáng suy từ hai số lộn xộn của chỗ trồng (graphics/plant-lod.js)
 export const mauCay = (hs, h2) => [.82 + .3 * h2, .86 + .24 * hs, .72 + .3 * h2];

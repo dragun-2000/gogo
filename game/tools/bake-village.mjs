@@ -3,6 +3,8 @@
 // Chạy lại mỗi khi sửa cảnh. Quên thì game vẫn đúng, chỉ là trang tự dựng lấy xã như trước (chờ lâu, tốn bộ nhớ).
 // Tệp nằm ở server/public/t/*.khu, bảng kê ở tools/map/village-baked.json. Cách ghi: src/village/baked/.
 import fs from 'node:fs';
+import zlib from 'node:zlib';
+import {promisify} from 'node:util';
 import http from 'node:http';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
@@ -13,7 +15,7 @@ const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BANG = path.join(GOC, 'tools', 'map', 'village-baked.json'), CONG_KHAI = path.join(GOC, 'server', 'public'), KHO = path.join(CONG_KHAI, 't');
 
 // Những gì làm hình xã thay đổi. Sửa một trong các tệp này thì bản dựng sẵn coi như cũ.
-const NGUON = ['src/scenes', 'src/graphics', 'src/data', 'src/village/ground-map.js', 'src/village/baked/coding.js', 'src/village/baked/export.js', 'src/race/world/ambush.js'];
+const NGUON = ['src/scenes', 'src/graphics', 'src/data', 'src/village/ground-map.js', 'src/village/town-center.js', 'src/village/baked/coding.js', 'src/village/baked/export.js', 'src/race/world/ambush.js'];
 const BO = /graphics.(quality|post-processing|device)\.js$|data.heroes\.js$/; // không đụng tới nhà cửa cây cối
 export function chuKy() {
   const h = createHash('sha256'), di = p => {
@@ -34,6 +36,9 @@ export function docXa() {
   console.warn('CHÚ Ý: chưa có xã dựng sẵn hoặc nó đã cũ so với mã cảnh, trang web sẽ tự dựng xã (chờ lâu). Chạy: npm run bake');
   return null;
 }
+
+// Tệp nằm trên đĩa đã nén sẵn mức chặt nhất; server/index.mjs gửi nguyên, trình duyệt tự mở
+const nen = b => promisify(zlib.brotliCompress)(b, {params: {[zlib.constants.BROTLI_PARAM_QUALITY]: 11, [zlib.constants.BROTLI_PARAM_LGWIN]: 24, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: b.length}});
 
 async function chay() {
   const {default: esbuild} = await import('esbuild'), {mo} = await import('./tests/browser.mjs');
@@ -59,11 +64,16 @@ async function chay() {
       if (r.x) break;
       if (i > 600) throw Error('Quá 3 phút chưa dựng xong xã');
     }
-    const tep = {};
+    const tep = {}, viec = [];
     let nang = 0;
     fs.mkdirSync(KHO, {recursive: true});
-    for (const t of await p.chay('XUAT.tep')) {
-      const than = Buffer.from(await p.chay(`XUAT.lay(${JSON.stringify(t)})`), 'base64');
+    const TEN = await p.chay('XUAT.tep');
+    for (const t of TEN) {
+      const tho = Buffer.from(await p.chay(`XUAT.lay(${JSON.stringify(t)})`), 'base64');
+      viec.push(nen(tho));
+    }
+    for (const [i, t] of TEN.entries()) {
+      const than = await viec[i];
       const f = `${t.replace(/[^a-z]/g, '')}-${createHash('sha256').update(than).digest('hex').slice(0, 10)}.khu`;
       fs.writeFileSync(path.join(KHO, f), than);
       tep[t] = ['/t/' + f, than.length];

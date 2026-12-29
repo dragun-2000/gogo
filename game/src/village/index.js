@@ -6,6 +6,7 @@
 // Dùng lại các hình nhân vật của trận đua: DU[0] là mình, còn lại dành cho những người đứng gần nhất.
 import * as T from 'three';
 import {ANH_HUNG} from '../data/heroes.js';
+import {TAM} from './town-center.js';
 import {MAN} from '../data/tracks.js';
 import {MAN_XA, goiCho} from '../network/protocol.js';
 import {banDoNen, tra} from './ground-map.js';
@@ -23,7 +24,6 @@ const BK = .3; // bề ngang người
 const CAO_CHAO = 70, CAO_MIN = 25, CAO_MAX = 240, CAO_XA = 3200; // CAO_XA: khi có cả vùng 5 km
 
 // Tên hiện khi tới nơi và khi nhìn từ trên cao: [mét dọc đường, lệch ngang, tên]
-const TAM = 1208; // ngã tư trung tâm
 const NOI = [
   [520, 0, 'Đầu phố Thạch Quảng'], [800, 0, 'Bến xe khách Thạch Quảng'], [1000, 0, 'Đường Hồ Chí Minh'],
   [TAM, 0, 'Ngã tư trung tâm'], [1259, 0, 'Cầu Quảng Công'], [1330, 0, 'Phố trung tâm'], [1420, 0, 'Phố bắc']

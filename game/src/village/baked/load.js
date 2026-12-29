@@ -1,12 +1,15 @@
 // Xã dựng sẵn: tools/bake-village.mjs ghi ra server/public/xa/, ở đây nạp lại.
-// Nhà cửa to thì nạp hết dần dần, gần trước xa sau; món nhỏ (chỉ thấy trong khoảng 170 m) đi tới đâu nạp tới đó, đi xa thì thả.
+// Đi tới đâu nạp tới đó, đi xa thì thả: mặt đất nạp cả xã, nhà cửa to trong vòng XA mét (lên cao thì xa hơn), món nhỏ trong vòng 170 m, cỏ và bụi trong tầm thấy.
+// Máy chủ gửi tệp đã nén brotli, trình duyệt tự mở, ở đây nhận số liệu thô: nặng gấp mười lần lúc tải nên đọc xong phải bỏ.
 // Trang không có tệp dựng sẵn hoặc nạp hỏng thì scenes/stage-1/index.js tự dựng xã từ đầu như bản một tệp.
 import * as T from 'three';
 import {DEP} from '../../graphics/index.js';
 import {DIEM_ANH, SUC} from '../../graphics/device.js';
 import {gopMau, matMang} from '../../graphics/mesh-packing.js';
-import {CO, Doc, LUOI, docLuoi, mauCay, mo, soCay} from './coding.js';
+import {CAY, CO, DAT, Doc, docLuoi, mauCay} from './coding.js';
 
+const XA = [2000, 1300, 900][SUC], MO = SUC ? 3 : 6; // điện thoại nhìn gần hơn, mở ít khối một lúc hơn cho đỡ bộ nhớ
+const LEN = 10; // máy quay cao thêm một mét thì nhìn thêm LEN mét
 const TAM = [1e9, 900, 170, 85, 40]; // như mesh-packing.js: tầng chi tiết thấy được tới bao xa
 const DU = 90, THA = 90; // nạp sớm chừng này mét, đi quá thêm chừng này nữa mới thả
 const S_ = [512, 256, 128][SUC];
@@ -14,11 +17,11 @@ const DOI = new T.Matrix4();
 
 export async function moSan() {
   const {KHO, BANG} = window, B = BANG?.xa;
-  if (!B || !window.DecompressionStream || !window.createImageBitmap)
+  if (!B || !window.createImageBitmap)
     return null;
-  const tho = new Map(), lay = ten => {
+  const tho = new Map(), THEO_KHU = /^(xa|gan|co|nen)/, lay = ten => {
     if (!tho.has(ten)) {
-      const p = KHO.tep(B[ten], ten.startsWith('gan') ? 'low' : 'auto');
+      const p = KHO.tep(B[ten], /^(gan|co)/.test(ten) ? 'low' : 'auto');
       tho.set(ten, p);
       p.catch(() => tho.delete(ten));
     }
@@ -28,21 +31,26 @@ export async function moSan() {
   for (const t of CHUNG) lay(t).catch(() => {}); // về song song với bảng kê
   const dau = await lay('dau');
   tho.delete('dau');
-  const D = JSON.parse(new TextDecoder().decode(await mo(dau)));
+  const D = JSON.parse(new TextDecoder().decode(dau));
   const phan = async i => {
     const [t, o, n] = D.phan[i];
-    return mo((await lay(D.ten[t])).subarray(o, o + n));
+    return (await lay(D.ten[t])).subarray(o, o + n);
   };
+  const tepCua = i => D.ten[D.phan[i][0]];
+  // bỏ số liệu thô của các khu không còn ai chờ đọc; cần lại thì trình duyệt lấy từ bộ nhớ đệm, không tải lại
+  const boTho = can => { for (const t of tho.keys()) if (THEO_KHU.test(t) && !can.get(t)) tho.delete(t); };
   // đường, mái nhà quanh chỗ vào xã: gọi về trước, trong lúc còn dựng địa hình
   for (const k of D.khoi) {
-    const d = Math.hypot(k.o[0] - D.mat[0], k.o[2] - D.mat[1]) - k.o[3];
-    if (k.A && d < 600 && !(k.f & 4)) lay(D.ten[D.phan[k.A[0]][0]]).catch(() => {});
-    if (k.B && d < TAM[2]) lay(D.ten[D.phan[k.B[0]][0]]).catch(() => {});
+    const d = Math.hypot(k.o[0] - D.mat[0], k.o[2] - D.mat[2]) - k.o[3];
+    if (k.A && d < 600 && !(k.f & 4)) lay(tepCua(k.A[0])).catch(() => {});
+    if (k.B && d < TAM[2]) lay(tepCua(k.B[0])).catch(() => {});
   }
-  const san = {D, lay, phan, cho: D.cho.map(q => ({...q, p: new T.Vector3(...q.p), n: new T.Vector3(...q.n)}))};
+  for (const q of D.cay)
+    if (q.o && Math.hypot(q.o[0] + D.coO / 2 - D.mat[0], q.o[1] + D.coO / 2 - D.mat[2]) < D.coO * .7 + 100) lay(tepCua(q.p)).catch(() => {});
+  const san = {D, mat: new T.Vector3(...D.mat), lay, phan, tepCua, boTho, cho: D.cho.map(q => ({...q, p: new T.Vector3(...q.p), n: new T.Vector3(...q.n)}))};
   // trang vẫn dựng địa hình trong lúc chờ các phần này; hỏng mạng thì napSan báo ra màn tải
   san.ve = (async () => {
-    const [dat, cay, vat] = await Promise.all([Promise.all(D.dat.map(q => phan(q.p))), Promise.all(D.cay.map(q => phan(q.p))), Promise.all(D.phan.map((q, i) => D.ten[q[0]] == 'vat' ? phan(i) : null))]);
+    const [dat, cay, vat] = await Promise.all([Promise.all(D.dat.map(q => phan(q.p))), Promise.all(D.cay.map(q => q.o ? null : phan(q.p))), Promise.all(D.phan.map((q, i) => D.ten[q[0]] == 'vat' ? phan(i).then(b => b.slice()) : null))]);
     for (const t of ['dat', 'cay', 'vat'])
       tho.delete(t);
     Object.assign(san, {dat: D.dat.map((q, i) => moDat(q, dat[i])), cay, vat});
@@ -59,9 +67,11 @@ function moDat({n, p, ...q}, b) {
     if (!c)
       return null;
     const san = new Float32Array(1024);
-    d.so(1024, 32, (i, v) => { san[i] = v * 4 / LUOI; });
-    return {san, co: d.byte(new Uint8Array(1024), 32)};
+    d.so(1024, 32, (i, v) => { san[i] = v / DAT; });
+    return {san};
   });
+  for (const m of M)
+    if (m) m.co = d.byte(new Uint8Array(1024), 32);
   return {...q, M};
 }
 
@@ -234,9 +244,9 @@ export async function napSan(canh) {
   }
 
   // ---- cây
-  D.cay.forEach(({ty, n}, i) => napCay(DP, ty, n, san.cay[i], D.bang));
+  D.cay.forEach(({ty, n, o}, i) => o || napCay(DP, ty, n, san.cay[i], D.bang));
   san.cay = null;
-  Object.assign(san, {VL, giuVL, thaVL});
+  Object.assign(san, {DP, VL, giuVL, thaVL});
 }
 
 function anhMang(d, s, n, mau) {
@@ -255,11 +265,11 @@ function anhMang(d, s, n, mau) {
 }
 
 function napCay(DP, ty, n, b, bang) {
-  const d = new Doc(b), F = Array.from({length: 5}, () => { const a = new Float32Array(n); d.so(n, 1, (i, v) => { a[i] = v / 256; }); return a; }), [x, z, y, h, s] = F;
+  const d = new Doc(b), F = Array.from({length: 5}, () => { const a = new Float32Array(n); d.so(n, 1, (i, v) => { a[i] = v / CAY; }); return a; }), [x, z, y, h, s] = F;
   const [hs, h2, v, mau] = Array.from({length: 4}, () => d.byte(new Uint8Array(n)));
   DP.themSan(ty, n, i => {
-    const a = (hs[i] + .5) / 256;
-    return {x: x[i], y: y[i], z: z[i], h: h[i], s: s[i], a: a * 6.283, v: v[i], c: mau[i] ? bang[mau[i] - 1] : mauCay(a, (h2[i] + .5) / 256)};
+    const a = (hs[i] + .5) / 16;
+    return {x: x[i], y: y[i], z: z[i], h: h[i], s: s[i], a: a * 6.283, v: v[i], c: mau[i] ? bang[mau[i] - 1] : mauCay(a, (h2[i] + .5) / 16)};
   });
 }
 
@@ -267,21 +277,44 @@ function thaMang() { this.array = null; }
 
 // Thay cho DONGGOI: cùng cách ẩn hiện theo khoảng cách, chỉ khác là lưới chưa có thì nạp.
 export function quanLy(san, {scene, R}) {
-  const {D, phan, giuVL, thaVL} = san;
+  const {D, DP, phan, tepCua, boTho, giuVL, thaVL} = san;
   const KQ = []; // các lưới đang có mặt
-  let he = 1, heNap = 0, dang = 0, choNap = [], px = 1e9, pz = 1e9, doi = 0;
+  let he = 1, heNap = 0, dang = 0, choNap = [], px = 1e9, py = 0, pz = 1e9, doi = 0;
   const P = []; // một khối gốc tách thành phần xa và phần gần, mỗi phần nạp thả riêng
   for (const k of D.khoi) {
     const c = {x: k.o[0], y: k.o[1], z: k.o[2]}, r = k.o[3];
     if (k.A) P.push({k, c, r, q: k.A, moc: k.f & 4 ? null : [k.a[0], k.a[1], k.a[1], k.a[1], k.a[1]], xa: k.f & 4 ? 130 : k.a[0] ? 1e9 : TAM[1], m: null, cho: 0});
     if (k.B) P.push({k, c, r, q: k.B, moc: [0, 0, ...k.b], xa: TAM[2], m: null, cho: 0});
   }
+  for (const q of D.cay) // cỏ, bụi: trồng một lần, nhẹ nên khỏi thả
+    if (q.o) P.push({cay: q, c: {x: q.o[0] + D.coO / 2, y: 0, z: q.o[1] + D.coO / 2}, r: D.coO * .71, q: [q.p], xa: q.xa, m: null, cho: 0});
+  const tam = e => e.cay || e.k.f & 8 ? e.xa : e.xa > 1e8 ? XA + LEN * Math.max(0, py - e.c.y) : e.xa * he;
+  const can = new Map(); // tệp → còn mấy khối phải đọc từ nó
+  const docXong = e => {
+    const t = tepCua(e.q[0]), n = can.get(t) - 1;
+    can.set(t, n);
+    if (!(n > 0)) boTho(can);
+  };
   const cach = (e, x, z) => Math.max(0, Math.hypot(e.c.x - x, e.c.z - z) - e.r);
 
   const nap = async e => {
     const {k, q: [i, co, nv, ni]} = e;
     e.cho = 1;
     dang++;
+    if (e.cay) {
+      try {
+        napCay(DP, e.cay.ty, e.cay.n, await phan(i), D.bang);
+        e.m = 1;
+        e.hong = 0;
+      } catch (er) {
+        e.hong = performance.now() + 3000;
+        console.warn(er);
+      }
+      e.cho = 0;
+      dang--;
+      docXong(e);
+      return;
+    }
     try {
       const [b, m] = await Promise.all([phan(i), giuVL(k.v)]);
       const a = docLuoi(b, co, nv, ni), g = new T.BufferGeometry(), them = (t, s, chuan) => a[t] && g.setAttribute(t, new T.BufferAttribute(a[t], s, chuan));
@@ -311,6 +344,7 @@ export function quanLy(san, {scene, R}) {
     }
     e.cho = 0;
     dang--;
+    docXong(e);
   };
   const bo = e => {
     scene.remove(e.m);
@@ -331,17 +365,21 @@ export function quanLy(san, {scene, R}) {
     if (n) e.m.geometry.setDrawRange(0, n);
   };
   // xem lại phải nạp gì, thả gì
-  const xep = (x, z) => {
+  const xep = ({x, y, z}) => {
     px = x;
+    py = y;
     pz = z;
     heNap = he;
     choNap = [];
     for (const e of P) {
-      const d = cach(e, x, z), xa = e.xa * he + DU;
-      if (e.m) d > xa + THA && bo(e);
+      const d = cach(e, x, z), xa = tam(e) + DU;
+      if (e.m) d > xa + THA && !e.cay && bo(e);
       else if (d < xa && !e.cho) choNap.push([d + (e.xa > 1e8 ? 0 : -DU), e]);
     }
     choNap.sort((a, b) => b[0] - a[0]);
+    can.clear();
+    for (const e of P.filter(e => e.cho).concat(choNap.map(q => q[1]))) can.set(tepCua(e.q[0]), (can.get(tepCua(e.q[0])) || 0) + 1);
+    boTho(can);
   };
   const chay = n => {
     const t = performance.now();
@@ -351,9 +389,9 @@ export function quanLy(san, {scene, R}) {
     }
   };
   const cap = p => {
-    if (Math.hypot(p.x - px, p.z - pz) > 25 || he != heNap) xep(p.x, p.z);
+    if (Math.hypot(p.x - px, p.y - py, p.z - pz) > 25 || he != heNap) xep(p);
     else if (!choNap.length && !dang && P.some(e => e.hong && e.hong < performance.now())) { for (const e of P) e.hong = 0; px = 1e9; }
-    chay(6);
+    chay(MO);
     if (doi && !dang) { doi = 0; R.shadowMap.needsUpdate = true; }
     for (const e of KQ) hien(e, cach(e, p.x, p.z) / he);
   };
@@ -362,6 +400,7 @@ export function quanLy(san, {scene, R}) {
   const mauThu = () => {
     const G = new T.Group(), co = new Set();
     for (const {k, q, moc} of P) {
+      if (!k) continue;
       const ten = [k.v, k.f, q[1]].join();
       if (co.has(ten)) continue;
       co.add(ten);
@@ -384,12 +423,12 @@ export function quanLy(san, {scene, R}) {
     KQ, cap, mauThu,
     // chờ xong mọi thứ trong vòng `xa` mét quanh điểm p
     async cho(p, xa) {
-      xep(p.x, p.z);
+      xep(p);
       while (choNap.some(q => q[0] < xa) || dang) {
         const L = choNap;
         choNap = L.filter(q => q[0] < xa);
         const con = L.filter(q => q[0] >= xa);
-        chay(12);
+        chay(MO * 2);
         choNap = [...con, ...choNap];
         await new Promise(r => setTimeout(r, 4));
       }

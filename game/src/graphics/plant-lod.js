@@ -101,6 +101,7 @@ export function quanLyCay(dh) {
       d.g.has(k) || d.g.set(k, []);
       d.g.get(k).push(i);
     }
+    dh.lx = 1e9; // khung sau xếp lại cây dù máy quay đứng yên
   };
 
   const them = (ty, x, y, z, h, r, o = {}) => {

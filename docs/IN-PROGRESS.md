@@ -65,7 +65,9 @@ Bản đầu (TripoSR) bị người dùng loại ngày 28/12/2026 vì khối qu
 - `npm run bake` dựng xã một lần rồi ghi ra tệp; trang web chỉ nạp khu quanh người chơi. Cách làm và khi nào phải chạy lại: `STRUCTURE.md`, mục Tải trang.
 - Đo cùng máy, bản cũ → bản mới: vào xã 30,1 → 9,7 giây; giả lập điện thoại 19,7 → 8,3 giây. Bộ nhớ cao nhất: trang 1,29 → 0,67 GB, đồ họa 2,45 → 1,37 GB; giả lập điện thoại 1,05 → 0,63 và 1,43 → 0,98 GB. **Chưa thử trên điện thoại thật và mạng thật.**
 - Mười một chỗ chụp cạnh nhau trông như cũ; danh sách nhà, độ cao đất, chỗ nấp, số cây khớp bản cũ.
-- Đánh đổi: phải tải nhiều hơn. Tệp của xã nặng 25 MB, phần gần chỗ vào tải trước, phần còn lại tải dần. Mỗi lần dựng sẵn lại thì kho git nặng thêm tới chừng đó.
+- **Giảm lượng tải (người dùng chọn, 29/12/2026)**, vì gói miễn phí của Render ghi 5 GB gửi đi mỗi tháng. Vào xã rồi đứng yên: cả trang 29,3 → 16,6 MB, riêng phần xã 22,4 → 9,8 MB. Cả bộ tệp xã 25 → 14,2 MB; mỗi lần dựng sẵn lại, kho git nặng thêm tới chừng đó.
+- Bản đầu chờ nhầm khu quanh gốc bản đồ thay vì ngã tư trung tâm nơi người chơi đứng (`village/town-center.js`): vừa tải thừa vừa để nhà quanh người chơi hiện ra sau màn tải. Đã sửa.
+- Phần nặng nhất còn lại không thuộc xã: tám anh hùng và linh sủng, 4,9 MB, tải nền sau khi vào.
 - Ảnh nền đất phải ghi nguyên (webp không mất chi tiết): đất pha cỏ theo màu ảnh, lệch một chút là đồi đất thành đồi cỏ.
 - Người dùng chọn hướng này ("Dựng sẵn và chỉ nạp khu gần người chơi"), chấp nhận tải về nhiều hơn. Chưa duyệt kết quả, chưa đưa lên web.
 - Sáu bài kiểm tra đều đạt trong dự án. Thiếu tệp dựng sẵn hoặc bản đã cũ thì trang tự dựng xã như trước (đã thử cả hai).

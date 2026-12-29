@@ -1,225 +1,1289 @@
 {
- "ky": "591ad2ff570179ee",
+ "ky": "632e4a914feef2fb",
  "tep": {
-  "xa-1,4": [
-   "/t/xa-b800d2ff14.khu",
-   114639
+  "nen-1,3": [
+   "/t/nen-88491e4534.khu",
+   6988
   ],
-  "xa0,4": [
-   "/t/xa-1fe781f426.khu",
-   316713
+  "nen0,3": [
+   "/t/nen-74e79e700d.khu",
+   15168
   ],
-  "xa-1,3": [
-   "/t/xa-298a2645c2.khu",
-   249264
+  "nen-1,2": [
+   "/t/nen-8ec4ae280d.khu",
+   34645
+  ],
+  "nen0,2": [
+   "/t/nen-b4d91ecbd8.khu",
+   59427
+  ],
+  "nen0,1": [
+   "/t/nen-c5b786b2e2.khu",
+   33658
+  ],
+  "nen-1,1": [
+   "/t/nen-45b8e293c2.khu",
+   11361
+  ],
+  "nen-1,0": [
+   "/t/nen-ea8b0cd558.khu",
+   26841
+  ],
+  "nen0,0": [
+   "/t/nen-5b9fb2bd79.khu",
+   25290
+  ],
+  "nen-1,-1": [
+   "/t/nen-d11ac9a0d5.khu",
+   33058
+  ],
+  "nen0,-1": [
+   "/t/nen-89f855c480.khu",
+   26572
+  ],
+  "nen-1,-2": [
+   "/t/nen-b47cc6c308.khu",
+   38222
+  ],
+  "nen0,-2": [
+   "/t/nen-959712a203.khu",
+   31640
+  ],
+  "nen0,-3": [
+   "/t/nen-10a372b44b.khu",
+   20961
+  ],
+  "nen-1,-3": [
+   "/t/nen-4cb545d33d.khu",
+   63637
+  ],
+  "nen-1,-4": [
+   "/t/nen-796d30ab03.khu",
+   39956
+  ],
+  "nen0,-4": [
+   "/t/nen-4306c4eddf.khu",
+   13867
+  ],
+  "xa0,6": [
+   "/t/xa-545bb98f02.khu",
+   266894
+  ],
+  "gan0,8r4": [
+   "/t/ganr-835e53aa10.khu",
+   67235
+  ],
+  "xa0,5": [
+   "/t/xa-1ce84018b2.khu",
+   168174
+  ],
+  "gan0,7r3": [
+   "/t/ganr-4da42bed23.khu",
+   70782
+  ],
+  "xa0,9": [
+   "/t/xa-665401f633.khu",
+   97710
+  ],
+  "gan0,12r2": [
+   "/t/ganr-f8ae6eb351.khu",
+   490
+  ],
+  "xa0,8": [
+   "/t/xa-6c87fde8f7.khu",
+   59367
+  ],
+  "gan0,11r4": [
+   "/t/ganr-f581c64272.khu",
+   1731
+  ],
+  "xa-1,7": [
+   "/t/xa-e2fb79e240.khu",
+   64806
+  ],
+  "gan-1,10r2": [
+   "/t/ganr-604cb6dfda.khu",
+   116477
+  ],
+  "xa-1,6": [
+   "/t/xa-ef1bdc0f60.khu",
+   80598
+  ],
+  "gan-1,8r3": [
+   "/t/ganr-7a9ca21919.khu",
+   434
   ],
   "xa0,3": [
-   "/t/xa-9618c4d400.khu",
-   575323
+   "/t/xa-106d5d8137.khu",
+   72549
+  ],
+  "gan0,4r3": [
+   "/t/ganr-4c353a4460.khu",
+   657
   ],
   "xa0,2": [
-   "/t/xa-b750a01ca1.khu",
-   409979
+   "/t/xa-36fd10fc52.khu",
+   52855
+  ],
+  "gan0,2r3": [
+   "/t/ganr-45dd4665e0.khu",
+   17413
   ],
   "xa-1,2": [
-   "/t/xa-dad54ebbfa.khu",
-   186489
+   "/t/xa-6d17e23c1d.khu",
+   72564
   ],
-  "xa-1,1": [
-   "/t/xa-03ba503910.khu",
-   203041
-  ],
-  "xa0,1": [
-   "/t/xa-42a1176a4d.khu",
-   239848
+  "gan-1,3r3": [
+   "/t/ganr-abcdbd4954.khu",
+   6572
   ],
   "xa-1,0": [
-   "/t/xa-305a2d8fd6.khu",
-   292145
+   "/t/xa-49b2960a03.khu",
+   112412
   ],
-  "xa0,0": [
-   "/t/xa-7821e2e336.khu",
-   190450
+  "gan-1,0r3": [
+   "/t/ganr-83faa557ca.khu",
+   27563
+  ],
+  "xa0,1": [
+   "/t/xa-78f6d83350.khu",
+   46420
   ],
   "xa-1,-1": [
-   "/t/xa-00752370e6.khu",
-   193552
+   "/t/xa-507e42c973.khu",
+   54655
   ],
-  "xa0,-1": [
-   "/t/xa-952c93b9b5.khu",
-   69591
-  ],
-  "xa-1,-2": [
-   "/t/xa-05f0e7dc23.khu",
-   62380
-  ],
-  "xa0,-2": [
-   "/t/xa-00d3020b46.khu",
-   189549
+  "gan-1,-2r3": [
+   "/t/ganr-4cf3d87996.khu",
+   13958
   ],
   "xa-1,-3": [
-   "/t/xa-6a4f3ee07b.khu",
-   110250
+   "/t/xa-f7298fc69c.khu",
+   10295
+  ],
+  "gan-1,-3r3": [
+   "/t/ganr-e4dc285b2f.khu",
+   438
   ],
   "xa0,-3": [
-   "/t/xa-056d72bcdb.khu",
-   78537
+   "/t/xa-115cb74ddf.khu",
+   50467
+  ],
+  "gan0,-4r2": [
+   "/t/ganr-7cc8f1408b.khu",
+   705
   ],
   "xa0,-4": [
-   "/t/xa-4f26b1ffb3.khu",
-   128729
+   "/t/xa-a977bab2e9.khu",
+   34955
+  ],
+  "gan0,-5r3": [
+   "/t/ganr-bc7d8ec218.khu",
+   1236
   ],
   "xa-1,-4": [
-   "/t/xa-7de9dacb35.khu",
-   131591
+   "/t/xa-352b0dd3d7.khu",
+   10922
   ],
-  "xa-1,-5": [
-   "/t/xa-f04e0ac092.khu",
-   235513
-  ],
-  "xa0,-5": [
-   "/t/xa-3a621ac8c2.khu",
-   16879
+  "gan-1,-6r3": [
+   "/t/ganr-be7f1538ca.khu",
+   136
   ],
   "xa-1,-6": [
-   "/t/xa-08eb1ad61b.khu",
-   16921
+   "/t/xa-5c21f927c8.khu",
+   31849
   ],
-  "xa0,-6": [
-   "/t/xa-e2186cfc16.khu",
-   10654
+  "gan-1,-8r3": [
+   "/t/ganr-163a250fe9.khu",
+   552
   ],
-  "gan0,3": [
-   "/t/gan-f6a1c752db.khu",
-   1641786
+  "xa-1,-7": [
+   "/t/xa-5fe6d64fda.khu",
+   47148
   ],
-  "gan0,2": [
-   "/t/gan-3be0183a08.khu",
-   1388335
+  "gan-1,-9r4": [
+   "/t/ganr-5f330e822f.khu",
+   1637
   ],
-  "gan0,4": [
-   "/t/gan-2292e1f3a6.khu",
-   416263
+  "xa-1,-9": [
+   "/t/xa-f7c19953fd.khu",
+   70241
   ],
-  "gan-1,3": [
-   "/t/gan-d652410b68.khu",
-   776644
+  "gan-1,-12r3": [
+   "/t/ganr-effda35517.khu",
+   6976
   ],
-  "gan0,1": [
-   "/t/gan-5787069e60.khu",
-   234892
+  "xa-1,-10": [
+   "/t/xa-cf8c00703b.khu",
+   8634
   ],
-  "gan-1,1": [
-   "/t/gan-2d7b895977.khu",
-   126432
-  ],
-  "gan-1,0": [
-   "/t/gan-c6443dc19c.khu",
-   890409
-  ],
-  "gan-1,-1": [
-   "/t/gan-243e6ef140.khu",
-   674541
-  ],
-  "gan-1,-2": [
-   "/t/gan-bdfff7967d.khu",
-   27517
-  ],
-  "gan0,-2": [
-   "/t/gan-c4ad1234fe.khu",
-   381899
-  ],
-  "gan-1,-3": [
-   "/t/gan-a0dc32a841.khu",
-   164909
-  ],
-  "gan-1,-4": [
-   "/t/gan-5f05d1f801.khu",
-   242123
-  ],
-  "gan-1,-5": [
-   "/t/gan-02cc75c3f1.khu",
-   194086
+  "xa-1,-12": [
+   "/t/xa-1c55eed9b0.khu",
+   2154
   ],
   "xachung": [
-   "/t/xachung-49ebbef1b1.khu",
-   280219
+   "/t/xachung-669fe4a358.khu",
+   193491
   ],
-  "xa1,1": [
-   "/t/xa-19f36cb75a.khu",
-   344
+  "xa-2,-2": [
+   "/t/xa-9e7afd95a4.khu",
+   375
   ],
-  "ganchung": [
-   "/t/ganchung-f40f5920d3.khu",
-   36908
+  "xa0,-6": [
+   "/t/xa-ae67f1badd.khu",
+   33254
   ],
-  "gan0,-4": [
-   "/t/gan-b0a41de099.khu",
-   140044
+  "xa0,-7": [
+   "/t/xa-c5798bdd21.khu",
+   56634
   ],
-  "gan0,-3": [
-   "/t/gan-c3523e5d57.khu",
-   90786
+  "xa-2,-4": [
+   "/t/xa-77e4b081cc.khu",
+   423
   ],
-  "gan0,-1": [
-   "/t/gan-40240a8d90.khu",
-   55537
+  "xa1,-7": [
+   "/t/xa-b9ee492966.khu",
+   898
   ],
-  "gan-1,2": [
-   "/t/gan-5b99766c29.khu",
-   121760
+  "xa0,-8": [
+   "/t/xa-f3a6a4e83d.khu",
+   4725
   ],
-  "gan0,0": [
-   "/t/gan-441563bdf2.khu",
-   556818
+  "xa-1,5": [
+   "/t/xa-ee22b2eb79.khu",
+   65301
+  ],
+  "xa-1,3": [
+   "/t/xa-1854540a54.khu",
+   40577
+  ],
+  "xa-1,4": [
+   "/t/xa-410d5e21d5.khu",
+   43894
+  ],
+  "xa1,4": [
+   "/t/xa-f1990c3cb7.khu",
+   4464
+  ],
+  "xa-2,2": [
+   "/t/xa-defdd79150.khu",
+   1973
+  ],
+  "xa-1,1": [
+   "/t/xa-d84e5a2d11.khu",
+   54525
+  ],
+  "xa1,2": [
+   "/t/xa-6e3dd0d49a.khu",
+   1809
+  ],
+  "xa-1,9": [
+   "/t/xa-3fce267ccc.khu",
+   6455
+  ],
+  "xa0,-12": [
+   "/t/xa-8eb01e9693.khu",
+   1931
+  ],
+  "xa0,-11": [
+   "/t/xa-5eb33679bc.khu",
+   996
+  ],
+  "xa2,3": [
+   "/t/xa-f19b101f1d.khu",
+   307
+  ],
+  "xa0,-9": [
+   "/t/xa-2c00c1f6d1.khu",
+   829
+  ],
+  "xa-2,-10": [
+   "/t/xa-9e80fd80b8.khu",
+   331
+  ],
+  "xa-2,-9": [
+   "/t/xa-9a0b11009e.khu",
+   17077
   ],
   "xa1,3": [
-   "/t/xa-84f756d458.khu",
-   1806
+   "/t/xa-903e7a8c9e.khu",
+   375
+  ],
+  "nenchung": [
+   "/t/nenchung-1c98aa1a20.khu",
+   13486
+  ],
+  "gan-1,-12": [
+   "/t/gan-bb133b8c24.khu",
+   8028
+  ],
+  "xa-1,-8": [
+   "/t/xa-e58ee8edec.khu",
+   12348
+  ],
+  "gan-2,-12v": [
+   "/t/ganv-28fb093083.khu",
+   37431
+  ],
+  "gan-2,-12": [
+   "/t/gan-3e97677ade.khu",
+   44061
+  ],
+  "gan-2,-11": [
+   "/t/gan-3b18f75c90.khu",
+   23199
+  ],
+  "ganchung": [
+   "/t/ganchung-03a6e35bd6.khu",
+   27938
+  ],
+  "gan-2,-12r2": [
+   "/t/ganr-e7c239974d.khu",
+   14791
+  ],
+  "gan0,-9v": [
+   "/t/ganv-693ecfaa1a.khu",
+   36137
+  ],
+  "gan0,-9": [
+   "/t/gan-7c662c3736.khu",
+   18867
+  ],
+  "gan-1,-9": [
+   "/t/gan-7c48de4371.khu",
+   45554
+  ],
+  "gan-1,-9v": [
+   "/t/ganv-7c7d2f61a1.khu",
+   36106
+  ],
+  "gan-1,-8": [
+   "/t/gan-9aa050c36e.khu",
+   39684
+  ],
+  "gan0,-8v": [
+   "/t/ganv-66f053ead7.khu",
+   20219
+  ],
+  "gan0,-9r3": [
+   "/t/ganr-3ff600ac4a.khu",
+   399
+  ],
+  "gan-1,-9r3": [
+   "/t/ganr-1ef9bdd9bd.khu",
+   8494
+  ],
+  "gan0,-8": [
+   "/t/gan-08741d194f.khu",
+   12898
+  ],
+  "gan-1,-9r2": [
+   "/t/ganr-e8d8e2b724.khu",
+   18840
+  ],
+  "gan0,-9r2": [
+   "/t/ganr-56b66943d1.khu",
+   25872
+  ],
+  "gan-1,-10": [
+   "/t/gan-908ab847d5.khu",
+   9042
+  ],
+  "gan0,-10": [
+   "/t/gan-a57eb93f7c.khu",
+   540
+  ],
+  "gan-2,-10": [
+   "/t/gan-7b33d384fd.khu",
+   6632
+  ],
+  "gan-2,-11r2": [
+   "/t/ganr-17a8bcfe24.khu",
+   17909
+  ],
+  "xa0,-10": [
+   "/t/xa-26f4ef2493.khu",
+   888
+  ],
+  "gan-1,-13": [
+   "/t/gan-83e4cefdf7.khu",
+   136
+  ],
+  "xa-1,-2": [
+   "/t/xa-838d7e442f.khu",
+   50117
+  ],
+  "gan-1,-3v": [
+   "/t/ganv-7ea88659c2.khu",
+   58060
+  ],
+  "gan-1,-3": [
+   "/t/gan-c30f55f377.khu",
+   30928
+  ],
+  "gan-1,-2v": [
+   "/t/ganv-fef11ca6a1.khu",
+   10200
+  ],
+  "xa0,-2": [
+   "/t/xa-30aceaf1cf.khu",
+   25485
+  ],
+  "gan-1,-2": [
+   "/t/gan-e552721416.khu",
+   70051
+  ],
+  "gan0,-2": [
+   "/t/gan-675ca824d9.khu",
+   7013
+  ],
+  "gan0,-2v": [
+   "/t/ganv-1094617744.khu",
+   8018
+  ],
+  "gan0,-3": [
+   "/t/gan-64984fe55f.khu",
+   19939
+  ],
+  "gan-1,-3r2": [
+   "/t/ganr-271e53de65.khu",
+   42599
+  ],
+  "xa0,-1": [
+   "/t/xa-a72aefc471.khu",
+   12183
+  ],
+  "gan0,-3r3": [
+   "/t/ganr-847d917380.khu",
+   9937
+  ],
+  "gan-1,-2r4": [
+   "/t/ganr-45387366ec.khu",
+   456
+  ],
+  "gan0,-1r3": [
+   "/t/ganr-e9fecd64c7.khu",
+   1633
+  ],
+  "gan0,-3r2": [
+   "/t/ganr-853bbbb234.khu",
+   14336
+  ],
+  "gan0,-6": [
+   "/t/gan-a75839643c.khu",
+   33573
+  ],
+  "gan0,-5v": [
+   "/t/ganv-08996aa7ec.khu",
+   30730
+  ],
+  "xa0,-5": [
+   "/t/xa-6e630f1e72.khu",
+   6820
+  ],
+  "gan0,-5r2": [
+   "/t/ganr-14d9366a7b.khu",
+   16910
+  ],
+  "gan0,-5r4": [
+   "/t/ganr-195ec3bee9.khu",
+   165
+  ],
+  "gan0,-6v": [
+   "/t/ganv-94d7b135ef.khu",
+   32826
+  ],
+  "gan0,-4": [
+   "/t/gan-eec2ad9046.khu",
+   58827
+  ],
+  "gan0,-5": [
+   "/t/gan-eef0da6f31.khu",
+   17554
+  ],
+  "gan0,-4v": [
+   "/t/ganv-bcfc3c7a95.khu",
+   38730
+  ],
+  "gan-1,-1r3": [
+   "/t/ganr-6a60913773.khu",
+   15267
+  ],
+  "gan-1,-7r3": [
+   "/t/ganr-06f4e6932a.khu",
+   4482
+  ],
+  "gan0,-7r3": [
+   "/t/ganr-f99dbad56e.khu",
+   2898
+  ],
+  "gan-1,-8v": [
+   "/t/ganv-404776b002.khu",
+   11602
+  ],
+  "gan-1,-1": [
+   "/t/gan-d790ecdf9b.khu",
+   54072
+  ],
+  "gan-1,-1r2": [
+   "/t/ganr-38f8a1a12c.khu",
+   45215
+  ],
+  "gan0,-7": [
+   "/t/gan-4f7e972378.khu",
+   5554
+  ],
+  "xa-1,-5": [
+   "/t/xa-ba2095961a.khu",
+   13932
+  ],
+  "gan-1,-7": [
+   "/t/gan-3dc7425bab.khu",
+   31866
+  ],
+  "gan-1,-6": [
+   "/t/gan-a3630a12f9.khu",
+   13389
+  ],
+  "gan-1,-4": [
+   "/t/gan-2209273709.khu",
+   8483
+  ],
+  "gan-1,4v": [
+   "/t/ganv-7c3be2c272.khu",
+   13529
+  ],
+  "gan0,3": [
+   "/t/gan-8bcbd8dd71.khu",
+   34841
+  ],
+  "gan0,4": [
+   "/t/gan-69ac91bb8f.khu",
+   13484
+  ],
+  "gan-1,3v": [
+   "/t/ganv-8c50e9e857.khu",
+   12160
   ],
   "gan-1,4": [
-   "/t/gan-557ca962c1.khu",
-   225758
+   "/t/gan-5e9413d2ae.khu",
+   15286
   ],
-  "xa-10,-9": [
-   "/t/xa-cb6ed2ee08.khu",
-   1171735
+  "gan-1,3": [
+   "/t/gan-9f9f1d56f1.khu",
+   10542
   ],
-  "gan-10,-9": [
-   "/t/gan-4f650ae94d.khu",
-   165909
+  "gan0,2r4": [
+   "/t/ganr-7bce4f4861.khu",
+   422
+  ],
+  "gan0,5r4": [
+   "/t/ganr-f6588634e7.khu",
+   1605
+  ],
+  "gan-1,4r3": [
+   "/t/ganr-5e6f80966a.khu",
+   5248
+  ],
+  "gan0,5r3": [
+   "/t/ganr-f9ff406771.khu",
+   14942
+  ],
+  "gan-1,3r2": [
+   "/t/ganr-a28e0328cf.khu",
+   18119
+  ],
+  "xa0,4": [
+   "/t/xa-7e0b25bbfe.khu",
+   56165
+  ],
+  "gan0,6v": [
+   "/t/ganv-1caebf4b48.khu",
+   56649
+  ],
+  "gan0,6": [
+   "/t/gan-e277775d60.khu",
+   72741
+  ],
+  "gan-1,6": [
+   "/t/gan-3385f3b1d3.khu",
+   11495
+  ],
+  "gan-1,6v": [
+   "/t/ganv-8328592097.khu",
+   20439
+  ],
+  "gan0,5v": [
+   "/t/ganv-4736cfc6aa.khu",
+   56017
+  ],
+  "xa1,5": [
+   "/t/xa-32f5764ed9.khu",
+   5224
+  ],
+  "gan1,7r4": [
+   "/t/ganr-91576cc3d4.khu",
+   1647
+  ],
+  "gan0,6r4": [
+   "/t/ganr-5de41ff5aa.khu",
+   192
+  ],
+  "gan0,5": [
+   "/t/gan-613466102a.khu",
+   112322
+  ],
+  "gan0,6r3": [
+   "/t/ganr-3c99e0d937.khu",
+   62190
+  ],
+  "gan-1,6r2": [
+   "/t/ganr-27c552b8af.khu",
+   3322
+  ],
+  "gan0,5r2": [
+   "/t/ganr-4704bbe870.khu",
+   71413
+  ],
+  "gan-1,5r2": [
+   "/t/ganr-d241a26318.khu",
+   20070
+  ],
+  "gan0,7r2": [
+   "/t/ganr-5c4b36ade8.khu",
+   22768
+  ],
+  "gan0,2": [
+   "/t/gan-e77be25ad2.khu",
+   50130
+  ],
+  "gan-1,2": [
+   "/t/gan-47dd206361.khu",
+   21527
+  ],
+  "gan0,2v": [
+   "/t/ganv-43174ad59f.khu",
+   7188
+  ],
+  "gan0,1v": [
+   "/t/ganv-c966349132.khu",
+   163428
+  ],
+  "gan-1,1": [
+   "/t/gan-697b920cfd.khu",
+   92727
+  ],
+  "gan-1,2v": [
+   "/t/ganv-3dfeeee239.khu",
+   208
+  ],
+  "xa-2,1": [
+   "/t/xa-ea937ea2ab.khu",
+   1459
+  ],
+  "xa0,0": [
+   "/t/xa-8efcfc7ff1.khu",
+   63240
+  ],
+  "gan0,1r3": [
+   "/t/ganr-20d9f3b54f.khu",
+   15619
+  ],
+  "gan-1,1v": [
+   "/t/ganv-84cf043f46.khu",
+   172344
+  ],
+  "gan0,2r2": [
+   "/t/ganr-c03c47e1bd.khu",
+   47594
+  ],
+  "gan0,1": [
+   "/t/gan-cbad829b99.khu",
+   34207
+  ],
+  "gan-1,1r4": [
+   "/t/ganr-ee8a159ed4.khu",
+   605
+  ],
+  "gan-1,0r2": [
+   "/t/ganr-8d50bbf2e3.khu",
+   88397
+  ],
+  "gan-1,1r2": [
+   "/t/ganr-46a04f15ee.khu",
+   17534
+  ],
+  "gan0,7": [
+   "/t/gan-864ae4fb2f.khu",
+   193067
+  ],
+  "gan-1,7v": [
+   "/t/ganv-4641135478.khu",
+   215
+  ],
+  "gan1,7v": [
+   "/t/ganv-b0bc02e075.khu",
+   1112
+  ],
+  "gan-1,7": [
+   "/t/gan-def6d8ded0.khu",
+   6136
+  ],
+  "gan1,7": [
+   "/t/gan-5545986588.khu",
+   500
+  ],
+  "gan0,7v": [
+   "/t/ganv-684f744491.khu",
+   61365
+  ],
+  "gan0,0v": [
+   "/t/ganv-eace9b4bec.khu",
+   7881
+  ],
+  "gan-1,0v": [
+   "/t/ganv-6947f805db.khu",
+   43362
+  ],
+  "gan-1,0": [
+   "/t/gan-b40cc7545a.khu",
+   36934
+  ],
+  "gan0,0": [
+   "/t/gan-142b2e3d84.khu",
+   12529
+  ],
+  "gan-1,5v": [
+   "/t/ganv-c65fb76991.khu",
+   12205
+  ],
+  "gan-1,5": [
+   "/t/gan-9e56cce04f.khu",
+   7542
+  ],
+  "gan-1,-1v": [
+   "/t/ganv-8486d2b810.khu",
+   54007
+  ],
+  "gan0,-1": [
+   "/t/gan-890c876eb1.khu",
+   1331
+  ],
+  "gan-1,8": [
+   "/t/gan-c3a59f4b46.khu",
+   42840
+  ],
+  "gan0,8v": [
+   "/t/ganv-298321e89c.khu",
+   208827
+  ],
+  "gan0,8": [
+   "/t/gan-da69868aff.khu",
+   13308
+  ],
+  "xa1,6": [
+   "/t/xa-25e26d417d.khu",
+   35938
+  ],
+  "xa2,6": [
+   "/t/xa-d147ca6a2d.khu",
+   689
+  ],
+  "gan-1,8r4": [
+   "/t/ganr-0876eafe94.khu",
+   758
+  ],
+  "gan-1,9r3": [
+   "/t/ganr-c8b1840eb9.khu",
+   14299
+  ],
+  "gan0,8r3": [
+   "/t/ganr-066c7633c4.khu",
+   150346
+  ],
+  "gan-1,8r2": [
+   "/t/ganr-93a61565b8.khu",
+   19336
+  ],
+  "gan-1,9": [
+   "/t/gan-72d446f0c8.khu",
+   96845
+  ],
+  "xa0,7": [
+   "/t/xa-9d5ecaaeea.khu",
+   25869
+  ],
+  "gan0,9": [
+   "/t/gan-edf5e6d84d.khu",
+   20002
+  ],
+  "gan-1,9v": [
+   "/t/ganv-a9e63f88da.khu",
+   15973
+  ],
+  "gan0,10": [
+   "/t/gan-ad9a6271c5.khu",
+   12615
+  ],
+  "gan0,9v": [
+   "/t/ganv-f8e0ba16cf.khu",
+   5232
+  ],
+  "gan-1,10v": [
+   "/t/ganv-c379625931.khu",
+   89724
+  ],
+  "gan-1,10": [
+   "/t/gan-22e131ab0a.khu",
+   89292
+  ],
+  "gan0,10r2": [
+   "/t/ganr-ac19cafcf0.khu",
+   21126
+  ],
+  "gan-1,9r2": [
+   "/t/ganr-8847838ddb.khu",
+   14109
+  ],
+  "gan0,11": [
+   "/t/gan-41be062cfe.khu",
+   91955
+  ],
+  "gan0,12": [
+   "/t/gan-0e9acd47ee.khu",
+   14548
+  ],
+  "gan0,11v": [
+   "/t/ganv-b6f3ebc9e0.khu",
+   64563
+  ],
+  "gan1,11": [
+   "/t/gan-d52e8794e9.khu",
+   214
+  ],
+  "xa1,9": [
+   "/t/xa-35e94c3fb0.khu",
+   15167
+  ],
+  "gan0,11r3": [
+   "/t/ganr-96adc2f848.khu",
+   10401
+  ],
+  "gan0,12v": [
+   "/t/ganv-9fd220ca93.khu",
+   2582
+  ],
+  "gan0,11r2": [
+   "/t/ganr-47bfc9503c.khu",
+   49243
+  ],
+  "xa-1,8": [
+   "/t/xa-64645c934b.khu",
+   49985
+  ],
+  "gan-1,11": [
+   "/t/gan-c3b36a591b.khu",
+   62507
+  ],
+  "gan-1,10r3": [
+   "/t/ganr-e0a2c19e9c.khu",
+   417
+  ],
+  "gan1,12": [
+   "/t/gan-c316d02c84.khu",
+   1822
+  ],
+  "gan-1,12": [
+   "/t/gan-b0fbf3c50f.khu",
+   478
+  ],
+  "gan-1,8v": [
+   "/t/ganv-9efed8bf1e.khu",
+   10132
+  ],
+  "xa-2,6": [
+   "/t/xa-7c30ec49ac.khu",
+   273
+  ],
+  "xa1,7": [
+   "/t/xa-84045a20d2.khu",
+   9402
+  ],
+  "gan1,8r3": [
+   "/t/ganr-948c073bbd.khu",
+   307383
+  ],
+  "gan2,8r3": [
+   "/t/ganr-68fa14d137.khu",
+   312
+  ],
+  "gan1,10r2": [
+   "/t/ganr-d217b799cc.khu",
+   773
+  ],
+  "gan2,9v": [
+   "/t/ganv-3c5c3f5c4f.khu",
+   3769
+  ],
+  "gan1,9": [
+   "/t/gan-4f61d1e11c.khu",
+   13225
+  ],
+  "gan0,8r2": [
+   "/t/ganr-660af0b8a4.khu",
+   453
+  ],
+  "gan2,9": [
+   "/t/gan-737ad85cc0.khu",
+   1893
+  ],
+  "xa2,7": [
+   "/t/xa-cddd5d7e7c.khu",
+   813
+  ],
+  "nen-7,-6": [
+   "/t/nen-971cac1797.khu",
+   63475
+  ],
+  "xa-20,-18": [
+   "/t/xa-2ee091236e.khu",
+   603260
+  ],
+  "gan-26,-24r2": [
+   "/t/ganr-b8cbda7008.khu",
+   75536
+  ],
+  "gan-27,-23v": [
+   "/t/ganv-4c354a2c59.khu",
+   5294
+  ],
+  "gan-27,-24": [
+   "/t/gan-6b27483c18.khu",
+   2522
+  ],
+  "gan-26,-24v": [
+   "/t/ganv-e1f051bdbb.khu",
+   16979
+  ],
+  "gan-26,-23": [
+   "/t/gan-def87c28bb.khu",
+   4736
+  ],
+  "gan-26,-24": [
+   "/t/gan-df9a7436c4.khu",
+   798
   ],
   "vat": [
-   "/t/vat-a9d09fc2e5.khu",
-   324457
+   "/t/vat-acc50f2198.khu",
+   238823
+  ],
+  "co0,8": [
+   "/t/co-55e44e7d5a.khu",
+   13649
+  ],
+  "co-2,-11": [
+   "/t/co-c542d6817b.khu",
+   25333
+  ],
+  "co-1,-9": [
+   "/t/co-b6f7a35c31.khu",
+   25753
+  ],
+  "co-2,-12": [
+   "/t/co-9f00420465.khu",
+   3897
+  ],
+  "co-1,-12": [
+   "/t/co-3e5cb35d9f.khu",
+   13741
+  ],
+  "co-1,-3": [
+   "/t/co-aa29d1affb.khu",
+   7755
+  ],
+  "co0,-6": [
+   "/t/co-30ad3b066f.khu",
+   19887
+  ],
+  "co0,-4": [
+   "/t/co-d56b6b6dac.khu",
+   18082
+  ],
+  "co-1,-1": [
+   "/t/co-9405764d11.khu",
+   12088
+  ],
+  "co-1,-7": [
+   "/t/co-b54ecebc1f.khu",
+   23111
+  ],
+  "co0,-3": [
+   "/t/co-11ec2d6869.khu",
+   6267
+  ],
+  "co0,-5": [
+   "/t/co-1db443f639.khu",
+   21845
+  ],
+  "co-1,-2": [
+   "/t/co-0a89527d53.khu",
+   24896
+  ],
+  "co-1,-6": [
+   "/t/co-8dd0d37b1a.khu",
+   2742
+  ],
+  "co-1,1": [
+   "/t/co-73f9a76073.khu",
+   4749
+  ],
+  "co-1,0": [
+   "/t/co-521fbab045.khu",
+   13992
+  ],
+  "co0,3": [
+   "/t/co-164de9b8fb.khu",
+   26790
+  ],
+  "co0,5": [
+   "/t/co-898084efc9.khu",
+   8497
+  ],
+  "co0,2": [
+   "/t/co-f7b61c559a.khu",
+   12648
+  ],
+  "co0,1": [
+   "/t/co-a9a8fc2045.khu",
+   1888
+  ],
+  "co0,6": [
+   "/t/co-a7605ee3fc.khu",
+   10225
+  ],
+  "co0,0": [
+   "/t/co-cabf6c0c0e.khu",
+   2241
+  ],
+  "co-1,2": [
+   "/t/co-591352de99.khu",
+   16480
+  ],
+  "co0,7": [
+   "/t/co-64f9ef4f8b.khu",
+   6589
+  ],
+  "co0,11": [
+   "/t/co-89f3899c4b.khu",
+   6580
+  ],
+  "co-1,8": [
+   "/t/co-16b4b781ce.khu",
+   1171
+  ],
+  "co-1,9": [
+   "/t/co-2e282bd7a8.khu",
+   6221
+  ],
+  "co-1,11": [
+   "/t/co-ca0634bdc0.khu",
+   2380
+  ],
+  "co-1,10": [
+   "/t/co-35432b40a6.khu",
+   11574
+  ],
+  "co1,9": [
+   "/t/co-807dd200b0.khu",
+   185086
+  ],
+  "co0,9": [
+   "/t/co-0a0f57aaa3.khu",
+   4252
+  ],
+  "co1,8": [
+   "/t/co-05903182a6.khu",
+   2515
+  ],
+  "co-26,-23": [
+   "/t/co-6e7c7069e0.khu",
+   27054
+  ],
+  "co-26,-24": [
+   "/t/co-274eeb1ca8.khu",
+   14319
+  ],
+  "co-27,-23": [
+   "/t/co-751fc78006.khu",
+   17076
+  ],
+  "co-27,-24": [
+   "/t/co-6f7e18929a.khu",
+   1790
   ],
   "cay": [
-   "/t/cay-ebb79cba12.khu",
-   1656700
+   "/t/cay-2221383cda.khu",
+   381086
+  ],
+  "co0,12": [
+   "/t/co-dc73d6334a.khu",
+   22854
+  ],
+  "co0,13": [
+   "/t/co-77f7952163.khu",
+   326
+  ],
+  "co0,10": [
+   "/t/co-73b52e31f7.khu",
+   461
+  ],
+  "co-1,7": [
+   "/t/co-7730b38e6f.khu",
+   216
+  ],
+  "co-1,5": [
+   "/t/co-3fae7a01db.khu",
+   191
+  ],
+  "co0,4": [
+   "/t/co-0b32338d61.khu",
+   20933
+  ],
+  "co-1,4": [
+   "/t/co-6c26f74b8e.khu",
+   2400
+  ],
+  "co-1,3": [
+   "/t/co-f6748b616c.khu",
+   5313
+  ],
+  "co0,-1": [
+   "/t/co-d9750dd02d.khu",
+   1028
+  ],
+  "co0,-2": [
+   "/t/co-5a1a36ce07.khu",
+   402
+  ],
+  "co-1,-4": [
+   "/t/co-122fe2e3a7.khu",
+   203
+  ],
+  "co0,-7": [
+   "/t/co-a2d5227983.khu",
+   1156
+  ],
+  "co-1,-8": [
+   "/t/co-3f8e280e91.khu",
+   24496
+  ],
+  "co0,-8": [
+   "/t/co-203380b90a.khu",
+   555
+  ],
+  "co0,-9": [
+   "/t/co-6bc464d628.khu",
+   914
+  ],
+  "co-1,-10": [
+   "/t/co-a05bf1971d.khu",
+   28137
+  ],
+  "co-2,-10": [
+   "/t/co-4c70a8d661.khu",
+   15222
+  ],
+  "co-1,-11": [
+   "/t/co-4ab2f97407.khu",
+   225
+  ],
+  "co-1,-13": [
+   "/t/co-43e9b9e93e.khu",
+   24388
+  ],
+  "co-1,-14": [
+   "/t/co-560e9951d9.khu",
+   31636
+  ],
+  "co-1,-15": [
+   "/t/co-00ff594b6a.khu",
+   18126
+  ],
+  "co2,9": [
+   "/t/co-6e1d2c0b2c.khu",
+   31920
+  ],
+  "co-25,-23": [
+   "/t/co-d06cbddc84.khu",
+   638
+  ],
+  "co-25,-24": [
+   "/t/co-ad5416cbd0.khu",
+   194
   ],
   "dat": [
-   "/t/dat-973ec96919.khu",
-   2092213
+   "/t/dat-5264705a2d.khu",
+   1166110
   ],
   "anhto0": [
-   "/t/anhto-5811951ac3.khu",
-   600666
+   "/t/anhto-a34e20508e.khu",
+   227959
   ],
   "anh": [
-   "/t/anh-40a9cc3c0c.khu",
-   1826660
+   "/t/anh-f20317cd48.khu",
+   156799
+  ],
+  "anh-1,-4": [
+   "/t/anh-33f9ca7a57.khu",
+   16819
+  ],
+  "anh-1,-1": [
+   "/t/anh-36d7c96a56.khu",
+   31417
+  ],
+  "anh0,2": [
+   "/t/anh-a2c1db802e.khu",
+   138995
+  ],
+  "anh-1,0": [
+   "/t/anh-5d93e2c0f8.khu",
+   17486
+  ],
+  "anh-1,3": [
+   "/t/anh-25c44843b8.khu",
+   36506
+  ],
+  "anh0,4": [
+   "/t/anh-baaf848c4d.khu",
+   17403
+  ],
+  "anh-1,4": [
+   "/t/anh-03e52af030.khu",
+   9740
+  ],
+  "anh0,3": [
+   "/t/anh-d0da2c637e.khu",
+   690886
+  ],
+  "anh-1,-5": [
+   "/t/anh-74d3d4f20a.khu",
+   94132
   ],
   "anhto60": [
-   "/t/anhto-e8b3395f0b.khu",
-   2887670
+   "/t/anhto-dedc7c22ed.khu",
+   615669
+  ],
+  "anh-10,-9": [
+   "/t/anh-3132d0980f.khu",
+   99036
   ],
   "lop": [
-   "/t/lop-380ec5588c.khu",
-   1501968
+   "/t/lop-eeaa9b74ca.khu",
+   1028921
   ],
   "dau": [
-   "/t/dau-bbdfd5fe3f.khu",
-   57857
+   "/t/dau-1258676044.khu",
+   49528
   ]
  }
 }

@@ -67,7 +67,7 @@ export async function khoiDong(game) {
   NGHI.gan(() => { if (game.pha == 'chay' && !game.dung)
     tam(true); } );
   const CL = window.CL = /hq/.test(location.hash) ? null : CHATLUONG({R, sun, HET, TY: window.DBG.TY, DGC, nho});
-  await DGC.cho?.(cam.position, 500);
+  await DGC.cho?.(game.san.mat, 300); // máy quay chưa tới chỗ người chơi, phải chờ đúng chỗ sẽ đứng
   const donMau = DGC.mauThu?.();
   await HET.bienDich();
   await HET.napDan();

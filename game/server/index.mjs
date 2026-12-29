@@ -8,6 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {promisify} from 'node:util';
+import {Readable, pipeline} from 'node:stream';
 import zlib from 'node:zlib';
 import {DT} from '../src/network/protocol.js';
 import {TheGioi} from './world.js';
@@ -27,7 +28,7 @@ if (!fs.existsSync(TRANG)) {
 const LOAI = {html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', json: 'application/json', hero: 'application/octet-stream', linh: 'application/octet-stream', webp: 'image/webp', khu: 'application/octet-stream'};
 const doc = tep => {
   const than = fs.readFileSync(tep), duoi = path.extname(tep).slice(1);
-  return {than, loai: LOAI[duoi], etag: '"' + createHash('sha1').update(than).digest('base64url') + '"', nen: duoi != 'webp' && duoi != 'khu', br: null};
+  return {than, loai: LOAI[duoi], etag: '"' + createHash('sha1').update(than).digest('base64url') + '"', nen: duoi != 'webp', br: duoi == 'khu' ? than : null};
 };
 const TEP = new Map([['/', doc(TRANG)]]), KHO = path.join(path.dirname(TRANG), 't');
 for (const f of fs.existsSync(KHO) ? fs.readdirSync(KHO) : [])
@@ -38,7 +39,7 @@ for (const f of fs.existsSync(KHO) ? fs.readdirSync(KHO) : [])
 const nenBr = promisify(zlib.brotliCompress);
 const nenDan = async () => {
   for (const tep of TEP.values())
-    if (tep.nen)
+    if (tep.nen && !tep.br)
       tep.br = await nenBr(tep.than, {params: {[zlib.constants.BROTLI_PARAM_QUALITY]: 9, [zlib.constants.BROTLI_PARAM_LGWIN]: 22}});
 };
 
@@ -65,8 +66,14 @@ const may = http.createServer((req, res) => {
   };
   if (req.headers['if-none-match'] === tep.etag) { res.writeHead(304, dau).end(); return; }
   const nhan = String(req.headers['accept-encoding'] || ''), k = !tep.nen ? '' : tep.br && /\bbr\b/.test(nhan) ? 'br' : /\bgzip\b/.test(nhan) ? 'gzip' : '';
+  if (tep.br === tep.than && k !== 'br') { // tệp xã nằm sẵn dạng brotli; máy hiếm hoi không mở được thì đổi dần dần, không giữ lại
+    res.writeHead(200, {...dau, ...(k && {'content-encoding': k})});
+    if (req.method === 'HEAD') { res.end(); return; }
+    pipeline(k ? [Readable.from([tep.than]), zlib.createBrotliDecompress(), zlib.createGzip({level: 6}), res] : [Readable.from([tep.than]), zlib.createBrotliDecompress(), res], () => {});
+    return;
+  }
   if (k === 'gzip')
-    tep.gzip ??= zlib.gzipSync(tep.than, {level: 6})
+    tep.gzip ??= zlib.gzipSync(tep.than, {level: 6});
   const than = k ? tep[k] : tep.than;
   res.writeHead(200, {...dau, ...(k && {'content-encoding': k}), 'content-length': than.length});
   res.end(req.method === 'HEAD' ? undefined : than);

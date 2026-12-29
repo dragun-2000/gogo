@@ -107,6 +107,8 @@ Chiêu và mô hình cũ (Nga Mi, tám môn phái). Game không dùng, lệnh d�
 | Tranh, chân dung, phông nền | Khi màn hình cần tới |
 
 - Các gói nằm ở `server/public/t/`, tên có mã theo nội dung. Trình duyệt giữ lại mãi, chỉ tải lại gói nào đổi. Đừng sửa tay thư mục này.
+- **Xã dựng sẵn**: tệp `.khu` trong `t/` là xã Thạch Quảng đã dựng xong, do `npm run bake` ghi ra (khoảng một phút, cần Edge hoặc Chrome). Trang chỉ dựng địa hình rồi nạp khu quanh người chơi: nhà to nạp dần cả xã, món nhỏ chỉ có trong vòng 170 m. Sửa gì trong `scenes/`, `graphics/`, `data/` thì chạy lại `npm run bake`; quên thì `npm run build` nhắc và trang tự dựng cả xã như trước: vẫn đúng nhưng chờ lâu gấp ba, tốn gấp đôi bộ nhớ. Mã ở `village/baked/`: `export.js` ghi, `load.js` nạp, `coding.js` cách ghi số.
+- Thêm vật liệu có mã riêng (`onBeforeCompile`) vào cảnh 1 thì đặt `customProgramCacheKey` và thêm tên đó vào hàm `ma` trong `village/baked/load.js`.
 - Dựng lại bản web xong phải khởi động lại máy chủ, vì nó giữ các gói trong bộ nhớ.
 - Hình nào thêm bằng `import` thì `build.mjs` tự tách, không phải khai báo.
 
@@ -146,6 +148,7 @@ Chiêu và mô hình cũ (Nga Mi, tám môn phái). Game không dùng, lệnh d�
 ## Công cụ `game/tools`
 
 - `build.mjs`: dựng game. Thêm `--de-doc` để mã không bị nén khi dò lỗi.
+- `bake-village.mjs`: dựng sẵn xã cho bản web, bảng kê ở `map/village-baked.json`.
 - `tests/memory.mjs`: đo bộ nhớ từng cảnh, báo hỏng nếu phình.
 - `tests/tracks.mjs` (cả 7 đường), `skills.mjs` (từng chiêu), `balance.mjs` (độ khó): chạy ẩn Edge hoặc Chrome.
 - `tests/flow.mjs`: luồng vào xã, vào phòng, đua, về xã.

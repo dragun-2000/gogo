@@ -203,11 +203,12 @@ export function banDoNen({truoc, scene, P, gy, cay}, {a, b, rong, duong = true, 
         q.co[o(i, j)] |= CHAN;
     }
 
+  window.XUAT?.nen.push({M, NI, CX, CZ, cx0, cz0}); // tools/bake-village.mjs
   return tra({M, NI, CX, CZ, cx0, cz0});
 }
 
 // Để riêng ngoài banDoNen: hàm sống lâu nằm trong đó sẽ giữ lại lưới gốc của cảnh
-function tra({M, NI, CX, CZ, cx0, cz0}) {
+export function tra({M, NI, CX, CZ, cx0, cz0}) {
   const manh = (i, j) => i < 0 || j < 0 || i >= CX || j >= CZ ? null : M[(j >> 5) * NI + (i >> 5)];
   const o = (i, j) => (j & 31) * TO + (i & 31);
   const co = (x, z) => {

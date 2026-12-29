@@ -1,6 +1,6 @@
 // Lá dừa, lá chuối, rừng xa; gói kết quả trả về
 export function cayDacBiet(dh) {
-  const {anh, ra, laM, tp, fbm, rt, DS, TY, IM, HET, R, scene, sun, hkM, cam, vn, r0, sm, mix, la, NT, sky, SUN, them, boCay, lM, datM, dt, TL, co1, dat, TG, VAR} = dh;
+  const {anh, ra, laM, tp, fbm, rt, DS, TY, IM, HET, R, scene, sun, hkM, cam, vn, r0, sm, mix, la, NT, sky, SUN, them, themSan, boCay, lM, datM, dt, TL, co1, dat, TG, VAR} = dh;
 
 
   const duaT = anh(
@@ -88,7 +88,7 @@ export function cayDacBiet(dh) {
 
   window.DBG = {rt, DS, TY, IM, HET, R, scene, sun, hkM, cam};
   return {
-    rungX, duaM, chuoiM, tp, fbm, vn, ra, r0, sm, mix, anh, la, NT, sky, sun, SUN, them, boCay, HET, laM, lM,
+    rungX, duaM, chuoiM, tp, fbm, vn, ra, r0, sm, mix, anh, la, NT, sky, sun, SUN, them, themSan, boCay, HET, laM, lM,
     datM, dt, TL, co1, dat, TG, VAR
   };
 }

@@ -8,7 +8,7 @@ import * as T from 'three';
 import {ANH_HUNG} from '../data/heroes.js';
 import {MAN} from '../data/tracks.js';
 import {MAN_XA, goiCho} from '../network/protocol.js';
-import {banDoNen} from './ground-map.js';
+import {banDoNen, tra} from './ground-map.js';
 import {banDoLon} from './big-map.js';
 import {banDoNho} from './minimap.js';
 import {chonTuong} from '../ui/hero-select/index.js';
@@ -36,7 +36,10 @@ export function xa(game, {noi, khiCong}) {
   // có vùng rộng thì đi được cả tuyến đường trong vùng, không thì chỉ đoạn quanh ngã tư
   const {a, b} = MAN[MAN_XA], mTai = y => { let k = 0; while (k < D.L.length - 1 && D.L[k][1] < y) k++; return (k - D.S) * 4; };
   const dau = VV ? mTai(D.Y0 + 60) : a - 30, cuoi = VV ? mTai(D.Y0 + D.ny * D.CS - 60) : b + 60;
-  const nenGan = banDoNen({truoc: TRUOC, scene, P, gy, cay: window.DBG.DS.cay}, {a: dau, b: cuoi, rong: RONG});
+  // xã dựng sẵn thì mặt đất đã đo sẵn, theo đúng thứ tự gọi ở đây
+  let soNen = 0;
+  const doNen = (...q) => game.san ? tra(game.san.dat[soNen++]) : banDoNen(...q);
+  const nenGan = doNen({truoc: TRUOC, scene, P, gy, cay: window.DBG.DS.cay}, {a: dau, b: cuoi, rong: RONG});
   const veNho = banDoNho($('xa-nho'), {D, a: a - 30, b: b + 60, V: VV});
   const than = document.body, V = () => new T.Vector3();
   const gocGan = x => Math.atan2(Math.sin(x), Math.cos(x));
@@ -55,7 +58,7 @@ export function xa(game, {noi, khiCong}) {
     const {c3, dx, dy} = game.ghep, dai = (c3.N - 1) * 4 - 30, rong = 70;
     const P3 = (m, t, h = 0) => { const p = c3.Pt(m / 4, t, h); return new T.Vector3(p[0] + dx, p[2], -(p[1] + dy)); };
     return [{
-      nen: banDoNen({truoc: TRUOC, scene, P: P3, gy, cay: window.DBG.DS.cay}, {a: 60, b: dai, rong}),
+      nen: doNen({truoc: TRUOC, scene, P: P3, gy, cay: window.DBG.DS.cay}, {a: 60, b: dai, rong}),
       trong: (x, z) => { const r = c3.rN(x - dx, -z - dy, rong); return !!r && r.d < rong - 4 && r.f * 4 > 64 && r.f * 4 < dai - 4; }
     }];
   };
@@ -65,7 +68,7 @@ export function xa(game, {noi, khiCong}) {
       return [];
     const {HL3, c2, dx, dy} = game.thacMay, r = 236, x0 = (HL3.x0 + HL3.x1) / 2, P2 = (m, t) => ({x: x0 + t, z: -(HL3.y0 + m)});
     return [{
-      nen: banDoNen({truoc: TRUOC, scene, P: P2, gy, cay: window.DBG.DS.cay}, {a: 12, b: HL3.y1 - HL3.y0 - 12, rong: r - 10, duong: false, buoc: 4, cau: (x, y) => c2.cau(x - dx, y - dy)}),
+      nen: doNen({truoc: TRUOC, scene, P: P2, gy, cay: window.DBG.DS.cay}, {a: 12, b: HL3.y1 - HL3.y0 - 12, rong: r - 10, duong: false, buoc: 4, cau: (x, y) => c2.cau(x - dx, y - dy)}),
       trong: (x, z) => Math.abs(x - x0) < r - 6 && -z > HL3.y0 + 6 && -z < HL3.y1 - 6
     }];
   };

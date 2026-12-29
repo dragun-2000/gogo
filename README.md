@@ -28,6 +28,7 @@ Chạy trong thư mục `game`:
 |---|---|
 | `npm run play-online` | Dựng và mở máy chủ chơi chung |
 | `npm run build` | Dựng lại `game.html` và trang chơi chung (chưa tới một giây). Hoặc bấm đúp `build-and-play.bat` |
+| `npm run bake` | Dựng sẵn xã cho bản web, chạy sau khi sửa cảnh (khoảng một phút) |
 | `npm run watch` | Tự dựng lại mỗi khi lưu tệp |
 | `npm run test` | Chạy thử cả 7 đường và từng chiêu, báo lỗi nếu có (khoảng nửa phút) |
 | `npm run test:online` | Cho 14 người máy đua một trận qua mạng (khoảng 2,5 phút) |

@@ -46,7 +46,7 @@ export function khoiTao(canh) {
   const cam = cha ? cha.cam : new T.PerspectiveCamera(60, 1, .3, 12000);
   scene.fog = new T.Fog('#c9d7dd', 120, 5200);
   canh.sc = scene;
-  const DP = cha ? Object.assign(Object.create(cha.DP), {innV: cha.DP.innV, them: canh.them}) : DEP(R, scene, cam);
+  const DP = cha ? Object.assign(Object.create(cha.DP), {innV: cha.DP.innV, them: canh.them}) : DEP(R, scene, cam, !!canh.san);
   const HET = DP.HET;
   if (!cha)
     Object.assign(DP, NHA(DP));

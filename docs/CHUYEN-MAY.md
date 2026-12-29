@@ -44,6 +44,10 @@ Trang: https://play-fun.onrender.com. Tên dịch vụ trên Render: `play-fun`,
 3. Trong trang quản lý Render, chọn dịch vụ `play-fun`, Manual Deploy, Deploy latest commit. Khoảng 40 giây.
 4. Mở lại trang, xem tên tệp `main-*.js` đã đổi chưa.
 
+## Khi nào phải chạy `npm run bake`
+
+Sửa tệp trong `src/scenes`, `src/graphics` (trừ quality, post-processing, device) hoặc `src/data` (trừ `heroes.js`) thì chạy `npm run bake` rồi `npm run build`. Quên thì lệnh dựng in dòng CHÚ Ý và trang web tự quay về cách dựng cũ, vào xã chậm hơn.
+
 ## Kiểm tra
 
 Chạy song song được: `tracks`, `skills`, `online`. Chạy từng bài một: `test:mobile`, `test:flow`, `test:memory` (mỗi bài mở nhiều trang nặng). Không chạy khi máy đang vẽ hoặc dựng khối. Trình duyệt ở chỗ lạ thì đặt biến `TRINH_DUYET`.

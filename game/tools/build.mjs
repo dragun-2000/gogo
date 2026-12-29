@@ -10,6 +10,7 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import zlib from 'node:zlib';
 import esbuild from 'esbuild';
+import {docXa} from './bake-village.mjs';
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const src = (...p) => path.join(GOC, 'src', ...p);
@@ -106,14 +107,16 @@ function dungMang() {
   for (const f of fs.readdirSync(src('models', 'heroes')))
     if (f.endsWith('.json') && f != 'motions.json')
       hero[f.slice(0, -5)] = ghi(f.slice(0, -5), 'hero', dongHero(JSON.parse(doc('models', 'heroes', f))));
-  const [ma] = ghi('main', 'js', goi('main-online.js'));
+  const [ma] = ghi('main', 'js', goi('main-online.js')), xa = docXa(); // xã dựng sẵn
 
   let trang = doc('ui', 'page.html');
   trang = thay(trang, '/*KIEU*/', '\n' + doc('ui', 'style.css') + doc('network', 'lobby.css'));
   trang = thay(trang, '<!--MA-->', doc('network', 'lobby.html') + `<script defer src="${ma}" onerror="TAI.hong(Error('Không tải được mã game'))"></script>`);
   trang = thay(trang, '<!--BAN-->', 'mang');
-  trang = thay(trang, '<!--TAI-->', the(`window.BANG=${JSON.stringify({data, hero})};` + goi('ui', 'loading', 'online.js')));
+  trang = thay(trang, '<!--TAI-->', the(`window.BANG=${JSON.stringify({data, hero, ...(xa && {xa})})};` + goi('ui', 'loading', 'online.js')));
   // bản dựng cũ: chỉ dọn tệp đúng kiểu tên của mình
+  for (const q of Object.values(xa || {}))
+    dung_.add(path.basename(q[0]));
   for (const f of fs.readdirSync(kho))
     if (!dung_.has(f) && /^[\w-]+-[0-9a-zA-Z]{8,10}\.(js|json|hero|webp|linh)$/.test(f))
       fs.unlinkSync(path.join(kho, f));

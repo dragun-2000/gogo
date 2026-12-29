@@ -23,6 +23,26 @@ function soDinh(X, ...L) {
   };
 }
 
+// Vật liệu của mọi món có ảnh nhỏ: mỗi đỉnh mang số lớp ảnh, độ nhám và độ gồ của nó
+export function matMang(q, uA, uB) {
+  q.onBeforeCompile = s => {
+    s.uniforms.uA = uA;
+    s.uniforms.uB = uB;
+    s.vertexShader = 'attribute vec4 aL;varying vec4 vL;varying vec2 vQ;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvL=aL;vQ=uv;');
+    s.fragmentShader = 'uniform highp sampler2DArray uA,uB;varying vec4 vL;varying vec2 vQ;\n' + s.fragmentShader.replace('#include <map_fragment>', 'diffuseColor*=texture(uA,vec3(vQ,floor(vL.x+.5)));').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=vL.z/255.;').replace('#include <normal_fragment_maps>', `if(vL.y<254.){vec3 e=-vViewPosition,q0=dFdx(e),q1=dFdy(e);vec2 a=dFdx(vQ),b=dFdy(vQ);vec3 c=cross(q1,normal),d=cross(normal,q0),t=c*a.x+d*b.x,h=c*a.y+d*b.y;float g=max(dot(t,t),dot(h,h)),f=g==0.?0.:inversesqrt(g);vec3 n=texture(uB,vec3(vQ,floor(vL.y+.5))).xyz*2.-1.;n.xy*=vL.w/64.;normal=normalize(t*f*n.x+h*f*n.y+normal*n.z);}`);
+  };
+  q.customProgramCacheKey = () => 'mang';
+}
+
+// Vật liệu có mã riêng (tường vữa, đất...) gộp nhiều màu làm một: màu nằm ở đỉnh
+export function gopMau(q, f, ck) {
+  q.onBeforeCompile = (s, R) => {
+    f.call(q, s, R);
+    s.fragmentShader = s.fragmentShader.replace('vec4 diffuseColor = vec4( diffuse, opacity );', 'vec4 diffuseColor = vec4( diffuse, opacity );diffuseColor.rgb*=vColor.rgb;').replace('#include <color_fragment>', '');
+  };
+  q.customProgramCacheKey = () => ck + 'gop';
+}
+
 // Đóng gói cảnh tĩnh để vẽ nhanh: gộp vật liệu, chia ô, cắt dần theo khoảng cách
 export function DONGGOI({T, scene, IM, P, INS, ms, themTuyen, truoc, tranh}) {
   for (const i of INS)
@@ -131,13 +151,7 @@ export function DONGGOI({T, scene, IM, P, INS, ms, themTuyen, truoc, tranh}) {
       let q = VL.get(k);
       if (!q) {
         q = new T.MeshStandardMaterial({side: m.side, vertexColors: true, roughness: 1});
-        q.onBeforeCompile = s => {
-          s.uniforms.uA = uA;
-          s.uniforms.uB = uB;
-          s.vertexShader = 'attribute vec4 aL;varying vec4 vL;varying vec2 vQ;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvL=aL;vQ=uv;');
-          s.fragmentShader = 'uniform highp sampler2DArray uA,uB;varying vec4 vL;varying vec2 vQ;\n' + s.fragmentShader.replace('#include <map_fragment>', 'diffuseColor*=texture(uA,vec3(vQ,floor(vL.x+.5)));').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=vL.z/255.;').replace('#include <normal_fragment_maps>', `if(vL.y<254.){vec3 e=-vViewPosition,q0=dFdx(e),q1=dFdy(e);vec2 a=dFdx(vQ),b=dFdy(vQ);vec3 c=cross(q1,normal),d=cross(normal,q0),t=c*a.x+d*b.x,h=c*a.y+d*b.y;float g=max(dot(t,t),dot(h,h)),f=g==0.?0.:inversesqrt(g);vec3 n=texture(uB,vec3(vQ,floor(vL.y+.5))).xyz*2.-1.;n.xy*=vL.w/64.;normal=normalize(t*f*n.x+h*f*n.y+normal*n.z);}`);
-        };
-        q.customProgramCacheKey = () => 'mang';
+        matMang(q, uA, uB);
         VL.set(k, q);
       }
       if (m.map) { m.map.updateMatrix(); }
@@ -185,12 +199,7 @@ export function DONGGOI({T, scene, IM, P, INS, ms, themTuyen, truoc, tranh}) {
         q = m.clone();
         q.color.set(1, 1, 1);
         q.vertexColors = true;
-        const f = m.onBeforeCompile;
-        q.onBeforeCompile = (s, R) => {
-          f.call(q, s, R);
-          s.fragmentShader = s.fragmentShader.replace('vec4 diffuseColor = vec4( diffuse, opacity );', 'vec4 diffuseColor = vec4( diffuse, opacity );diffuseColor.rgb*=vColor.rgb;').replace('#include <color_fragment>', '');
-        };
-        q.customProgramCacheKey = () => ck + 'gop';
+        gopMau(q, m.onBeforeCompile, ck);
         VL.set(k, q);
       }
       r = {m: q, mau: m.color, vc: false, k: so(q), c: 1, uv: 1};
@@ -478,6 +487,7 @@ export function DONGGOI({T, scene, IM, P, INS, ms, themTuyen, truoc, tranh}) {
   for (const o of con)
     if (o.parent && o.type == 'Group' && !o.children.length)
       o.removeFromParent();
+  window.XUAT?.khoi({KQ, MAU: MAU.L, GO: GO_.L, scene, truoc, INS, DS: window.DBG.DS}); // tools/bake-village.mjs
   thaAnhRieng(scene, KQ);
   const bao = {
     ms: Math.round(performance.now() - t0), vao, ra, bd, vat: L.length, lop: MAU.L.length + GO_.L.length, khoi: KQ.length,

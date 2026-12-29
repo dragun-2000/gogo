@@ -63,7 +63,7 @@ def main():
                 l=lambda t=t,b=b:[dv,'-u',CC/'nhe.py',CC/'khoi.py',f'khoi/{t}.png',f'khoi/{t}','--steps',b,'--cfg','7','--seed','7','--depth','8']+(['--only-decode'] if Path(f'khoi/{t}.npy').exists() else [])
                 ok&=Path(f'khoi/{t}.glb').exists() or canh(l,f'khoi/{t}.log',f'khoi/{t}.glb')
         sys.exit(0 if ok else 1)
-    tep={'phu':CC/'lam.py','goi':CC/'goi.py','xem':CC/'xem.py','truc':CC/'truc.py','xuong':'xuong.py','py':a.pop(0) if c=='py' and a else ''}.get(c)
+    tep={'phu':CC/'lam.py','goi':CC/'goi.py','ghep':CC/'ghep.py','xem':CC/'xem.py','truc':CC/'truc.py','xuong':'xuong.py','py':a.pop(0) if c=='py' and a else ''}.get(c)
     if not tep:sys.exit(__doc__)
     sys.exit(subprocess.run([str(dn),str(tep),*a],env=E).returncode)
 if __name__=='__main__':main()

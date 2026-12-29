@@ -59,6 +59,7 @@ Hỏi người dùng trước khi tải. Xong thì chạy `chay.py kiem-tra`, r�
 5. `chay.py phu TEN`: tự tìm góc máy, in `khớp` và `q [...]`. Xem `khoi/TEN-khop.png`. Khớp dưới 0.85 là sai góc.
 6. `chay.py truc TEN x z dai=2.7 "q=[...]"`: (x, z) là hướng đầu con vật nhìn trong trục của khối, `dai` là chiều dài mét. Rồi `phu` lại, `chay.py xem TEN` ra sáu góc kèm lưới mét để đọc toạ độ.
 7. Thêm `dat('TEN', [...])` vào `xuong.py`, chạy `chay.py xuong`, rồi `chay.py goi TEN`. Tệp ra `game/src/models/mounts/TEN.linh`, khoảng 400 KB, 9.000 tam giác.
+   Đầu nát thì vẽ riêng một tranh đầu, dựng khối, `phu`, khai `ghep` trong `xuong.py`, chạy `chay.py ghep THAN DAU` rồi `goi THAN`. Mẫu: phượng (đầu từ tranh), hạc (đầu dựng bằng mã, `dau_hac.py`). `phu` lại thân thì xoá `khoi/THAN-goc.npz` trước khi ghép.
 8. **Soi trong cảnh:** `node CC/soi.mjs ten 6 gan,gansau,dau 1.3,1.5 640 0` (6 là số thứ tự anh hùng, xem đầu tệp). Soi cả gần, sau lưng và nhiều thời điểm khi chạy.
 9. `npm run build`, `npm run test`, `npm run test:memory`. Chơi chung phải ở dưới 220 MB.
 

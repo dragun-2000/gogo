@@ -40,6 +40,9 @@ R=np.array(C.get('truc',[[1,0,0],[0,1,0],[0,0,1]]),float) # hàng: hướng tớ
 if 'chep' in C: # thay một chân bằng chân đối diện lật lại: [xoá: x0,x1,y0,y1], [lấy: x0,x1,y0,y1], dời x ; tính theo mét, xoá bên phải lấy bên trái
     xo,la,doi_=C['chep'];d=V@R.T;k0=C.get('dai',2.4)/np.ptp(d[:,0]);g0=np.array([(d[:,0].max()+d[:,0].min())/2,d[:,1].min(),C.get('tam',float((D@np.array(C['guong'])).mean()))]);d=(d-g0)*k0;tr=lambda b,s:(d[:,0]>b[0])&(d[:,0]<b[1])&(d[:,1]>b[2])&(d[:,1]<b[3])&(d[:,2]*s>0)
     a1=(tr(xo,1)|(d[:,0]>.8)&(d[:,1]<.8)&(d[:,1]<xo[3]))[F].any(1);b1=tr(la,-1)[F].all(1);Fb=F[b1][:,::-1];iv,Fb=np.unique(Fb,return_inverse=True);n_=d[iv]*[1,1,-1]+[doi_,0,0];V=np.r_[V,(n_/k0+g0)@R];F=np.r_[F[~a1],Fb.reshape(-1,3)+len(d)];tri=V[F];ar=np.linalg.norm(np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0]),axis=1)
+if 'canh' in C: # hai cánh: bỏ cánh phía xa (z<0), lật cánh phía ảnh chụp sang. canh: [x0,x1,y0,z0], mét
+    cx0,cx1,cy,cz=C['canh'];R_=np.array(C.get('truc'),float);k0=C['dai']/np.ptp((V@R_.T)[:,0]);d=V@R_.T;g0=np.array([(d[:,0].max()+d[:,0].min())/2,d[:,1].min(),float((D@np.array(C['guong'])).mean())]);d=(d-g0)*k0;C['tam']=float(g0[2]);v_=lambda z:(d[:,0]>cx0)&(d[:,0]<cx1)&(d[:,1]>cy)&(d[:,2]*z>0)
+    xa=(v_(-1)&(d[:,2]<-cz)|(d[:,0]>cx0)&(d[:,0]<cx1)&(d[:,1]>cy-.22)&(d[:,2]<-.5))[F].any(1);ga=(v_(1)&(d[:,2]>cz*.7))[F].all(1);iv,Fb=np.unique(F[ga][:,::-1],return_inverse=True);n_=d[iv]*[1,1,-1];V=np.r_[V,(n_/k0+g0)@R_];F=np.r_[F[~xa],Fb.reshape(-1,3)+len(d)];m_=trimesh.Trimesh(V,F,process=False);q_=[u for u in m_.split(only_watertight=False) if len(u.faces)>.012*len(F)];m_=trimesh.util.concatenate(q_);V,F=np.array(m_.vertices),np.array(m_.faces);tri=V[F];ar=np.linalg.norm(np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0]),axis=1)
 V2,F2=fs.simplify(V.astype(np.float32),F.astype(np.int32),target_count=NM,agg=4);V2=V2.astype(float)
 if C.get('min',1):
     g=trimesh.Trimesh(V2,F2,process=True);V2,F2=np.array(g.vertices),np.array(g.faces)
@@ -64,6 +67,7 @@ def phu(I,Q,TP,TN,uu=1.,mu=2.,V=D2,sai=.03):
     global col,ww
     H,W=I.shape[:2];e,z=chieu(Q,TP);Z,k=zmap(Q,V,H,W);i=np.clip(np.round(e*k).astype(int),0,[Z.shape[1]-1,Z.shape[0]-1]);thay=z>Z[i[:,1],i[:,0]]-sai;n=xoay(TN,Q[4],Q[5])[:,2];w_=np.clip((n-.12)/.6,0,1)**mu*thay*uu;col+=smp(I,e)*w_[:,None];ww+=w_
 phu(RGB,Q,TP,TN)
+thang=ww.copy();col0=col.copy()
 G=np.array(C.get('guong',[0,0,0]),float) # pháp tuyến mặt đối xứng, trong trục khối
 if G.any():
     c0=C.get('tam',float((D2@G).mean()));lat=lambda P:P-2*((P@G)-c0)[:,None]*G;phu(RGB,Q,lat(TP),TN-2*(TN@G)[:,None]*G,.9,sai=.14)
@@ -79,6 +83,9 @@ if C.get('mai'): # mai rùa: vẽ lại ô mai ngọc viền vàng cho đều c�
     S_=np.array([[.42,0],[.12,0],[-.2,0],[-.52,0],[-.8,0]]+[[x,s*.33] for s in(1,-1) for x in(.3,-.03,-.37,-.7)]+[[x,s*.62] for s in(1,-1) for x in(.45,.13,-.2,-.53,-.85)]);h_=np.sort(np.linalg.norm(e_[m_][:,None,[0,2]]-S_[None],axis=2),1);o_=h_[:,1]-h_[:,0];sm=lambda a,b,t:np.clip((t-a)/(b-a),0,1)[:,None]
     rn=nd.gaussian_filter(np.random.default_rng(3).random((256,256)),3,mode='wrap');rn=(rn-rn.mean())/rn.std();v_=rn[(e_[m_][:,0]*150).astype(int)%256,(e_[m_][:,2]*150).astype(int)%256][:,None]
     c_=np.array([14,96,66.])+sm(.0,.22,o_)*[22,88,58]+v_*[5,13,9]+np.sin(h_[:,:1]*70)*[4,9,6];c_=c_*(1-(1-sm(.02,.045,o_)))+np.array([226,172,62.])*(1-sm(.02,.045,o_));w_=sm(1.,.95,q_[m_]);col[m_]=col[m_]*(1-w_)+c_*w_
+if 'canh' in C: # màu cánh: chỉ lấy từ mặt nhìn thấy trong tranh, mặt trong và cánh kia mượn điểm gần nhất
+    e_=(TP@R.T-g0)*k0;e_[:,2]=np.abs(e_[:,2]);b_=(e_[:,0]>cx0)&(e_[:,0]<cx1)&(e_[:,1]>cy)&(e_[:,2]>cz*.7);z_=(TP@R.T-g0)[:,2]>0;r_=b_&z_&(thang>.2);d,j=cKDTree(e_[r_]).query(e_[b_],k=4,workers=4);v=1/(d+.004)**2;v/=v.sum(1,keepdims=True);col[b_]=((col0[r_]/thang[r_][:,None])[j]*v[...,None]).sum(1)
+    e_=(TP@R.T-g0)*k0;sg=col.max(1)-col.min(1);sang=col.mean(1);t_=np.clip((sang-150)/50,0,1)*np.clip((45-sg)/25,0,1)*(thang<.15)*((e_[:,0]<.85)|(e_[:,1]<1.75));t_=np.maximum(t_,np.clip((sang-150)/40,0,1)*np.clip((70-sg)/40,0,1)*(e_[:,0]>1.44)*(e_[:,1]>1.55));t_=t_*(e_[:,1]>.2);col=col*(1-t_[:,None])+(sang[:,None]*.32+45)*np.array([.96,1.,1.05])*t_[:,None]
 img=np.zeros((N,N,3),np.float32);M=np.zeros((N,N),bool);img[ty,tx]=col;M[ty,tx]=True;img=lan(img,M).clip(0,255).astype(np.uint8)
 # ---- đổi trục, đặt gốc
 def doi(P):return P@R.T

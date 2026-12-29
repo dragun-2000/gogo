@@ -4,24 +4,27 @@ import * as T from 'three';
 import {PARS, exposure, SHINE} from '../../hero/hero-shading.js';
 
 // Tô sáng: màu lấy từ tranh, đồ vàng có ánh kim, thêm viền sáng quanh mình cho nổi khỏi nền.
-// q: {vien: màu viền, lua: 1 thì chỗ màu lửa tự sáng}
-export const linhM = (map, {vien = [.5, .45, .3], lua = 0, dam = 1} = {}) => {
+// q: {vien: màu viền, lua: 1 thì chỗ màu lửa tự sáng, da: nhuộm chỗ xám (da rồng), bom: nhuộm chỗ đỏ cam (bờm), bỏ trống thì giữ màu tranh}
+export const linhM = (map, {vien = [.5, .45, .3], lua = 0, dam = 1, da, bom} = {}) => {
   const m = new T.MeshStandardMaterial({map, roughness: .75});
   m.onBeforeCompile = s => {
     s.uniforms.heroExposure = exposure;
     s.uniforms.vien = {value: new T.Vector3(...vien)};
+    if (da) { s.uniforms.mauDa = {value: new T.Vector3(...da)}; s.uniforms.mauBom = {value: new T.Vector4(...(bom ?? [0, 0, 0]), bom ? 1 : 0)}; }
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform vec3 vien;' + PARS + SHINE.replace('HERO_STEEL', '.6'))
+      .replace('#include <common>', '#include <common>\nuniform vec3 vien;' + (da ? 'uniform vec3 mauDa; uniform vec4 mauBom;' : '') + PARS + SHINE.replace('HERO_STEEL', '.6'))
       .replace('#include <opaque_fragment>', `
         vec3 lw = vec3(.2126, .7152, .0722), lv = normalize(vViewPosition), lc = diffuseColor.rgb;
         float ls = dot(reflectedLight.directDiffuse + reflectedLight.indirectDiffuse, lw) / max(dot(lc, lw), .004);
+        ${da ? `float sg = dot(lc, lw), bh = 1. - min(lc.r, min(lc.g, lc.b)) / max(max(lc.r, max(lc.g, lc.b)), .004);
+        lc = mix(mix(mauDa, vec3(1.), smoothstep(.35, .9, sg)) * sg * 2.2, mix(lc, mauBom.rgb * (sg * 2.6 + .02), mauBom.a), smoothstep(.45, .8, bh));` : ''}
         float lt = mix(.62, 1.16, smoothstep(.12, 1.5, ls)) * ${dam.toFixed(2)};
         float lr = pow(1. - clamp(dot(normal, lv), 0., 1.), 3.);
         float lf = ${lua ? 'smoothstep(.35, .8, lc.r) * smoothstep(.32, .1, lc.b)' : '0.'};
-        outgoingLight = heroUntone(heroShine(lc * mix(lt, 1.15, lf * .7), normal, lv) + vien * lr * (.35 + .65 * lt));
+        outgoingLight = heroUntone(${da ? 'lc * (lt * 1.12 + .1)' : 'heroShine(lc * mix(lt, 1.15, lf * .7), normal, lv)'} + vien * lr * (.35 + .65 * lt));
         #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'linh' + lua + dam;
+  m.customProgramCacheKey = () => 'linh' + lua + dam + (da ? 'n' : '');
   return m;
 };
 

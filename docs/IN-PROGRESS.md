@@ -2,32 +2,17 @@
 
 Ghi ngày 29/12/2026.
 
-## Linh sủng mới cho chiêu tăng tốc (ĐANG DỞ, chưa đưa lên web)
+## Linh sủng mới cho chiêu tăng tốc (29/12/2026, xong)
 
-Người dùng yêu cầu ngày 29/12/2026: hình linh sủng đẹp và giống tranh truyền thuyết hơn, xem hình tham khảo trước rồi dựng lại, game không được nặng lên. Đã hứa: cho xem ảnh cũ và mới cạnh nhau, người dùng duyệt rồi mới đưa lên web.
+Trưng Trắc: phượng lửa. Sơn Tinh: voi chín ngà (trước là đỉnh núi bay). Lạc Long Quân: rồng nước. Thánh Gióng: ngựa sắt. Âu Cơ: hạc ngọc. Lê Lợi: đứng trên Rùa Vàng, bốn gươm hộ hai bên (trước là đứng trên gươm). Nguyễn Huệ: hổ lửa. Hưng Đạo: rồng vàng.
 
-| Anh hùng | Vật cưỡi | Tình trạng |
-|---|---|---|
-| Thánh Gióng | Ngựa sắt | Xong, đã soi lúc phi |
-| Nguyễn Huệ | Hổ lửa | Xong |
-| Sơn Tinh | Voi chín ngà (trước là đỉnh núi bay) | Xong |
-| Lê Lợi | Đứng trên Rùa Vàng, bốn gươm hộ hai bên (trước là đứng trên gươm) | Xong |
-| Trưng Trắc | Chim lạc lửa | Thân xong. Đầu trông nát khi nhìn gần, khối đầu riêng đã dựng (`dau-phuong.glb`), còn phủ màu và gắn vào cổ |
-| Âu Cơ | Hạc ngọc | Thân xong. Đầu nát, cần đầu riêng `dau-hac`: tranh vẽ hỏng bốn lần vì máy hết bộ nhớ; không được thì dựng bằng mã (đầu tròn, mỏ dài, chỏm đỏ) |
-| Lạc Long Quân, Hưng Đạo | Rồng nước, rồng vàng | Thân xong (`effects/dragon-mount.js`). **Đầu đang là hình ngựa giữ chỗ** (`models/mounts/dau-rong.linh`): tranh `dau-rong_s11.png` đẹp, chưa dựng được khối vì hết bộ nhớ |
-
-Việc còn lại, theo thứ tự:
-1. Dựng khối ba cái đầu bằng skill `dung-hinh-3d` (tranh ở nhánh `nguon-hinh`, thư mục `linh-sung/tranh/`). Đầu rồng da xám: nhuộm vàng cho Hưng Đạo, xanh nước cho Lạc Long Quân. Đầu quay về trước (+x).
-2. Gắn đầu phượng và hạc vào xương `co`, bỏ đầu cũ của khối.
-3. Chỉnh độ cao chỗ ngồi với nhân vật thật (`LUNG` trong `effects/mounts.js`); hổ có thể cần nâng từ 1,02 lên khoảng 1,2.
-4. Gắn xong đầu thì chạy lại đủ sáu bài kiểm tra. Lần gần nhất 29/12/2026, linh sủng mới với đầu rồng giữ chỗ, đã ghép xã dựng sẵn: cả sáu đạt; chơi chung 178 MB (được phép 220).
-5. Chụp ảnh cũ và mới cạnh nhau (bản cũ: commit `e641218`), gửi người dùng duyệt.
-
-Cần nói với người dùng khi duyệt: hình vẽ bằng máy vẽ AI chạy tại chỗ, mặt khuất là đoán; Sơn Tinh và Lê Lợi đã đổi vật cưỡi.
+- Phượng và hạc: thân và đầu làm riêng rồi ghép (`ghep` trong skill `dung-hinh-3d`). Đầu hạc dựng bằng mã (`dau_hac.py` ở nhánh `nguon-hinh`).
+- Hai con rồng chung một đầu (`dau-rong.linh`), nhuộm màu bằng `da`, `bom` trong bảng `RONG` của `effects/mounts.js`.
+- Hình vẽ bằng máy vẽ AI chạy tại chỗ; mặt khuất trong tranh là đoán.
 
 ## Việc chờ người dùng quyết
 
-- Đưa lên web: ngày 29/12/2026 người dùng bảo **chưa**, vì còn sửa tiếp. Bản sửa cho điện thoại (`e641218`) cũng chưa lên web, trang thật đang chạy `c5f138d`.
+- Đưa lên web: ngày 29/12/2026 người dùng bảo ghép `develop` và deploy, gồm linh sủng mới, xã dựng sẵn và bản sửa điện thoại.
 - Tên Lạc Hồng: tìm trên mạng hai lượt không thấy game nào trùng tên. Đây không phải tra cứu nhãn hiệu; muốn chắc thì tra ở Cục Sở hữu trí tuệ (ipvietnam.gov.vn).
 
 ## Hình nhân vật: cả tám đã vào game bằng cách mới

@@ -130,8 +130,8 @@ float A=smoothstep(1.,.8,s+.22*to*smoothstep(.1,.5,u.x)*step(.78,d))*smoothstep(
 
 // Rồng lượn dưới chân người đứng, cổ vươn lên bên phải để nhìn từ sau vẫn thấy đầu
 const RONG = {
-  vang: {da: [.62, .2, .02], hong: [.95, .52, .06], bung: [1.15, .82, .42], vien: [1.5, 1.05, .35], ria: [1, .55, .12], goc: [.55, .06, .01], ngon: [1.5, .62, .08], dac: 1},
-  nuoc: {da: [.01, .1, .26], hong: [.02, .3, .5], bung: [.45, .82, .9], vien: [.35, 1, 1.1], ria: [.15, .75, 1], goc: [.02, .2, .45], ngon: [.55, 1.15, 1.3], dac: .9, nuoc: 1}
+  vang: {da: [.62, .2, .02], hong: [.95, .52, .06], bung: [1.15, .82, .42], vien: [1.5, 1.05, .35], ria: [1, .55, .12], goc: [.55, .06, .01], ngon: [1.5, .62, .08], dac: 1, dau: {da: [1.1, .62, .12]}},
+  nuoc: {da: [.01, .1, .26], hong: [.02, .3, .5], bung: [.45, .82, .9], vien: [.35, 1, 1.1], ria: [.15, .75, 1], goc: [.02, .2, .45], ngon: [.55, 1.15, 1.3], dac: .9, nuoc: 1, dau: {da: [.2, .68, .85], bom: [.12, .5, .85]}}
 };
 const chiaDau = (e, d) => { huong(e, d); e.rotateY(-Math.PI / 2); }; // đầu nhìn theo +x
 const rongBay = (q, may, vet, sao) => {
@@ -142,7 +142,7 @@ const rongBay = (q, may, vet, sao) => {
       const q = -4.1 + u * 5.9, giua = S(q, -1, -.2) * (1 - S(q, .5, 1.2));
       return V(q, L(-.6, CAO - .27, s) + nhip(x) + .24 * Math.sin(q * 1.9 - x * 6) * (1 - giua * .9) + 1.2 * S(q, .55, 1.8), .5 * Math.sin(q * 1.5 - x * 4.5) * (1 - giua) * (1 - S(q, .5, 1)) + 1.02 * S(q, .35, 1.6));
     }, u => (.02 + .255 * Math.pow(Math.sin(Math.PI * Math.min(.56, .03 + u * .56)), .85)) * (1 - .22 * S(u, .8, 1)) * Math.min(1, s), x, Math.min(1, s));
-    r.dau.scale.setScalar(s);
+    r.dau.scale.setScalar(1.15 * s);
     chiaDau(r.dau, V(1, -.12 + .08 * Math.sin(x * 4), -.35 + .1 * Math.sin(x * 2.3)));
     m.ve(x, k);
     v.ve(x, k);
@@ -190,7 +190,7 @@ const day = (X, x, bien = .22, xoe = .1) => { // đuôi và cổ đưa theo nh�
   X.d2.rotation.set(0, bien * 1.4 * Math.sin(x * 4 - .9), -xoe * .7 + .16 * Math.sin(x * 6 - .8));
 };
 const caoThu = c => (x, k) => k * c * nay(x, 0, .4) + nhip(x);
-const LUNG = {ho: 1.02, ngua: 1.45, voi: 1.88}; // lưng cao so với bàn chân
+const LUNG = {ho: 1.16, ngua: 1.45, voi: 1.88}; // lưng cao so với bàn chân
 // Người cưỡi ngồi vừa trên lưng: hông người cao chừng .95 m so với chân
 const nhacThu = (cao, lung) => (x, k) => cao(x, k) + k * (lung - .9) * nay(x, 0, .4);
 

@@ -2,7 +2,7 @@
 import sys,numpy as np
 from PIL import Image,ImageDraw
 from scipy import ndimage as nd
-T=sys.argv[1];z=np.load(f'khoi/{T}-luoi.npz');P,N,U,F,I=z['P'],z['N'],z['U'],z['F'],z['img'].astype(float);r=np.random.default_rng(0);t=P[F];a=np.linalg.norm(np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]),axis=1);i=r.choice(len(F),2500000,p=a/a.sum());u=np.sort(r.random((len(i),2)),1);w=np.stack([u[:,0],u[:,1]-u[:,0],1-u[:,1]],1)[...,None];p=(t[i]*w).sum(1);n=(N[F[i]]*w).sum(1);uv=(U[F[i]]*w).sum(1);n_=I.shape[0];c=I[np.clip((uv[:,1]*n_).astype(int),0,n_-1),np.clip((uv[:,0]*n_).astype(int),0,n_-1)]
+T=sys.argv[1];z=np.load(f'khoi/{T}-luoi.npz');P,N,U,F,I=z['P'],z['N'],z['U'],z['F'],z['img'].astype(float);r=np.random.default_rng(0);t=P[F];a=np.linalg.norm(np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]),axis=1);i=r.choice(len(F),2500000,p=a/a.sum());u=np.sort(r.random((len(i),2)),1);w=np.stack([u[:,0],u[:,1]-u[:,0],1-u[:,1]],1)[...,None];p=(t[i]*w).sum(1);n=(N[F[i]]*w).sum(1);uv=(U[F[i]]*w).sum(1);h_,n_=I.shape[:2];c=I[np.clip((uv[:,1]*h_).astype(int),0,h_-1),np.clip((uv[:,0]*n_).astype(int),0,n_-1)]
 W,H=560,420;o=Image.new('RGB',(W*3,H*2));S=170;x0=(P[:,0].max()+P[:,0].min())/2;y0=(P[:,1].max()+P[:,1].min())/2
 g=lambda ry,rx:(np.array([[1,0,0],[0,np.cos(rx),-np.sin(rx)],[0,np.sin(rx),np.cos(rx)]])@np.array([[np.cos(ry),0,np.sin(ry)],[0,1,0],[-np.sin(ry),0,np.cos(ry)]]))
 S=min(500/np.ptp(P[:,0]),380/max(np.ptp(P[:,1]),np.ptp(P[:,2])))

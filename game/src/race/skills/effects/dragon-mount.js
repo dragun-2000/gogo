@@ -110,7 +110,7 @@ export const rongCuoi = (dau, q, n = 60) => {
     m.uniforms.t.value = x;
     let i = 0;
     for (let j = 0; j < VAY; j++) { const u = .05 + j / VAY * .9, o = tai(u); la_(i++, o, 0, 1, -.35 + .12 * Math.sin(x * 7 - j * .6), k * (.16 + .2 * S(u, .1, .85)) * (j % 2 ? 1 : .8)); }
-    for (let j = 0; j < BOM; j++) { const v = Math.sqrt(R(j, 2)), o = tai(.82 + v * .17), a = (R(j, 3) * 2 - 1) * 2.1; la_(i++, o, a, 1.35, -1.05 + .22 * Math.sin(x * 6 + j) + v * .3, k * RR(j, 5, .42, .74) * (.7 + v * .4)); }
+    for (let j = 0; j < BOM; j++) { const v = Math.sqrt(R(j, 2)), o = tai(.78 + v * .15), a = (R(j, 3) * 2 - 1) * 1.7; la_(i++, o, a, 1.35, -1.05 + .22 * Math.sin(x * 6 + j) + v * .3, k * RR(j, 5, .42, .74) * (.7 + v * .4)); }
     for (let j = 0; j < DUOI; j++) { const o = tai(.02), a = (j / (DUOI - 1) - .5) * 2.6; la_(i++, o, a, 1.7, -1.3 + .2 * Math.sin(x * 6 + j), k * (.75 - Math.abs(a) * .16)); }
     vay.instanceMatrix.needsUpdate = true;
     const d = Q[n];

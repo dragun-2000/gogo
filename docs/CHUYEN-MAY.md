@@ -52,4 +52,4 @@ Sửa tệp trong `src/scenes`, `src/graphics` (trừ quality, post-processing, 
 
 Chạy song song được: `tracks`, `skills`, `online`. Chạy từng bài một: `test:mobile`, `test:flow`, `test:memory` (mỗi bài mở nhiều trang nặng). Không chạy khi máy đang vẽ hoặc dựng khối. Trình duyệt ở chỗ lạ thì đặt biến `TRINH_DUYET`.
 
-Đã thử trên Windows. Trên Ubuntu chưa chạy trọn bộ kiểm tra.
+Đã thử trên Windows ngày 29/12/2026: tải nhánh `dang-lam` về thư mục trống, cài, dựng ra đúng bản đã lưu, sáu bài kiểm tra đều đạt. Trên Ubuntu chưa chạy trọn bộ kiểm tra.

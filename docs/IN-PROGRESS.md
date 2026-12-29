@@ -12,7 +12,7 @@ Người dùng yêu cầu ngày 29/12/2026: hình linh sủng đẹp và giống
 | Nguyễn Huệ | Hổ lửa | Xong |
 | Sơn Tinh | Voi chín ngà (trước là đỉnh núi bay) | Xong |
 | Lê Lợi | Đứng trên Rùa Vàng, bốn gươm hộ hai bên (trước là đứng trên gươm) | Xong |
-| Trưng Trắc | Chim lạc lửa | Thân xong. Đầu trông nát khi nhìn gần, đang làm đầu riêng `dau-phuong` |
+| Trưng Trắc | Chim lạc lửa | Thân xong. Đầu trông nát khi nhìn gần, khối đầu riêng đã dựng (`dau-phuong.glb`), còn phủ màu và gắn vào cổ |
 | Âu Cơ | Hạc ngọc | Thân xong. Đầu nát, cần đầu riêng `dau-hac`: tranh vẽ hỏng bốn lần vì máy hết bộ nhớ; không được thì dựng bằng mã (đầu tròn, mỏ dài, chỏm đỏ) |
 | Lạc Long Quân, Hưng Đạo | Rồng nước, rồng vàng | Thân xong (`effects/dragon-mount.js`). **Đầu đang là hình ngựa giữ chỗ** (`models/mounts/dau-rong.linh`): tranh `dau-rong_s11.png` đẹp, chưa dựng được khối vì hết bộ nhớ |
 
@@ -20,7 +20,7 @@ Việc còn lại, theo thứ tự:
 1. Dựng khối ba cái đầu bằng skill `dung-hinh-3d` (tranh ở nhánh `nguon-hinh`, thư mục `linh-sung/tranh/`). Đầu rồng da xám: nhuộm vàng cho Hưng Đạo, xanh nước cho Lạc Long Quân. Đầu quay về trước (+x).
 2. Gắn đầu phượng và hạc vào xương `co`, bỏ đầu cũ của khối.
 3. Chỉnh độ cao chỗ ngồi với nhân vật thật (`LUNG` trong `effects/mounts.js`); hổ có thể cần nâng từ 1,02 lên khoảng 1,2.
-4. Chạy đủ `test`, `test:online`, `test:flow`, `test:mobile`, `test:memory`. Đo trước khi làm: chơi chung 218 MB trên mức cho phép 220 MB, nên phải đo kỹ. **Chưa chạy bài nào với linh sủng mới.**
+4. Gắn xong đầu thì chạy lại đủ sáu bài kiểm tra. Lần gần nhất 29/12/2026, linh sủng mới với đầu rồng giữ chỗ, đã ghép xã dựng sẵn: cả sáu đạt; chơi chung 178 MB (được phép 220).
 5. Chụp ảnh cũ và mới cạnh nhau (bản cũ: commit `e641218`), gửi người dùng duyệt.
 
 Cần nói với người dùng khi duyệt: hình vẽ bằng máy vẽ AI chạy tại chỗ, mặt khuất là đoán; Sơn Tinh và Lê Lợi đã đổi vật cưỡi.

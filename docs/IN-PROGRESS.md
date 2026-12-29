@@ -38,6 +38,14 @@ Bản đầu (TripoSR) bị người dùng loại ngày 28/12/2026 vì khối qu
 - Xem toàn cảnh đã vào hẳn thì bản cũ và mới như nhau, khoảng 60 hình mỗi giây trên máy này.
 - Còn lại: trang xã chiếm khoảng 2,5 GB ở card đồ họa. Mở hai trang xã trên máy 16 GB có thể hết bộ nhớ, trình duyệt thu lại bộ vẽ 3D. `flow.mjs` vì vậy cho hai người vào lần lượt và dọn rác giữa hai lần.
 
+## Điện thoại tải mãi không vào, chiêu chói mắt (29/12/2026)
+
+- Nguyên nhân nhiều khả năng nhất: trang xã dùng quá nhiều bộ nhớ nên trình duyệt điện thoại tắt trang rồi mở lại. **Chưa thử trên điện thoại thật.**
+- Trước đây trang tự tải lại không giới hạn mỗi khi mất bộ vẽ 3D, thành vòng tải mãi. Nay mỗi lần mất là một lần sập: lần sau vào mức nhẹ, ba lần liền thì dừng và báo (`canhBoVe` trong `graphics/device.js`). Đã thử bằng cách ép mất bộ vẽ ba lần.
+- Đo giả lập điện thoại trên máy tính, lúc cao nhất: trang 1,48 → 1,02 GB, card đồ họa 2,27 → 1,56 GB; mức dự phòng 0,94 và 1,32 GB.
+- Máy tính: dữ liệu khối 317 → 198 MB nhờ bỏ đỉnh trùng, độ nét giữ nguyên.
+- Hình chiêu: chặn độ sáng, bớt lớp chồng, sét chớp 7 lần thay vì 16 lần mỗi giây, bớt sầm trời. Luật và vùng trúng không đổi.
+
 ## Đã xong
 
 - Bỏ đặt bẫy bằng E và Q: nhân vật chỉ dùng ba chiêu của mình. Bẫy có sẵn trên đường và quân phục kích giữ nguyên.

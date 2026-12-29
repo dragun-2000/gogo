@@ -139,18 +139,26 @@ const TAI = window.TAI = {
     e.classList.add('tan');
     setTimeout(() => { if (e.classList.contains('tan')) e.remove(); }, 600);
   },
-  hong(e) {
+  // hết bộ nhớ nhiều lần liền: hiện lại màn này và dừng
+  hetNho() {
+    TAI.khung.classList.remove('tan');
+    document.body.append(TAI.khung);
+    TAI.hong(Error('WebGL'), true);
+  },
+  hong(e, thoi) {
     console.error(e);
     // Máy cạn bộ nhớ thì bộ vẽ 3D của trình duyệt sập rồi mở lại sau vài giây: tự tải lại ba lần.
     // Trình duyệt đã chặn hẳn trang (khoảng hai phút) thì tải lại không ăn thua, nên báo người chơi đóng bớt thứ khác
     const lan = history.state?.ve || 0;
-    if (/WebGL/.test(e?.message) && lan < 3) {
+    if (/WebGL/.test(e?.message) && lan < 3 && !thoi) {
       history.replaceState({ve: lan + 1}, '');
       $('tai-viec').textContent = 'Máy đang bận, tự thử lại sau vài giây';
       setTimeout(() => location.reload(), 2000 << lan);
       return;
     }
     $('tai-viec').textContent = /WebGL/.test(e?.message) ? 'Máy hết bộ nhớ để vẽ 3D. Hãy đóng bớt trang và ứng dụng khác, rồi mở lại game.' : 'Không dựng được cảnh.';
+    if ($('tai-duoi').querySelector('button'))
+      return;
     const b = document.createElement('button');
     b.textContent = 'Tải lại trang';
     b.onclick = () => location.reload();

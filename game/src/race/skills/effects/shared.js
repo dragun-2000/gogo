@@ -1,6 +1,6 @@
 // Mảnh hiệu ứng nhiều chiêu dùng chung: mặt trống dưới chân, lửa, bụi, vệt gió, vòng nổ.
 import * as T from 'three';
-import {TAU, V, K, L, R, RR, hat, dan, mo} from './toolkit.js';
+import {TAU, V, K, L, R, RR, hat, dan, mo, it} from './toolkit.js';
 import {VT} from './textures.js';
 import {gieo} from './models.js';
 
@@ -19,7 +19,7 @@ export const LUA = mauLua;
 
 // Lửa cháy trên một khoảng. f(i) => [x, z] chỗ cháy
 export const lua = (n, f, cao = .8, co = .55) => {
-  const h = hat(n, VT.lua(), {cong: .5}), cho = [...Array(n)].map((_, i) => f(i));
+  const h = hat(n = it(n), VT.lua(), {cong: .5}), cho = [...Array(n)].map((_, i) => f(i));
   h.ve = (t, k) => h.dat((i, o) => {
     const u = (t * RR(i, 1, .9, 1.8) + R(i, 2)) % 1;
     o.x = cho[i][0] + .1 * Math.sin(t * 5 + i) * u;
@@ -35,7 +35,7 @@ export const lua = (n, f, cao = .8, co = .55) => {
 export const quanhChan = (r0, r1) => i => { const a = R(i, 31) * TAU, r = RR(i, 32, r0, r1); return [Math.cos(a) * r, Math.sin(a) * r]; };
 
 export const bui = (n, c = [.55, .5, .42], r = 1.2) => {
-  const h = hat(n, VT.may(), {cong: 0, sau: -2});
+  const h = hat(it(n), VT.may(), {cong: 0, sau: -2});
   h.ve = (t, k, x = 0) => h.dat((i, o) => {
     const u = K(t * RR(i, 1, .8, 1.4)), a = R(i, 2) * TAU;
     o.x = x + Math.cos(a) * r * (.35 + u * .9);
@@ -77,7 +77,7 @@ export const vongNo = (c, r = 1.4, n = 2) => {
 
 // Đốm sáng bay lên quanh người
 export const dom = (n, c, r = 1.1, cao = 2.2, co = .1) => {
-  const h = hat(n, VT.toa(), {cong: .6});
+  const h = hat(it(n), VT.toa(), {cong: .6});
   h.ve = (t, k) => h.dat((i, o) => {
     const u = (t * RR(i, 1, .5, 1.1) + R(i, 2)) % 1, a = R(i, 3) * TAU + t * .6, q = r * RR(i, 4, .5, 1);
     o.x = Math.cos(a) * q;
@@ -92,7 +92,7 @@ export const dom = (n, c, r = 1.1, cao = 2.2, co = .1) => {
 
 // Đốm sáng bắn ra một lần lúc trúng
 export const toe = (n, c, r = 1.3, cao = 1.3, map = VT.toa(), co = .12, cong = .6) => {
-  const h = hat(n, map, {cong});
+  const h = hat(it(n), map, {cong});
   h.ve = (t, k = 1) => h.dat((i, o) => {
     const u = K(t * RR(i, 1, 1.1, 2)), a = R(i, 2) * TAU;
     o.x = Math.cos(a) * (.3 + u * r);

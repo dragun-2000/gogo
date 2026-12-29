@@ -9,7 +9,7 @@ import {KHI, tranh, raChieu, lucTrung, dangDinh, dangChay} from './aura.js';
 export function khoChieu(game) {
   const {scene, P, W, huong, me, RC, R, cam, HET} = game;
   const GAN = 48; // xa hơn chừng này thì hình đơn giản là đủ
-  const TOI_DA = {nhe: 6, dep: 14};
+  const TOI_DA = {nhe: 5, dep: 9};
   const PHONG = {giu: 1.25, cham: 1.15}; // hình trên người đang dính phóng to cho dễ thấy từ xa
   const ranh = new Map(); // loại hình → những cái đang rảnh
   const dung = new Map(); // khóa của đòn hoặc người → hình đang dùng
@@ -123,9 +123,9 @@ export function khoChieu(game) {
     if (game.pha == 'chay' || game.pha == 'xong') {
       for (const e of soDon.keys())
         if (e.r == me || e.q == me)
-          them(game.tDua - e.t0, e.r, .55);
+          them(game.tDua - e.t0, e.r, .22);
       if (me.nhanh > game.tDua)
-        them(LOAI_CHIEU.nhanh.giay - (me.nhanh - game.tDua), me, .3);
+        them(LOAI_CHIEU.nhanh.giay - (me.nhanh - game.tDua), me, .12);
     }
     mang.visible = o > .01;
     mang.material.uniforms.o.value = o;

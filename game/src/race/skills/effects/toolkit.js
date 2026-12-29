@@ -1,6 +1,7 @@
 // Đồ nghề dựng hiệu ứng chiêu: hàm nhịp, hạt, hình dán, dải sáng.
 // Hệ trục của mọi hiệu ứng: x chạy tới, y lên, z sang phải. Gốc nằm dưới chân người (hoặc giữa vùng trúng).
 import * as T from 'three';
+import {SUC} from '../../../graphics/device.js';
 
 export const TAU = Math.PI * 2;
 export const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
@@ -16,11 +17,15 @@ export const RR = (i, k, a, b) => a + (b - a) * R(i, k);
 export const M = (c, s = 1) => { const q = new T.Color(c); return [q.r * s, q.g * s, q.b * s]; };
 
 // Đoạn cuối của mọi bộ tô: đổi màu cho đúng màn hình rồi nhân sẵn độ mờ.
-// `cong` 0 là phủ thường, 1 là cộng sáng. Ban ngày cộng sáng hết thì cháy trắng, nên mặc định pha giữa hai kiểu.
+// `cong` 0 là phủ thường, 1 là cộng sáng. Nhiều lớp cộng sáng chồng nhau thì cháy trắng và chói mắt, nên hạ phần cộng
+// xuống một nửa và chặn độ sáng của từng lớp ở mức SANG; màu của chiêu nhờ vậy cũng đậm hơn.
 export const RA = `
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
-gl_FragColor=vec4(gl_FragColor.rgb*A,A*(1.-cong));`;
+gl_FragColor.rgb*=min(1.,.8/max(.001,max(gl_FragColor.r,max(gl_FragColor.g,gl_FragColor.b))));
+A=clamp(A,0.,1.)*.88;gl_FragColor=vec4(gl_FragColor.rgb*A,A*(1.-cong*.5));`;
+// số hạt trang trí: điện thoại vẽ bớt
+export const it = n => SUC ? Math.ceil(n * .55) : n;
 export const PHA = {
   transparent: true, depthWrite: false, blending: T.CustomBlending,
   blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, blendEquation: T.AddEquation

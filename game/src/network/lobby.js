@@ -1,5 +1,6 @@
 // Các màn ngoài trận: chào, tạo nhân vật, đi trong xã, khách ngắm từ trên cao, phòng, kết quả.
 // Luồng và lý do: docs/FLOW.md. Lúc nào cũng chỉ có một màn, `den(tên)` là chỗ duy nhất đổi màn.
+import {roiDi} from '../graphics/device.js';
 import {DOI, doiCua, MAN_PHONG, MAN_XA, PHIEN_BAN, SO_NGUOI} from './protocol.js';
 import {ANH_HUNG} from '../data/heroes.js';
 import {MAN} from '../data/tracks.js';
@@ -13,6 +14,7 @@ const NHIN = {chao: 'nen', nv: 'soi', xa: 'di', khach: 'cao', phong: 'di'}; // m
 export const taiCanh = (man, dua) => {
   window.TAI.den(man, dua);
   location.hash = man == MAN_XA ? '' : 'm=' + man;
+  roiDi();
   window.G?.tran?.R?.forceContextLoss(); // trả card đồ họa ngay, không thì máy yếu có thể không mở được cảnh sau
   location.reload();
 };

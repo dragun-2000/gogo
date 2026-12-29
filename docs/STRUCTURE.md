@@ -63,6 +63,8 @@ Mỗi lần mở trang chỉ dựng một cảnh, ghi trong địa chỉ (`#c=1`
 | Chữ, nút, menu | `ui/page.html`, `style.css`, `menu.js`, `hud.js`, `controls.js` |
 | Đường chạy, độ khó | `data/tracks.js` |
 | Mức đồ họa Nhẹ, Vừa, Đẹp | `graphics/quality.js` |
+| Mức nhẹ bộ nhớ cho điện thoại, máy yếu | `graphics/device.js` |
+| Độ chói của hình chiêu | `RA` trong `race/skills/effects/toolkit.js` |
 | Xã: đất, đường, nhà, cây, cột điện ngoài trung tâm | `village/region/ground.js`, `houses.js`, `index.js`, `roadside.js` |
 | Màu, chữ, khung chung của giao diện (nền sơn tối, vàng đồng, đỏ son) | các biến `--vang`, `--kem`, `--go`, `--son`, `--tua` ở đầu `ui/style.css`; màn nào cũng lấy từ đây |
 | Chiêu khi đi lại trong xã (không hồi chiêu), tốc độ bay | `village/skills.js` |
@@ -113,6 +115,9 @@ Chiêu và mô hình cũ (Nga Mi, tám môn phái). Game không dùng, lệnh d�
 - Hàm được gọi hàng trăm nghìn lần khi dựng cảnh (`Nr` trong `scenes/common/route.js`, `zp` ở Thác Mây, `ganSong` trong `village/region/data.js`, `traiRa` trong `mesh-tools.js`) đã viết lại để tính nhanh, kết quả giống từng số. Sửa chúng thì phải giữ đúng kết quả cũ.
 
 ## Giữ bộ nhớ thấp
+
+- **`SUC` trong `graphics/device.js`** là mức cắt giảm: 0 máy tính, 1 điện thoại và máy từ 4 GB bộ nhớ, 2 khi lần tải trước bị trình duyệt tắt giữa chừng. Sập ba lần liền thì trang dừng và báo người chơi, không tự tải mãi.
+- Ảnh vẽ bằng `tx()` bị thu nhỏ ở mức 1 và 2; bề ngang thật nằm ở `canvas.goc`.
 
 - **Lưới gốc là đồ tạm.** `graphics/mesh-packing.js` gộp cảnh rồi thả hết lưới gốc. Đừng để hàm sống suốt trận (vật liệu, vòng lặp, nút bấm) nằm chung hàm với danh sách lưới gốc: nó giữ lại tất cả.
 - **Dựng nhiều món rời thì gọi `gopDan(các nhóm)` giữa chừng**, xem `stage-1/roadside.js`. Chỉ gọi khi mọi món đã đặt xong vị trí.

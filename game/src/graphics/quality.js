@@ -1,4 +1,6 @@
 // Mức đồ họa: tự hạ khi máy không kịp, hoặc người chơi chọn
+import {SUC} from './device.js';
+
 export function CHATLUONG({R, sun, HET, TY, DGC, nho}) {
   const G0 = {};
   for (const k in TY)
@@ -48,7 +50,7 @@ export function CHATLUONG({R, sun, HET, TY, DGC, nho}) {
   HET.tay = 1;
   chon(kieu);
   if (kieu == 'tu')
-    dat(Math.min(5, Math.max(1, (+nho.get('bac') || 1) - 1)));
+    dat(Math.min(5, Math.max(1, (+nho.get('bac') || (SUC > 1 ? 5 : 1)) - 1)));
   cho = 90;
   document.querySelectorAll('[data-dh]').forEach(b => b.onclick = () => chon(b.dataset.dh));
   return {

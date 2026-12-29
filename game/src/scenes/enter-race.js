@@ -1,5 +1,6 @@
 // Nối cảnh vừa dựng với trận đua.
 import * as T from 'three';
+import {napXong} from '../graphics/device.js';
 import {chayTran} from '../race/index.js';
 
 export async function vaoTran(canh, chg, {chen, ...them} = {}) {
@@ -13,14 +14,12 @@ export async function vaoTran(canh, chg, {chen, ...them} = {}) {
   doiCo();
   R.shadowMap.autoUpdate = false;
 
-  // Máy thiếu bộ nhớ có thể thu lại card đồ họa. Lưới gốc đã bỏ (xem mesh-packing.js) nên dựng lại bằng cách tải lại trang.
-  R.domElement.addEventListener('webglcontextrestored', () => location.reload());
-
   // gỡ màn chờ khi trận đã vẽ được vài khung hình
   let n = 0;
   const cho = () => {
     if (++n < 3) return requestAnimationFrame(cho);
     window.ready = 1;
+    setTimeout(napXong, 20000); // vào được vài giây rồi mới sập thì vẫn tính là sập
     window.TAI.xong();
   };
 

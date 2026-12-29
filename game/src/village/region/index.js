@@ -1,4 +1,5 @@
 // Toàn bộ địa giới xã Thạch Quảng: đất, đường, nhà luôn có sẵn; cây, cỏ, lúa, sân, tường rào chỉ dựng quanh chỗ đang đứng.
+import {SUC} from '../../graphics/device.js';
 import {bam, docDuLieu} from './data.js';
 import {dungDat, veDat} from './ground.js';
 import {dungNha} from './houses.js';
@@ -8,7 +9,7 @@ import {venDuongXa} from './roadside.js';
 const O = 120; // ô nạp dần, chia hết cho ô 40 m của graphics/plant-lod.js
 
 export function vungXa(G, {scene, DP, D, gy, HET, R, ghep, thacMay}) {
-  const V = docDuLieu(G, D, gy, ghep, thacMay), anh = veDat(V, matchMedia('(pointer: coarse)').matches ? 2048 : 3072), dat = dungDat(V, anh, {scene, DP, gy, nhe: HET.nhe}), nha = dungNha(V, {scene, DP}), ven = venDuongXa(V, O, {DP});
+  const V = docDuLieu(G, D, gy, ghep, thacMay), anh = veDat(V, [3072, 2048, 1536][SUC]), dat = dungDat(V, anh, {scene, DP, gy, nhe: HET.nhe || SUC}), nha = dungNha(V, {scene, DP}), ven = venDuongXa(V, O, {DP});
   const o = {V, anh, nap: 0};
   V.anh = anh;
   // lưới đứng yên: chép sang card đồ họa xong thì nhả

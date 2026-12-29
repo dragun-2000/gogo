@@ -1,8 +1,27 @@
 import {doXaDuong, hang, thanhPhan, XA} from './distance-culling.js';
+import {GAN_HON, SUC} from './device.js';
 
 // Card đồ họa đã có bản của nó thì bỏ bản trong bộ nhớ máy. Mất ngữ cảnh đồ họa thì enter-race.js tải lại trang.
 function tha() { this.array = null; }
 function thaAnh(t) { t.source.data.data = null; }
+
+// hai đỉnh trùng hệt nhau ở mọi thuộc tính sẽ đưa lên card đồ họa
+function soDinh(X, ...L) {
+  const A = [[X, 3]];
+  for (const a of L)
+    if (a) {
+      if (a.isInterleavedBufferAttribute)
+        return null;
+      A.push([a.array, a.itemSize]);
+    }
+  return (i, j) => {
+    for (const [x, s] of A)
+      for (let k = 0; k < s; k++)
+        if (x[i * s + k] !== x[j * s + k])
+          return false;
+    return true;
+  };
+}
 
 // Đóng gói cảnh tĩnh để vẽ nhanh: gộp vật liệu, chia ô, cắt dần theo khoảng cách
 export function DONGGOI({T, scene, IM, P, INS, ms, themTuyen, truoc, tranh}) {
@@ -51,7 +70,7 @@ export function DONGGOI({T, scene, IM, P, INS, ms, themTuyen, truoc, tranh}) {
       return id.get(o);
     };
   // mọi ảnh nhỏ vào một mảng ảnh: hàng trăm vật liệu còn vài lệnh vẽ
-  const S_ = matchMedia('(pointer:coarse)').matches ? 256 : 512,
+  const S_ = [512, 256, 128][SUC],
     // ảnh màu và ảnh gồ ghề để hai mảng riêng, mỗi ảnh chỉ nằm trong mảng cần nó
     MAU = {L: [], i: new Map()},
     GO_ = {L: [], i: new Map()},
@@ -103,7 +122,7 @@ export function DONGGOI({T, scene, IM, P, INS, ms, themTuyen, truoc, tranh}) {
         return null;
       if (m.normalMap && !m.map)
         return null;
-      if (m.map && m.map.image && m.map.image.width >= 1024 && !m.map.image.data)
+      if (m.map && m.map.image && (m.map.image.goc || m.map.image.width) >= 1024 && !m.map.image.data)
         return null;
       const l = m.map ? lop(m.map, MAU) : 0, n = m.normalMap ? lop(m.normalMap, GO_) : 255;
       if (l < 0 || n < 0)
@@ -176,7 +195,7 @@ export function DONGGOI({T, scene, IM, P, INS, ms, themTuyen, truoc, tranh}) {
       }
       r = {m: q, mau: m.color, vc: false, k: so(q), c: 1, uv: 1};
     } else
-      r = {m, mau: null, vc: m.vertexColors, k: so(m), c: m.vertexColors, uv: 1};
+      r = {m, mau: null, vc: m.vertexColors, k: so(m), c: m.vertexColors, uv: coHook(m) && m.customProgramCacheKey() == 'bui0' ? 0 : 1}; // bui0 không dùng uv
     VL.set(m, r);
     return r;
   };
@@ -210,7 +229,7 @@ export function DONGGOI({T, scene, IM, P, INS, ms, themTuyen, truoc, tranh}) {
       const b = c * 6, co = Math.hypot(q.bx[b + 3] - q.bx[b], q.bx[b + 4] - q.bx[b + 1], q.bx[b + 5] - q.bx[b + 2]) * s;
       const t = hang(co);
       v3.set((q.bx[b] + q.bx[b + 3]) / 2, (q.bx[b + 1] + q.bx[b + 4]) / 2, (q.bx[b + 2] + q.bx[b + 5]) / 2).applyMatrix4(o.matrixWorld);
-      if (t && xaDuong(v3.x, v3.z) > XA[t]) {
+      if (t && xaDuong(v3.x, v3.z) > XA[t] * GAN_HON) {
         cT[c] = -1;
         continue;
       }
@@ -287,10 +306,20 @@ export function DONGGOI({T, scene, IM, P, INS, ms, themTuyen, truoc, tranh}) {
           E = o.matrixWorld.elements,
           an = g.attributes.normal,
           au = w.uv ? g.attributes.uv : null,
-          ac = w.vc ? g.attributes.color : null;
-        for (const t of p.r[ti])
+          ac = w.vc ? g.attributes.color : null,
+          giong = q.ix ? null : soDinh(q.X, an, au, ac);
+        let truoc = -9;
+        for (const t of p.r[ti]) {
           for (let v = 0; v < 3; v++) {
             const vv = p.dao ? 2 - v : v, i = q.ix ? q.ix[t * 3 + vv] : t * 3 + vv;
+            // lưới không có index chép lặp đỉnh; hai tam giác liền nhau của một ô chung hai đỉnh thì dùng lại
+            if (giong && truoc == t - 1)
+              for (let u = t * 3 - 3; u < t * 3; u++)
+                if (giong(u, i)) {
+                  SV[i] = st;
+                  JV[i] = JV[u];
+                  break;
+                }
             let j = JV[i];
             if (SV[i] !== st) {
               j = nv++;
@@ -341,6 +370,8 @@ export function DONGGOI({T, scene, IM, P, INS, ms, themTuyen, truoc, tranh}) {
             }
             I[ni++] = j;
           }
+          truoc = t;
+        }
       }
       moc.push(ni);
     }

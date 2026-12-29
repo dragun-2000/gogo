@@ -2,7 +2,24 @@
 import * as T from 'three';
 import {DEP} from '../../graphics/index.js';
 import {NHA} from '../../graphics/building-materials.js';
+import {DIEM_ANH, canhBoVe} from '../../graphics/device.js';
 
+
+// Điện thoại: tấm vẽ lớn thì thu nhỏ cho đỡ tốn bộ nhớ. `goc` giữ bề ngang thật vì mesh-packing.js xếp ảnh theo cỡ đó.
+function thuNho(c) {
+  const k = Math.sqrt(DIEM_ANH / (c.width * c.height));
+  if (k >= 1)
+    return c;
+  const n = document.createElement('canvas');
+  n.width = Math.max(1, Math.round(c.width * k));
+  n.height = Math.max(1, Math.round(c.height * k));
+  n.goc = c.width;
+  const x = n.getContext('2d');
+  x.imageSmoothingQuality = 'high';
+  x.drawImage(c, 0, 0, n.width, n.height);
+  c.width = c.height = 0;
+  return n;
+}
 
 export function khoiTao(canh) {
   canh.sd = 7;
@@ -24,7 +41,7 @@ export function khoiTao(canh) {
   R.toneMapping = T.ACESFilmicToneMapping;
   R.toneMappingExposure = 1.04;
   if (!cha)
-    document.body.prepend(R.domElement);
+    document.body.prepend(R.domElement), canhBoVe(R.domElement);
   const scene = cha ? new T.Group() : new T.Scene();
   const cam = cha ? cha.cam : new T.PerspectiveCamera(60, 1, .3, 12000);
   scene.fog = new T.Fog('#c9d7dd', 120, 5200);
@@ -52,7 +69,7 @@ export function khoiTao(canh) {
     c.width = w;
     c.height = h;
     f(c.getContext('2d'), w, h);
-    const t = new T.CanvasTexture(c);
+    const t = new T.CanvasTexture(thuNho(c));
     t.colorSpace = T.SRGBColorSpace;
     t.anisotropy = 8;
     if (rep) {

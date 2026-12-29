@@ -55,6 +55,43 @@ function traiRa(o, M) {
   return g;
 }
 
+// Lưới tạm chờ đóng gói nén còn một nửa, đỉnh trùng nhau của hai tam giác liền kề chỉ giữ một
+function nenLuoi(g) {
+  const n = g.attributes.position.count, L = Object.values(g.attributes);
+  if (g.index || n % 3 || L.some(a => !(a.array instanceof Float32Array)))
+    return g;
+  const I = new Uint32Array(n), goc = new Uint32Array(n), giong = (i, j) => {
+    for (const {array: x, itemSize: s} of L)
+      for (let k = 0; k < s; k++)
+        if (x[i * s + k] !== x[j * s + k])
+          return false;
+    return true;
+  };
+  let m = 0;
+  for (let i = 0; i < n; i++) {
+    const t = i - i % 3;
+    let j = -1;
+    for (let u = Math.max(0, t - 3); u < t && j < 0; u++)
+      if (giong(u, i))
+        j = I[u];
+    if (j < 0)
+      goc[j = m++] = i;
+    I[i] = j;
+  }
+  const o = new T.BufferGeometry();
+  for (const k in g.attributes) {
+    const {array: x, itemSize: s} = g.attributes[k], [Kieu, he] = k == 'normal' ? [Int8Array, 127] : k == 'color' ? [Uint16Array, 65535] : [Float32Array, 0];
+    const A = new Kieu(m * s);
+    for (let i = 0; i < m; i++)
+      for (let v = 0; v < s; v++)
+        A[i * s + v] = he ? Math.round(Math.min(1, x[goc[i] * s + v]) * he) : x[goc[i] * s + v];
+    o.setAttribute(k, new T.BufferAttribute(A, s, !!he));
+  }
+  o.setIndex(new T.BufferAttribute(I, 1));
+  Object.assign(o.userData, g.userData);
+  return o;
+}
+
 export function luoi(canh) {
   const {DP, scene, D, INS, W3, Pt, hd, tx} = canh;
 
@@ -185,6 +222,8 @@ export function luoi(canh) {
       a.length = 0;
       if (add === scene)
         g = catXa(g, xaDuong);
+      if (add === scene)
+        g = nenLuoi(g);
       const e = new T.Mesh(g, m);
       e.castShadow = !!c;
       e.receiveShadow = true;

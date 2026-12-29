@@ -98,7 +98,7 @@ export function cacMan(game, noi, xa) {
     guiNv();
     xa?.guiLai();
     den('xa');
-    nhac(lanDau ? `Chào ${t}, mời bạn dạo quanh xã!` : 'Đã lưu nhân vật.');
+    nhac(lanDau ? `Chào mừng ${t} đến Xã Thạch Quảng!` : 'Đã lưu nhân vật.');
   };
   const guiNv = () => noi.gui({k: 'nv', ten: nho.get('ten'), anh: anhHung().id});
   $('anh').addEventListener('click', e => {
@@ -139,7 +139,7 @@ export function cacMan(game, noi, xa) {
     $('xa-ten').querySelector('b').textContent = nho.get('ten') || '';
     $('xa-ten').querySelector('small').textContent = a.ten;
     $('xa-ten').querySelector('img').src = CHAN_DUNG[a.id];
-    $('xa-dong').textContent = (co ? '' : 'Khách tham quan · ') + (noi.dangNoi ? `${n} người trong xã` : 'chưa nối được máy chủ');
+    $('xa-dong').textContent = (co ? '' : 'Khách tham quan · ') + (noi.dangNoi ? `Xã Thạch Quảng · ${n} người` : 'chưa nối được máy chủ');
     $('xa-tran').textContent = !co ? 'Tạo nhân vật để vào xã' : P ? 'Mở lại phòng chờ' : 'Tham gia chiến trường';
     $('xa-pc').textContent = !co || !phongXa?.so ? '' : phongXa.pha == 'cho' ? `${phongXa.so} người trong phòng` : `Đang đua, ${phongXa.so} người trong phòng`;
     $('xa-pc').hidden = !$('xa-pc').textContent;

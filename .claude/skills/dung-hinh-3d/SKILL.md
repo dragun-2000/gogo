@@ -66,7 +66,7 @@ Hỏi người dùng trước khi tải. Xong thì chạy `chay.py kiem-tra`, r�
 Trục trong game: x tới trước, y lên, z sang phải, chân chạm 0. Một xương: `[tên, cha, [gốc], [ngọn], bán kính, {x:[từ,đến], z:±1, duoi: chỉ dưới độ cao này}]`.
 Tên xương phải đúng thì mã mới cử động: `than than_ co dau d1 d2` (đuôi), chân `tp1 tp2 tt1 tt2 sp1 sp2 st1 st2` (trước/sau, phải/trái), voi thêm `v1 v2` (vòi), chim `duoi cp1 cp2 ct1 ct2`, rùa `tp tt sp st`.
 
-Mã trong game: `game/src/race/skills/effects/mount-models.js` (nạp .linh, dáng phi), `mounts.js` (từng con), `dragon-mount.js` (thân rồng dựng bằng mã).
+Mã trong game: `game/src/race/skills/effects/mount-models.js` (nạp .linh, dáng phi), `mounts.js` (từng con).
 
 ### Mục riêng trong `cau-hinh.json`
 - `chep` thay một chân hỏng bằng chân bên kia lật lại (ngựa).
@@ -78,7 +78,10 @@ Mã trong game: `game/src/race/skills/effects/mount-models.js` (nạp .linh, dá
 - Khối làm mất lông cánh mỏng, kéo theo khớp ảnh sai góc: giữ thân, dựng cánh từ đường viền ảnh (`canh_hac.py`).
 - `q` tính theo ảnh đã thu về cạnh dài 600, không phải ảnh gốc.
 - Mặt sau và bên khuất chỉ là đoán: chép màu từ bên thấy được, rồi soi lại. Nói rõ điều này với người dùng.
-- Đầu chim, đầu rồng trong tranh toàn thân quá nhỏ nên nát: vẽ và dựng đầu riêng rồi gắn vào cổ.
+- Rồng: dựng cả con từ một tranh toàn thân, đừng ghép đầu vào thân ống vẽ bằng mã (người dùng chê giống con sâu). Cho người dùng chọn tranh trước khi dựng khối.
+- Tranh máy vẽ hay thừa chân: đếm chân trước khi dựng, xoá chân thừa trong `khoi/TEN.png` (mẫu: `mau-rong/bo-chan.py`).
+- Khoá `canh` trong `cau-hinh.json`: lật cánh phía thấy trong tranh sang bên kia. Khoá `mui`: chỉnh màu chót mũi khi khối thò quá tranh. `phu` con phức tạp: 14000 mặt, ảnh 1024.
+- Đầu chim trong tranh toàn thân quá nhỏ nên nát: vẽ và dựng đầu riêng rồi gắn vào cổ.
 - Mắt dễ bỏ sót: chân chổng lên lưng, mảng đen ở sườn, chân dính mảng màu của bờm. Phải soi gần.
 - Đừng chạy vẽ, dựng khối và bài kiểm tra trình duyệt cùng lúc. Với 32 GB RAM, Chrome mở nhiều thẻ là đủ làm máy hết bộ nhớ giữa chừng. Trước khi đổ lỗi cho công cụ, xem dòng "máy hết bộ nhớ".
 - Lần chạy lại chỉ có ích khi có bộ nhớ trống hơn; thử ba lần vẫn hỏng thì báo người dùng đóng bớt ứng dụng.

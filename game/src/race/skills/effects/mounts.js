@@ -1,21 +1,20 @@
 // Linh sủng cưỡi lúc tăng tốc, mỗi anh hùng một con:
-//   chim lạc lửa, voi chín ngà, rồng nước, ngựa sắt, hạc ngọc, rùa vàng, hổ lửa, rồng vàng
-// Hình con vật ở models/mounts/*.linh (mount-models.js), riêng thân rồng tính theo đường cong (dragon-mount.js).
+//   chim lạc lửa, voi chín ngà, rồng nước, ngựa sắt, hạc ngọc, rùa vàng, hổ lửa, rồng lửa
+// Hình con vật ở models/mounts/*.linh (mount-models.js).
 // Ở đây là cử động và mây, lửa, gió đi kèm. Người đứng cao CAO mét trên mặt đường (nhac), con vật nằm ngay dưới chân.
 import * as T from 'three';
 import {TAU, V, K, L, S, nay, R, RR, M, hat, dan, mo, it} from './toolkit.js';
 import {VT} from './textures.js';
-import {huong, sung, gopKhoi} from './models.js';
+import {sung, gopKhoi} from './models.js';
 import {nhom, LUA, vetGio, dom} from './shared.js';
 import {linh, guong} from './mount-models.js';
-import {rongCuoi} from './dragon-mount.js';
 import tepPhuong from '../../../models/mounts/phuong.linh';
 import tepHac from '../../../models/mounts/hac.linh';
 import tepHo from '../../../models/mounts/ho.linh';
 import tepNgua from '../../../models/mounts/ngua.linh';
 import tepVoi from '../../../models/mounts/voi.linh';
 import tepRua from '../../../models/mounts/rua.linh';
-import tepRong from '../../../models/mounts/dau-rong.linh';
+import tepRong from '../../../models/mounts/rong.linh';
 
 export const CAO = .8;
 const nhip = (x, tan = 5) => .07 * Math.sin(x * tan);
@@ -128,30 +127,6 @@ float A=smoothstep(1.,.8,s+.22*to*smoothstep(.1,.5,u.x)*step(.78,d))*smoothstep(
   return e;
 };
 
-// Rồng lượn dưới chân người đứng, cổ vươn lên bên phải để nhìn từ sau vẫn thấy đầu
-const RONG = {
-  vang: {da: [.62, .2, .02], hong: [.95, .52, .06], bung: [1.15, .82, .42], vien: [1.5, 1.05, .35], ria: [1, .55, .12], goc: [.55, .06, .01], ngon: [1.5, .62, .08], dac: 1, dau: {da: [1.1, .62, .12]}},
-  nuoc: {da: [.01, .1, .26], hong: [.02, .3, .5], bung: [.45, .82, .9], vien: [.35, 1, 1.1], ria: [.15, .75, 1], goc: [.02, .2, .45], ngon: [.55, 1.15, 1.3], dac: .9, nuoc: 1, dau: {da: [.2, .68, .85], bom: [.12, .5, .85]}}
-};
-const chiaDau = (e, d) => { huong(e, d); e.rotateY(-Math.PI / 2); }; // đầu nhìn theo +x
-const rongBay = (q, may, vet, sao) => {
-  const r = rongCuoi(linh(tepRong, {vien: q.ria, ...q.dau}), q), m = luong(26, VT.may(), may, {cong: .2}), v = vetGio(vet, 18), d = dom(24, sao, 1.3, 2, .09), G = nhom(r, m, v, d);
-  return {G, ve(x, k) {
-    const s = hien(x, k);
-    r.dat(u => {
-      const q = -4.1 + u * 5.9, giua = S(q, -1, -.2) * (1 - S(q, .5, 1.2));
-      return V(q, L(-.6, CAO - .27, s) + nhip(x) + .24 * Math.sin(q * 1.9 - x * 6) * (1 - giua * .9) + 1.2 * S(q, .55, 1.8), .5 * Math.sin(q * 1.5 - x * 4.5) * (1 - giua) * (1 - S(q, .5, 1)) + 1.02 * S(q, .35, 1.6));
-    }, u => (.02 + .255 * Math.pow(Math.sin(Math.PI * Math.min(.56, .03 + u * .56)), .85)) * (1 - .22 * S(u, .8, 1)) * Math.min(1, s), x, Math.min(1, s));
-    r.dau.scale.setScalar(1.15 * s);
-    chiaDau(r.dau, V(1, -.12 + .08 * Math.sin(x * 4), -.35 + .1 * Math.sin(x * 2.3)));
-    m.ve(x, k);
-    v.ve(x, k);
-    d.ve(x, k);
-  }};
-};
-export const rongVang = () => rongBay(RONG.vang, [1.1, .82, .4], M('#ffdc8a', 1.2), M('#ffd25a', 1.2)); // rồng vàng nhà Trần (Hưng Đạo)
-export const rongNuoc = () => rongBay(RONG.nuoc, [.75, 1, 1.1], M('#8fefff', 1.1), M('#9ff2ff', 1.2)); // rồng nước (Lạc Long Quân)
-
 // Lửa bốc ở bốn bàn chân và chót đuôi. CH: [x, y, z] từng chỗ, theo vật cưỡi
 const luaChan = (n, cho, co = .42) => {
   const h = hat(it(n), VT.lua(), {cong: .5});
@@ -168,12 +143,12 @@ const luaChan = (n, cho, co = .42) => {
   return h;
 };
 // Thú bốn chân phi trên không. q: tệp, độ cao lưng, nhịp phi, cử động riêng
-const thu = ({tep, vien, chay, lua: cl, may, vet, sao, cao, sai, buoc, them, co = 1}) => {
-  const h = linh(tep, {vien, lua: chay}), p = cl && luaChan(56, cl), m = luong(26, may[0], may[1], {cong: may[2], co: .6}), v = vetGio(vet, 18), d = dom(18, sao, 1.1, 2.2, .07), G = nhom(h, ...(p ? [p] : []), m, v, d);
+const thu = ({tep, mau, vien, chay, lua: cl, may, vet, sao, cao, sai, buoc, them, co = 1, lui = .05}) => {
+  const h = linh(tep, {vien, lua: chay, ...mau}), p = cl && luaChan(56, cl), m = luong(26, may[0], may[1], {cong: may[2], co: .6}), v = vetGio(vet, 18), d = dom(18, sao, 1.1, 2.2, .07), G = nhom(h, ...(p ? [p] : []), m, v, d);
   return {G, con: h, ve(x, k) {
     const s = hien(x, k), y = cao(x, k), pha = x * sai;
     h.scale.setScalar(co * s);
-    h.position.set(.05, y, 0);
+    h.position.set(lui, y, 0);
     h.rotation.z = (buoc.nhun ?? .07) * Math.sin(pha * TAU + 1) * K(s);
     if (h.x) {
       guong(h.x, pha, buoc);
@@ -190,12 +165,12 @@ const day = (X, x, bien = .22, xoe = .1) => { // đuôi và cổ đưa theo nh�
   X.d2.rotation.set(0, bien * 1.4 * Math.sin(x * 4 - .9), -xoe * .7 + .16 * Math.sin(x * 6 - .8));
 };
 const caoThu = c => (x, k) => k * c * nay(x, 0, .4) + nhip(x);
-const LUNG = {ho: 1.16, ngua: 1.45, voi: 1.88}; // lưng cao so với bàn chân
+const LUNG = {ho: 1.16, ngua: 1.45, voi: 1.88, rong: 1.36}; // lưng cao so với bàn chân
 // Người cưỡi ngồi vừa trên lưng: hông người cao chừng .95 m so với chân
 const nhacThu = (cao, lung) => (x, k) => cao(x, k) + k * (lung - .9) * nay(x, 0, .4);
 
-const caoHo = caoThu(.55), caoNgua = caoThu(.55), caoVoi = caoThu(.4);
-export const nhacHo = nhacThu(caoHo, LUNG.ho), nhacNgua = nhacThu(caoNgua, LUNG.ngua), nhacVoi = nhacThu(caoVoi, LUNG.voi);
+const caoHo = caoThu(.55), caoNgua = caoThu(.55), caoVoi = caoThu(.4), caoRong = caoThu(.6);
+export const nhacHo = nhacThu(caoHo, LUNG.ho), nhacNgua = nhacThu(caoNgua, LUNG.ngua), nhacVoi = nhacThu(caoVoi, LUNG.voi), nhacRong = nhacThu(caoRong, LUNG.rong);
 // Hổ lửa giáp vàng (Nguyễn Huệ)
 export const hoLua = () => thu({
   tep: tepHo, vien: [.9, .4, .1], chay: 1, cao: caoHo, sai: 2.3, buoc: {truoc: .85, sau: .8, gap: 1.05, lech: [0, .5, 2.7, 3.2], nhun: .09},
@@ -207,6 +182,27 @@ export const nguaBay = () => thu({
   tep: tepNgua, vien: [.95, .4, .08], chay: 1, cao: caoNgua, sai: 2.5, buoc: {truoc: .85, sau: .75, gap: 1.25},
   lua: [[.65, .08, .18], [.65, .08, -.18], [-.75, .08, .2], [-.75, .08, -.2], [-1.4, .8, 0]], may: [VT.lua(), LUA, .55], vet: M('#ffb05a', 1.1), sao: [1.8, .8, .2],
   them(X, x, a) { day(X, x, .16, .5); X.co.rotation.z = -.12 + .1 * Math.sin(a + 2.4); X.dau.rotation.z = .1 - .08 * Math.sin(a + 2.4); }
+});
+// Rồng có cánh, một khối cho hai anh hùng: rồng lửa (Hưng Đạo) giữ màu tranh, rồng nước (Lạc Long Quân) nhuộm xanh
+const rongBay = q => thu({
+  tep: tepRong, cao: caoRong, sai: 1.7, co: 1.12, lui: -.12, buoc: {truoc: .55, sau: .5, gap: .8, lech: [0, .7, 2.7, 3.4], nhun: .06}, ...q,
+  them(X, x, a) {
+    const v = x * 7.5, n = Math.sin(v), n2 = Math.sin(v - .8);
+    for (const [k, z] of [['p', 1], ['t', -1]]) { // cánh vốn dựng đứng: ngả ra hai bên rồi đập
+      X['c' + k + '1'].rotation.set(z * (.8 + .36 * n), -z * .12, 0);
+      X['c' + k + '2'].rotation.set(z * (.12 + .3 * n2), 0, 0);
+    }
+    X.d1.rotation.set(0, .2 * Math.sin(x * 3.4), .1 * Math.sin(x * 4.6));
+    X.d2.rotation.set(0, .34 * Math.sin(x * 3.4 - 1), .16 * Math.sin(x * 4.6 - .9));
+    X.co.rotation.set(0, .07 * Math.sin(x * 2.3), -.12 + .06 * Math.sin(a + 2));
+    X.dau.rotation.set(0, .09 * Math.sin(x * 2.3 - .6), .08 - .07 * Math.sin(a + 2));
+  }
+});
+export const rongLua = () => rongBay({
+  vien: [.8, .35, .1], chay: 1, lua: [[.5, .1, .8], [.95, .1, -.42], [-.6, .1, .45], [-.3, .1, -.8], [-1.75, 1.6, 0]], may: [VT.lua(), LUA, .55], vet: M('#ffb05a', 1.2), sao: M('#ffd25a', 1.2)
+});
+export const rongNuoc = () => rongBay({
+  mau: {da: [.1, .42, .78], bom: [.03, .4, .95]}, vien: [.2, .7, .95], may: [VT.may(), [.75, 1, 1.1], .3], vet: M('#8fefff', 1.1), sao: M('#9ff2ff', 1.2)
 });
 // Voi chín ngà (Sơn Tinh), con vật trong lễ vật Vua Hùng thách cưới
 export const voiThan = () => {

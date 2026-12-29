@@ -4,7 +4,7 @@ import {TAU, V, K, L, S, nay, R, RR, M, hat, dan, mo, dai} from './toolkit.js';
 import {cv, VT} from './textures.js';
 import {gopKhoi} from './models.js';
 import {nhom, dia, vongNo, dom, toe} from './shared.js';
-import {rongVang, nhac} from './mounts.js';
+import {rongLua, nhacRong} from './mounts.js';
 
 const VANG = M('#ffb83a', 1.15), NUOC = M('#7fe8c8', 1);
 let hichT, chuT, goT;
@@ -95,8 +95,8 @@ export default {
     }
   },
   'dong-a': {
-    dang: 'luot',
-    nhac,
-    chay: rongVang
+    dang: 'cuoi',
+    nhac: nhacRong,
+    chay: rongLua
   }
 };

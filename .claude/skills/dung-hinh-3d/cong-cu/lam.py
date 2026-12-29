@@ -85,7 +85,10 @@ if C.get('mai'): # mai rùa: vẽ lại ô mai ngọc viền vàng cho đều c�
     c_=np.array([14,96,66.])+sm(.0,.22,o_)*[22,88,58]+v_*[5,13,9]+np.sin(h_[:,:1]*70)*[4,9,6];c_=c_*(1-(1-sm(.02,.045,o_)))+np.array([226,172,62.])*(1-sm(.02,.045,o_));w_=sm(1.,.95,q_[m_]);col[m_]=col[m_]*(1-w_)+c_*w_
 if 'canh' in C: # màu cánh: chỉ lấy từ mặt nhìn thấy trong tranh, mặt trong và cánh kia mượn điểm gần nhất
     e_=(TP@R.T-g0)*k0;e_[:,2]=np.abs(e_[:,2]);b_=(e_[:,0]>cx0)&(e_[:,0]<cx1)&(e_[:,1]>cy)&(e_[:,2]>cz*.7);z_=(TP@R.T-g0)[:,2]>0;r_=b_&z_&(thang>.2);d,j=cKDTree(e_[r_]).query(e_[b_],k=4,workers=4);v=1/(d+.004)**2;v/=v.sum(1,keepdims=True);col[b_]=((col0[r_]/thang[r_][:,None])[j]*v[...,None]).sum(1)
-    e_=(TP@R.T-g0)*k0;sg=col.max(1)-col.min(1);sang=col.mean(1);t_=np.clip((sang-150)/50,0,1)*np.clip((45-sg)/25,0,1)*(thang<.15)*((e_[:,0]<.85)|(e_[:,1]<1.75));t_=np.maximum(t_,np.clip((sang-150)/40,0,1)*np.clip((70-sg)/40,0,1)*(e_[:,0]>1.44)*(e_[:,1]>1.55));t_=t_*(e_[:,1]>.2);col=col*(1-t_[:,None])+(sang[:,None]*.32+45)*np.array([.96,1.,1.05])*t_[:,None]
+    if 'mui' in C: # chót mũi khối thò quá tranh: co phép chiếu lại cho mũi khối trùng mũi tranh. mui: [x0,y0,y1] mét
+        e_=(TP@R.T-g0)*k0;b_=(e_[:,0]>C['mui'][0])&(e_[:,1]>C['mui'][1])&(e_[:,1]<C['mui'][2]);E_=chieu(Q,TP)[0];lt=lambda P:P-2*((P@G)-c0)[:,None]*G;E2=chieu(Q,lt(TP))[0];e2=np.where((TN@G>0)[:,None],E_,E2)[b_];xm=np.where(Mt[int(H*.18):int(H*.33)].any(0))[0].max()-3;x0_=e2[:,0].min();e2[:,0]=x0_+(e2[:,0]-x0_)*min(1,(xm-x0_)/(e2[:,0].max()-x0_));print('mũi',x0_,e2[:,0].max(),xm)
+        w_=np.clip((e_[b_][:,0]-C['mui'][0])/.06,0,1)[:,None];col[b_]=col[b_]*(1-w_)+smp(RGB,e2)*w_;thang[b_]=np.maximum(thang[b_],w_[:,0])
+    e_=(TP@R.T-g0)*k0;sg=col.max(1)-col.min(1);sang=col.mean(1);t_=np.clip((sang-150)/50,0,1)*np.clip((45-sg)/25,0,1)*(thang<.15)*((e_[:,0]<.85)|(e_[:,1]<1.75));t_=t_*(e_[:,1]>.2);col=col*(1-t_[:,None])+(sang[:,None]*.32+45)*np.array([.96,1.,1.05])*t_[:,None]
 img=np.zeros((N,N,3),np.float32);M=np.zeros((N,N),bool);img[ty,tx]=col;M[ty,tx]=True;img=lan(img,M).clip(0,255).astype(np.uint8)
 # ---- đổi trục, đặt gốc
 def doi(P):return P@R.T

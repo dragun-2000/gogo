@@ -15,7 +15,7 @@ mm(new T.CapsuleGeometry(.17, .42, 6, 14), ao, 0, 1.18, 0); mm(new T.SphereGeome
 const cg = [-1, 1].map(z => mm(new T.CapsuleGeometry(.07, .7, 4, 10), ao, 0, .5, z * .1));
 sc.add(ng);
 const cam = new T.PerspectiveCamera(50, 1, .1, 900), H = {};
-const GOC = {dauRong: [[4.2, 2.6, 3], [1.7, 2.1, .9]], dau: [[2.2, 1.7, 1.6], [.9, 1.3, 0]], gan: [[-1.6, 2, 3.4], [0, 1.35, 0]], gansau: [[-3.4, 2.6, .8], [0, 1.3, 0]], sau: [[-5.6, 2.9, 0], [2, 1.3, 0]], cheo: [[-4.2, 2.6, 3.6], [.2, 1, 0]], ben: [[.2, 1.8, 6], [.2, 1, 0]], truoc: [[4.4, 2, 3], [0, 1.1, 0]]};
+const GOC = {dauRong: [[3.2, 2.9, 2.2], [1.2, 2.3, 0]], dau: [[2.2, 1.7, 1.6], [.9, 1.3, 0]], gan: [[-1.6, 2, 3.4], [0, 1.35, 0]], gansau: [[-3.4, 2.6, .8], [0, 1.3, 0]], sau: [[-5.6, 2.9, 0], [2, 1.3, 0]], cheo: [[-4.2, 2.6, 3.6], [.2, 1, 0]], ben: [[.2, 1.8, 6], [.2, 1, 0]], truoc: [[4.4, 2, 3], [0, 1.1, 0]]};
 window.CHIEU = ANH_HUNG.map(a => a.chieu.find(c => c.loai == 'nhanh').id);
 window.chup = (i, x, goc, w = 480, h = 360, phu = true) => {
   const a = ANH_HUNG[i], id = CHIEU[i];

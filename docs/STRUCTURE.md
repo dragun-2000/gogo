@@ -40,7 +40,7 @@ Mỗi lần mở trang chỉ dựng một cảnh, ghi trong địa chỉ (`#c=1`
 | Dấu báo chiêu và hình chiêu đơn giản (khi ở xa) | `race/skills/skill-visuals.js` |
 | Hình riêng của từng chiêu | `race/skills/effects/`, mỗi anh hùng một tệp; quy ước ghi ở `index.js` |
 | Lớp hình kiểu tu tiên của mọi chiêu (trận pháp, linh thú, cột sáng, sét, sóng), màu từng anh hùng | `race/skills/effects/aura.js`, bảng `KHI`; tranh linh thú: `effects/spirits/` (nền đen, chỗ sáng là chỗ hiện) |
-| Vật cưỡi bay khi tăng tốc, độ cao bay | `race/skills/effects/mounts.js` (từng con); thân rồng: `effects/dragon-mount.js`; nạp tệp hình và dáng phi: `effects/mount-models.js` |
+| Vật cưỡi bay khi tăng tốc, độ cao bay | `race/skills/effects/mounts.js` (từng con); nạp tệp hình và dáng phi: `effects/mount-models.js` |
 | Vùng trúng của chiêu | `KIEU` trong `data/heroes.js` |
 | Trời sầm lại khi ra chiêu | `phuToi` trong `race/skills/effects/pool.js` |
 | Số hình chiêu vẽ đầy đủ cùng lúc | `race/skills/effects/pool.js` |

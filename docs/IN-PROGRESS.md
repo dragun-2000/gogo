@@ -4,15 +4,16 @@ Ghi ngày 29/12/2026.
 
 ## Linh sủng mới cho chiêu tăng tốc (29/12/2026, xong)
 
-Trưng Trắc: phượng lửa. Sơn Tinh: voi chín ngà (trước là đỉnh núi bay). Lạc Long Quân: rồng nước. Thánh Gióng: ngựa sắt. Âu Cơ: hạc ngọc. Lê Lợi: đứng trên Rùa Vàng, bốn gươm hộ hai bên (trước là đứng trên gươm). Nguyễn Huệ: hổ lửa. Hưng Đạo: rồng vàng.
+Trưng Trắc: phượng lửa. Sơn Tinh: voi chín ngà (trước là đỉnh núi bay). Lạc Long Quân: rồng nước. Thánh Gióng: ngựa sắt. Âu Cơ: hạc ngọc. Lê Lợi: đứng trên Rùa Vàng, bốn gươm hộ hai bên (trước là đứng trên gươm). Nguyễn Huệ: hổ lửa. Hưng Đạo: rồng lửa có cánh.
 
 - Phượng và hạc: thân và đầu làm riêng rồi ghép (`ghep` trong skill `dung-hinh-3d`). Đầu hạc dựng bằng mã (`dau_hac.py` ở nhánh `nguon-hinh`).
-- Hai con rồng chung một đầu (`dau-rong.linh`), nhuộm màu bằng `da`, `bom` trong bảng `RONG` của `effects/mounts.js`.
+- Rồng (người dùng chọn tranh ngày 29/12/2026, chê bản cũ giống con sâu): rồng có cánh, dựng cả con thành một khối `rong.linh`. Tranh gốc có năm chân, đã bỏ chân trước giơ lên. Hưng Đạo giữ màu tranh, Lạc Long Quân nhuộm xanh bằng `da`, `bom` trong `effects/mounts.js`. Người dùng còn gửi ảnh tượng rồng đồng thời Nguyễn làm mẫu, sau đó chọn con có cánh; ảnh tượng chỉ có trên máy cũ vì không rõ tác giả.
 - Hình vẽ bằng máy vẽ AI chạy tại chỗ; mặt khuất trong tranh là đoán.
+- Sáu bài kiểm tra đều đạt với cả tám con; chơi chung 178 MB (được phép 220).
 
 ## Việc chờ người dùng quyết
 
-- Đưa lên web: ngày 29/12/2026 người dùng bảo ghép `develop` và deploy, gồm linh sủng mới, xã dựng sẵn và bản sửa điện thoại.
+- Đưa lên web: người dùng từng bảo ghép `develop` và deploy, rồi dừng lại để sửa rồng. Web chưa đổi. Hỏi lại trước khi deploy.
 - Tên Lạc Hồng: tìm trên mạng hai lượt không thấy game nào trùng tên. Đây không phải tra cứu nhãn hiệu; muốn chắc thì tra ở Cục Sở hữu trí tuệ (ipvietnam.gov.vn).
 
 ## Hình nhân vật: cả tám đã vào game bằng cách mới

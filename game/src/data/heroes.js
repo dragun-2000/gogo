@@ -98,7 +98,7 @@ export const ANH_HUNG = [
     chieu: [
       {id: 'hich', ten: 'Hịch Tướng Sĩ', loai: 'cham', kieu: 'vong', ta: 'lời hịch vàng'},
       {id: 'bach-dang', ten: 'Cọc Bạch Đằng', loai: 'giu', kieu: 'duoi', ta: 'bãi cọc nhọn trồi lên'},
-      {id: 'dong-a', ten: 'Hào Khí Đông A', loai: 'nhanh', ta: 'cưỡi rồng vàng nhà Trần'}
+      {id: 'dong-a', ten: 'Hào Khí Đông A', loai: 'nhanh', ta: 'cưỡi rồng lửa nhà Trần'}
     ]
   }
 ];

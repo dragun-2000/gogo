@@ -141,45 +141,89 @@ export function vatThe(canh) {
     return g;
   };
 
+  // thân xe bo tròn: nối các mặt cắt [x, đáy, nóc, rộng dưới, rộng trên]
+  const than = (g, sec, m) => {
+    const P = [], I = [], n = 16;
+    sec.forEach(([x, y0, y1, w, wt]) => {
+      for (let k = 0; k < n; k++) {
+        const a = k / n * 6.2832,
+          c1 = Math.cos(a),
+          s1 = Math.sin(a),
+          e = .42,
+          X = Math.sign(c1) * Math.abs(c1) ** e,
+          Y = Math.sign(s1) * Math.abs(s1) ** e,
+          f = (Y + 1) / 2;
+        P.push(x, y0 + (y1 - y0) * f, X * (w + (wt - w) * f) / 2);
+      }
+    });
+    for (let i = 0; i < sec.length - 1; i++)
+      for (let k = 0; k < n; k++) {
+        const a = i * n + k, b = i * n + (k + 1) % n;
+        I.push(a, a + n, b, b, a + n, b + n);
+      }
+    for (const [i, d] of[[0, 1], [sec.length - 1, 0]]) {
+      const c0 = P.length / 3, q = sec[i];
+      P.push(q[0], (q[1] + q[2]) / 2, 0);
+      for (let k = 0; k < n; k++) {
+        const a = i * n + k, b = i * n + (k + 1) % n;
+        d ? I.push(c0, a, b) : I.push(c0, b, a);
+      }
+    }
+    const G = new T.BufferGeometry();
+    G.setAttribute('position', new T.Float32BufferAttribute(P, 3));
+    G.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2));
+    G.setIndex(I);
+    G.computeVertexNormals();
+    return add(g, G, m);
+  };
+
+  // xe bán tải: thân, buồng lái, thùng hở, vòm bánh đen
+  const banTai = c => {
+    const g = new T.Group(),
+      sn = M(c, {roughness: .3, metalness: .05}),
+      ki = M('#0d1316', {roughness: .05, metalness: .3, envMapIntensity: 1.6}),
+      nh = M('#191b1d', {roughness: .7});
+    than(g, [
+      [-2.68, .62, 1.12, 1.7, 1.66], [-2.6, .5, 1.2, 1.84, 1.78], [-1, .46, 1.2, 1.88, 1.8], [.7, .46, 1.2, 1.88, 1.78],
+      [1.3, .48, 1.2, 1.88, 1.7], [2.2, .52, 1.1, 1.84, 1.62], [2.55, .56, 1, 1.72, 1.55], [2.68, .64, .9, 1.5, 1.4]
+    ], sn);
+    than(g, [
+      [-1.08, 1.1, 1.3, 1.66, 1.6], [-.86, 1.1, 1.74, 1.68, 1.34], [-.3, 1.1, 1.83, 1.68, 1.34], [.3, 1.1, 1.8, 1.68, 1.32],
+      [1.22, 1.08, 1.2, 1.64, 1.5]
+    ], ki);
+    than(g, [[-.95, 1.7, 1.76, 1.32, 1.22], [-.3, 1.79, 1.87, 1.36, 1.24], [.3, 1.75, 1.82, 1.34, 1.22], [.42, 1.7, 1.75, 1.28, 1.2]], sn);
+    box(g, 1.4, .05, 1.46, nh, -1.83, 1.17, 0);
+    for (const s of[-1, 1]) {
+      for (const [x, a] of[[-.93, .1], [-.12, 0], [.86, -1]])
+        add(g, new T.BoxGeometry(.08, x > .5 ? .84 : .66, .05), sn, x, 1.44, s * .745, {r: [-s * .25, 0, -a]});
+      for (const x of[-1.62, 1.66]) {
+        add(g, new T.CylinderGeometry(.4, .4, .27, 26), nh, x, .4, s * .8, {r: [Math.PI / 2, 0, 0]});
+        add(g, new T.CylinderGeometry(.25, .25, .28, 20), '#3a3d40', x, .4, s * .805, {r: [Math.PI / 2, 0, 0]});
+        for (let i = 0; i < 6; i++)
+          add(g, new T.BoxGeometry(.06, .22, .02), '#b9bcc0', x + Math.sin(i * 1.047) * .13, .4 + Math.cos(i * 1.047) * .13, s * .95, {r: [0, 0, -i * 1.047]});
+        add(g, new T.TorusGeometry(.46, .055, 8, 22, Math.PI), nh, x, .44, s * .91);
+      }
+      box(g, 2.2, .07, .16, nh, 0, .42, s * .98);
+      box(g, .2, .15, .34, '#e9edee', 2.5, .84, s * .6);
+      box(g, .1, .34, .16, '#9c1f1a', -2.66, .8, s * .78);
+      box(g, .16, .16, .2, nh, .92, 1.2, s * 1.02);
+      add(g, new T.CylinderGeometry(.022, .022, 1.2, 8), '#b9bcc0', -.3, 1.9, s * .52, {r: [0, 0, Math.PI / 2]});
+      for (const x of[-.72, .12])
+        box(g, .17, .04, .03, nh, x, 1.04, s * .94);
+      box(g, .012, .56, .012, '#8b8f92', -.12, .56, s * .945);
+    }
+    box(g, .08, .26, 1, nh, 2.68, .66, 0);
+    box(g, .12, .16, 1.7, nh, 2.62, .5, 0);
+    box(g, .1, .14, 1.7, '#8d9092', -2.72, .52, 0);
+    return g;
+  };
+
   const car = c => {
     const g = new T.Group(),
       sn = M(c, {roughness: .22, metalness: .35, envMapIntensity: 1.3}),
       ki = M('#0d1316', {roughness: .05, metalness: .3, envMapIntensity: 1.6}),
       nh = M('#191b1d', {roughness: .7});
-    const hop = (sec, m) => {
-      const P = [], I = [], n = 16;
-      sec.forEach(([x, y0, y1, w, wt]) => {
-        for (let k = 0; k < n; k++) {
-          const a = k / n * 6.2832,
-            c1 = Math.cos(a),
-            s1 = Math.sin(a),
-            e = .42,
-            X = Math.sign(c1) * Math.abs(c1) ** e,
-            Y = Math.sign(s1) * Math.abs(s1) ** e,
-            f = (Y + 1) / 2;
-          P.push(x, y0 + (y1 - y0) * f, X * (w + (wt - w) * f) / 2);
-        }
-      });
-      for (let i = 0; i < sec.length - 1; i++)
-        for (let k = 0; k < n; k++) {
-          const a = i * n + k, b = i * n + (k + 1) % n;
-          I.push(a, a + n, b, b, a + n, b + n);
-        }
-      for (const [i, d] of[[0, 1], [sec.length - 1, 0]]) {
-        const c0 = P.length / 3, q = sec[i];
-        P.push(q[0], (q[1] + q[2]) / 2, 0);
-        for (let k = 0; k < n; k++) {
-          const a = i * n + k, b = i * n + (k + 1) % n;
-          d ? I.push(c0, a, b) : I.push(c0, b, a);
-        }
-      }
-      const G = new T.BufferGeometry();
-      G.setAttribute('position', new T.Float32BufferAttribute(P, 3));
-      G.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2));
-      G.setIndex(I);
-      G.computeVertexNormals();
-      return add(g, G, m);
-    };
+    const hop = (sec, m) => than(g, sec, m);
     hop(
       [
         [-2.28, .42, .92, 1.6, 1.5], [-2.2, .32, 1.02, 1.78, 1.66], [-1.6, .26, 1.06, 1.84, 1.72],
@@ -283,7 +327,7 @@ export function vatThe(canh) {
     if (!o.m) {
       L.forEach(([X, Y, h, r, z = 0]) => {
         const p = canh.Q(X, Y, z);
-        DP.them(o.t ? 'cay' : o.c ? 'tre' : 'bui', p.x, p.y - (o.t ? .1 : .05), p.z, o.c && !o.t ? h : o.t ? h : h + r * .1, o.c && !o.t ? r * 1.3 : r * 1.05);
+        DP.them(o.t ? 'cay' : o.c ? 'tre' : 'bui', p.x, p.y - (o.t ? .1 : .05), p.z, o.c && !o.t ? h : o.t ? h : (h || r * 1.25) + r * .1, o.c && !o.t ? r * 1.3 : r * 1.05);
       });
       return;
     }
@@ -316,5 +360,13 @@ export function vatThe(canh) {
       }
   };
 
-  Object.assign(canh, {wheel, stool, goods, fr, moto, umb, stall, rail, flag, pole, crown, veh, car, palm, card, hip, lay});
+  // cây trong chậu: dùng bụi cây thật của thư viện, đặt theo toạ độ của nhóm p
+  const chau = (p, x, z, h = .9, y = 0) => {
+    cyl(p, .17, .32, '#8a5a3e', x, y, z, {r1: .23});
+    p.updateWorldMatrix(true, false);
+    const v = p.localToWorld(new T.Vector3(x, y + .28, z));
+    DP.them('bui', v.x, v.y, v.z, h, h * .48);
+  };
+
+  Object.assign(canh, {chau, wheel, stool, goods, fr, moto, umb, stall, rail, flag, pole, crown, veh, car, banTai, palm, card, hip, lay});
 }

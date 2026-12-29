@@ -4,24 +4,24 @@ import {hoaTiet} from './textures.js';
 
 
 export function phoThachQuang(canh) {
-  const {HG, dens, tuyPho, strip, dM, aM, grp, st, WE, box, wall, inn, shM, win, M, add, rr, cyl, dark, wheel, goods, fr, stool, roofM, sign, gable, glass, EA, moto, xy, umb, stall, rail, flag, pole} = canh;
+  const {HG, dens, tuyPho, strip, dM, aM, grp, st, WE, box, wall, inn, shM, win, M, add, rr, cyl, dark, wheel, goods, fr, stool, roofM, sign, gable, glass, EA, moto, banTai, DP, tx, chau, xy, umb, stall, rail, flag, pole} = canh;
 
   canh.sc = HG;
   const side = dens([[-2, 8.2], [70, -21.5], [84, -28.5]]);
   if (tuyPho.duongNhanh) {
     strip(side, 10.5, dM, .012);
-    strip(side, 7, aM, .045);
+    strip(side, 7, tuyPho.matSan, .045);
   }
 
   {
-    const s = new T.Shape([[1.5, 17], [2, -9], [8.7, -1.2], [13, -1.5], [14.5, 4.5], [8, 8]].map(p => new T.Vector2(...p))),
+    const s = new T.Shape([[6.33, 16.1], [.9, -14.3], [9.5, -4], [13, -1.5], [14.5, 4.5], [8, 8]].map(p => new T.Vector2(...p))),
       g = new T.ShapeGeometry(s);
     g.rotateX(-Math.PI / 2);
     const u = g.attributes.uv;
     for (let i = 0; i < u.count; i++)
       u.setXY(i, u.getX(i) / 6, u.getY(i) / 6);
     const e = new T.Mesh(g, tuyPho.matSan);
-    e.position.y = .047;
+    e.position.y = .056;
     e.receiveShadow = true;
     canh.sc.add(e);
   }
@@ -45,15 +45,57 @@ export function phoThachQuang(canh) {
 
   const RC = -1.75;
 
+  // ---- vỉa hè phía tây: gạch bông trước cửa hàng, nối liền tới lề đất
+  const gachT = tx(256, 256, (c, w, h) => {
+    for (let i = 0; i < 4; i++)
+      for (let j = 0; j < 4; j++) {
+        c.fillStyle = (i + j) % 2 ? '#a89a86' : '#8d8274';
+        c.fillRect(i * 64, j * 64, 64, 64);
+        c.strokeStyle = 'rgba(70,58,46,.55)';
+        c.lineWidth = 5;
+        c.beginPath();
+        c.arc(i * 64 + 32, j * 64 + 32, 17, 0, 7);
+        c.stroke();
+        c.strokeStyle = 'rgba(52,46,40,.6)';
+        c.lineWidth = 2;
+        c.strokeRect(i * 64, j * 64, 64, 64);
+      }
+  }, [1, 1]);
+  const gachM = M('#fff', {map: gachT, roughness: .8, side: T.DoubleSide});
+  const lat = (s0, s1, t0, t1, m, y, k) => {
+    const v = [[s0, t0], [s1, t0], [s1, t1], [s0, t1]], g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(v.flatMap(([s, t]) => st(s, t, y).toArray()), 3));
+    g.setAttribute('uv', new T.Float32BufferAttribute(v.flatMap(([s, t]) => [s / k, t / k]), 2));
+    g.setIndex([0, 1, 2, 0, 2, 3]);
+    g.computeVertexNormals();
+    const e = new T.Mesh(g, m), n = g.attributes.normal;
+    for (let i = 0; i < 4; i++)
+      n.setXYZ(i, 0, 1, 0);
+    e.receiveShadow = true;
+    canh.sc.add(e);
+  };
+  lat(-28, 5.8, -7.4, -11.4, gachM, .05, 1.6);
+  lat(-28, 5.8, -7.25, -7.4, M('#8f8a80'), .055, 1);
+
+  // nhà cao tầng: tầng trệt ốp đá đen, cửa kính tối, cửa cuốn kéo nửa
   {
-    const g = grp(st(-2.2, -11.2), WE), w = 15.4, F = [5, 4.3, 4.1], H = 13.4;
+    const g = grp(st(-2.2, -11.2), WE), w = 15.4, H = 13.4,
+      da = M('#1d1f21', {roughness: .22, metalness: .15}), kd = M('#10161a', {roughness: .06, metalness: .35, envMapIntensity: 1.5}),
+      cuonD = M('#8b8e90', {map: shM.map, normalMap: shM.normalMap, roughness: .55, metalness: .25});
     box(g, w, H, 12, wall('#e9e8e4'), 0, 0, -6);
     box(g, w + .8, .35, 12.8, '#5b5b5d', 0, H, -6);
-    box(g, w - .6, 3.7, .1, inn, 0, 0, .02);
-    for (const x of[-7.5, -2.6, 2.5, 7.5])
-      box(g, .55, 4.8, .5, '#4c4a49', x, 0, .1);
-    for (const x of[-5, 0, 5])
-      box(g, 4.2, 1.5, .12, shM, x, 2.7, .1);
+    box(g, w, 4.75, .1, da, 0, 0, .02);
+    for (const x of[-7.45, -2.55, 2.55, 7.45])
+      box(g, .5, 4.75, .5, da, x, 0, .1);
+    for (const x of[-5, 0, 5]) {
+      box(g, 4.4, 2.7, .1, kd, x, .12, .08);
+      box(g, 4.4, 1.35, .14, cuonD, x, 2.8, .1);
+      for (const k of[-2.2, -.05, 2.1])
+        box(g, .07, 2.7, .06, '#4d5154', x + k, .12, .15);
+      box(g, 4.4, .07, .06, '#4d5154', x, 2.1, .15);
+      for (const k of[-.2, .12])
+        box(g, .035, .6, .05, DP.inox, x + k, .95, .19);
+    }
     for (let i = 0; i < 3; i++)
       box(g, .12, 8.2, .16, '#55565a', 3.1 + i * .45, 5.1, .08);
     box(g, 2.6, 8.4, .14, '#6b6765', -3.5, 5, .05);
@@ -68,34 +110,16 @@ export function phoThachQuang(canh) {
       for (let i = 0; i < 7; i++)
         add(g, new T.IcosahedronGeometry(rr(.18, .34), 1), '#4b7434', -7.4 + i * .45, y + .65, 1.45);
     }
-    box(g, w + .4, .16, 3.4, '#3f4244', 0, 4.75, 1.7);
-    for (let i = 0; i < 31; i++)
-      box(g, .5, .5, .06, ['#2f5fa8', '#e8e8e6', '#a93a37', '#e8e8e6'][i % 4], -w / 2 + .05 + i * .51, 4.45, 3.42);
-    for (const x of[-7.6, 7.6])
-      cyl(g, .06, 4.5, '#777', x, 0, 3.2);
-    box(g, 8, .12, 3.2, '#8d8577', -3, 0, 1.6);
+    box(g, w + .3, .3, 2.1, '#2a2c2e', 0, 4.6, 1.05);
+    box(g, w + .3, .08, 2.16, '#8f9294', 0, 4.9, 1.05);
+    for (const x of[-6.2, 1.2]) {
+      chau(g, x, 1.5, 1.3);
+    }
   }
 
   {
-    const g = grp(st(-1.2, -7.6), WE);
-    g.scale.y = 1.13;
-    const sh = new T.Shape([
-      [-2.65, .5], [2.6, .5], [2.68, .95], [2.45, 1.15], [1.25, 1.22], [.55, 1.82], [-.85, 1.85], [-1.05, 1.2],
-      [-2.65, 1.2]
-    ].map(p => new T.Vector2(...p))),
-      e = new T.ExtrudeGeometry(sh, {depth: 1.8, bevelEnabled: true, bevelSize: .05, bevelThickness: .05, bevelSegments: 2});
-    add(g, e, M('#f1f2f2', {roughness: .25, metalness: .2}), 0, 0, -.9);
-    for (const z of[.96, -.96]) {
-      const q = new T.Shape([[1.02, 1.26], [.48, 1.74], [-.72, 1.76], [-.82, 1.26]].map(p => new T.Vector2(...p)));
-      add(g, new T.ShapeGeometry(q), M('#1c2328', {side: T.DoubleSide, roughness: .1}), 0, 0, z);
-      box(g, .07, .5, .02, '#f1f2f2', .05, 1.26, z);
-      box(g, 3.2, .1, .12, '#333', -.1, .38, z);
-    }
-    box(g, 1.4, .05, 1.6, dark, -1.85, 1.2, 0);
-    box(g, .06, .22, 1.5, '#333', 2.7, .72, 0);
-    for (const x of[-1.65, 1.65])
-      for (const z of[.85, -.85])
-        wheel(g, x, z, .4);
+    const g = grp(st(-1.2, -8.1), WE);
+    g.add(banTai('#eef0f0'));
   }
 
   {
@@ -112,11 +136,18 @@ export function phoThachQuang(canh) {
   {
     const g = grp(st(-19, -11), WE), w = 17.5;
     add(g, new T.BoxGeometry(w, .12, 7), roofM('grey', w, 7), 0, 3.75, -1.2, {r: [.07, 0, 0]});
+    box(g, w + .2, .34, .1, '#3b2c24', 0, 3.42, 2.3);
+    for (const x of[-6.4, -2.2]) // đèn lồng đỏ
+      add(g, new T.SphereGeometry(.24, 14, 10), '#c22a22', x, 3.05, 1.9).scale.set(1, .85, 1);
+    for (let i = 0; i < 3; i++) { // kệ hàng
+      box(g, 2.2, .05, .5, '#c9ccca', -.2, .5 + i * .6, -1.1);
+      goods(g, 2, .3, .56 + i * .6, 14, fr, -.2, -1.1);
+    }
     for (const x of[-8.4, -3, 2.2])
-      box(g, .5, 3.7, .5, '#b79f72', x, 0, 1.4);
+      box(g, .55, 3.7, .55, wall('#d8c595'), x, 0, 1.4);
     box(g, w, 3.5, .2, wall('#b9b29f'), 0, 0, -4.6);
     box(g, 8, 3.2, .1, inn, 4.4, 0, -1);
-    box(g, w, .1, 7, '#8f8b81', 0, 0, -1);
+    box(g, w, .1, 6, gachM, 0, 0, -1.5);
     sign(
       g, 8.2, 1.6, '#4a2419',
       [['PHÒNG CHẨN TRỊ Y HỌC CỔ TRUYỀN', .42, .24, .2, '#e7b64a'], ['HỒNG QUANG ĐƯỜNG', .42, .62, .42, '#f0c14b']],
@@ -130,30 +161,38 @@ export function phoThachQuang(canh) {
   // ---- quán ăn phía bắc s 12..30
   {
     const g = grp(st(21, -10), WE), w = 17;
-    box(g, w, 3.9, 11, wall('#c9c2b2'), 0, 0, -5.5);
-    box(g, 9, 3.2, 8, wall('#b9b6ad'), -3.6, 3.9, -6.5);
+    box(g, w, 3.9, 11, wall('#dfb23c'), 0, 0, -5.5);
+    box(g, 9, 3.2, 8, wall('#d9d2c0'), -3.6, 3.9, -6.5);
     gable(g, 8.4, 9, 7.1, 2, 'grey', -3.9, -6.5, .5, '#a9a69c');
     box(g, 7.6, 2, 6, '#3f6a62', 4, 3.9, -6);
     box(g, w - .5, 3, .1, inn, 0, 0, .03);
     for (const x of[-8.2, -4.4, 0, 4.3, 8.2])
-      box(g, .35, 3.2, .3, '#a39a86', x, 0, .1);
+      box(g, .35, 3.2, .3, '#dba528', x, 0, .1);
     box(g, 3.2, 2.9, .1, '#d9a82e', -6.3, 0, .12);
     win(g, 1.1, 1.4, -6, 4.8, -2.42);
-    add(g, new T.BoxGeometry(w, .1, 2.6), roofM('red', w, 3), 0, 3.35, 1.2, {r: [.1, 0, 0]});
+    add(g, new T.BoxGeometry(w, .1, 2.6), roofM('green', w, 3), 0, 3.3, 1.2, {r: [.1, 0, 0]});
+    for (const x of[-8.3, -2.8, 2.8, 8.3])
+      cyl(g, .05, 3.2, '#8a8d8f', x, 0, 2.35);
     const y = 3.5;
-    sign(g, 4.1, 2.5, '#e6ebea', [['BIỂN PHÍ SHIP HÀNG', .5, .6, .17, '#235a93']], -6.6, y, .5);
-    sign(g, 7, 2.9, '#e9edea', [['BẾP', .45, .2, .2, '#2f8a5b'], ['CƠM · PHỞ · BÚN', .45, .62, .2, '#cfa631']], -.9, y, .6, {b: '#d8b23b'});
+    sign(g, 4.1, 2.5, '#e6ebea', [['MIỄN PHÍ SHIP HÀNG', .5, .55, .2, '#235a93']], -6.6, y, .5, {b: '#c9ccc8'});
+    sign(g, 7, 2.9, '#e9edea', [['BẾP ĐẬU', .5, .2, .2, '#2f8a5b'], ['CHÁO DINH DƯỠNG', .5, .5, .19, '#c0392b'], ['SỮA HẠT · TRÀ SỮA', .5, .8, .17, '#cfa631']], -.9, y, .6, {b: '#d8b23b'});
     sign(g, 3, 2.9, '#e7ebe6', [['BÚN', .5, .32, .3, '#ddb53c', '#a98318'], ['CHẢ', .5, .68, .3, '#ddb53c', '#a98318']], 4.2, y, .6, {b: '#d8b23b'});
     sign(g, 2.8, 2.7, '#e7ebe6', [['CHÁO', .5, .32, .3, '#ddb53c', '#a98318'], ['LÒNG', .5, .68, .3, '#ddb53c', '#a98318']], 7.2, y, .6, {b: '#d8b23b'});
-    sign(g, 1.5, 2, '#2f7d57', [['CƠM', .5, .3, .18, '#fff'], ['BÚN · PHỞ', .5, .6, .16, '#fff']], -3.3, 0, 3, {ry: .3});
+    sign(g, 1.5, 2, '#1f7a4c', [['CHÁO', .5, .22, .17, '#fff'], ['DINH DƯỠNG', .5, .48, .15, '#f4e08a'], ['SỮA HẠT', .5, .74, .14, '#fff']], -3.3, 0, 3, {ry: .3});
+    sign(g, .8, 2.3, '#f3efe8', [['TÓC', .5, .24, .15, '#c0282d'], ['NAM', .5, .5, .15, '#234f8a'], ['NỮ', .5, .76, .15, '#c0282d']], -5.1, 1.5, 2.6, {b: '#c0282d', px: 256});
+    for (const [x, z] of[[2.2, 3], [3, 3.5], [5.6, 3.1], [6.3, 3.6]])
+      stool(g.localToWorld(new T.Vector3(x, 0, z)), '#b3262b');
     for (let i = 0; i < 5; i++)
       box(g, .9, rr(.8, 1.7), .6, ['#5c7f86', '#8a5b3c', '#3e6b57', '#b7b2a6'][i % 4], -2 + i * 2, 0, 1.2);
-    add(g, new T.CylinderGeometry(.55, .55, 1.5, 16), '#b8bcbd', -9.3, .9, -2, {r: [0, 0, 1.57]});
+    add(g, new T.CylinderGeometry(.55, .55, 1.5, 20), DP.inox, -9.4, 1.2, -2, {r: [0, 0, 1.57]});
+    for (const x of[-.5, .5])
+      for (const z of[-.35, .35])
+        box(g, .07, .75, .07, '#6d7174', -9.4 + x, 0, -2 + z);
   }
 
   {
     const g = grp(st(37, -10), WE);
-    box(g, 12, 3.6, 9, wall('#c8b79f'), 0, 0, -5);
+    box(g, 12, 3.6, 9, wall('#e0c987'), 0, 0, -5);
     gable(g, 12, 9, 3.6, 1.8, 'tile', 0, -5);
     const s = new T.Shape([[-2.2, 0], [2.2, 0], [2.2, .8], [1.2, 1], [0, 2], [-1.2, 1], [-2.2, .8]].map(p => new T.Vector2(...p)));
     add(g, new T.ExtrudeGeometry(s, {depth: .25, bevelEnabled: false}), '#b96f4a', -1, 3.4, -.5);
@@ -198,9 +237,7 @@ export function phoThachQuang(canh) {
     add(g, new T.SphereGeometry(.4, 12, 8), '#b5404a', -3.1, .25, 1.7).scale.set(1.3, .6, .8);
     box(g, w + 1.4, .1, 4, '#8a8171', 0, -.02, 1.9);
     for (let i = 0; i < 5; i++) {
-      cyl(g, .2, .35, '#8a5a3e', 4.4 + i * .45, 0, 2.4 + (i % 2) * .5, {r1: .25});
-      for (let k = 0; k < 5; k++)
-        add(g, new T.IcosahedronGeometry(rr(.2, .36), 1), '#476f35', 4.4 + i * .45 + rr(-.2, .2), .55 + k * .14, 2.4 + (i % 2) * .5 + rr(-.2, .2));
+      chau(g, 4.4 + i * .45, 2.4 + (i % 2) * .5, 1.05 + (i % 3) * .2);
     }
   }
 
@@ -267,7 +304,21 @@ export function phoThachQuang(canh) {
       [['MINH SƠN MOBILE', .57, .38, .42, '#e9b92b'], ['MUA · BÁN · SỬA CHỮA', .57, .78, .15, '#e9e3cf']], -3,
       3.5, .6, {b: '#d8a52a', mw: .78}
     );
-    sign(g, 5.4, 1.5, '#1d1c1b', [['LASVEGAS', .5, .5, .5, '#e8e6df']], 6.4, 3.6, .6);
+    sign(g, 5.4, 1.5, '#1d1c1b', [['COFFEE LASVEGAS', .5, .5, .46, '#e9c46a']], 6.4, 3.6, .6);
+    // khung vàng, ban công có giàn gỗ và chậu cây
+    for (const y of[3.4, 5.75])
+      box(g, 11.9, .2, .3, '#d9a728', -3, y, .55);
+    for (const x of[-8.95, 2.95])
+      box(g, .2, 2.5, .3, '#d9a728', x, 3.4, .55);
+    for (let i = 0; i < 11; i++)
+      box(g, .1, .14, 2.3, '#9a5a30', -6 + i * .6, 7.05, -1);
+    for (const x of[-6.2, .2])
+      box(g, .14, 1.4, .14, '#9a5a30', x, 5.7, 0);
+    for (let i = 0; i < 9; i++)
+      add(g, new T.IcosahedronGeometry(.3, 1), ['#3f6a30', '#55803d'][i % 2], -5.8 + i * .7, 6, -.1 + (i % 3) * .1);
+    for (let i = 0; i < 6; i++)
+      box(g, .9, .5 + (i % 3) * .25, .6, ['#23364d', '#8a2f2a', '#c9ccca'][i % 3], -7.6 + i * 1.5, 0, .5);
+    sign(g, 1.3, 1.9, '#e9b92b', [['ÉP KÍNH', .5, .3, .16, '#8a1f1a'], ['THAY PIN', .5, .6, .15, '#1d1c1b']], 1.6, 0, 2.3, {px: 256, ry: .2});
     add(g, new T.BoxGeometry(w, .1, 2.4), roofM('grey', w, 2), 0, 3.35, 1.2, {r: [.08, 0, 0]});
     const s = [17, 24.5],
       e = [19.3, 17.3],
@@ -279,8 +330,15 @@ export function phoThachQuang(canh) {
     const k = grp(xy(43.5, 4.2), ry);
     box(k, 14, 6.4, 9, wall('#d8a92c'), 0, 0, -5);
     box(k, 14, .4, 9.6, '#2b2927', 0, 6.4, -5);
+    box(k, 14.1, .5, .3, '#2b2927', 0, 3.1, -.35);
+    for (const x of[-6.8, 6.8])
+      box(k, .4, 3.1, .3, '#2b2927', x, 0, -.38);
     for (let i = 0; i < 4; i++)
+      {
       win(k, 1.8, 1.8, -5.2 + i * 3.5, 3.9, -.45, '#2b2927');
+      for (const s of[-1, 1]) // cánh cửa chớp xanh
+        box(k, .62, 1.8, .07, '#3b6ea5', -5.2 + i * 3.5 + s * 1.24, 3.9, -.4);
+    }
     box(k, 12, 2.8, .1, inn, 0, 0, -.45);
     sign(k, 8, 1, '#1d1c1b', [['TRÀ SỮA · CAFE', .5, .5, .5, '#e8e6df']], 0, 3, -.2);
     const u = grp(xy(26, 27), ry);
@@ -291,8 +349,8 @@ export function phoThachQuang(canh) {
 
   for (const [x, y, c] of[
     [10.6, 11, '#e4e0d3'], [13.6, 10, '#e9e5da'], [16.6, 11.6, '#ded9ca'], [14.6, 14, '#e6e2d6'],
-    [8.4, 18.4, '#4f8fc0'], [11, 20.8, '#5b9ac8'], [8, 22.8, '#2f3f6a'], [12.6, 17.6, '#7fb0cf'],
-    [13.6, 22, '#33456f'], [9.4, 26.4, '#3a5f94'], [27, 5.5, '#c9756f'], [33, 3.2, '#c9756f']
+    [8.4, 18.4, '#d3d0c6'], [11, 20.8, '#5b8fb4'], [8, 22.8, '#3d4246'], [12.6, 17.6, '#dcd8cc'],
+    [13.6, 22, '#cfcabd'], [9.4, 26.4, '#4a6d8f'], [27, 5.5, '#c9756f'], [33, 3.2, '#c9756f']
   ]) {
     umb(xy(x, y), c);
     if (y > 6)
@@ -364,13 +422,27 @@ export function phoThachQuang(canh) {
     canh.sc.add(new T.LineSegments(g, new T.LineBasicMaterial({color: '#2d2f31', transparent: true, opacity: .75})));
   }
 
+  // hàng rào khung xanh song kem, cổng sắt có băng đỏ phía trên
   {
-    const g = grp(st(-42, -13), WE);
-    box(g, 24, .6, .2, '#c9b56a', 0, 0, 0);
-    for (let i = 0; i < 60; i++)
-      box(g, .05, 1.4, .05, '#5b8cab', -12 + i * .4, .6, 0, {c: false});
-    for (let i = 0; i < 9; i++)
-      box(g, .4, 2.2, .4, '#d3bd6d', -12 + i * 3, 0, 0);
+    const g = grp(st(-34.5, -12.6), WE);
+    box(g, 9, .55, .22, '#8fb2c6', 0, 0, 0);
+    box(g, 9, .12, .26, '#8fb2c6', 0, 1.75, 0);
+    for (let i = 0; i < 34; i++)
+      box(g, .1, 1.2, .1, '#e2d9b8', -4.35 + i * .264, .55, 0, {c: false});
+    for (let i = 0; i < 4; i++) {
+      box(g, .4, 2.05, .4, '#8fb2c6', -4.5 + i * 3, 0, 0);
+      box(g, .52, .12, .52, '#dfe6e6', -4.5 + i * 3, 2.05, 0);
+    }
+    const k = grp(st(-41.2, -11.6), WE);
+    for (const x of[-1.75, 1.75]) {
+      box(k, .55, 3.1, .55, '#a9b6bd', x, 0, 0);
+      box(k, .7, .14, .7, '#dfe6e6', x, 3.1, 0);
+    }
+    for (let i = 0; i < 13; i++)
+      box(k, 2.9, .05, .05, '#d8d6c4', 0, .15 + i * .2, 0, {c: false});
+    for (const x of[-1.4, 0, 1.4])
+      box(k, .07, 2.6, .07, '#c9c6b2', x, .1, 0);
+    sign(k, 3.6, .75, '#c8281f', [['CHÀO MỪNG QUỐC KHÁNH 2-9', .5, .52, .42, '#ffdf1c']], 0, 2.75, .32, {px: 512});
   }
   const leaf = hoaTiet.leaf(canh);
   canh.leaf = leaf;
@@ -383,7 +455,12 @@ export function phoThachQuang(canh) {
     [st(-12.5, 8.3), 12.5, 6], [st(-17, 9.5), 11, 5], [st(-27, 9), 10, 5], [st(-31, -10), 8.5, 4.2],
     [st(-38, -10.5), 8, 4], [st(-24, -15), 11, 5], [xy(17.5, 36), 11, 6], [xy(22, 31), 10.5, 5.5],
     [xy(13.5, 42), 10, 5.5], [xy(20, 43), 10.5, 5.5], [st(8.5, -19), 10, 3.6], [st(50, -13), 10, 4.6],
-    [st(58, -13), 9.5, 4.6], [st(33, -22), 11, 4.5]
+    [st(58, -13), 9.5, 4.6], [st(33, -22), 11, 4.5],
+    // tán rợp hai bên phố như ảnh tháng 8/2025
+    [st(-51, 9), 11, 4.8], [st(-71, 10), 12, 5.4], [st(-83, 9.5), 11, 5], [st(-107, 9.5), 12, 5.2], [st(-124, 10), 11, 4.8],
+    [st(-52.8, -11.5), 10, 4.2], [st(-70, -11.5), 9, 3.6], [st(-103, -11), 11.5, 5], [st(-117, -11.5), 11, 4.8], [st(-130, -11), 11, 4.8],
+    [st(84, -10.5), 11, 4.8], [st(103, -10.5), 11.5, 5], [st(118, -10.5), 10.5, 4.6], [st(66, 10.5), 11, 4.8], [st(82, 10), 11.5, 5],
+    [st(101, 10.5), 11, 4.8], [st(118, 9.5), 10, 4.4]
   ];
 
   for (const [s, t, h] of[[47, -12, 9], [53, -11, 8]]) {

@@ -183,7 +183,7 @@ export function khoiTao(canh) {
   const wallM = {};
   const wall = c => wallM[c] ??= DP.tuong(c);
 
-  const text = (w, h, bg, rows, o = {}) => tx(1024, Math.round(1024 * h / w), (c, W, H) => {
+  const text = (w, h, bg, rows, o = {}) => tx(o.px || 1024, Math.round((o.px || 1024) * h / w), (c, W, H) => {
     c.fillStyle = bg;
     c.fillRect(0, 0, W, H);
     if (o.st) {

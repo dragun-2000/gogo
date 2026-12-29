@@ -3,7 +3,7 @@ import * as T from 'three';
 
 
 export function lanQuan(canh) {
-  const {box, grp, Q, dirY, cyl, add, tranh, thanh, goM, ton, sign, lancan, tre, M, LG, hip, til2, tx, moto, dens, noise, muot, con, sdt, wd, rnd, flag, flat, scene} = canh;
+  const {box, grp, Q, dirY, cyl, add, tranh, thanh, goM, ton, sign, lancan, tre, M, LG, hip, til2, tx, moto, dens, noise, muot, con, sdt, wd, rnd, flag, flat, scene, palm} = canh;
 
   // ---- lán, quán
   const ghe = (p, x, z, c = '#c02530') => {
@@ -52,6 +52,9 @@ export function lanQuan(canh) {
     box(g, 1.8, 1.6, .6, '#54616a', 2.7, 0, -2.5);
     for (let i = 0; i < 9; i++)
       box(g, .3, .35, .25, ['#c7a63a', '#b8413a', '#3e7d5a', '#d9d4c6'][i % 4], 2 + (i % 5) * .36, 1.65, -2.5);
+    // băng vải trước quán, lưới che nắng (theo ảnh 8/2020; không ghi số điện thoại)
+    sign(g, 6.2, .95, '#f2d024', [['ẨM THỰC · GIẢI KHÁT', .5, .36, .42, '#c3201c'], ['CHO THUÊ SẠP', .5, .78, .24, '#1f3f9a']], -.6, 2.3, 3.5);
+    add(g, new T.PlaneGeometry(6, 1.9), M('#23272a', {side: T.DoubleSide, roughness: 1}), -4.45, 1.95, 0, {r: [0, Math.PI / 2, 0]});
     const b = add(g, new T.ConeGeometry(.22, 2.2, 8), '#24408c', 3.8, 1.9, 3.1);
     thanh(g, [3.8, 0, 3.1], [3.8, 3.2, 3.1], .03, '#999');
   }
@@ -172,7 +175,7 @@ export function lanQuan(canh) {
     box(g, w + 2.5, .2, .14, '#2f7a66', 0, 5.86, d / 2 + 1.15);
     for (let i = 0; i < 11; i++)
       box(g, 1.6, .12, .34, '#8a4f2c', w / 2 + 1, .2 + i * .27, 3 - i * .4);
-    sign(g, .95, 2.2, '#e7dfd0', [], w / 2 - 2.6, .35, 4.9);
+    sign(g, .95, 2.2, '#e7dfd0', [['QUÁN', .5, .2, .13, '#7a2f1c'], ['NHÀ SÀN', .5, .36, .13, '#7a2f1c'], ['cơm · gà đồi', .5, .6, .09, '#3b3a34'], ['cá suối', .5, .72, .09, '#3b3a34']], w / 2 - 2.6, .35, 4.9);
     add(g, new T.TorusGeometry(.42, .13, 8, 18), '#e9e6df', w / 2 - 3.8, .62, 5.2, {r: [-.25, 0, 0]});
     for (let i = 0; i < 2; i++)
       add(g, new T.TorusGeometry(.42, .15, 8, 18), '#e0552a', w / 2 - 1.2 + i * 1, .16, 6.2, {r: [Math.PI / 2, 0, 0]});
@@ -325,6 +328,10 @@ export function lanQuan(canh) {
     for (const x of[-.8, .8])
       cyl(g, .05, 2.4, '#8a8d8f', x, -.1, -.1);
   }
+  // chuối quanh lán, quán
+  canh.sc = LG;
+  for (const [X, Y, h] of[[-18.6, 4.4, 3.2], [-19.4, 1.4, 2.7], [-19.6, -5, 3.4], [-18.4, -9.6, 2.8], [-22, 13.4, 3], [-7.4, 15.4, 2.6], [23.4, 6.6, 3.2], [22.4, -9.4, 2.9], [-30.4, -24, 3.3], [-31.6, -36, 3]])
+    palm(Q(X, Y, -.1), h, 8, 2.1);
   flat(LG, scene);
   Object.assign(canh, {DI});
 }

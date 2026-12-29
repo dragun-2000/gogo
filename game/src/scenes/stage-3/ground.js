@@ -127,7 +127,7 @@ export function matDat(canh) {
   const soil = M('#fff', {side: T.DoubleSide, map: DP.datL.map, normalMap: DP.datL.normalMap});
   // mặt đường: nhựa cũ phủ bụi, lề đất
   const bui = M('#fff', {side: T.DoubleSide, map: DP.buiD.map, normalMap: DP.buiD.normalMap, roughness: .95});
-  const aM = M('#fff', {map: asph, side: T.DoubleSide});
+  const aM = DP.duong(M('#fff', {map: asph, side: T.DoubleSide}));
   const dM = M('#fff', {map: dirt, side: T.DoubleSide});
 
   const rib = (i0, i1, of, z, m, k = 5) => {

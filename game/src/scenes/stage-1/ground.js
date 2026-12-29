@@ -8,8 +8,8 @@ export function matDat(canh) {
 
   // vật liệu đất: lớp phủ + chi tiết + đá ở sườn dốc
   const PAL = {
-    c: [96, 118, 58], f: [74, 88, 52], b: [80, 94, 58], g: [104, 126, 62], m: [112, 114, 78], s: [132, 108, 76],
-    p: [158, 140, 106]
+    c: [96, 118, 58], f: [74, 88, 52], b: [80, 94, 58], g: [104, 126, 62], m: [112, 114, 78], s: [128, 114, 92],
+    p: [146, 134, 110]
   };
   const ct = tx(D.nx, D.ny, (c, w, h) => {
     const m = c.createImageData(w, h);
@@ -81,16 +81,19 @@ export function matDat(canh) {
   const seg = [[0, D.BR[0][0]], [D.BR[0][1], D.BR[1][0]], [D.BR[1][1], N - 1]];
   const cut = (a, b, n, f) => { for (let i = a; i < b; i += n)
     f(i, Math.min(b, i + n)); } ;
-  const aM = M('#fff', {normalMap: DP.nhua.normalMap, map: asph, side: T.DoubleSide});
+  const aM = DP.duong(M('#fff', {normalMap: DP.nhua.normalMap, map: asph, side: T.DoubleSide}));
   const dM = M('#fff', {normalMap: DP.datL.normalMap, map: dirt, side: T.DoubleSide});
   for (const [a, b] of seg)
     cut(a, b, 60, (i, j) => {
       rib(i, j, OF, (x, y) => H(x, y), gM);
-      const dw = s => k => s * (5.1 + 5.6 * urb[k]);
+      const dw = s => k => s * (5.1 + 5.6 * Math.max(urb[k], Math.min(1, 1.9 - Math.abs(k - D.ih) / 11))); // quanh ngã tư lề đất kéo tới sát nhà
       rib(i, j, [dw(-1), -3.9], (x, y, h) => h - .05, dM, 1);
       rib(i, j, [3.9, dw(1)], (x, y, h) => h - .05, dM, 1);
     });
   cut(0, N - 1, 60, (i, j) => rib(i, j, [-4, 4], (x, y, h) => h + .05, aM, 1));
+  // miệng ngã ba phía đông: nhựa bám theo độ dốc của đường, che lề đất chạy ngang
+  const matSan = M('#d6d3cc', {normalMap: DP.nhua.normalMap, map: asph, side: T.DoubleSide});
+  rib(D.ih - 3, D.ih + 4, [3.35, 5.5, 7.5, 9], (x, y, h) => h + .058, matSan, 1);
 
   {
     const v = {y: [[], []], w: [[], []]},
@@ -225,6 +228,6 @@ export function matDat(canh) {
     geo(v, u, id, gm(cm, '0.'), false);
   }
 
-  const tuyPho = {duongNhanh: true, matSan: aM, sauNha: 12, caoMai: 1.6};
+  const tuyPho = {duongNhanh: true, matSan, sauNha: 12, caoMai: 1.6};
   Object.assign(canh, {aM, dM, SR, SN, tuyPho});
 }

@@ -13,8 +13,8 @@ export const NHA = DP => {
       s.fragmentShader = 'uniform sampler2D gN;varying vec3 vWP;varying vec3 vWN;varying vec2 vU0;\n' + s.fragmentShader.replace('#include <map_fragment>', `
 {vec3 n=normalize(vWN);float al=1.-smoothstep(.5,.8,abs(n.y));vec2 t=normalize(vec2(-n.z,n.x)+1e-5);float u=dot(vWP.xz,t);vec2 q=mix(vWP.xz,vec2(u,vWP.y),al);vec4 a=texture2D(gN,q/5.3),b=texture2D(gN,q/.83),s2=texture2D(gN,vec2(u/2.1,vWP.y/19.)),e=texture2D(gN,q/1.9+.37);
 vec2 gh=vec2(dFdx(vWP.y),dFdy(vWP.y)),gv=vec2(dFdx(vU0.y),dFdy(vU0.y));float hh=clamp(dot(gh,gv)/max(dot(gv,gv),1e-9),.2,14.),up=vU0.y*hh,dn=(1.-vU0.y)*hh;vec3 c=diffuseColor.rgb;c*=.90+.2*a.r;c=mix(c,c*vec3(1.05,1.,.9),a.g*.5);c*=.955+.09*b.a;c*=.97+.06*b.r;
-float st=smoothstep(.50,.74,s2.g+.10*(b.r-.5))*exp(-dn*.75)*al*${ban.toFixed(2)};c=mix(c,c*vec3(.44,.43,.38),clamp(st*.95,0.,.8));float mp=smoothstep(.62,.8,a.b*.6+e.g*.45)*${ban.toFixed(2)};c=mix(c,c*vec3(.70,.69,.62),clamp(mp*.55*al,0.,.7));
-float da=exp(-up*2.1)*smoothstep(.22,.66,e.r+.2*(b.g-.5))*al*${chan.toFixed(2)};c=mix(c,vec3(.17,.155,.115),clamp(da*.72,0.,.75));float bo=smoothstep(.70,.73,e.b*.7+b.g*.33)*smoothstep(1.9,.2,up)*al*${(ban * chan).toFixed(2)};c=mix(c,vec3(.36,.33,.29)*(.8+.5*b.r),clamp(bo,0.,1.)*.8);diffuseColor.rgb=c;}`);
+float st=smoothstep(.50,.74,s2.g+.10*(b.r-.5))*exp(-dn*.75)*al*${ban.toFixed(2)};c=mix(c,c*vec3(.44,.43,.38),clamp(st*.5,0.,.5));float mp=smoothstep(.62,.8,a.b*.6+e.g*.45)*${ban.toFixed(2)};c=mix(c,c*vec3(.70,.69,.62),clamp(mp*.55*al,0.,.7));
+float da=exp(-up*2.1)*smoothstep(.22,.66,e.r+.2*(b.g-.5))*al*${chan.toFixed(2)};c=mix(c,vec3(.17,.155,.115),clamp(da*.6,0.,.65));float bo=smoothstep(.70,.73,e.b*.7+b.g*.33)*smoothstep(1.9,.2,up)*al*${(ban * chan).toFixed(2)};c=mix(c,vec3(.36,.33,.29)*(.8+.5*b.r),clamp(bo,0.,1.)*.8);diffuseColor.rgb=c;}`);
     };
     m.customProgramCacheKey = () => 'tg' + ban + '_' + chan;
     return m;
@@ -109,19 +109,33 @@ float da=exp(-up*2.1)*smoothstep(.22,.66,e.r+.2*(b.g-.5))*al*${chan.toFixed(2)};
     7
   );
 
+  // nhựa đường: đá dăm nhỏ, xám đều, đốm loang rất nhẹ
   const nhua = tp(
     1024,
     (u, v) => {
-      const a = fbm(u, v, 5, 5),
-        g = vn(u, v, 256),
-        g2 = vn(u + .3, v, 170),
-        k = (.84 + .3 * a) * (.84 + .28 * g),
-        c = 1 - sm(0, .004, Math.abs(fbm(u, v, 6, 5) - .5)),
-        m = c * sm(.5, .62, vn(u + .5, v + .2, 4));
-      return [(104 + 18 * a) * k * (1 - m * .45), (103 + 15 * a) * k * (1 - m * .45), (100 + 9 * a) * k * (1 - m * .45), g * .5 + g2 * .5 - m];
+      const a = fbm(u, v, 4, 4),
+        g = vn(u, v, 340),
+        g2 = vn(u + .3, v, 210),
+        d = r0(),
+        k = (.93 + .12 * a) * (.86 + .24 * g) * (.94 + .12 * g2),
+        s = d > .955 ? 19 : d < .05 ? -15 : 0;
+      return [124 * k + s, 124 * k + s, 121 * k + s, g * .6 + g2 * .4];
     },
-    .6
+    .34
   );
+
+  // Mặt đường chính: phá sự lặp của vân, vệt bánh xe sẫm hơn, bụi đất phủ hai mép. u của lưới = độ lệch ngang / 6 m
+  const duong = m => {
+    m.onBeforeCompile = s => {
+      s.uniforms.gN = {value: NT};
+      s.vertexShader = 'varying vec3 vWP;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvWP=position;');
+      s.fragmentShader = 'uniform sampler2D gN;varying vec3 vWP;\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+{vec4 a=texture2D(gN,vWP.xz/43.),b=texture2D(gN,vWP.xz/6.1),c=texture2D(gN,vWP.xz/1.3);float t=abs(vMapUv.x*6.);diffuseColor.rgb*=.90+.2*a.r;diffuseColor.rgb*=1.-.07*exp(-pow((abs(t-1.9)-.72)/.3,2.));
+float e=smoothstep(3.35,4.05,t+(b.r-.5)*1.3+(c.a-.5)*.5);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.235,.195,.145)*(.75+.5*c.r),e*.8);}`);
+    };
+    m.customProgramCacheKey = () => 'duong';
+    return m;
+  };
 
   const buiD = tp(
     1024,
@@ -148,9 +162,10 @@ float da=exp(-up*2.1)*smoothstep(.22,.66,e.r+.2*(b.g-.5))*al*${chan.toFixed(2)};
     512,
     (u, v) => {
       const a = fbm(u, v, 6, 6), b = fbm(u, v, 60, 3), s = sm(.74, .84, vn(u, v, 110)) * .6, k = .84 + .28 * b;
-      return [(158 + 40 * a) * k + s * 36, (130 + 38 * a) * k + s * 38, (96 + 32 * a) * k + s * 42, b * .6 + s];
+      const w = sm(.5, .68, fbm(u + .4, v + .1, 3, 5)) * .2; // chỗ còn ẩm sẫm hơn
+      return [((136 + 32 * a) * k + s * 34) * (1 - w), ((119 + 30 * a) * k + s * 34) * (1 - w), ((96 + 26 * a) * k + s * 34) * (1 - w), b * .6 + s];
     },
-    .9
+    .45
   ),
     btong = tp(
       512,
@@ -388,5 +403,5 @@ float da=exp(-up*2.1)*smoothstep(.22,.66,e.r+.2*(b.g-.5))*al*${chan.toFixed(2)};
     cua = new T.MeshStandardMaterial({map: cuaT, roughness: .6}),
     inox = new T.MeshStandardMaterial({color: '#c4c9cc', roughness: .24, metalness: .95, envMapIntensity: 1.25});
 
-  return {innV, innN: 0, tuong, bui0, ngoi, maiM, cuon, nhua, buiD, datL, btong, kinh, inn, cua, inox};
+  return {innV, innN: 0, tuong, bui0, ngoi, maiM, cuon, nhua, duong, buiD, datL, btong, kinh, inn, cua, inox};
 };

@@ -80,6 +80,20 @@ export function cayCo(canh) {
     const h = rr(7, 12);
     tr('C', n, x, y, z - 1, h, h * rr(.5, .75));
   }
+  // núi quanh Thác Mây: rừng khép tán như ảnh vệ tinh 9/2025
+  {
+    const b = i => Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1;
+    for (let i = 1; i < 7500; i++) {
+      const a = b(i) * 6.283, r = 180 + b(i + 9000) ** .8 * 900, x = LC[0] + Math.cos(a) * r, y = LC[1] + Math.sin(a) * r, [d] = gr(x, y);
+      if (d < RB - 4 && (d < 120 || cl(x, y) != 'f' || b(i + 5000) < .4))
+        continue;
+      const z = d < RB + 6 ? gy(x, y) : dem2(x, y);
+      if (d > RB + 6 && z < 45)
+        continue;
+      const h = 8 + b(i + 300) * 6;
+      tr('C', D.Z, x, y, z - 1, h, h * (.55 + b(i + 77) * .25));
+    }
+  }
   for (let i = 6; i < N - 6; i++) {
     const s = rnd() < .5 ? -1 : 1, t = s * rr(4.6 + 2 * urb[i], 7.5 + 3 * urb[i]);
     if (rnd() > ('f' == cl(...Pt(i, t)) ? .16 : .05))

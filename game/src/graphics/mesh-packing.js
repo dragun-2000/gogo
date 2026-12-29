@@ -336,7 +336,7 @@ export function DONGGOI({T, scene, IM, P, INS, ms, truoc, tranh}) {
                 K[j4] = Math.min(1, r) * 65535;
                 K[j4 + 1] = Math.min(1, gg) * 65535;
                 K[j4 + 2] = Math.min(1, b) * 65535;
-                K[j4 + 3] = 65535;
+                K[j4 + 3] = ac && ac.itemSize == 4 ? ac.getW(i) * 65535 : 65535;
               }
             }
             I[ni++] = j;

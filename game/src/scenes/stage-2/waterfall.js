@@ -3,7 +3,7 @@ import * as T from 'three';
 
 
 export function thac(canh) {
-  const {LC, W3, gy, tx, noise, rr, rnd, ss, z0, scene, SU, zp, wd, dens, muot, lerp, M, rep, C, add} = canh;
+  const {LC, W3, gy, tx, noise, rr, rnd, ss, z0, scene, SU, zp, wd, dens, muot, lerp, M, rep, C, add, INS} = canh;
 
   // ===== Thác Mây: dựng tay theo ảnh 360° 5/2022, 8/2020 và ảnh từ trên cao =====
   const LG = new T.Group();
@@ -23,10 +23,10 @@ export function thac(canh) {
     map: tx(
       512, 512,
       (c, w, h) => {
-        c.fillStyle = '#e2d3b6';
+        c.fillStyle = '#e6d8ba';
         c.fillRect(0, 0, w, h);
-        noise(c, w, h, 16000, .4, ['#a78a5e', '#fff2d6', '#8a7048', '#cdb48a'], 7);
-        c.strokeStyle = 'rgba(96,72,40,.3)';
+        noise(c, w, h, 16000, .32, ['#b59868', '#fff4da', '#9a8054', '#d6c096'], 6);
+        c.strokeStyle = 'rgba(110,84,48,.16)';
         for (let i = 0; i < 70; i++) {
           c.lineWidth = rr(1, 4);
           c.beginPath();
@@ -45,14 +45,16 @@ export function thac(canh) {
     256, 512,
     (c, w, h) => {
       c.clearRect(0, 0, w, h);
-      for (let i = 0; i < 900; i++) {
-        const x = rnd() * w, y = rnd() * h, l = rr(20, 120), a = rr(.08, .5);
+      c.fillStyle = 'rgba(255,255,255,.24)';
+      c.fillRect(0, 0, w, h);
+      for (let i = 0; i < 620; i++) {
+        const x = rnd() * w, y = rnd() * h, l = rr(24, 130), a = rr(.06, .42);
         c.strokeStyle = `rgba(255,255,255,${a})`;
-        c.lineWidth = rr(1, 5);
+        c.lineWidth = rr(.6, 2.4);
         for (const e of[0, h, -h]) {
           c.beginPath();
           c.moveTo(x, y + e);
-          c.quadraticCurveTo(x + rr(-9, 9), y + e + l / 2, x + rr(-6, 6), y + e + l);
+          c.quadraticCurveTo(x + rr(-3, 3), y + e + l / 2, x + rr(-3, 3), y + e + l);
           c.stroke();
         }
       }
@@ -60,10 +62,10 @@ export function thac(canh) {
     [1, 1]
   );
 
-  const nuM = new T.MeshStandardMaterial({vertexColors: true, transparent: true, roughness: .1, metalness: .1, depthWrite: false, side: T.DoubleSide});
+  const nuM = new T.MeshStandardMaterial({vertexColors: true, transparent: true, roughness: .16, metalness: 0, envMapIntensity: .4, depthWrite: false, side: T.DoubleSide});
   const boM = new T.MeshStandardMaterial({
-    vertexColors: true, transparent: true, map: botT, roughness: .9, emissive: '#8f9699',
-    emissiveIntensity: .35, depthWrite: false, side: T.DoubleSide
+    color: '#e2e7e5', vertexColors: true, transparent: true, map: botT, roughness: .9, emissive: '#8f9699',
+    emissiveIntensity: .12, depthWrite: false, side: T.DoubleSide
   });
   const nb = (x, y) => Math.sin(x * 1.7 + y * .6) * Math.sin(y * 1.3 - x * .4) * .5 + Math.sin(x * .61 - y * .83 + 1.3) * .5;
   const CU = [];
@@ -95,31 +97,35 @@ export function thac(canh) {
         const s = i / nt * 2 - 1, t = s * (w + 1.9), X = x + nx * t, Y = y + ny * t, a = Math.abs(t), mat = zf(d, t);
         let da = mat - .18 + nb(X, Y) * .13, isl = 0;
         for (const [e, g, r] of o.cu || []) {
-          const q = Math.hypot(d - e, t - g) / r;
+          const q = Math.hypot(d - e, t - g) / r * (1 + .3 * nb(X * 1.1 + e, Y * 1.1));
           if (q < 1.4)
-            isl = Math.max(isl, ss(1.25, .35, q));
+            isl = Math.max(isl, ss(1.25, .5, q));
         }
-        da += isl * .95 + ss(w - 1.4, w + 1.3, a) * (o.bo ?? .75) * (1 + .3 * nb(X * .7, Y * .7));
+        // vách (doc), chân vách (chan) và dòng nước (dong): nước trắng chỉ ở vách và chân vách, giữa các dòng lộ đá
+        const doc = Math.min(1, Math.abs(zf(d + .2, t) - zf(d - .2, t)) / .4 * .75);
+        let chan = 0;
+        for (let k = 1; k < 7; k++) {
+          const e = d + k * .3;
+          chan = Math.max(chan, Math.min(1, Math.abs(zf(e + .2, t) - zf(e - .2, t)) / .4 * .75) * (1 - k / 7));
+        }
+        const dong = ss(-.55, .4, .6 * Math.sin(t * .8 + d * .06) + .45 * Math.sin(t * 2.1 - d * .11 + 1) + .5 * nb(X * .6, Y * .6)),
+          ho = (1 - doc) * (1 - chan * .6) * ss(w, w - 2.6, a);
+        da -= ho * .5;
+        da += isl * .8 * (1 - doc * .6) + ss(w - 1.4, w + 1.3, a) * (o.bo ?? .75) * (1 + .3 * nb(X * .7, Y * .7));
         const p = W3(LC[0] + X, LC[1] + Y, da);
         v.push(p.x, p.y, p.z);
         u.push(X / 4.5 + mat * .2, Y / 4.5 + mat * .55);
         const re = Math.max(isl * .9, ss(w - 1.1, w + 1.2, a) * 1.1) * (.65 + .5 * nb(X * 2, Y * 2));
-        col.set('#a89066').lerp(new T.Color('#5c6a36'), Math.max(0, Math.min(1, re)));
-        const sl = Math.abs(zf(d + .35, t) - zf(d - .35, t)) / .7;
-        col.lerp(new T.Color('#7d6238'), Math.min(.6, sl * .35));
+        col.set('#c8ad7c').lerp(new T.Color('#566a30'), Math.max(0, Math.min(1, re)));
+        col.lerp(new T.Color('#94764a'), Math.min(.6, doc * (.25 + .5 * Math.abs(nb(X * 2.2, Y * 2.2 + mat * 2)))));
         c.push(col.r, col.g, col.b);
-        let bk = 0;
-        for (let k = 0; k < 7; k++) {
-          const e = d + k * .42;
-          bk = Math.max(bk, Math.abs(zf(e + .35, t) - zf(e - .35, t)) / .7 * (1 - k / 8));
-        }
         w1.push(p.x, Math.max(LC.zz ?? -1e9, p.y - da) + mat + .03 + Math.max(0, nb(X * 1.6, Y * 1.6)) * .05, p.z);
         const ed = ss(w + .7, w - .6, a),
-          kh = ss(-.75, -.1, nb(X * .5 + 2, Y * .45) + .25 * nb(X * 1.4, Y * 1.2)),
-          f = Math.min(1, bk * 1.15 * (.25 + .75 * kh) + (nu.call ? nu(d) : nu) + (isl > .05 && isl < .6 ? .25 : 0) + Math.max(0, nb(X * .9 + 3, Y * .9)) * .3);
-        col.set(o.mau || '#8f8a58').lerp(new T.Color('#e9ece8'), f * .6);
-        c1.push(col.r, col.g, col.b, ed * (.5 + .3 * f));
-        c2.push(1, 1, 1, ed * Math.min(1, f ** 1.35 * 1.3));
+          f = Math.min(1, doc * (.3 + .95 * dong) + chan * (.4 + .75 * dong) + (nu.call ? nu(d) : nu) * (.3 + dong * .7) + (isl > .05 && isl < .6 ? .14 : 0) + Math.max(0, nb(X * .9 + 3, Y * .9) - .35) * .3 * (1 - ho * .5));
+        // hồ sâu xanh rêu, chỗ nông ngả vàng theo màu đá
+        col.set(o.mau || '#a88d4e').lerp(new T.Color('#4c6a3c'), ho * .85).lerp(new T.Color('#e9ece8'), chan * .45);
+        c1.push(col.r, col.g, col.b, ed * (.42 + .48 * ho + .25 * chan) * (1 - .75 * doc));
+        c2.push(1, 1, 1, ed * Math.min(1, f * 1.6) * (1 - .55 * ho));
         u2.push(t / 3.6, -(d + (z0 - mat) * -1.1) / 6);
         if (j < nd && i < nt) {
           const k = j * (nt + 1) + i;
@@ -137,6 +143,10 @@ export function thac(canh) {
       const e = new T.Mesh(g, m);
       e.receiveShadow = true;
       e.renderOrder = ord;
+      g.computeBoundingSphere();
+      e.boundingSphere = g.boundingSphere;
+      e.userData.far = 900;
+      INS.push(e);
       scene.add(e);
       return e;
     };
@@ -160,7 +170,7 @@ export function thac(canh) {
   };
 
   const ptS = poly(SU.p, SU.d);
-  suoi(ptS, 0, -66, 146, .42, (d, t) => zp(d, t), wd, d => d < 13 ? .36 : .13, {cu: CU, nt: 44});
+  suoi(ptS, 0, -66, 146, .3, (d, t) => zp(d, t), wd, d => d < 13 ? .16 : .08, {cu: CU, nt: 50});
 
   // nhánh cạn phía tây, nước chảy mỏng trên đá vàng
   {
@@ -183,9 +193,9 @@ export function thac(canh) {
       pt, 0, 0, L, .5,
       (d, t) => {
         const i = Math.max(0, Math.min(za.length - 1.01, d)), k = i | 0;
-        return lerp(za[k], za[k + 1], i - k) + .05;
+        return lerp(za[k], za[k + 1], i - k) + .05 - 1.7 * ss(6, 0, d) - 1.7 * ss(L - 5, L, d);
       },
-      d => 1.5 + .5 * Math.sin(d * .6), .22, {nt: 14, mau: '#b59a62', bo: .16}
+      d => 1.5 + .5 * Math.sin(d * .6), .12, {nt: 14, mau: '#b59a62', bo: .16}
     );
   }
 

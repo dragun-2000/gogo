@@ -4,7 +4,7 @@ import {hoaTiet} from '../common/textures.js';
 
 
 export function venDuong(canh) {
-  const {M, text, mat, add, D, PNx, PNy, gy, hr, grp, W3, rnd, rr, box, wall, roofM, gable, trang, inn, shM, win, cyl, moto, umb, stall, stool, flag, veh, wheel, V, hd, face, palm, VG, Pt, SN, dem, N, onB, urb, da, TG, lerp, scene, sign, Lp, flat, gopDan, HG} = canh;
+  const {M, text, mat, add, D, PNx, PNy, gy, hr, grp, W3, rnd, rr, box, wall, roofM, gable, trang, inn, shM, win, cyl, moto, umb, stall, stool, flag, veh, wheel, V, hd, face, palm, VG, Pt, SN, dem, N, onB, urb, da, TG, lerp, scene, sign, Lp, flat, gopDan, HG, car, chau} = canh;
 
   // ===== ven đường =====
   canh.sc = null;
@@ -14,7 +14,7 @@ export function venDuong(canh) {
     CH.has(k) || CH.set(k, new T.Group());
     canh.sc = CH.get(k);
   };
-  const wc = ['#d8d0bd', '#c9d2cf', '#dcd6c8', '#cdbf9f', '#c6c9c4', '#d9c48e', '#b9cbbf'];
+  const wc = ['#e6dcc4', '#bfd2d3', '#dfc983', '#d8c6a4', '#d2d5cf', '#e8dfca', '#aecbb8'];
 
   const gen = [
     ['TẠP HÓA', '#b23a30', '#fff'], ['CƠM · PHỞ', '#e9edea', '#b3372c'], ['SỬA XE MÁY', '#2a5d94', '#fff'],
@@ -22,6 +22,53 @@ export function venDuong(canh) {
     ['VẬT TƯ NÔNG NGHIỆP', '#2f7d57', '#fff'], ['RỬA XE', '#2f86a8', '#fff'],
     ['HÀNG ĂN', '#d8b23b', '#5a2a1a']
   ];
+
+  // biển lớn suốt mặt tiền: nền đỏ, xanh, vàng; dùng lại ảnh nên không tốn thêm bộ nhớ
+  const lon = [
+    ['ĐIỆN MÁY · GIA DỤNG', '#c0282d', '#fff'], ['THỜI TRANG', '#8a2a63', '#fff'], ['NỘI THẤT · ĐỒ GỖ', '#c0282d', '#ffe27a'],
+    ['ĐIỆN NƯỚC · SƠN', '#1f5fa8', '#fff'], ['THUỐC TÂY', '#1f7a4c', '#fff'], ['BÁNH KẸO · NƯỚC NGỌT', '#d8a92b', '#7a1f16'],
+    ['CẮT TÓC · GỘI ĐẦU', '#26323a', '#f0c14b'], ['PHỞ · BÚN · MIẾN', '#e9e4d6', '#b3282b']
+  ];
+  const bienLon = (p, w, [t, b, c], x, y, z) => {
+    const m = sgM[t] ??= M('#fff', {map: text(7, 1.3, b, [[t, .5, .53, .58, c]], {b: c, px: 512}), roughness: .55}), k = mat('#77736a');
+    add(p, new T.BoxGeometry(w, w * 1.3 / 7, .14), [k, k, k, k, m, k], x, y + w * .65 / 7, z);
+  };
+  // hai cửa hàng chép theo ảnh: tiệm xe máy (cách ngã tư 61 m) và tiệm đồ gỗ (91 m), phía tây đường
+  const rieng = {360: 'xe', 353: 'go'};
+  const matRieng = (q, b, kieu, aw) => {
+    const {w, d} = b, z = d / 2;
+    if (kieu == 'xe') {
+      box(q, w - .3, 3.1, .1, inn, 0, 0, z + .05);
+      for (let i = 0; i < 4; i++)
+        cyl(q, .08, 3.3, '#8e2a26', -w / 2 + .3 + i * (w - .6) / 3, 0, z + aw - .1);
+      box(q, w, .1, aw + .3, roofM('grey', w, 4), 0, 3.3, z + aw / 2);
+      const n = [
+        ['#c0282d', [['XE MÁY', .5, .34, .28, '#fff'], ['XE ĐIỆN CÁC LOẠI', .5, .72, .17, '#ffe27a']]],
+        ['#2a6fc0', [['TRẢ GÓP 0%', .5, .4, .26, '#fff'], ['THỦ TỤC NHANH', .5, .74, .15, '#dbe8f6']]],
+        ['#f0ecec', [['BẢO HÀNH', .5, .34, .24, '#b0262b'], ['SỬA CHỮA · THAY DẦU', .5, .72, .15, '#234f8a']]]
+      ];
+      n.forEach(([bg, r], i) => sign(q, w / 3 - .08, 2.5, bg, r, (i - 1) * w / 3, 3.45, z + aw + .1, {px: 512}));
+      for (let i = 0; i < 9; i++)
+        moto(q.localToWorld(new T.Vector3(-w / 2 + 1.6 + i * 1.05, .1, z + aw - 1.1)), q.parent.rotation.y + Math.PI / 2 + .25, ['#8f9aa6', '#2b3f66', '#a22d2d', '#33383d', '#6f8f86'][i % 5]);
+      sign(q, 1.3, 1.5, '#e9f0ea', [['VÒI', .5, .3, .3, '#c0282d'], ['XE', .5, .7, .3, '#c0282d']], w / 2 - .9, .9, z + aw + .2, {px: 256});
+      return;
+    }
+    const v = '#e3a91f';
+    box(q, w, 3.9, .12, v, 0, 0, z + .02);
+    box(q, w - 1.2, 3.1, .1, inn, 0, 0, z + .08);
+    for (let i = 0; i < 5; i++)
+      box(q, .38, 3.6, .38, v, -w / 2 + .2 + i * (w - .4) / 4, 0, z + aw - .2);
+    box(q, w + .2, .35, aw + .2, v, 0, 3.6, z + aw / 2);
+    sign(q, w, 2.1, '#c0202c', [['ĐỒ GỖ NỘI THẤT', .5, .4, .42, '#fff'], ['GIƯỜNG · TỦ · BÀN GHẾ', .5, .78, .18, '#ffe27a']], 0, 3.95, z + aw, {b: '#e3a91f'});
+    for (let i = 0; i < 5; i++) {
+      const x = -w / 2 + 2 + i * 2.7;
+      box(q, 1.5, .1, .7, '#7a4a2a', x, .45, z + aw - 1.2);
+      box(q, 1.5, .75, .09, '#6b3f23', x, .5, z + aw - 1.5);
+      for (const k of[-.68, .68])
+        box(q, .09, .45, .6, '#6b3f23', x + k, 0, z + aw - 1.2);
+    }
+  };
+  const bam = (b, k) => Math.abs(Math.sin(b.x * 12.9898 + b.y * 78.233 + k * 37.7) * 43758.5453) % 1; // ngẫu nhiên riêng, không làm cây cối đổi chỗ
 
   const sgM = {};
   const board = (p, w, t, b, c, x, y, z) => {
@@ -98,19 +145,33 @@ export function venDuong(canh) {
       for (let i = 0; i <= n; i++)
         box(q, .3, 3, .2, '#a39a86', -w / 2 + .15 + i * (w - .3) / n, 0, d / 2 + .08);
       const aw = Math.max(1.2, Math.min(3.4, b.r - d / 2 - 6.6));
-      if (rnd() < .8) {
+      const kr = b.sd < 0 && heroZ(b.x, b.y) < 110 && rieng[b.i];
+      if (kr) {
+        g.updateMatrixWorld(true);
+        matRieng(q, b, kr, Math.max(aw, 3));
+      }
+      if (rnd() < .8 && !kr) {
         add(q, new T.BoxGeometry(w, .09, aw), roofM(['red', 'grey', 'green', 'grey'][rnd() * 4 | 0], w, 4), 0, 3.05, d / 2 + aw / 2, {r: [.09, 0, 0]});
         for (const x of[-w / 2 + .2, w / 2 - .2])
           cyl(q, .045, 2.9, '#8a8d8f', x, 0, d / 2 + aw - .15);
       }
       box(q, w, .14, aw + .5, '#9b9486', 0, -.06, d / 2 + aw / 2);
-      if (b.n)
+      // tầng trên hoặc trên mái hiên: biển lớn, máy lạnh, chậu cây trước cửa
+      if (!kr && !b.n && w > 4 && bam(b, 1) < .62)
+        bienLon(q, Math.min(w * .92, 8.5), lon[bam(b, 2) * lon.length | 0], 0, 3.3, d / 2 + aw * .75);
+      if (!kr && bam(b, 3) < .5)
+        for (const x of[-w / 2 + .5, w / 2 - .5]) {
+          chau(q, x, d / 2 + aw - .2, 1 + bam(b, x) * .4);
+        }
+      if (kr)
+        ;
+      else if (b.n)
         board(
           q, Math.min(w, Math.max(4, Math.min(7, b.n.length * .34))), b.n,
           ['#b23a30', '#2a5d94', '#e9edea', '#cdb02c'][b.n.length % 4],
           ['#fff', '#fff', '#235a93', '#4a1f12'][b.n.length % 4], 0, 3.2, d / 2 + aw * .6
         );
-      else if (op && rnd() < .4) {
+      else if (op && rnd() < .4 && bam(b, 1) >= .62) {
         const t = gen[rnd() * gen.length | 0];
         board(q, Math.min(w - .3, 4.2), ...t, 0, 3.2, d / 2 + aw * .6);
       }
@@ -145,6 +206,16 @@ export function venDuong(canh) {
             win(e, 1.3, 1.3, x, 4.2, d / 2 + .02, '#8a8578');
         }
       }
+  }
+
+  // ô tô đỗ sát lề ở khu phố
+  for (const [s, t, c] of[[-79, -6.9, '#a3161c'], [-44, 6.8, '#23282c'], [-112, 6.9, '#e9ebeb'], [-138, -6.9, '#6f7a80'], [92, -6.9, '#23303a'], [136, 6.9, '#c9ccca'], [172, -6.9, '#8f1d20']]) {
+    const f = D.ih + s / 4;
+    chunk(f);
+    const g = car(c);
+    g.position.copy(V(f, t, .0));
+    g.rotation.y = hd(f) + (t > 0 ? 0 : Math.PI);
+    canh.sc.add(g);
   }
 
   // đầu tuyến: xe khách, lều quán, cờ, bụi chuối (theo hiện trạng tháng 8/2025)

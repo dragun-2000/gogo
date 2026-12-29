@@ -44,13 +44,13 @@ export function diaHinh(canh) {
     [-6.5, 1.2], [8, .35], [19, .9], [25, 1.2], [31, 1.1], [37, 1.2], [43, 1.4], [49, 1.4], [55, 1.5], [62, 1.4],
     [70, 1.5], [78, 1.2], [100, 2.6], [108, 3.2], [116, 3.2], [124, 2.8], [132, 2.2]
   ];
-  const bn = (d, t, k) => 1.5 * Math.sin(t * .42 + k * 1.7) + .8 * Math.sin(t * 1.13 + k * 2.9);
+  const bn = (d, t, k) => 1.5 * Math.sin(t * .42 + k * 1.7) + .8 * Math.sin(t * 1.13 + k * 2.9) + 1.5 * Math.abs(Math.sin(t * .5 + k * 2.1)) - .9;
   const TG0 = BAC.filter(b => b[0] < 0).reduce((a, b) => a + b[1], 0);
   const zp = (d, t = null) => {
     let z = z0 - .45 - TG0;
     for (let k = 0; k < BAC.length; k++) {
       const [b, h] = BAC[k];
-      z += h * ss(b - .55, b + .55, t == null ? d : d + bn(d, t, k) * (b > 12 ? 1 : .35));
+      z += h * ss(b - .42, b + .42, t == null ? d : d + bn(d, t, k) * (b > 12 ? 1 : .35));
     }
     return z;
   };

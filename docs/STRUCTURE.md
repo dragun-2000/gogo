@@ -40,6 +40,9 @@ Mỗi lần mở trang chỉ dựng một cảnh, ghi trong địa chỉ (`#c=1`
 | Biểu tượng chiêu | `ui/icons/` (ảnh gốc ở `thiet-ke/chieu-24/bieu-tuong/`) |
 | Nút chiêu, chọn anh hùng | `race/skills/skill-buttons.js` |
 | Hình và động tác nhân vật | `race/hero/hero-model.js`; dáng riêng (dính bẫy, cưỡi ngựa, lướt rồng): `race/hero/runner-rig.js`. Cách dựng: `HEROES-3D.md` |
+| Mặt đường nhựa, lề đất, tường, mái | `graphics/building-materials.js`; màu tán cây: `graphics/foliage.js` |
+| Thác Mây (cảnh 2) | bậc đá: `scenes/stage-2/terrain.js`; nước, đá: `waterfall.js`; cây quanh thác: `waterfall-plants.js`; quán: `huts-shops.js`; sông: `ground.js` |
+| Khu ngã tư Thạch Quảng (cảnh 1 và 3) | `scenes/common/thach-quang-town.js`; hai cửa hàng riêng và biển lớn: `scenes/stage-1/roadside.js` |
 | Máy quay | `race/core/render-frame.js` |
 | Chữ, nút, menu | `ui/page.html`, `style.css`, `menu.js`, `hud.js`, `controls.js` |
 | Đường chạy, độ khó | `data/tracks.js` |

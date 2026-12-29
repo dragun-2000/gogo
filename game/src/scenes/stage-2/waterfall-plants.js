@@ -104,6 +104,40 @@ export function cayQuanhThac(canh) {
     scene.add(c);
   }
 
+  // bờ suối phủ kín bụi rậm, tán cây khép dần lên phía trên, cù lao có cây (ảnh 360° 8/2020)
+  {
+    const bam = (a, b) => Math.abs(Math.sin(a * 12.9898 + b * 78.233) * 43758.5453) % 1;
+    const tranh = (X, Y) => {
+      const q = sdt(X, Y, 30);
+      return q && Math.abs(q[1]) < wd(q[0]) + .7 || Math.min(...DI.map(p => Math.hypot(p[0] - X, p[1] - Y))) < 2.4 || cau(LC[0] + X, LC[1] + Y) > 0
+        || X > -17 && X < -2 && Y > -12 && Y < 13 || X > -20 && X < -1 && Y > -55 && Y < -32 || X > 7 && X < 27 && Y > -21 && Y < 15 || X > 14 && X < 28 && Y > -34 && Y < -14;
+    };
+    const RAM = [], CAY = [];
+    for (let i = 0, d = -60; d < 142; d += 1.25, i++)
+      for (const s of[-1, 1]) {
+        const e = ptS(d), w = wd(d);
+        for (let k = 0; k < 2; k++) {
+          const b = bam(i + k * 311, s + 2), t = s * (w + 1 + k * 2.1 + b * 1.3), X = e.x + e.nx * t, Y = e.y + e.ny * t;
+          if (!tranh(X, Y))
+            RAM.push([X, Y, (1.1 + b * 1.5 + k * .5) * (s < 0 && d < 12 ? .5 : 1), 1 + bam(i, k + 7) * .7]);
+        }
+        if (i % 4 == (s > 0 ? 0 : 2) && d > 14) {
+          const b = bam(i, s + 9), t = s * (w + 3.4 + b * 4), X = e.x + e.nx * t, Y = e.y + e.ny * t;
+          if (!tranh(X, Y))
+            CAY.push([X, Y, 10 + b * 5, 4 + b * 1.4]);
+        }
+      }
+    CU.forEach(([d, t, r], i) => {
+      const e = ptS(d);
+      for (let k = 0; k < (r > 1.7 ? 3 : 1); k++) {
+        const g = t + (bam(i, k) - .5) * r, l = (bam(k, i) - .5) * r;
+        RAM.push([e.x + e.nx * g + l * .4, e.y + e.ny * g + l, 1 + bam(i, k + 4) * 1.3, .7 + bam(i, k + 5) * .5, zp(d, t) + .45 - (gy(LC[0] + e.x + e.nx * g + l * .4, LC[1] + e.y + e.ny * g + l))]);
+      }
+    });
+    lay(RAM, K2);
+    lay(CAY, K1, {t: 1});
+  }
+
   // đá tảng rêu
   {
     canh.sc = new T.Group();
@@ -118,7 +152,7 @@ export function cayQuanhThac(canh) {
       }
       g.computeVertexNormals();
       const v = Q(X, Y);
-      add(canh.sc, g, r > .6 ? '#6f6d4a' : '#8a7a56', v.x, v.y + r * .2, v.z);
+      add(canh.sc, g, r > .6 ? '#8a7d4c' : '#b59a62', v.x, v.y + r * .2, v.z);
     }
     flat(canh.sc, scene);
   }
@@ -151,6 +185,7 @@ export function cayQuanhThac(canh) {
   const nuoc = t => {
     botT.offset.y = -(t * .55) % 1;
     guong.w.rotation.z = -t * .55;
+    canh.songT.offset.y = t * .035 * canh.songH % 1;
   };
   Object.assign(canh, {nuoc});
 }

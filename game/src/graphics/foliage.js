@@ -17,7 +17,7 @@ export function laCay(dh) {
     m.onBeforeCompile = s => {
       s.uniforms.uL = U0.L;
       s.fragmentShader = 'uniform vec3 uL;\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
-{vec2 t=vMapUv*vec2(textureSize(map,0));vec2 a=dFdx(t),b=dFdy(t);float l=.5*log2(max(dot(a,a),dot(b,b))+1e-6);diffuseColor.a*=1.+max(0.,l)*.2;diffuseColor.rgb*=1.16;}`).replace('#include <normal_fragment_begin>', 'float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;').replace('#include <opaque_fragment>', `{vec3 sl=normalize((viewMatrix*vec4(uL,0.)).xyz);float w=max(0.,dot(-normal,sl)*.7+.3),v=pow(max(0.,dot(-normalize(vViewPosition),sl)),3.);outgoingLight-=totalSpecular*.85;outgoingLight+=diffuseColor.rgb*vec3(1.05,1.12,.42)*(w*.66+v*.7)*${tr.toFixed(2)};}
+{vec2 t=vMapUv*vec2(textureSize(map,0));vec2 a=dFdx(t),b=dFdy(t);float l=.5*log2(max(dot(a,a),dot(b,b))+1e-6);diffuseColor.a*=1.+max(0.,l)*.2;diffuseColor.rgb*=vec3(.80,.93,.74);}`).replace('#include <normal_fragment_begin>', 'float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;').replace('#include <opaque_fragment>', `{vec3 sl=normalize((viewMatrix*vec4(uL,0.)).xyz);float w=max(0.,dot(-normal,sl)*.7+.3),v=pow(max(0.,dot(-normalize(vViewPosition),sl)),3.);outgoingLight-=totalSpecular*.85;outgoingLight+=diffuseColor.rgb*vec3(1.05,1.12,.42)*(w*.5+v*.7)*${tr.toFixed(2)};}
 #include <opaque_fragment>`);
     };
     m.customProgramCacheKey = () => 'la' + ty + tr;

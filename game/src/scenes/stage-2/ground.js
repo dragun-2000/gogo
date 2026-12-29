@@ -7,7 +7,7 @@ export function matDat(canh) {
   const {tx, D, rr, gm, gyn, gx, GS, GV, cu, GD, RB, geo, LC, H, sdt, wd, zp, gb, rN, bil, Pt, M, DP, dirt, N, tn, urb, dens, gr, gy, asph, Nr, rnd} = canh;
 
   const PAL = {
-    c: [88, 112, 54], f: [52, 68, 38], g: [110, 126, 66], m: [126, 122, 80], s: [132, 108, 74], p: [158, 140, 106],
+    c: [88, 112, 54], f: [52, 68, 38], g: [92, 114, 56], m: [112, 114, 66], s: [132, 108, 74], p: [158, 140, 106],
     '.': [66, 82, 46]
   };
 
@@ -85,7 +85,7 @@ export function matDat(canh) {
       of.forEach((o, k) => {
         const O = typeof o == 'function' ? o(i) : o, p = Pt(i, O), h = z(p[0], p[1], p[2], O, i);
         v.push(p[0], h, -p[1]);
-        u.push(...(uv ? [O / 5, i * 4 / 5] : cu(p[0], p[1])));
+        u.push(...(uv ? [O / 5 + .5, i * 4 / 5] : cu(p[0], p[1])));
         if (i < i1 && k < n - 1) {
           const a = (i - i0) * n + k;
           id.push(a, a + 1, a + n, a + 1, a + n + 1, a + n);
@@ -95,7 +95,7 @@ export function matDat(canh) {
     return geo(v, u, id, m);
   };
 
-  const con = M('#fff', {side: T.DoubleSide, map: DP.btong.map, normalMap: DP.btong.normalMap});
+  const con = M('#f1ece1', {side: T.DoubleSide, map: DP.btong.map, normalMap: DP.btong.normalMap});
   const grv = hoaTiet.grv(canh);
   const soil = M('#fff', {side: T.DoubleSide, map: DP.datL.map, normalMap: DP.datL.normalMap});
   const dM = M('#fff', {map: dirt, side: T.DoubleSide});
@@ -162,12 +162,63 @@ export function matDat(canh) {
         n = [(b[1] - a[1]) / l, -(b[0] - a[0]) / l];
       for (const k of[-1, 1]) {
         v.push(q[0] + n[0] * k * (r.w[i] + 4), r.z[i], -(q[1] + n[1] * k * (r.w[i] + 4)));
-        u.push(0, 0);
+        u.push(k * (r.w[i] + 4) / 14, i * 6 / 22);
       }
       if (i)
         id.push(2 * i - 2, 2 * i - 1, 2 * i, 2 * i - 1, 2 * i + 1, 2 * i);
     });
-    geo(v, u, id, M('#3f7466', {roughness: .12, metalness: .25, side: T.DoubleSide}));
+    // nước sông xanh rêu, ngả đục, có vệt gợn trôi theo dòng
+    const song = tx(
+      256, 256,
+      (c, w, h) => {
+        c.fillStyle = '#6d7f55';
+        c.fillRect(0, 0, w, h);
+        const b = i => Math.abs(Math.sin(i * 91.7) * 43758.5) % 1;
+        for (let i = 0; i < 260; i++) {
+          const x = b(i) * w, y = b(i + 500) * h, l = 10 + b(i + 900) * 46;
+          c.strokeStyle = i % 9 ? `rgba(${i % 2 ? '142,154,104' : '78,96,62'},.28)` : 'rgba(226,232,214,.4)';
+          c.lineWidth = 1 + b(i + 40) * 3;
+          for (const e of[0, h, -h])
+            for (const g of[0, w, -w]) {
+              c.beginPath();
+              c.moveTo(x + g, y + e);
+              c.quadraticCurveTo(x + g + 7, y + e + l / 2, x + g + (b(i + 70) - .5) * 14, y + e + l);
+              c.stroke();
+            }
+        }
+      },
+      [1, 1]
+    );
+    canh.songT = song;
+    canh.songH = r.z[0] > r.z[r.z.length - 1] ? -1 : 1;
+    geo(v, u, id, M('#fff', {map: song, roughness: .42, metalness: 0, envMapIntensity: .3, side: T.DoubleSide}));
+
+    // đá cuội, đá tảng hai mép nước
+    const b = i => Math.abs(Math.sin(i * 57.31) * 43758.5) % 1, da = [];
+    r.p.forEach((q, i) => {
+      if (!i || i > r.p.length - 2 || gr(q[0], q[1])[0] > 100)
+        return;
+      const a = r.p[i - 1], e = r.p[i + 1], l = Math.hypot(e[0] - a[0], e[1] - a[1]) || 1;
+      for (const s of[-1, 1])
+        if (b(i + s * 700) < .3) {
+          const o = s * (r.w[i] + b(i + 3) * 3 - 1.2);
+          da.push([q[0] + (e[1] - a[1]) / l * o, r.z[i], -(q[1] - (e[0] - a[0]) / l * o), .35 + b(i + s) ** 2 * 1.1]);
+        }
+    });
+    if (da.length) {
+      const g = new T.InstancedMesh(new T.IcosahedronGeometry(1, 0), M('#a39a80', {roughness: .9}), da.length), o = new T.Object3D(), k = new T.Color();
+      da.forEach(([x, y, z, s], i) => {
+        o.position.set(x, y - s * .1, z);
+        o.rotation.set(b(i) * 3, b(i + 9) * 6, 0);
+        o.scale.set(s * 1.4, s * .75, s);
+        o.updateMatrix();
+        g.setMatrixAt(i, o.matrix);
+        g.setColorAt(i, k.setHSL(.11, .12 + b(i + 4) * .14, .5 + b(i + 5) * .4));
+      });
+      g.receiveShadow = true;
+      g.computeBoundingSphere();
+      canh.scene.add(g);
+    }
   }
 
   // núi xa
@@ -198,13 +249,15 @@ export function matDat(canh) {
       for (let i = 0; i < g.nx; i++) {
         const x = g.x + i * g.s, y = g.y + j * g.s, [d] = gr(x, y);
         v.push(x, g.h[j * g.nx + i] - (d < RB - 70 ? 34 : d < RB ? 8 : 0), -y);
-        u.push(x / 190, y / 190);
+        u.push(x / 120, y / 120);
         if (j < g.ny - 1 && i < g.nx - 1) {
           const a = j * g.nx + i;
           id.push(a, a + 1, a + g.nx, a + 1, a + g.nx + 1, a + g.nx);
         }
       }
-    geo(v, u, id, gm(cm, '0.'), false);
+    const mNui = gm(cm, '0.');
+    mNui.color.set('#76a85e');
+    geo(v, u, id, mNui, false);
   }
 
   Object.assign(canh, {con, dM, SR, SN});

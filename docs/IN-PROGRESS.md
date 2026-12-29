@@ -13,7 +13,7 @@ Trưng Trắc: phượng lửa. Sơn Tinh: voi chín ngà (trước là đỉnh 
 
 ## Việc chờ người dùng quyết
 
-- Đưa lên web: ngày 29/12/2026 đã deploy bản `e886003` (linh sủng mới, rồng có cánh, xã dựng sẵn) theo lời người dùng. Lần deploy sau vẫn phải hỏi trước.
+- Đưa lên web: ngày 29/12/2026 đã deploy bản `84f63dd` (giảm lượng tải, siêu nhẹ cho điện thoại 4 GB) theo lời người dùng. Lần deploy sau vẫn phải hỏi trước.
 - Tên Lạc Hồng: tìm trên mạng hai lượt không thấy game nào trùng tên. Đây không phải tra cứu nhãn hiệu; muốn chắc thì tra ở Cục Sở hữu trí tuệ (ipvietnam.gov.vn).
 
 ## Hình nhân vật: cả tám đã vào game bằng cách mới
@@ -77,7 +77,7 @@ Bản đầu (TripoSR) bị người dùng loại ngày 28/12/2026 vì khối qu
 - Bản đầu chờ nhầm khu quanh gốc bản đồ thay vì ngã tư trung tâm nơi người chơi đứng (`village/town-center.js`): vừa tải thừa vừa để nhà quanh người chơi hiện ra sau màn tải. Đã sửa.
 - Phần nặng nhất còn lại không thuộc xã: tám anh hùng và linh sủng, 4,9 MB, tải nền sau khi vào.
 - Ảnh nền đất phải ghi nguyên (webp không mất chi tiết): đất pha cỏ theo màu ảnh, lệch một chút là đồi đất thành đồi cỏ.
-- Người dùng chọn hướng này ("Dựng sẵn và chỉ nạp khu gần người chơi"), chấp nhận tải về nhiều hơn. Chưa duyệt kết quả, chưa đưa lên web.
+- Người dùng chọn hướng này ("Dựng sẵn và chỉ nạp khu gần người chơi"), chấp nhận tải về nhiều hơn. Đã đưa lên web ngày 29/12/2026.
 - Sáu bài kiểm tra đều đạt trong dự án. Thiếu tệp dựng sẵn hoặc bản đã cũ thì trang tự dựng xã như trước (đã thử cả hai).
 - Còn việc: thử điện thoại thật và mạng chậm; ghép xong phần khác có sửa `scenes/`, `graphics/`, `data/` thì chạy `npm run bake`.
 - Còn làm được tiếp: đất và nhà ngoài dải dọc đường (`village/region`) vẫn dựng lúc vào, mất khoảng 2 giây.

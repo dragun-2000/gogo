@@ -26,3 +26,12 @@ linh-sung/goi.py
 linh-sung/truc.py
 linh-sung/xem.py
 linh-sung/canh_hac.py
+# Ảnh chụp tượng rồng do người dùng gửi (không rõ tác giả) và các bản nhuộm từ nó: chỉ giữ trên máy
+linh-sung/mau-rong/*.png
+linh-sung/mau-rong/*.npy
+linh-sung/mau-rong/*.npz
+# Đầu rồng cũ, đã bỏ
+linh-sung/khoi/dau-rong.glb
+linh-sung/khoi/dau-rong.npy
+linh-sung/khoi/dau-rong-goc.npz
+linh-sung/khoi/*-goc.npz

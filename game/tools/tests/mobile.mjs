@@ -124,6 +124,22 @@ try {
     return O.every((a, i) => a.left >= 0 && a.top >= 0 && a.right <= innerWidth && a.bottom <= innerHeight
       && O.every((c, j) => i === j || Math.hypot(a.left + a.width / 2 - c.left - c.width / 2, a.top + a.height / 2 - c.top - c.height / 2) >= (a.width + c.width) / 2));
   })()`), 'nút đè nhau hoặc ra ngoài màn hình');
+  // hàng nút góc phải: loa và Rời trận, kể cả lúc chữ dài "Bấm lần nữa để rời"
+  const gocPhai = () => p.chay(`(() => {
+    const [a, b, c] = ['am', 'tr-roi', 'bang'].map(i => document.getElementById(i).getBoundingClientRect());
+    return a.width > 0 && b.width > 0 && a.left >= c.right && a.right <= b.left && b.right <= innerWidth && b.top >= 0 && document.getElementById('tr-roi').scrollWidth <= Math.ceil(b.width);
+  })()`);
+  for (const [w, h] of [[844, 390], [667, 375], [568, 320]]) {
+    await co(w, h);
+    await cho(200);
+    ok(await gocPhai(), `nút Rời trận bị lẹm hoặc đè, màn ${w}×${h}`);
+    await bam('#tr-roi');
+    ok(await p.chay(`document.getElementById('tr-roi').classList.contains('chac')`) && await gocPhai(), `nút Bấm lần nữa để rời bị lẹm hoặc đè, màn ${w}×${h}`);
+    await anh('3b-roi-' + w);
+    await den(`!document.getElementById('tr-roi').classList.contains('chac')`, 6, 'nút Rời trận trở lại như cũ');
+  }
+  await co(844, 390);
+  await cho(200);
 
   const phim = () => p.chay('({l: +!!G.phim.l, r: +!!G.phim.r, b: +!!G.phim.b, muc: G.phim.muc, t: G.me.t})');
   await cham('touchStart', [150, 270]);

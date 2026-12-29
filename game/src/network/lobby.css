@@ -262,7 +262,7 @@ body[data-p=xa]>canvas:active{cursor:grabbing}
   #pc #pc-doi{min-height:44px;margin-left:auto}
 }
 
-.ta #tph #tr-roi{width:auto;padding:0 .8em;white-space:nowrap}
+#tph #tr-roi#tr-roi{width:auto;padding:0 .8em;white-space:nowrap}
 #tr-roi.chac{background:var(--son);color:#fff;border-color:var(--vang)}
 
 /* kết quả */

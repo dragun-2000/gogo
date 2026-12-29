@@ -13,7 +13,7 @@ Trưng Trắc: phượng lửa. Sơn Tinh: voi chín ngà (trước là đỉnh 
 
 ## Việc chờ người dùng quyết
 
-- Đưa lên web: ngày 29/12/2026 đã deploy bản `84f63dd` (giảm lượng tải, siêu nhẹ cho điện thoại 4 GB) theo lời người dùng. Lần deploy sau vẫn phải hỏi trước.
+- Đưa lên web: ngày 29/12/2026 đã deploy bản `194a769` (giảm lượng tải, siêu nhẹ cho điện thoại 4 GB, sửa nút Rời trận) theo lời người dùng. Lần deploy sau vẫn phải hỏi trước.
 - Tên Lạc Hồng: tìm trên mạng hai lượt không thấy game nào trùng tên. Đây không phải tra cứu nhãn hiệu; muốn chắc thì tra ở Cục Sở hữu trí tuệ (ipvietnam.gov.vn).
 
 ## Hình nhân vật: cả tám đã vào game bằng cách mới
@@ -67,7 +67,7 @@ Bản đầu (TripoSR) bị người dùng loại ngày 28/12/2026 vì khối qu
 - Khi đo đừng bật `Network.enable`: công cụ gỡ lỗi giữ bản tải về, cộng khống 100-150 MB.
 - Đã thử thêm nấc "cứu nguy" (chỉ dựng nhà trong 350 m): giảm không đáng kể nên bỏ.
 - Người dùng xác nhận điện thoại của mình đã vào được game (bản `84f63dd`).
-- Nút Rời trận bị lẹm mép phải trên điện thoại: đã sửa, chưa deploy.
+- Nút Rời trận bị lẹm mép phải trên điện thoại: đã sửa và deploy (bản `194a769`).
 
 ## Xã dựng sẵn, nạp theo khu (29/12/2026)
 

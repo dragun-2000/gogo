@@ -52,7 +52,8 @@ Mỗi lần mở trang chỉ dựng một cảnh, ghi trong địa chỉ (`#c=1`
 | Hình và động tác nhân vật | `race/hero/hero-model.js`; dáng riêng (dính bẫy, cưỡi ngựa, lướt rồng): `race/hero/runner-rig.js`. Cách dựng: `HEROES-3D.md` |
 | Mặt đường nhựa, lề đất, tường, mái | `graphics/building-materials.js`; màu tán cây: `graphics/foliage.js` |
 | Thác Mây (cảnh 2) | bậc đá: `scenes/stage-2/terrain.js`; nước, đá: `waterfall.js`; cây quanh thác: `waterfall-plants.js`; quán: `huts-shops.js`; sông: `ground.js` |
-| Khu ngã tư Thạch Quảng (cảnh 1 và 3) | `scenes/common/thach-quang-town.js`; hai cửa hàng riêng và biển lớn: `scenes/stage-1/roadside.js` |
+| Khu ngã tư Thạch Quảng (cảnh 1 và 3) | `scenes/common/thach-quang-town.js`; nhà văn hóa Thôn Phố: `scenes/common/culture-house.js` |
+| Dãy phố thật hai bên đường ở trung tâm (cảnh 1): nhà, biển hiệu, cây, sân | bảng `data/street-fronts.js`, phần dựng `scenes/stage-1/street-fronts.js`; nhà ngoài bảng do `stage-1/roadside.js` tự sinh |
 | Ngã ba Trường Tiểu học: cổng, sân, dãy lớp, cửa hàng quanh ngã ba | `scenes/stage-3/primary-school.js`; ranh giới khu, tim ngõ rẽ: `primary-school-area.js` |
 | Cầu Quảng Công phía bắc ngã tư | `scenes/common/quang-cong-bridge.js`; lòng suối: `scenes/stage-1/terrain.js`, `ground.js` |
 | Món nhỏ bị bỏ khi ở xa đường | `graphics/distance-culling.js`. Trong xã tính cả đường vào trường mầm non (`themTuyen` trong `race/core/start.js`) |
@@ -150,6 +151,7 @@ Chiêu và mô hình cũ (Nga Mi, tám môn phái). Game không dùng, lệnh d�
 
 - `build.mjs`: dựng game. Thêm `--de-doc` để mã không bị nén khi dò lỗi.
 - `bake-village.mjs`: dựng sẵn xã cho bản web, bảng kê ở `map/village-baked.json`.
+- `tests/view.mjs`: chụp trong game từ đúng chỗ đứng của một ảnh đường phố để so với ảnh thật.
 - `tests/memory.mjs`: đo bộ nhớ từng cảnh, báo hỏng nếu phình.
 - `tests/tracks.mjs` (cả 7 đường), `skills.mjs` (từng chiêu), `balance.mjs` (độ khó): chạy ẩn Edge hoặc Chrome.
 - `tests/flow.mjs`: luồng vào xã, vào phòng, đua, về xã.

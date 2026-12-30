@@ -14,6 +14,7 @@ import {chonDiaDanh, dungDiaDanh} from './real-places.js';
 import {matDat} from './ground.js';
 import {phoThachQuang} from '../common/thach-quang-town.js';
 import {venDuong} from './roadside.js';
+import {trongSan, xepPho} from './street-fronts.js';
 import {cayCo} from './plants.js';
 import {thachLamNen} from './thach-lam-ground.js';
 import {thachLamNha} from './thach-lam-houses.js';
@@ -24,12 +25,17 @@ import {napSan} from '../../village/baked/load.js';
 
 // bề rộng mặt đường nhánh như trong ground.js
 const CHINH = ['primary', 'secondary', 'tertiary'];
-function nhaTranhDuong({D, vung}) {
+function nhaTranhDuong(canh) {
+  const {D, vung, lamX} = canh;
+  canh.lamX = (x, y, p) => lamX(x, y, p) || trongSan(x, y);
   // bản một người: bỏ nhà bổ sung quanh đường vào trường và nhà khuất xa đường chạy cho nhẹ máy
   D.b = D.b.filter(b => vung || !b.ghep && !(b.them && b.r > 300));
+  // khối nhà trên bản đồ nhường chỗ cho nhà văn hóa Thôn Phố dựng tay
+  D.b = D.b.filter(b => Math.hypot(b.x + .3, b.y + 2476.7) > 1);
+  xepPho(D);
   const duong = D.rd.map(r => ({p: r.q, r: CHINH.includes(r.c) ? 3.2 : r.c == 'unclassified' ? 2.2 : 1.6}));
   duong.push({p: D.L, r: 4.6});
-  tranhDuong(D.b.filter(b => !b.lam && !b.them), duong);
+  tranhDuong(D.b.filter(b => !b.lam && !b.them && !b.that), duong);
   D.b = D.b.filter(b => !b.boDi);
 }
 

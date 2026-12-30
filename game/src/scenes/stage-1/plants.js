@@ -1,6 +1,7 @@
 // Cây, cỏ ven đường
 import {hoaTiet} from '../common/textures.js';
 import * as T from 'three';
+import {cayPho, trongPho} from './street-fronts.js';
 
 
 export function cayCo(canh) {
@@ -25,8 +26,9 @@ export function cayCo(canh) {
   };
   for (const [p, h, r] of big)
     tr('A', D.ih, PNx + p.x, PNy - p.z, hz, h, r);
+  cayPho(canh, tr);
   const BN = new Nr(D.b.map(b => [b.x, b.y]), 20);
-  const BR = [[-26, -13, -9, 14], [-28, -30, -12, -10], [-27, 12, -5, 46], [4, -32, 32, 1], [4, 1, 56, 32]];
+  const BR = [[-26, -13, -9, 14], [-28, -30, -12, -10], [-27, 12, -5, 46], [4, -32, 32, 1], [4, 1, 56, 32], [-54, -47, -17, -21]];
   const bad = (x, y, p) => {
     const q = BN.q(x, y, 16);
     if (q) {
@@ -67,7 +69,7 @@ export function cayCo(canh) {
 
   for (let i = 20; i < N - 20; i += 1) {
     const s = rnd() < .5 ? -1 : 1, t = s * rr(6.6 + 3.5 * urb[i], 8.5 + 4 * urb[i]);
-    if (rnd() > (urb[i] > .3 || 'fb'.includes(cl(...Pt(i, t))) ? .11 : .018) || Math.abs(i - D.ih) < 26 || onB(i) || Math.abs(i - da) < 34)
+    if (rnd() > (urb[i] > .3 || 'fb'.includes(cl(...Pt(i, t))) ? .11 : .018) || Math.abs(i - D.ih) < 26 || trongPho(D, i) || onB(i) || Math.abs(i - da) < 34)
       continue;
     const p = Pt(i, t);
     if (bad(p[0], p[1], 1.2))

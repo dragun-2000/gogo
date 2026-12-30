@@ -2,6 +2,7 @@
 import * as T from 'three';
 import {hoaTiet} from './textures.js';
 import {cauQuangCong} from './quang-cong-bridge.js';
+import {CAY_NVH, nhaVanHoa} from './culture-house.js';
 
 
 export function phoThachQuang(canh) {
@@ -74,8 +75,8 @@ export function phoThachQuang(canh) {
     e.receiveShadow = true;
     canh.sc.add(e);
   };
-  lat(-28, 5.8, -7.4, -11.4, gachM, .05, 1.6);
-  lat(-28, 5.8, -7.25, -7.4, M('#8f8a80'), .055, 1);
+  lat(-22.3, 5.8, -7.4, -11.4, gachM, .05, 1.6);
+  lat(-22.3, 5.8, -7.25, -7.4, M('#8f8a80'), .055, 1);
 
   // nhà cao tầng: tầng trệt ốp đá đen, cửa kính tối, cửa cuốn kéo nửa
   {
@@ -132,30 +133,31 @@ export function phoThachQuang(canh) {
     stool(st(5.1, -7.8));
   }
 
-  // ---- nhà thuốc + mái che, s -28..-10
+  // ---- nhà thuốc + mái che, s -22.6..-10, sát nhà văn hóa
   {
-    const g = grp(st(-19, -11), WE), w = 17.5;
+    const g = grp(st(-16.3, -11), WE), w = 12.6;
     add(g, new T.BoxGeometry(w, .12, 7), roofM('grey', w, 7), 0, 3.75, -1.2, {r: [.07, 0, 0]});
     box(g, w + .2, .34, .1, '#3b2c24', 0, 3.42, 2.3);
-    for (const x of[-6.4, -2.2]) // đèn lồng đỏ
+    for (const x of[-3.4, -.4]) // đèn lồng đỏ
       add(g, new T.SphereGeometry(.24, 14, 10), '#c22a22', x, 3.05, 1.9).scale.set(1, .85, 1);
     for (let i = 0; i < 3; i++) { // kệ hàng
       box(g, 2.2, .05, .5, '#c9ccca', -.2, .5 + i * .6, -1.1);
       goods(g, 2, .3, .56 + i * .6, 14, fr, -.2, -1.1);
     }
-    for (const x of[-8.4, -3, 2.2])
-      box(g, .55, 3.7, .55, wall('#d8c595'), x, 0, 1.4);
+    box(g, 1.3, 3.4, .5, wall('#d3bd84'), -5.6, 0, 1.4); // trụ ốp gạch vàng sát nhà văn hóa
+    for (const x of[-2, 2])
+      box(g, .3, 3.7, .3, wall('#d8c595'), x, 0, 1.4);
     box(g, w, 3.5, .2, wall('#b9b29f'), 0, 0, -4.6);
-    box(g, 8, 3.2, .1, inn, 4.4, 0, -1);
+    box(g, 6.6, 3.2, .1, inn, 2.8, 0, -1);
     box(g, w, .1, 6, gachM, 0, 0, -1.5);
     sign(
       g, 8.2, 1.6, '#4a2419',
       [['PHÒNG CHẨN TRỊ Y HỌC CỔ TRUYỀN', .42, .24, .2, '#e7b64a'], ['HỒNG QUANG ĐƯỜNG', .42, .62, .42, '#f0c14b']],
-      4.4, 3.5, 2.35, {b: '#c9963a'}
+      2.4, 3.5, 2.35, {b: '#c9963a'}
     );
-    sign(g, 1.1, 2, '#4a2419', [['HỒNG', .5, .42, .16, '#f0c14b'], ['QUANG', .5, .62, .16, '#f0c14b']], 8.5, 1.6, 2.1, {b: '#c9963a'});
-    box(g, 2.4, .9, 1, '#3f78a8', -5, 0, -.6);
-    goods(g, 2, .7, .95, 30, fr, -5, -.6);
+    sign(g, 1.1, 2, '#4a2419', [['HỒNG', .5, .42, .16, '#f0c14b'], ['QUANG', .5, .62, .16, '#f0c14b']], 5.7, 1.4, 2.1, {b: '#c9963a'});
+    box(g, 2.4, .9, 1, '#3f78a8', -3.6, 0, -.6);
+    goods(g, 2, .7, .95, 30, fr, -3.6, -.6);
   }
 
   // ---- quán ăn phía bắc s 12..30
@@ -260,11 +262,13 @@ export function phoThachQuang(canh) {
         for (const b of[-.17, .17])
           box(g, .04, .42, .04, '#3f8f86', x + a, 0, z + b);
     }
+    if (canh.chg != 1) { // cảnh 1 dựng dãy nhà ở đây theo data/street-fronts.js
     const q = grp(st(-21.4, 10.5), EA);
     box(q, 4, 2.6, 4, '#6a5b48', 0, 0, -2);
     add(q, new T.BoxGeometry(4.6, .1, 5), roofM('grey', 4, 4), 0, 2.7, -1.2, {r: [.1, 0, 0]});
     box(q, 3, 1.5, .4, '#d3622a', -.4, .4, .5, {r: [.1, 0, 0]});
     sign(q, 2, 1.1, '#5f87a8', [['SỬA CHỮA', .5, .5, .24, '#f0eee6']], 3.6, .5, .3);
+    }
   }
 
   moto(st(-13.5, -10), WE + .4, '#a22d2d');
@@ -376,7 +380,8 @@ export function phoThachQuang(canh) {
   }
   for (const s of[-34, -46, -58]) {
     flag(st(s, 7));
-    flag(st(s, RC - 7.5));
+    if (s != -34) // trước cổng nhà văn hóa
+      flag(st(s, RC - 7.5));
   }
   for (const [x, y] of[[8.2, .5], [10.6, -.3]]) {
     const g = grp(xy(x, y), 0);
@@ -387,7 +392,7 @@ export function phoThachQuang(canh) {
   flag(st(-5.6, 6.3), 5);
   pole(st(16, -7.6), 6.2, -1);
   flag(st(16.2, -7.3), 4.6);
-  pole(st(-30, -8.8), 6, -1);
+  pole(st(-21.2, -11), 6, -1);
   const PS = [-90, -55, -22, 11, 41, 78, 112, 150].map(s => st(s, -9.3 + (s == 11 ? -.3 : 0)));
   PS.forEach(p => pole(p, 8.5, 0));
   const PE = [xy(8.8, 25), xy(15, 11.6), xy(47.6, -5), xy(78, -20)];
@@ -421,28 +426,7 @@ export function phoThachQuang(canh) {
     canh.sc.add(new T.LineSegments(g, new T.LineBasicMaterial({color: '#2d2f31', transparent: true, opacity: .75})));
   }
 
-  // hàng rào khung xanh song kem, cổng sắt có băng đỏ phía trên
-  {
-    const g = grp(st(-34.5, -12.6), WE);
-    box(g, 9, .55, .22, '#8fb2c6', 0, 0, 0);
-    box(g, 9, .12, .26, '#8fb2c6', 0, 1.75, 0);
-    for (let i = 0; i < 34; i++)
-      box(g, .1, 1.2, .1, '#e2d9b8', -4.35 + i * .264, .55, 0, {c: false});
-    for (let i = 0; i < 4; i++) {
-      box(g, .4, 2.05, .4, '#8fb2c6', -4.5 + i * 3, 0, 0);
-      box(g, .52, .12, .52, '#dfe6e6', -4.5 + i * 3, 2.05, 0);
-    }
-    const k = grp(st(-41.2, -11.6), WE);
-    for (const x of[-1.75, 1.75]) {
-      box(k, .55, 3.1, .55, '#a9b6bd', x, 0, 0);
-      box(k, .7, .14, .7, '#dfe6e6', x, 3.1, 0);
-    }
-    for (let i = 0; i < 13; i++)
-      box(k, 2.9, .05, .05, '#d8d6c4', 0, .15 + i * .2, 0, {c: false});
-    for (const x of[-1.4, 0, 1.4])
-      box(k, .07, 2.6, .07, '#c9c6b2', x, .1, 0);
-    sign(k, 3.6, .75, '#c8281f', [['CHÀO MỪNG QUỐC KHÁNH 2-9', .5, .52, .42, '#ffdf1c']], 0, 2.75, .32, {px: 512});
-  }
+  nhaVanHoa(canh);
   const leaf = hoaTiet.leaf(canh);
   canh.leaf = leaf;
   const lm = hoaTiet.lm(canh);
@@ -451,18 +435,18 @@ export function phoThachQuang(canh) {
   const far = [];
 
   const big = [
-    [st(-12.5, 8.3), 12.5, 6], [st(-17, 9.5), 11, 5], [st(-27, 9), 10, 5], [st(-31, -10), 8.5, 4.2],
-    [st(-38, -10.5), 8, 4], [st(-24, -15), 11, 5], [xy(17.5, 36), 11, 6], [xy(22, 31), 10.5, 5.5],
+    [st(-12.5, 8.3), 12.5, 6], [st(-17, 9.5), 11, 5], ...canh.chg == 1 ? [] : [[st(-27, 9), 10, 5]],
+    ...CAY_NVH.map(([s, t, h, r]) => [st(s, t), h, r]), [xy(17.5, 36), 11, 6], [xy(22, 31), 10.5, 5.5],
     [xy(13.5, 42), 10, 5.5], [xy(20, 43), 10.5, 5.5], [st(8.5, -19), 10, 3.6], [st(40, -14), 10, 4.6],
     [st(65.5, -14.5), 9.5, 4.6], [st(33, -22), 11, 4.5],
-    // tán rợp hai bên phố như ảnh tháng 8/2025
-    [st(-51, 9), 11, 4.8], [st(-71, 10), 12, 5.4], [st(-83, 9.5), 11, 5], [st(-107, 9.5), 12, 5.2], [st(-124, 10), 11, 4.8],
+    // tán rợp hai bên phố; cảnh 1 trồng theo CAY_PHO trong data/street-fronts.js
+    ...canh.chg == 1 ? [] : [[st(-51, 9), 11, 4.8], [st(-71, 10), 12, 5.4], [st(-83, 9.5), 11, 5], [st(-107, 9.5), 12, 5.2], [st(-124, 10), 11, 4.8],
     [st(-52.8, -11.5), 10, 4.2], [st(-70, -11.5), 9, 3.6], [st(-103, -11), 11.5, 5], [st(-117, -11.5), 11, 4.8], [st(-130, -11), 11, 4.8],
     [st(84, -10.5), 11, 4.8], [st(103, -10.5), 11.5, 5], [st(118, -10.5), 10.5, 4.6], [st(66, 10.5), 11, 4.8], [st(82, 10), 11.5, 5],
-    [st(101, 10.5), 11, 4.8], [st(118, 9.5), 10, 4.4]
+    [st(101, 10.5), 11, 4.8], [st(118, 9.5), 10, 4.4]]
   ];
 
-  for (const [s, t, h] of[[43, -11.5, 9], [64, -10.5, 8]]) {
+  for (const [s, t, h] of canh.chg == 1 ? [[51, -11.5, 9]] : [[43, -11.5, 9], [64, -10.5, 8]]) {
     const g = grp(st(s, t), 0);
     cyl(g, .2, h, '#8a7a62', 0, 0, 0, {r1: .14});
     for (let i = 0; i < 14; i++) {

@@ -1,6 +1,15 @@
 # Tình trạng: 8 nhân vật 3D theo ảnh mẫu
 
-Ghi ngày 29/12/2026.
+Ghi ngày 30/12/2026.
+
+## Trung tâm Thạch Quảng theo ảnh thật (30/12/2026, chờ người dùng xem)
+
+- Người dùng muốn khu bán kính 1 km quanh ngã tư đúng nhà và đường ngoài đời.
+- Đã dựng: nhà văn hóa Thôn Phố; 90 mục nhà mặt đường (biển hiệu, màu, cửa, mái, đồ bày) và 13 nhà lùi phía sau. Phủ từ khoảng 230 m phía nam tới 390 m phía bắc ngã tư. Khối nhà trên bản đồ nằm giữa ruộng, sân trống đã bỏ.
+- Nguồn để nhìn và đo: ảnh đường phố 7/2024 (cả tuyến), 8/2025 (vài đoạn sát ngã tư, có WinMart+ mới), vệ tinh 2026. Không đưa ảnh vào game, không chép số điện thoại.
+- Đường lấy từ bản đồ, chồng lên ảnh vệ tinh thấy lệch không quá vài mét nên giữ nguyên.
+- Chỗ ước đoán: mục có `doan` trong bảng (chữ bị cây che, mặt nhà chỉ thấy từ trên cao). Từ 390 m tới 1 km và các ngõ bên trong: nhà theo khối trên bản đồ, mặt nhà tự sinh.
+- Sửa một nhà: sửa dòng của nó trong `data/street-fronts.js`, `npm run build`, chụp bằng `tests/view.mjs` để so, rồi `npm run bake`.
 
 ## Linh sủng mới cho chiêu tăng tốc (29/12/2026, xong)
 

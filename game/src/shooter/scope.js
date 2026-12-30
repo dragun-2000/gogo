@@ -1,14 +1,14 @@
 // Ống ngắm và phần báo tâm đang chỉ vào ai: kính tròn, vạch đo, tên và khoảng cách của địch, khung đánh dấu địch đang lộ trong kính.
 import * as T from 'three';
 
-export function ongNgam({$, cam, van, khu}) {
+export function ongNgam({$, cam, van}) {
   const o = $('bs-ong'), ai = $('bs-ai'), L = [], v = new T.Vector3(), cu = {};
   let hen = 0;
   const thay = new Map();
   return {
     // z: 0 chưa ngắm .. 1 đang nhìn qua kính; tren: địch ở đúng tâm
     ve(dt, z, tren) {
-      const r = van.toi, kinh = z > .6 && r.cam == 'dai' && r.nap < 0;
+      const r = van.toi, kinh = z > .6 && r.nap < 0;
       if (cu.k !== kinh) o.hidden = !(cu.k = kinh);
       const co = tren && r.chet < 0;
       if (cu.co !== !!co) ai.hidden = !(cu.co = !!co);
@@ -25,7 +25,7 @@ export function ongNgam({$, cam, van, khu}) {
         thay.clear();
         if (z > .3 && r.chet < 0)
           for (const q of van.ds)
-            if (q.doi != r.doi && q.chet < 0 && khu.thay(van.mat(r), {x: q.x, y: q.y + q.h + 1.3 - q.cui * .3, z: q.z}))
+            if (q.doi != r.doi && q.chet < 0 && van.thay(r, q))
               thay.set(q, 1);
       }
       let n = 0;

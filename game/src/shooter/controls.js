@@ -1,24 +1,26 @@
 // Bàn phím, chuột và cảm ứng của chế độ bắn súng. Ghi thẳng ý muốn vào người chơi `toi()`.
-export function dieuKhien({$, canvas, van, cam, nho, choi, dung, mo}) {
+// phongTo: phóng to bản đồ; xemTiep: chết rồi thì chuyển sang xem đồng đội khác
+export function dieuKhien({$, canvas, van, cam, nho, choi, dung, mo, phongTo, xemTiep}) {
   const phim = new Set(), toi = () => van.toi;
-  let nhay = +nho.get('bs.nhay') || 10, zoom = false, tiLe = 1, can = null, ngonBan = false;
+  let nhay = +nho.get('bs.nhay') || 10, zoom = false, tiLe = 1, can = null, ngonBan = false, ngonPhanh = false;
   const song = () => choi() && toi()?.chet < 0;
   const xoay = (dx, dy, k) => {
     const r = toi();
     if (!choi() || !r)
       return;
+    r.lucNhin = van.t; // vừa tự xoay nhìn thì máy quay sau xe khoan kéo về
     k *= nhay / 10 * tiLe; // nhìn qua ống ngắm thì tay chậm lại đúng bằng độ phóng
     r.yaw -= dx * k;
     r.pitch = Math.max(-1.1, Math.min(1.1, r.pitch - dy * k));
   };
   const lam = {
-    nhay: r => van.nhay(r), nap: r => van.napDan(r), doi: r => van.doiSung(r, r.cam == 'dai' ? 'ngan' : 'dai'), bom: r => van.nemBom(r),
+    nhay: r => van.nhay(r), nap: r => van.napDan(r), bom: r => van.nemBom(r), xe: r => van.lenXuong(r), ghe: r => van.doiGhe(r),
     cui: r => { r.cuiMuon = !r.cuiMuon; },
     ngam: () => { zoom = !zoom; }
   };
   const goi = k => { if (song()) lam[k](toi()); };
 
-  const PHIM = {Space: 'nhay', KeyR: 'nap', KeyQ: 'doi', KeyG: 'bom', KeyC: 'cui'};
+  const PHIM = {Space: 'nhay', KeyR: 'nap', KeyQ: 'ghe', KeyG: 'bom', KeyC: 'cui', KeyF: 'xe'};
   addEventListener('keydown', e => {
     if (e.code == 'Escape' || e.code == 'KeyP')
       return choi() && dung();
@@ -29,9 +31,9 @@ export function dieuKhien({$, canvas, van, cam, nho, choi, dung, mo}) {
     if (e.repeat)
       return;
     phim.add(e.code);
+    if (e.code == 'KeyM')
+      return phongTo();
     PHIM[e.code] && goi(PHIM[e.code]);
-    if (e.code == 'Digit1' || e.code == 'Digit2')
-      song() && van.doiSung(toi(), e.code == 'Digit1' ? 'dai' : 'ngan');
   });
   addEventListener('keyup', e => phim.delete(e.code));
   addEventListener('blur', () => { phim.clear(); toi() && (toi().bop = false); });
@@ -53,8 +55,8 @@ export function dieuKhien({$, canvas, van, cam, nho, choi, dung, mo}) {
       mo();
       if (!document.pointerLockElement)
         khoa();
-      if (e.button == 0 && song())
-        toi().bop = true;
+      if (e.button == 0)
+        song() ? toi().bop = true : xemTiep();
       if (e.button == 2)
         zoom = true;
     });
@@ -65,9 +67,10 @@ export function dieuKhien({$, canvas, van, cam, nho, choi, dung, mo}) {
         zoom = false;
     });
     canvas.addEventListener('contextmenu', e => e.preventDefault());
-    canvas.addEventListener('wheel', () => goi('doi'), {passive: true});
   }
 
+  $('bs-xe').onclick = () => goi('xe');
+  $('bs-map').onclick = phongTo;
   const nutNgam = document.querySelector('#bs-tay [data-n=ngam]');
   // ---- cảm ứng: nửa trái là cần đi lại, chỗ còn lại kéo để nhìn; giữ nút Bắn mà kéo thì vẫn xoay được
   if (cam) {
@@ -92,10 +95,12 @@ export function dieuKhien({$, canvas, van, cam, nho, choi, dung, mo}) {
         ngon.set(e.pointerId, 'can');
         return datCan(e.clientX, e.clientY);
       }
+      if (!nut && !song())
+        return xemTiep();
       ngon.set(e.pointerId, {x: e.clientX, y: e.clientY, nut});
       if (nut) {
         nut.classList.add('an');
-        nut.dataset.n == 'ban' ? ngonBan = true : goi(nut.dataset.n);
+        nut.dataset.n == 'ban' ? ngonBan = true : nut.dataset.n == 'nhay' && toi()?.xe ? ngonPhanh = true : goi(nut.dataset.n);
       }
     };
     const di = e => {
@@ -118,6 +123,8 @@ export function dieuKhien({$, canvas, van, cam, nho, choi, dung, mo}) {
         q.nut.classList.remove('an');
         if (q.nut.dataset.n == 'ban')
           ngonBan = false;
+        if (q.nut.dataset.n == 'nhay')
+          ngonPhanh = false;
       }
     };
     for (const el of [$('bs-nhin'), ...document.querySelectorAll('#bs [data-n]')]) {
@@ -150,6 +157,7 @@ export function dieuKhien({$, canvas, van, cam, nho, choi, dung, mo}) {
       r.di[0] = p('KeyD', 'ArrowRight') - p('KeyA', 'ArrowLeft');
       r.di[1] = p('KeyW', 'ArrowUp') - p('KeyS', 'ArrowDown');
       r.nhanh = !!p('ShiftLeft', 'ShiftRight');
+      r.phanh = !!r.xe && (!!p('Space') || ngonPhanh);
       if (can) {
         r.di[0] = can.v[0];
         r.di[1] = can.v[1];

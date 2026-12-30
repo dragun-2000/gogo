@@ -162,7 +162,8 @@ export class DauSi {
     this.root.add(this.vk[k]);
   }
   /* s: {dt, vx, vz: vận tốc trong khung nhân vật (z tới trước), pitch, h: đang ở trên không, giat 0..1, nap 0..1 hoặc -1,
-     nem 0..1 hoặc -1, chet: số giây từ lúc ngã hoặc -1, bom: còn bom đeo không, cui 0..1} */
+     nem 0..1 hoặc -1, chet: số giây từ lúc ngã hoặc -1, bom: còn bom đeo không, cui 0..1,
+     ngoi: đang ngồi trên xe (số: góc duỗi ống chân, cho xe sàn thấp), xoay: hướng xe so với hướng nhìn (chân ở yên theo xe, chỉ thân quay), lai: [cao, trước] của vô lăng nếu đang lái} */
   dang(s) {
     const {d, w, bones, kho: {run, thuTu}, mon} = this, H = d.heads, dt = Math.min(.1, s.dt), k = 1 - Math.exp(-dt * 12);
     const v = Math.hypot(s.vx, s.vz), chay = this.di += ((v > .3 ? cl(v / 3.2) : 0) - this.di) * k;
@@ -182,7 +183,7 @@ export class DauSi {
     };
     const quay = q0.setFromAxisAngle(Y, this.xoayChan).clone(), dai = this.dai, cui = s.cui || 0;
     // chân
-    const than = -.30 - .32 * dai; // xoay vai trái tới trước cho với tới ốp súng
+    const than = s.lai ? 0 : -.30 - .32 * dai; // xoay vai trái tới trước cho với tới ốp súng
     for (const n of [HIP, ...CHAN]) {
       const trai = n < 15, dung = q2;
       if (n == HIP) dung.setFromAxisAngle(Y, than * .55);
@@ -198,9 +199,14 @@ export class DauSi {
         w[n].slerp(q1.setFromAxisAngle(X, doan == 0 ? (trai ? -.9 : -.2) : doan == 1 ? (trai ? .7 : 1.0) : .4), .75);
       }
     }
+    if (s.ngoi)
+      for (const n of CHAN) { // ngồi ghế: đùi nằm ngang, ống chân thả xuống
+        const doan = n % 3, trai = n < 15;
+        w[n].setFromAxisAngle(X, doan == 0 ? -1.42 : doan == 1 ? s.ngoi === true ? -.12 : s.ngoi : 0).premultiply(q1.setFromAxisAngle(Y, (trai ? .12 : -.12) + (s.xoay || 0)));
+      }
     w[HIP].slerp(q1.setFromAxisAngle(Y, than * .5 + this.xoayChan * .4), .55);
     const y = run.y[i0] * (1 - u) + run.y[i1] * u, hong = bones[HIP].position.copy(H[HIP]);
-    hong.y += chay * y * .9 - (1 - chay) * (.030 + cui * .23) - chay * .01;
+    hong.y += chay * y * .9 - (1 - chay) * (.030 + cui * .23) - chay * .01 - (s.ngoi ? .39 : 0);
     // thân, đầu
     const tho = Math.sin((this.tho = (this.tho || this.pha) + dt * 1.8)) * .010;
     q2.setFromAxisAngle(X, -s.pitch * .62 + .10 + .09 * chay + tho - s.giat * .05);
@@ -242,6 +248,13 @@ export class DauSi {
       qP.slerp(q2.setFromAxisAngle(X, -1.9 + 1.7 * r).multiply(q1.setFromAxisAngle(Z, .7)), e * (1 - h));
       S.position.lerp(o(V(-.10, 1.25, .16)), e * (1 - h));
     }
+    if (s.lai) { // hai tay đặt lên vô lăng, súng cất đi
+      coP.set(-.16, s.lai[0], s.lai[1]);
+      coT.set(.16, s.lai[0], s.lai[1]);
+      qP.setFromAxisAngle(X, -.5).multiply(q1.copy(d.tay).invert());
+      qT.copy(qP);
+    }
+    S.visible = !s.lai;
     this.gap(9, o(V().copy(H[9])), coP, qP, V(-.75, -1, -.25));
     this.gap(5, o(V().copy(H[5])), coT, qT, V(.55, -1, -.10));
     w[4].copy(w[SP]);

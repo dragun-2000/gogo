@@ -27,10 +27,8 @@ const hoi = +/[#&]m=(\d)/.exec(location.hash)?.[1], man = MAN_PHONG.includes(hoi
   delete window.VUNG;
   const san = V ? await mo() : man == MAN_XA ? await mo({toi: [900, 600, 400][SUC]}) : null;
   const canh = await DUNG[c]({chiMan: man, vung, san});
-  if (window.XUAT) { // đang dựng sẵn xã: đo luôn khu đấu súng rồi cất vật chắn đi
-    const {chan} = nenKhuDau(canh, duongPho(canh));
-    canh.scene.remove(...chan.luoi);
-  }
+  if (window.XUAT) // đang dựng sẵn xã: đo luôn khu đấu súng
+    nenKhuDau(canh, duongPho(canh));
   const game = await vaoTran(canh, c, {vung: V, soNguoi: SO_NGUOI, chiMan: man, khach: true, chen: khach});
   if (V) {
     moCua();

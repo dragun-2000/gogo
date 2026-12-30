@@ -74,7 +74,8 @@ const DUNG_CANH = new Set([matDat, phoThachQuang, venDuong, cayCo, thachLamNen, 
 const PHAN_SAN = CAC_PHAN.filter(f => !DUNG_CANH.has(f)).flatMap(f => f == mocDuong ? [napSan, f] : [f]);
 
 // san: xã dựng sẵn do moSan trả về, không có thì tự dựng
-export function dungChang1({chiMan, vung, san} = {}) {
-  const canh = {chg: 1, chiMan, vung, san, D: window.DATA};
+// loi: [x, y] của các đường khác cũng có người đi, để giữ chi tiết quanh đó
+export function dungChang1({chiMan, vung, san, loi} = {}) {
+  const canh = {chg: 1, chiMan, vung, san, loi, D: window.DATA};
   return dungLanLuot(san ? PHAN_SAN : CAC_PHAN, canh, VIEC, 'canh');
 }

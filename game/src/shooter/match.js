@@ -1,51 +1,57 @@
-// Trận bắn súng: người, đạn, bom, hồi sinh, giành điểm. Không đụng tới màn hình; phần hình nghe qua `bao(sự kiện)`.
-import {BAT_TU, BOM, CHO_HOI, DIEM, DOI, G, GIAY, HOI, HOI_SINH, MAU, R_DIEM, SO_BOM, SUNG, TOC, TOC_NGAM, TOC_NHANH, VJ, nhipGianh, noiSinh, vanMoi} from './rules.js';
-import {T_NGUOI} from './arena.js';
-import {KHU_DAU} from '../data/tracks.js';
+// Trận đấu: người, đạn, bom, vòng bo, thắng thua. Không đụng tới màn hình; phần hình nghe qua `bao(sự kiện)`.
+// Ô tô ở cars.js, thùng tiếp tế ở crates.js, máy suy nghĩ ở bots.js, số liệu ở rules.js.
+import {BAT_TU, BO, BOM, CHO_HOI, DAN_XE, DOI, G, HOI, MAU, MAY_MAY, SO_BOM, SUNG, TOC, TOC_NGAM, TOC_NHANH, VJ} from './rules.js';
+import {TAM, boMoi, cachTam, nhipBo} from './zone.js';
+import {NHA} from './roads.js';
 import {nghi} from './bots.js';
+import {oTo} from './cars.js';
+import {tiepTe} from './crates.js';
 
 const TEN = [['Tám Sẹo', 'Cò Lửa', 'Ba Vuốt', 'Sói Xám', 'Út Liều'], ['Đại Bàng', 'Bão Đêm', 'Lá Chắn', 'Hải Âu', 'Mũi Tên']];
-const kep = (x, a, b) => x < a ? a : x > b ? b : x;
+const NGOI = .39; // ngồi xe thì thấp xuống bấy nhiêu
 
-export function tranDau({khu, soMoiDoi, bao}) {
-  const {nen, dung, tia, doi: raDuong} = khu, ds = [];
-  const van = {ds, v: vanMoi(), t: 0, pha: 'cho', bom: [], muc: null, toi: null};
+export function tranDau({khu, P, soMoiDoi, bao}) {
+  const {nen, dung, tia} = khu, ds = [];
+  const van = {ds, bo: boMoi(), ha: [0, 0], xong: -1, t: 0, pha: 'cho', bom: [], tieng: [], muc: null, toi: null};
+  const xe = oTo({khu, van, bao, P}), te = tiepTe({khu, van, bao});
+  const con = van.con = d => ds.reduce((n, r) => n + (r.doi == d && r.chet < 0 ? 1 : 0), 0);
 
   const sinh = r => {
-    const m = noiSinh(van.v, r.doi) + (Math.random() - .5) * 10, p = khu.cho(m, (r.i % 4 - 1.5) * 2.6);
+    const a = P(NHA[r.doi] + (r.i - 2) * 2.2 * (r.doi ? 1 : -1), (r.i % 2 ? 1 : -1) * 1.6), p = khu.cho(a.x, a.z);
     Object.assign(r, {
-      x: p.x, z: p.z, y: nen.cao(p.x, p.z) ?? 0, h: 0, vy: 0, vx: 0, vz: 0, mau: MAU, chet: -1, batTu: BAT_TU, cui: 0, cuiMuon: false,
-      yaw: khu.huong(m) + (DOI[r.doi].huong < 0 ? Math.PI : 0), pitch: 0, cam: 'dai', nap: -1, hoi: 0, giat: 0, tan: 0, bom: SO_BOM, nem: -1, mu: 0,
-      yen: 99, dan: {dai: SUNG[r.loai].dai.bang, ngan: SUNG[r.loai].ngan.bang}, di: [0, 0], nhanh: false, ngam: false, bop: false, nao: {}
+      x: p.x, z: p.z, xCu: p.x, zCu: p.z, y: nen.cao(p.x, p.z) ?? 0, h: 0, vy: 0, vx: 0, vz: 0, mau: MAU, giap: 0, chet: -1, batTu: BAT_TU, cui: 0, cuiMuon: false,
+      yaw: Math.atan2(TAM.x - p.x, TAM.z - p.z), pitch: 0, cam: 'dai', nap: -1, hoi: 0, giat: 0, tan: 0, bom: SO_BOM, nem: -1, mu: 0,
+      yen: 99, dan: SUNG[r.loai].bang, di: [0, 0], nhanh: false, ngam: false, bop: false, phanh: false, xe: null, ghe: 0, lucXe: -99, lucBan: -99, nao: {}
     });
-    bao({k: 'sinh', r});
   };
   van.moi = (doi, muc) => {
-    ds.length = 0;
-    van.bom.length = 0;
-    Object.assign(van, {v: vanMoi(), t: 0, pha: 'dem', dem: 3, muc});
-    van.v.con = GIAY;
+    ds.length = van.bom.length = van.tieng.length = 0;
+    Object.assign(van, {bo: boMoi(), ha: [0, 0], xong: -1, t: 0, pha: 'dem', dem: 3, muc, hen: 0, ket: ''});
     let i = 0;
     for (let k = 0; k < soMoiDoi; k++)
       for (const d of [doi, 1 - doi]) {
         const toi = !i;
-        ds.push({i: k, id: i++, doi: d, loai: DOI[d].k, may: !toi, ten: toi ? 'Bạn' : TEN[d][d == doi ? k - 1 : k], ha: 0, mang: 0});
+        ds.push({i: k, id: i++, doi: d, loai: DOI[d].k, may: !toi, ten: toi ? 'Bạn' : TEN[d][d == doi ? k - 1 : k], ha: 0, st: 0});
       }
     van.toi = ds[0];
     ds.forEach(sinh);
+    xe.moi();
+    te.moi();
     bao({k: 'moi'});
   };
 
   // ---- bắn
-  const mat = r => ({x: r.x, y: r.y + r.h + 1.52 - r.cui * .36, z: r.z});
-  van.mat = mat;
-  // tia chạm người nào: thân là hình trụ, đầu là hình cầu
+  const thap = r => r.xe ? NGOI : r.cui * .36; // núp hay ngồi xe thì mắt thấp xuống bao nhiêu
+  const mat = r => ({x: r.x, y: r.y + r.h + 1.52 - thap(r), z: r.z});
+  const nguc = r => ({x: r.x, y: r.y + r.h + (r.xe ? 1.2 : 1.35 - r.cui * .33), z: r.z});
+  // tia chạm người hay xe nào trước: thân là hình trụ, đầu là hình cầu. Trả về {r, s, dau} hoặc {xe, s}
   const trungAi = (o, a, b, c, xa, bo) => {
-    let ra = null;
+    let ra = xe.trungXe(o, a, b, c, xa, bo.xe);
+    if (ra) xa = ra.s;
     for (const r of ds) {
       if (r == bo || r.chet >= 0 || r.doi == bo.doi)
         continue;
-      const fx = r.x - o.x, fz = r.z - o.z, y0 = r.y + r.h, cao = 1.50 - r.cui * .36, hy = y0 + cao + .16;
+      const fx = r.x - o.x, fz = r.z - o.z, y0 = r.y + r.h, cao = 1.50 - thap(r), hy = y0 + cao + .16;
       const s = fx * a + (hy - o.y) * b + fz * c;
       if (s > 0 && s < xa) { // đầu
         const d2 = (o.x + a * s - r.x) ** 2 + (o.y + b * s - hy) ** 2 + (o.z + c * s - r.z) ** 2;
@@ -66,73 +72,92 @@ export function tranDau({khu, soMoiDoi, bao}) {
     }
     return ra;
   };
-  van.trungAi = trungAi;
+  // r nhìn thấy q không: vướng tường, vật chắn hay ô tô đều không thấy
+  const thay = (r, q) => {
+    const o = mat(r), p = nguc(q);
+    if (!khu.thay(o, p))
+      return false;
+    const a = p.x - o.x, b = p.y - o.y, c = p.z - o.z, l = Math.hypot(a, b, c) || 1, v = xe.trungXe(o, a / l, b / l, c / l, l, r.xe);
+    return !v || v.xe == q.xe;
+  };
   const dau = (r, st, ai, o = {}) => { // trúng đòn
-    if (r.chet >= 0 || r.batTu > 0 || van.pha != 'choi')
+    if (r.chet >= 0 || r.batTu > 0 && !o.bo || van.pha != 'choi')
       return;
+    if (!o.bo && r.giap > 0) { // giáp đỡ trước, trừ sát thương của vòng bo
+      const g = Math.min(r.giap, st);
+      r.giap -= g;
+      st -= g;
+    }
+    if (ai && ai != r) ai.st += Math.min(st, r.mau);
     r.mau -= st;
     r.yen = 0;
-    if (ai) r.tu = {x: ai.x, z: ai.z};
+    if (ai) {
+      r.tu = {x: ai.x, z: ai.z};
+      r.keDanh = ai;
+    }
     bao({k: 'trung', r, ai, ...o});
     if (r.mau > 0)
       return;
     r.mau = 0;
     r.chet = 0;
-    r.mang++;
     r.bop = false;
+    if (r.xe) xe.xuong(r);
     if (ai && ai != r) {
       ai.ha++;
-      van.v.ha[ai.doi]++;
+      van.ha[ai.doi]++;
     }
     bao({k: 'ha', r, ai, ...o});
   };
   const napDan = r => {
-    const s = SUNG[r.loai][r.cam];
-    if (r.nap < 0 && r.nem < 0 && r.dan[r.cam] < s.bang && r.chet < 0) {
+    if (r.nap < 0 && r.nem < 0 && r.dan < SUNG[r.loai].bang && r.chet < 0) {
       r.nap = 0;
       bao({k: 'nap', r});
     }
   };
-  const doiSung = (r, k) => {
-    if (r.cam != k && r.nem < 0 && r.chet < 0) {
-      r.cam = k;
-      r.nap = -1;
-      r.hoi = .35;
-      bao({k: 'doi', r});
-    }
-  };
   const nemBom = r => {
-    if (r.bom > 0 && r.nem < 0 && r.chet < 0 && van.pha == 'choi') {
+    if (r.bom > 0 && r.nem < 0 && r.chet < 0 && !r.xe && van.pha == 'choi') {
       r.bom--;
       r.nem = 0;
       r.nap = -1;
       r.daNem = false;
     }
   };
-  Object.assign(van, {napDan, doiSung, nemBom});
+  // lên chiếc xe gần nhất, đang ngồi thì xuống
+  const lenXuong = r => {
+    if (r.chet >= 0 || van.pha != 'choi')
+      return false;
+    if (r.xe) {
+      xe.xuong(r);
+      return true;
+    }
+    const c = xe.gan(r);
+    return !!c && xe.len(r, c);
+  };
+  Object.assign(van, {mat, nguc, thay, trungAi, dau, napDan, nemBom, lenXuong, doiGhe: r => r.xe && r.chet < 0 && xe.doiGhe(r), xeGan: r => r.xe || r.chet >= 0 ? null : xe.gan(r), lamXe: xe});
 
-  // độ tản hiện giờ: đứng yên ngắm kỹ thì nhỏ, chạy nhảy thì to
+  // độ tản hiện giờ: đứng yên ngắm kỹ thì nhỏ, chạy nhảy hay ngồi xe đang chạy thì to
   van.tan = r => {
-    const s = SUNG[r.loai][r.cam], v = Math.hypot(r.vx, r.vz);
+    const s = SUNG[r.loai], v = r.xe ? Math.abs(r.xe.v) * .45 : Math.hypot(r.vx, r.vz);
     return s.tan * (r.ngam ? .35 : 1) * (r.cui > .5 ? .7 : 1) * (1 + v / TOC * .9 + (r.h > .05 ? 2 : 0)) + r.tan * (r.ngam ? .55 : 1);
   };
   const ban = r => {
-    const s = SUNG[r.loai][r.cam];
-    if (r.hoi > 0 || r.nap >= 0 || r.nem >= 0)
+    const s = SUNG[r.loai];
+    if (r.hoi > 0 || r.nap >= 0 || r.nem >= 0 || r.xe && !r.ghe) // người lái không bắn được
       return;
-    if (r.dan[r.cam] <= 0) {
+    if (r.dan <= 0) {
       bao({k: 'can', r});
       r.hoi = .25;
       return napDan(r);
     }
-    r.dan[r.cam]--;
+    r.dan--;
     r.hoi = s.nhip;
     r.giat = 1;
     r.batTu = 0;
+    r.lucBan = van.t;
     const o = mat(r), tan = van.tan(r), g = Math.random() * 6.283, k = tan * Math.sqrt(Math.random());
     // người chơi: r.nham là điểm tâm ngắm đang chỉ; máy: theo góc quay
     let yaw = r.yaw, pitch = r.pitch;
-    if (r.nham) {
+    if (r.nham && !r.may) {
       const x = r.nham.x - o.x, y = r.nham.y - o.y, z = r.nham.z - o.z;
       yaw = Math.atan2(x, z);
       pitch = Math.atan2(y, Math.hypot(x, z));
@@ -140,20 +165,31 @@ export function tranDau({khu, soMoiDoi, bao}) {
     yaw += Math.cos(g) * k;
     pitch += Math.sin(g) * k;
     const a = Math.sin(yaw) * Math.cos(pitch), b = Math.sin(pitch), c = Math.cos(yaw) * Math.cos(pitch);
-    const xa = tia(o.x, o.y, o.z, a, b, c, 160, .25), n = trungAi(o, a, b, c, xa, r), l = n ? n.s : xa;
+    const xa = tia(o.x, o.y, o.z, a, b, c, 160, r.xe ? 1.6 : .25), n = trungAi(o, a, b, c, xa, r), l = n ? n.s : xa;
     r.tan = Math.min(.05, r.tan + s.giat * .55);
-    bao({k: 'ban', r, den: {x: o.x + a * l, y: o.y + b * l, z: o.z + c * l}, nguoi: !!n, trong: !n && xa >= 160});
-    if (n) {
-      let st = s.st * (n.dau ? 2 : 1) * (l > s.xa * .5 ? Math.max(.55, 1 - (l - s.xa * .5) / s.xa) : 1);
-      if (r.may && !n.r.may)
-        st *= van.muc.st; // máy bắn người chơi thì nhẹ tay theo độ khó
-      dau(n.r, st, r, {dau: n.dau, sung: s.n});
+    // tiếng súng: ai ở gần cũng nghe, máy lần theo; bản đồ nhỏ hiện chấm đỏ
+    const cu = van.tieng.find(q => q.r == r);
+    cu ? Object.assign(cu, {x: r.x, z: r.z, t: van.t}) : van.tieng.push({r, x: r.x, z: r.z, t: van.t});
+    bao({k: 'ban', r, den: {x: o.x + a * l, y: o.y + b * l, z: o.z + c * l}, nguoi: !!n?.r, trong: !n && xa >= 160});
+    if (!n)
+      return;
+    const xaDan = l > s.xa * .5 ? Math.max(.55, 1 - (l - s.xa * .5) / s.xa) : 1;
+    if (n.xe) {
+      if (n.xe.ghe.some(q => q && q.doi == r.doi)) return; // không bắn hỏng xe đội mình
+      if (r == van.toi && n.xe.chet < 0) bao({k: 'trungxe', c: n.xe});
+      return xe.hong(n.xe, s.st * DAN_XE * xaDan, r);
     }
+    dau(n.r, s.st * (n.dau ? 2 : 1) * xaDan * (r.may ? n.r.may ? MAY_MAY : van.muc.st : 1), r, {dau: n.dau, sung: s.n}); // máy bắn người chơi thì nhẹ tay theo độ khó
   };
 
   const no = q => {
     const b = BOM[q.r.loai], choang = b.mu > 0;
     bao({k: 'no', q, choang});
+    for (const c of van.xe) {
+      const d = Math.hypot(c.x - q.x, c.z - q.z);
+      if (d < b.rST + 1.5 && !c.ghe.some(p => p && p.doi == q.r.doi))
+        xe.hong(c, b.st * 2.4 * (1 - .6 * d / (b.rST + 1.5)), q.r);
+    }
     for (const r of ds) {
       if (r.chet >= 0 || r.doi == q.r.doi && r != q.r)
         continue;
@@ -167,7 +203,7 @@ export function tranDau({khu, soMoiDoi, bao}) {
         bao({k: 'loa', r});
       }
       if (d < b.rST)
-        dau(r, b.st * (1 - .75 * (d / b.rST) ** 1.5) * (r == q.r ? .5 : 1) * (q.r.may && !r.may ? Math.max(.5, van.muc.st) : 1), q.r, {sung: b.n});
+        dau(r, b.st * (1 - .75 * (d / b.rST) ** 1.5) * (r == q.r ? .5 : 1) * (r.xe ? .5 : 1) * (q.r.may && !r.may ? Math.max(.5, van.muc.st) : 1), q.r, {sung: b.n});
     }
   };
   const bayBom = dt => {
@@ -213,31 +249,18 @@ export function tranDau({khu, soMoiDoi, bao}) {
     r.vz += (mz - r.vz) * k;
     // chia nhỏ để không xuyên qua vật mỏng khi máy giật
     const n = Math.ceil(Math.hypot(r.vx, r.vz) * dt / .2) || 1;
-    const vao = (x, z) => {
+    const vao = (x, z) => { // ra khỏi khu đấu thì cao() trả về null
       const g = nen.cao(x, z);
       return g != null && g - r.y - r.h < .6 && dung(x, z);
     };
     const ket = !dung(r.x, r.z);
     for (let i = 0; i < n; i++) {
       const x = r.x + r.vx * dt / n, z = r.z + r.vz * dt / n;
-      if (vao(x, z) || ket) { r.x = x; r.z = z; }
+      if (vao(x, z) || ket && nen.cao(x, z) != null) { r.x = x; r.z = z; }
       else if (vao(x, r.z)) { r.x = x; r.vz *= .5; }
       else if (vao(r.x, z)) { r.z = z; r.vx *= .5; }
       else { r.vx = r.vz = 0; break; }
     }
-    const q = raDuong(r.x, r.z, r.m);
-    r.m = q.m;
-    r.t = q.t;
-    const m = kep(q.m, KHU_DAU[0] + 22, KHU_DAU[1] - 14), t = kep(q.t, -T_NGUOI, T_NGUOI);
-    if (m != q.m || t != q.t) { // ra khỏi khu đấu: đẩy lại
-      const g = khu.huong(q.m);
-      r.x += Math.sin(g) * (m - q.m);
-      r.z += Math.cos(g) * (m - q.m);
-      if (t != q.t) { r.x = r.xCu; r.z = r.zCu; }
-      r.m = m;
-    }
-    r.xCu = r.x;
-    r.zCu = r.z;
     const g = nen.cao(r.x, r.z) ?? r.y, cu = r.y + r.h;
     if (r.h > 0 || r.vy > 0) {
       r.vy -= G * dt;
@@ -250,11 +273,58 @@ export function tranDau({khu, soMoiDoi, bao}) {
     r.cui += ((r.cuiMuon && r.h < .05 ? 1 : 0) - r.cui) * Math.min(1, dt * 10);
   };
   van.nhay = r => {
-    if (r.h <= 0 && r.vy <= 0 && r.chet < 0) {
+    if (!r.xe && r.h <= 0 && r.vy <= 0 && r.chet < 0) {
       r.cuiMuon = false;
       r.vy = VJ;
       r.h = .001;
     }
+  };
+
+  const nhipNguoi = (r, dt) => {
+    r.batTu = Math.max(0, r.batTu - dt);
+    r.mu = Math.max(0, r.mu - dt);
+    r.yen += dt;
+    if (r.yen > CHO_HOI)
+      r.mau = Math.min(MAU, r.mau + HOI * dt);
+    r.hoi -= dt;
+    r.giat = Math.max(0, r.giat - dt * 9);
+    r.tan = Math.max(0, r.tan - dt * (r.bop ? .02 : .09));
+    if (r.nap >= 0) {
+      const s = SUNG[r.loai];
+      r.nap += dt / s.nap;
+      if (r.nap >= 1) {
+        r.nap = -1;
+        r.dan = s.bang;
+        bao({k: 'napxong', r});
+      }
+    }
+    if (r.nem >= 0) {
+      r.nem += dt / .75;
+      if (r.nem > .62 && !r.daNem) {
+        r.daNem = true;
+        const o = mat(r), p = r.pitch + .20, v = 15;
+        van.bom.push({r, x: o.x - Math.cos(r.yaw) * .25, y: o.y + .25, z: o.z + Math.sin(r.yaw) * .25, vx: Math.sin(r.yaw) * Math.cos(p) * v + r.vx * .5, vy: Math.sin(p) * v, vz: Math.cos(r.yaw) * Math.cos(p) * v + r.vz * .5, t: BOM[r.loai].cho});
+      }
+      if (r.nem >= 1)
+        r.nem = -1;
+    }
+    if (!r.xe) buoc(r, dt);
+    if (r.bop && (r.h < .05 || !r.may))
+      ban(r);
+  };
+  // vòng bo: thu dần, nửa giây trừ máu người đứng ngoài một lần
+  const nhipVong = dt => {
+    const e = nhipBo(van.bo, dt);
+    if (e) {
+      if (e == 'dung') te.dot(van.bo.i);
+      bao({k: 'bo', e, cuoi: van.bo.i == BO.length - 1});
+    }
+    if ((van.hen += dt) < .5)
+      return;
+    van.hen -= .5;
+    for (const r of ds)
+      if (r.chet < 0 && cachTam(r) > van.bo.r)
+        dau(r, van.bo.st * .5, null, {bo: true, sung: 'Ngoài vòng bo'});
   };
 
   van.nhip = dt => {
@@ -270,56 +340,21 @@ export function tranDau({khu, soMoiDoi, bao}) {
       van.pha = 'choi';
     }
     van.t += dt;
-    for (const r of ds) {
-      if (r.chet >= 0) {
-        r.chet += dt;
-        if (r.chet > HOI_SINH)
-          sinh(r);
-        continue;
-      }
-      if (r.may)
-        nghi(van, khu, r, dt);
-      r.batTu = Math.max(0, r.batTu - dt);
-      r.mu = Math.max(0, r.mu - dt);
-      r.yen += dt;
-      if (r.yen > CHO_HOI)
-        r.mau = Math.min(MAU, r.mau + HOI * dt);
-      r.hoi -= dt;
-      r.giat = Math.max(0, r.giat - dt * 9);
-      r.tan = Math.max(0, r.tan - dt * (r.bop ? .02 : .09));
-      if (r.nap >= 0) {
-        const s = SUNG[r.loai][r.cam];
-        r.nap += dt / s.nap;
-        if (r.nap >= 1) {
-          r.nap = -1;
-          r.dan[r.cam] = s.bang;
-          bao({k: 'napxong', r});
-        }
-      }
-      if (r.nem >= 0) {
-        r.nem += dt / .75;
-        if (r.nem > .62 && !r.daNem) {
-          r.daNem = true;
-          const o = mat(r), p = r.pitch + .20, v = 15;
-          van.bom.push({r, x: o.x - Math.cos(r.yaw) * .25, y: o.y + .25, z: o.z + Math.sin(r.yaw) * .25, vx: Math.sin(r.yaw) * Math.cos(p) * v + r.vx * .5, vy: Math.sin(p) * v, vz: Math.cos(r.yaw) * Math.cos(p) * v + r.vz * .5, t: BOM[r.loai].cho});
-          bao({k: 'nem', r});
-        }
-        if (r.nem >= 1)
-          r.nem = -1;
-      }
-      buoc(r, dt);
-      if (r.bop && (r.h < .05 || !r.may)) {
-        ban(r);
-        if (r.cam == 'ngan' && !r.may)
-          r.bop = false; // súng lục: mỗi lần bấm một viên
-      }
-    }
+    khu.nhip();
+    for (const r of ds)
+      if (r.chet >= 0) r.chet += dt;
+      else if (r.may) nghi(van, khu, r, dt);
+    xe.nhip(dt);
+    for (const r of ds)
+      if (r.chet < 0) nhipNguoi(r, dt);
     bayBom(dt);
-    const co = i => [0, 1].map(d => ds.filter(r => r.doi == d && r.chet < 0 && Math.abs(r.m - DIEM[i].m) < R_DIEM && Math.hypot(r.m - DIEM[i].m, r.t) < R_DIEM).length);
-    for (const e of nhipGianh(van.v, dt, co)) {
-      if (e.k == 'xong')
-        van.pha = 'xong';
-      bao(e);
+    te.nhip(dt);
+    nhipVong(dt);
+    const [a, b] = [con(0), con(1)];
+    if (!a || !b) {
+      van.xong = a ? 0 : b ? 1 : 2; // 2: hai bên cùng chết hết, hòa
+      van.pha = 'xong';
+      bao({k: 'xong', doi: van.xong});
     }
   };
   return van;

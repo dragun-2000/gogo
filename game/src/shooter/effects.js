@@ -1,9 +1,9 @@
-// Vệt đạn, lửa đầu nòng, bụi chỗ đạn trúng, khói lửa bom, vòng và cột sáng ở các điểm. Mỗi loại một lần vẽ.
+// Vệt đạn, lửa đầu nòng, bụi chỗ đạn trúng, khói lửa bom, tường vòng bo, thùng tiếp tế. Mỗi loại một lần vẽ.
 import * as T from 'three';
-import {DIEM, DOI, R_DIEM} from './rules.js';
+import {TAM} from './zone.js';
 
 const N_VET = 40, N_HAT = 140;
-export function hieuUng({scene, cam, P}) {
+export function hieuUng({scene, cam}) {
   const anh = (f, n = 64) => {
     const c = document.createElement('canvas');
     c.width = c.height = n;
@@ -42,39 +42,69 @@ export function hieuUng({scene, cam, P}) {
   };
   const ra = (a, b) => a + Math.random() * (b - a);
 
-  // năm điểm: vòng trên đất và cột sáng
-  const diem = DIEM.map(d => {
-    const g = new T.Group(), p = P(d.m, 0);
-    g.position.copy(p);
-    const vl = o => new T.MeshBasicMaterial({transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, fog: false, ...o});
-    const vong = new T.Mesh(new T.RingGeometry(R_DIEM - .28, R_DIEM, 56).rotateX(-Math.PI / 2), vl({opacity: .8, depthTest: true}));
-    vong.position.y = .16;
-    const cot = new T.Mesh(new T.CylinderGeometry(.5, .5, 16, 14, 1, true).translate(0, 8, 0), vl({opacity: .22, alphaMap: anh((x, n) => {
-      const q = x.createLinearGradient(0, 0, 0, n);
-      q.addColorStop(0, '#000');
-      q.addColorStop(1, '#fff');
-      x.fillStyle = q;
-      x.fillRect(0, 0, n, n);
-    })}));
-    g.add(vong, cot);
-    g.visible = false;
+  // vòng bo: bức tường sáng cao, mờ dần lên trên, sọc trôi chậm
+  const soc = anh((x, n) => {
+    const q = x.createLinearGradient(0, 0, 0, n);
+    q.addColorStop(0, 'rgba(120,180,255,0)');
+    q.addColorStop(.55, 'rgba(70,130,255,.5)');
+    q.addColorStop(1, 'rgba(170,215,255,.95)');
+    x.fillStyle = q;
+    x.fillRect(0, 0, n, n);
+    x.globalCompositeOperation = 'destination-out';
+    x.fillStyle = 'rgba(0,0,0,.45)';
+    for (let i = 0; i < n; i += 16) x.fillRect(i, 0, 7, n);
+  }, 128);
+  soc.wrapS = T.RepeatWrapping;
+  const tuong = new T.Mesh(new T.CylinderGeometry(1, 1, 1, 96, 1, true).translate(0, .5, 0), new T.MeshBasicMaterial({map: soc, transparent: true, depthWrite: false, side: T.DoubleSide, fog: false}));
+  tuong.frustumCulled = false;
+  tuong.renderOrder = 5;
+  tuong.visible = false;
+  scene.add(tuong);
+
+  // thùng tiếp tế: hòm gỗ có đai, vệt sáng đứng để thấy từ xa; thùng to thêm dù
+  const vlThung = new T.MeshStandardMaterial({vertexColors: true, roughness: .8}), to_ = (g, m) => { const n = g.attributes.position.count, a = new Float32Array(n * 3), c = new T.Color(m); for (let i = 0; i < n; i++) c.toArray(a, i * 3); g.setAttribute('color', new T.BufferAttribute(a, 3)); return g; };
+  const hom = [];
+  const taoHom = () => {
+    const g = new T.Group();
+    for (const [w, h, d, y, m] of [[.95, .62, .7, .31, '#7a5a33'], [1.0, .1, .75, .1, '#c9a13b'], [1.0, .1, .75, .55, '#c9a13b'], [.16, .66, .76, .32, '#3d6b3a']]) {
+      const e = new T.Mesh(to_(new T.BoxGeometry(w, h, d), m), vlThung);
+      e.position.y = y;
+      g.add(e);
+    }
+    g.cot = new T.Mesh(new T.CylinderGeometry(.22, .22, 9, 10, 1, true).translate(0, 4.5, 0), new T.MeshBasicMaterial({map: soc, color: '#ffe08a', transparent: true, depthWrite: false, side: T.DoubleSide, fog: false, blending: T.AdditiveBlending}));
+    g.du = new T.Mesh(to_(new T.SphereGeometry(2.6, 14, 6, 0, 6.2832, 0, 1.25).translate(0, 2.6, 0), '#d8452e'), new T.MeshStandardMaterial({vertexColors: true, side: T.DoubleSide, roughness: .9}));
+    g.add(g.cot, g.du);
     scene.add(g);
-    return {g, vong, cot};
-  });
+    hom.push(g);
+    return g;
+  };
   const bom = [];
   return {
-    diem,
-    toMau(v, dang) { // v: ván đấu; dang: các điểm đang tranh
-      diem.forEach((d, i) => {
-        const mau = v.chu[i] < 0 ? '#ffe9b0' : DOI[v.chu[i]].mau, k = dang.has(i);
-        d.g.visible = true;
-        d.vong.material.color.set(mau);
-        d.cot.material.color.set(mau);
-        d.vong.material.opacity = k ? .9 : .28;
-        d.cot.visible = k;
+    // bo: vòng bo đang có; thung: các thùng tiếp tế
+    canh(bo, thung, tg) {
+      tuong.visible = bo.r > .5;
+      tuong.position.set(TAM.x, cam.position.y - 22, TAM.z);
+      tuong.scale.set(bo.r, 62, bo.r);
+      soc.repeat.x = Math.max(4, Math.round(bo.r / 5));
+      soc.offset.x = tg * .02 % 1;
+      thung.forEach((q, i) => {
+        const g = hom[i] || taoHom();
+        g.visible = Math.hypot(q.x - cam.position.x, q.z - cam.position.z) < (q.to ? 450 : 110);
+        g.position.set(q.x, q.y + q.cao, q.z);
+        g.scale.setScalar(q.to ? 1.5 : 1);
+        g.rotation.y = q.cao ? tg * .6 : i;
+        g.du.visible = q.cao > 0;
+        g.cot.material.color.set(q.to ? '#ff7ae0' : '#ffe08a');
+        g.cot.scale.y = q.to ? 3 : .6;
       });
+      for (let i = thung.length; i < hom.length; i++) hom[i].visible = false;
     },
-    an() { diem.forEach(d => { d.g.visible = false; }); },
+    an() { tuong.visible = false; hom.forEach(g => { g.visible = false; }); },
+    khoi(p, lua) { // xe hỏng: khói đen, cháy thì thêm lửa
+      them({p: p.clone(), v: new T.Vector3(ra(-.4, .4), ra(1.6, 2.6), ra(-.4, .4)), tl: ra(1, 1.8), s: .5, s2: 2.4, c: '#2b2826'});
+      if (lua) them({p: p.clone(), v: new T.Vector3(ra(-.5, .5), ra(1, 2), ra(-.5, .5)), tl: ra(.3, .6), s: .9, s2: .3, c: '#ff8a2a', lua: 2});
+    },
+    bui(p) { them({p: p.clone(), v: new T.Vector3(ra(-.6, .6), ra(.4, 1), ra(-.6, .6)), tl: ra(.5, .9), s: .5, s2: 1.9, c: '#a9977a'}); },
     vetDan(a, b, mau) {
       if (vet.length >= N_VET)
         vet.shift();
@@ -98,7 +128,7 @@ export function hieuUng({scene, cam, P}) {
       }
     },
     bom,
-    ve(dt, tg) {
+    ve(dt) {
       vetI.count = 0;
       for (let i = vet.length; i--;) {
         const q = vet[i];
@@ -139,8 +169,6 @@ export function hieuUng({scene, cam, P}) {
         e.visible = e.count > 0;
         e.instanceMatrix.needsUpdate = e.instanceColor.needsUpdate = e.visible;
       }
-      for (const d of diem)
-        d.cot.material.opacity = .20 + .06 * Math.sin(tg * 3);
     }
   };
 }

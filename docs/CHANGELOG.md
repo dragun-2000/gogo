@@ -2,7 +2,23 @@
 
 Việc đã làm, số đo và lý do chọn, mới ở trên. Mỗi mục ghi theo lúc nó được viết: các dòng "chờ duyệt", "chưa đưa lên web" có thể đã cũ. Việc còn dở hiện nay: `IN-PROGRESS.md`.
 
-## Dọn mã, đổi tên tệp và thư mục sang tiếng Anh (30/12/2026, chưa đưa lên web)
+## Đấu súng làm lại thành "Vòng bo Ngã Tư" (30/12/2026)
+
+- Bỏ luật giành năm điểm và súng lục. Nay: vòng bo thu về ngã tư, mỗi người một mạng, thùng tiếp tế, năm mẫu ô tô lái được. Luật và tệp: `SHOOTER.md`.
+- Khu chơi từ một dải phố 700 m thành hình tròn bán kính 476 m, đi bộ được mọi chỗ không phải nhà, tường, gốc cây. Thêm bốn đường đất theo nét người dùng vẽ; hai đường có đoạn ngõ hẹp xe không lọt nên thêm hai nhánh cho xe. Đường Đông Ngoài ra Vòng Đông sớm hơn nét vẽ vì phía dưới là tường trường học.
+- Máy bắn máy chỉ bằng 0,42 sát thương (`MAY_MAY`): để nguyên thì trận tàn ngay lần chạm mặt đầu.
+- Lỗi đã gặp: máy lùi xe mãi khi kẹt hai đầu, sửa bằng mốc 5 giây không nhích thì bỏ xe.
+- Kiểm tra: `test:shooter`, `tracks`, `skills` đạt; `test:memory` đạt, đấu súng 130 MB, đúng bằng mức cho phép (mức cũ 94).
+
+## Luật nhắm mới của chiêu đua, bớt giật khi đông người ra chiêu (30/12/2026)
+
+- Trước: không trúng đồng đội; chiêu đuổi chỉ nhắm người phía trước và trúng cả nhóm cách mục tiêu 6 m.
+- Nay trúng cả đồng đội, phạm vi rộng gấp rưỡi. Chiêu 2 trói một người gần nhất, trước hay sau. Chiêu 1 chặn cả hai phía, người xa dính trước; không có ai trong phạm vi thì rơi trước mặt người gần nhất. Con số ở `HERO-PLAN.md` mục 3. Khiên, miễn chiêu 3 giây, thời gian hồi giữ nguyên.
+- Vòng dưới chân: một vòng là sẽ bị làm chậm, thêm vòng nhỏ là sẽ bị trói. Máy chỉ nhắm đối thủ, và khoan ra Thuận Thiên hay chiêu sóng khi người thật vừa dính chiêu đứng trong tầm.
+- **Giật khi đông người ra chiêu**: vẽ hiệu ứng chỉ tốn khoảng 1 ms mỗi khung. Khựng là vì mã tô được chuẩn bị sẵn cho màn hình, trong khi mức Vừa và Đẹp vẽ vào tấm đệm, nên lúc tung chiêu phải làm lại; tranh linh thú cũng lúc đó mới chép lên card. Nay mọi hình chiêu được vẽ thử một khung, thu cực nhỏ, trong lúc đếm ngược. Sáu người cùng ra chiêu lần đầu: khung tệ nhất 80 ms còn 20 ms, bằng lúc không ai ra chiêu (Intel UHD 750).
+- Chiêu của người khác: nhiều nhất ba hình đầy đủ, càng đông càng ít hạt, từ ba chiêu một lúc thì bỏ linh tượng của họ; không vẽ hình nằm hẳn sau máy quay. Khung hình quá 25 ms thì bớt thêm một nấc, dưới 19 ms thì trả về. Lệnh vẽ thêm vì chiêu giảm khoảng một phần ba.
+
+## Dọn mã, đổi tên tệp và thư mục sang tiếng Anh (30/12/2026)
 
 - Người dùng duyệt bước 1 đến 4 của `CLEANUP-PLAN.md`. Luật chơi, hình và chữ trong game không đổi.
 - Bỏ `game/legacy` và nguồn hình đấu súng khỏi `develop` (nguồn hình sang nhánh `nguon-hinh`, thư mục `fighters/`). Bỏ khai báo thừa; hình dựng ra rồi vứt thay bằng `canh.boQuaSo(n)` để cây cối không đổi chỗ.

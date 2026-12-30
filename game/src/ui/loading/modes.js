@@ -1,7 +1,7 @@
 // Màn chọn chế độ của bản web, hiện trước khi tải bất cứ dữ liệu nào: chọn gì thì trang chỉ tải phần của chế độ đó.
 // Cả ba cùng một bản đồ xã Thạch Quảng, khác nhau ở chỗ được đưa tới. Chế độ ghi trong địa chỉ trang:
 //   #xa=1          tham quan: cả xã, đi tới đâu nạp tới đó
-//   #m=1&ban=1     chiến trường, đấu súng: chỉ khu phố từ bến xe tới Điện Máy Xanh (shooter/)
+//   #m=1&ban=1     chiến trường, đấu súng: chỉ khu quanh ngã tư trung tâm (shooter/)
 //   #dua=1&m=<số>  chiến trường, chạy đua: vào thẳng phòng, chỉ tải bản đồ của phòng
 //   #m=<số>        đang ở trong xã rồi vào trận đua; xong thì về lại xã
 import anhBan from '../maps/shooter.webp';
@@ -57,7 +57,7 @@ export function chon({chiTran = false, khiDua} = {}) {
   e.setAttribute('aria-label', chiTran ? 'Chọn loại chiến trường' : 'Chọn chế độ chơi');
   e.innerHTML = `<div><h1>${chiTran ? 'Vào chiến trường' : 'Lạc Hồng'}</h1><p>${chiTran ? 'Chọn cách chơi, bạn được đưa tới đúng chỗ đó trong xã.' : 'Một bản đồ xã Thạch Quảng, chọn chỗ bạn muốn tới. Máy chỉ tải phần của chế độ bạn chọn.'}</p>
 <div id="cd-hang">${chiTran ? '' : `<section><h2>Tham quan</h2><div>${the('cd-xa', A[1], 'Dạo xã Thạch Quảng', 'Nhập vai đi khắp xã, gặp người khác. Đi tới đâu tải bản đồ tới đó.')}</div></section>`}
-<section><h2>Chiến trường</h2><div>${the('cd-ban', anhBan, 'Đấu súng', 'Cảnh sát và trộm giành phố, từ bến xe khách tới Điện Máy Xanh.')}${the('cd-dua', A[2], 'Chạy đua', '<span id="cd-phong" style="padding:0">Hai đội chạy đua, né bẫy, ra chiêu.</span>')}</div></section></div>
+<section><h2>Chiến trường</h2><div>${the('cd-ban', anhBan, 'Đấu súng', 'Cảnh sát đấu trộm quanh ngã tư: vòng bo thu dần, mỗi người một mạng, có ô tô.')}${the('cd-dua', A[2], 'Chạy đua', '<span id="cd-phong" style="padding:0">Hai đội chạy đua, né bẫy, ra chiêu.</span>')}</div></section></div>
 <form hidden><label>Tên của bạn trong phòng đua<input maxlength="14" autocomplete="off" spellcheck="false"></label><button>Vào phòng</button></form>
 ${chiTran ? '<button type="button" id="cd-dong">Ở lại xã</button>' : ''}</div>`;
   document.body.append(e);

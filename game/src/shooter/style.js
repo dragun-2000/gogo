@@ -7,14 +7,17 @@ body.bs.choi>canvas{cursor:none}
 #bs [hidden]{display:none!important}
 #bs button{pointer-events:auto;text-shadow:none}
 #bs-tren{position:absolute;left:50%;top:calc(8px + var(--at));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px}
-#bs-diem{display:flex;gap:6px;padding:6px 8px;border-radius:6px;background:var(--dem)}
-#bs-diem i{position:relative;overflow:hidden;min-width:86px;padding:3px 9px 5px;border-radius:4px;background:#5b5347;font:600 12px/1.3 inherit;font-style:normal;text-align:center;white-space:nowrap}
-#bs-diem i[data-c="0"]{background:#a8451c}
-#bs-diem i[data-c="1"]{background:#23579b}
-#bs-diem i.dang{outline:2px solid #fff}
-#bs-diem i u{position:absolute;left:0;bottom:0;height:4px;width:100%;transform-origin:0 0;background:#fff}
-#bs-so{display:flex;gap:14px;align-items:baseline;font-weight:700;font-size:20px;font-variant-numeric:tabular-nums}
+#bs-so{display:flex;gap:16px;align-items:baseline;padding:5px 14px;border-radius:6px;background:var(--dem);font-weight:700;font-size:20px;font-variant-numeric:tabular-nums}
 #bs-so b:first-child{color:var(--d0)}#bs-so b:last-child{color:var(--d1)}
+#bs-bo{padding:2px 10px;border-radius:4px;font-size:14px;font-weight:600;background:var(--dem)}
+#bs-bo.ngoai{background:#b5261a}
+#bs-map{position:absolute;left:calc(14px + var(--al));top:calc(12px + var(--at));width:168px;height:168px;border-radius:8px;border:2px solid rgba(255,255,255,.55);pointer-events:auto;cursor:pointer;z-index:2}
+#bs-map.to{left:50%;top:50%;transform:translate(-50%,-50%);width:min(86vh,86vw);height:min(86vh,86vw)}
+#bs button#bs-xe{position:absolute;left:50%;bottom:calc(92px + var(--ab));transform:translateX(-50%);min-height:44px;padding:6px 18px;font-weight:700;background:rgba(20,14,10,.72);color:#fff;border:1px solid rgba(255,255,255,.6)}
+#bs-cho{position:absolute;left:50%;bottom:calc(20px + var(--ab));transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:8px 14px;border-radius:6px;background:var(--dem);font-weight:700;font-size:17px;white-space:nowrap}
+#bs-cho b{font-size:26px;font-variant-numeric:tabular-nums}
+#bs-cho span{display:block;width:110px;height:8px;border-radius:4px;overflow:hidden;background:#3a3029}
+#bs-cho u{display:block;height:100%;background:#f0c24a;transform-origin:0 0}
 #bs-bao{position:absolute;left:50%;top:22%;transform:translateX(-50%);width:min(90vw,640px);text-align:center;font-weight:700;font-size:clamp(20px,3.4vw,34px);transition:opacity .3s}
 #bs-dem{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font:700 90px/1 var(--tua)}
 #bs-tam{position:absolute;left:50%;top:50%;width:0;height:0}
@@ -47,6 +50,7 @@ body.bs.choi>canvas{cursor:none}
 #bs-mau span{display:block;width:150px;height:10px;border-radius:5px;overflow:hidden;background:#3a3029}
 #bs-mau u{display:block;height:100%;background:#7ed56f;transform-origin:0 0}
 #bs-mau.it u{background:#ff5540}
+#bs-mau span+span{margin-top:4px;height:6px}#bs-mau span+span u{background:#6fb0ff}
 #bs-dan{position:absolute;right:calc(16px + var(--ar));bottom:calc(16px + var(--ab));padding:8px 14px;border-radius:6px;background:var(--dem);text-align:right;line-height:1.25}
 #bs-dan b{font-size:32px;font-variant-numeric:tabular-nums}
 #bs-dan small{display:block;font-size:14px}
@@ -70,13 +74,19 @@ body.bs.choi>canvas{cursor:none}
 #bs-tay [data-n=nhay]{right:calc(146px + var(--ar));bottom:calc(20px + var(--ab))}
 #bs-tay [data-n=bom]{right:calc(48px + var(--ar));bottom:calc(170px + var(--ab))}
 #bs-tay button.het{opacity:.35}
-#bs-doi{position:absolute;display:flex;gap:6px;left:calc(14px + var(--al));top:calc(74px + var(--at))}
+#bs-doi{position:absolute;display:flex;gap:6px;left:calc(138px + var(--al));top:calc(62px + var(--at))}
 #bs-doi button{min-height:44px;padding:4px 14px;font-weight:600;touch-action:none;background:rgba(20,14,10,.55)}
 #bs.cam #bs-mau{left:50%;bottom:calc(8px + var(--ab));transform:translateX(-50%);font-size:19px;padding:5px 10px}
 #bs.cam #bs-mau span{width:92px}
-#bs.cam #bs-dan{left:calc(14px + var(--al));right:auto;top:calc(8px + var(--at));bottom:auto;text-align:left;padding:4px 10px}
+#bs.cam #bs-map:not(.to){width:112px;height:112px}
+#bs.cam #bs-xe{bottom:calc(66px + var(--ab))}
+#bs.cam #bs-bao{font-size:20px;top:33%}
+#bs.cam.ngoi #bs-mau{left:calc(50% - 86px)}#bs.cam #bs-cho{left:calc(50% + 88px);bottom:calc(8px + var(--ab));font-size:14px;padding:4px 10px}#bs.cam #bs-cho b{font-size:19px}
+#bs.cam #bs-so{font-size:16px}#bs.cam #bs-bo{font-size:12px}
+#bs.lai #bs-tam,#bs.lai [data-n=ban],#bs.lai [data-n=ngam],#bs.lai #bs-dan,#bs.lai [data-n=nap],#bs.ngoi [data-n=nhay],#bs.ngoi [data-n=bom],#bs.xem #bs-tay,#bs.xem #bs-dan,#bs.xem #bs-mau{display:none!important}
+#bs.lai [data-n=nhay]{display:block!important}
+#bs.cam #bs-dan{left:calc(138px + var(--al));right:auto;top:calc(8px + var(--at));bottom:auto;text-align:left;padding:4px 10px}
 #bs.cam #bs-dan b{font-size:22px}#bs.cam #bs-dan small{font-size:12px}#bs.cam #bs-dan small:last-child{display:none}
-#bs.cam #bs-diem i{min-width:48px;font-size:11px;padding:2px 6px 5px}
 #bs.cam #bs-tin{font-size:12px}
 .bs-mh{position:absolute;inset:0;overflow:auto;pointer-events:auto;display:grid;padding:calc(14px + var(--at)) calc(14px + var(--ar)) calc(14px + var(--ab)) calc(14px + var(--al));background:rgba(20,12,8,.5);text-shadow:none}
 .bs-mh>div{margin:auto;width:min(720px,100%);padding:clamp(14px,2.6vw,28px);border:1px solid var(--vien);border-radius:8px;background:rgba(27,17,12,.94)}
@@ -96,7 +106,6 @@ body.bs.choi>canvas{cursor:none}
 .bs-mh small.ng{color:var(--mo)}
 #bs-doc{position:absolute;inset:0;display:none;place-items:center;text-align:center;font-size:22px;font-weight:700;background:rgba(20,12,8,.92);pointer-events:auto}
 @media(orientation:portrait){#bs.cam.choi #bs-doc{display:grid}}
-@media(max-width:760px){#bs-diem i{min-width:0}}
 `;
 export const KHUNG = `
 <div id="bs-choi" hidden>
@@ -104,15 +113,15 @@ export const KHUNG = `
 <div id="bs-loa"></div><div id="bs-dau"></div>
 <div id="bs-nhan"></div><div id="bs-dich"></div>
 <div id="bs-nhin" hidden></div>
-<div id="bs-tren"><div id="bs-diem"></div><div id="bs-so"><b></b><span></span><b></b></div></div>
+<div id="bs-tren"><div id="bs-so"><b></b><span></span><b></b></div><div id="bs-bo"></div></div><canvas id="bs-map" role="img" aria-label="Bản đồ nhỏ"></canvas><button id="bs-xe" hidden></button><div id="bs-cho" hidden></div>
 <div id="bs-tam"><i></i><i></i><i></i><i></i></div><div id="bs-ai" hidden><b></b><span><u></u></span></div><div id="bs-trung"></div><div id="bs-huong"></div>
-<div id="bs-mau"><b></b><span><u></u></span></div><div id="bs-dan"><b></b><small></small><small></small></div>
+<div id="bs-mau"><b></b><div><span><u></u></span><span><u></u></span></div></div><div id="bs-dan"><b></b><small></small><small></small></div>
 <div id="bs-tin"></div><div id="bs-bao" role="status"></div><div id="bs-dem"></div>
-<div id="bs-tay" hidden><div id="bs-can"><i></i></div><button data-n="ban">Bắn</button><button data-n="ngam">Ngắm</button><button data-n="nhay">Nhảy</button><button data-n="bom">Bom</button><div id="bs-doi"><button data-n="doi">Đổi súng</button><button data-n="nap">Nạp đạn</button></div></div>
+<div id="bs-tay" hidden><div id="bs-can"><i></i></div><button data-n="ban">Bắn</button><button data-n="ngam">Ngắm</button><button data-n="nhay">Nhảy</button><button data-n="bom">Bom</button><div id="bs-doi"><button data-n="nap">Nạp đạn</button><button data-n="ghe" hidden>Đổi ghế</button></div></div>
 <div id="bs-nut2"><button id="bs-dung">Dừng</button></div>
 </div>
-<div id="bs-menu" class="bs-mh"><div><h2>Giành Phố</h2>
-<p>Hai đội giành năm điểm dọc phố, từ bến xe khách tới Điện Máy Xanh. Đứng trong vòng sáng để chiếm. Chiếm lần lượt từng điểm, lấy hết là thắng. Hết 6 phút thì đội giữ nhiều điểm hơn thắng.</p>
+<div id="bs-menu" class="bs-mh"><div><h2>Vòng bo Ngã Tư</h2>
+<p>Hai đội xuất phát ở hai đầu phố. Vòng an toàn thu dần về ngã tư trung tâm, đứng ngoài thì mất máu. Mỗi người chỉ có một mạng, đội nào chết hết trước thì thua. Ô tô đậu sẵn ở nhà và trên các cung đường, lại gần là lái được.</p>
 <h3>Bạn vào đội nào</h3><div class="bs-hang phe" id="bs-phe">
 <button data-doi="1">Cảnh sát<small>Lôi Phong bắn nhanh, êm và chuẩn. Bom choáng làm địch lóa mắt.</small></button>
 <button data-doi="0">Trộm<small>Hắc Hổ băng 45 viên, bắn đau hơn nhưng giật. Bom hẹn giờ nổ mạnh.</small></button></div>

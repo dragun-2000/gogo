@@ -1,13 +1,22 @@
-# Đấu súng "Giành Phố"
+# Đấu súng "Vòng bo Ngã Tư"
 
-Cảnh sát và trộm, mỗi đội giành năm điểm dọc đường Hồ Chí Minh: Bến xe, Cây xăng, Nhà văn hóa, Phố trung tâm, Điện Máy Xanh. Hiện là một người chơi với máy, chưa đấu qua mạng.
+Cảnh sát đấu trộm quanh ngã tư trung tâm, bán kính gần nửa cây số. Máy tính 5 đấu 5, điện thoại 4 đấu 4. Hiện là một người chơi với máy, chưa đấu qua mạng. Bản đồ: `shooter-map.png`. Mẫu xe: `shooter-cars.png`.
 
 ## Luật
 
-- Mỗi đội chỉ giành được điểm kề phần phố của mình. Đứng trong vòng chừng 8 giây thì chiếm, đông người thì nhanh hơn; hai đội cùng đứng thì tạm ngưng.
-- Chiếm đủ năm điểm là thắng; hết 6 phút thì đội giữ nhiều điểm hơn thắng.
-- Chết thì hồi sinh sau 4 giây. Yên 5 giây thì máu tự hồi.
-- Mọi con số (sát thương, băng đạn, bom, độ khó) ở `src/shooter/rules.js`.
+- Hai đội xuất phát ở hai đầu phố. **Mỗi người một mạng**, đội nào chết hết trước thì thua; cùng chết hết một lúc thì hòa.
+- Vòng bo lấy ngã tư làm tâm, thu dần 480, 300, 170, 80, 30 rồi 0 m, hết chừng 4 phút rưỡi. Đứng ngoài thì mất máu, càng về sau càng nhanh, giáp không đỡ được. Máy đấu máy thường xong trong 2 tới 4 phút.
+- Yên 5 giây thì máu tự hồi. Chết rồi thì xem tiếp theo đồng đội còn sống, bấm để đổi người.
+- Mỗi đội một súng trường có ống ngắm và một loại bom. Đồ nhặt chỉ có thùng tiếp tế: đi ngang là nhận giáp, máu, bom. Đầu đợt bo thứ hai và ba thả dù một thùng lớn.
+- Mọi con số ở `src/shooter/rules.js`.
+
+## Ô tô
+
+Năm mẫu: U-oát, bán tải (4 chỗ), siêu xe mui trần Hỏa Long, Bão Biển, Tia Chớp (2 chỗ). Tám chiếc: mỗi đầu hai, bốn rải trên các cung đường; xe nổ thì sau 45 giây có chiếc mới ở chỗ cũ nếu chỗ đó còn trong bo.
+
+- Người lái không bắn được, người ngồi cùng thì bắn được. Tông địch gây sát thương theo tốc độ.
+- Xe đỡ đạn, còn dưới 35% thì bốc khói, dưới 15% thì cháy rồi nổ. Ra khỏi đường thì chậm lại, siêu xe chậm nhiều nhất.
+- Đồng đội máy đứng gần tự lên xe bạn. Máy kẹt xe 5 giây thì bỏ xe đi bộ.
 
 ## Điều khiển
 
@@ -16,22 +25,32 @@ Cảnh sát và trộm, mỗi đội giành năm điểm dọc đường Hồ Ch
 | Đi, nhìn | WASD, chuột | cần bên trái hiện dưới ngón tay, kéo nửa phải để nhìn |
 | Bắn | chuột trái | tự bắn khi tâm chỉ trúng địch, hoặc nút Bắn |
 | Ống ngắm | giữ chuột phải | nút Ngắm, bấm bật, bấm tắt |
+| Lên, xuống xe | F | nút hiện ra khi lại gần xe |
+| Trên xe | WASD lái, Space phanh gấp, Q đổi ghế | cần trái, nút Phanh, nút Đổi ghế |
+| Bản đồ | M | chạm bản đồ nhỏ |
 
-Trong ống ngắm: địch lộ thì có khung, tâm chỉ trúng thì hiện tên, khoảng cách và máu. Góc nhìn mặc định là nhập vai, đổi sang sau vai trong menu (nhớ ở khóa `bs.goc`).
+Góc nhìn đi bộ mặc định là nhập vai, đổi sang sau vai trong menu (nhớ ở khóa `bs.goc`). Trên xe luôn nhìn từ sau xe; người ngồi khách bấm ngắm thì vào ống ngắm.
 
 ## Bản đồ
 
-Không có bản đồ riêng: đứng trên đúng đoạn phố của xã. Vị trí năm điểm là `DIEM_M` trong `src/data/tracks.js`. `src/shooter/ground.js` đo mặt đất và vật chắn; `npm run bake` ghi sẵn vào tệp `khudau`. Thùng gỗ, bao cát ở `covers.js`. Sửa `covers.js`, `ground.js`, `DIEM_M` hay cảnh trong phố thì phải `npm run bake`.
+Không có bản đồ riêng: đứng trên đúng xã. **Chỗ nào không phải nhà, tường, gốc cây thì đi bộ qua được.**
+
+- `roads.js`: đường Hồ Chí Minh, Vòng Đông, Vòng Tây, Vòng Bắc (đường thật); bốn đường đất người dùng vẽ thêm (Tây Trong, Tây Ngoài, Đông Trong, Đông Ngoài) và hai nhánh Tây Bắc, Đông Nam. Đường `moi: true` không có trong xã thật, `road-view.js` trải mặt đất và chỉ hiện trong đấu súng.
+- Đầu Tây Trong ra phố và cuối Đông Trong ra Vòng Đông là ngõ hẹp giữa nhà, **chỉ người đi lọt**; ô tô dùng hai nhánh.
+- `ground.js` đo mặt đất và vật chắn cả hình tròn; `npm run bake` ghi sẵn vào tệp `khudau`. Sửa `roads.js`, `ground.js`, `src/village/ground-map.js` hay cảnh trong khu thì phải `npm run bake`. `covers.js` đặt vật chắn lúc vào trận nên không cần.
 
 ## Tệp trong `src/shooter`
 
 | Tệp | Việc |
 |---|---|
 | `index.js` | Nối mọi thứ, máy quay, menu |
-| `rules.js`, `match.js` | Luật giành điểm; bắn, đạn, bom, hồi sinh |
-| `bots.js`, `arena.js` | Máy chơi; đường đi, vật chắn |
+| `rules.js`, `match.js`, `zone.js`, `crates.js` | Con số; bắn, đạn, bom, thắng thua; vòng bo; thùng tiếp tế |
+| `cars.js`, `car-size.js` | Lái, va chạm, ghế, nổ; kích thước và chỗ ngồi từng xe |
+| `car-models.js`, `super-cars.js`, `car-view.js` | Hình xe; đặt hình theo trận, khói, xác xe |
+| `bots.js`, `bot-driver.js` | Máy đi bộ và bắn; máy lái xe |
+| `arena.js`, `roads.js`, `ground.js`, `covers.js` | Tìm đường (lưới 2 m, riêng cho người và xe), mạng đường, nền, vật chắn |
 | `first-person.js`, `scope.js` | Tay cầm súng; ống ngắm |
-| `controls.js`, `hud.js`, `style.js` | Nút bấm, bảng thông tin |
-| `fighter-model.js`, `effects.js`, `sound.js` | Hình nhân vật (`src/models/fighters`), khói lửa, tiếng súng |
+| `controls.js`, `hud.js`, `minimap.js`, `style.js` | Nút bấm, bảng thông tin, bản đồ nhỏ |
+| `fighter-model.js`, `effects.js`, `road-view.js`, `sound.js` | Hình nhân vật (`src/models/fighters`), khói lửa và tường bo, đường đất, tiếng |
 
 Kiểm tra: `npm run test:shooter`.

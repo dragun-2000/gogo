@@ -173,7 +173,7 @@ Thêm một mục vào `ANH_HUNG` trong `data/heroes.js`: tên, `mau` (áo và n
 - `tests/view.mjs`: chụp trong game từ đúng chỗ đứng của một ảnh đường phố để so với ảnh thật.
 - `tests/memory.mjs`: đo bộ nhớ từng cảnh, báo hỏng nếu phình.
 - `tests/tracks.mjs` (cả 7 đường), `skills.mjs` (từng chiêu), `balance.mjs` (độ khó): chạy ẩn Edge hoặc Chrome.
-- `tests/shooter.mjs`: màn chọn chế độ, đấu súng, ống ngắm, nút điện thoại.
+- `tests/shooter.mjs`: màn chọn chế độ, đấu súng, ống ngắm, lái xe, vòng bo, đường thông, nút điện thoại, trọn một trận máy đấu máy.
 - `tests/flow.mjs`: luồng vào xã, vào phòng, đua, về xã.
 - `map/`: tải và đóng gói dữ liệu bản đồ của xã, xem `MAP.md`.
 - `map/fill-corridor.mjs`: thêm khối nhà và ngõ còn thiếu dọc đường Hồ Chí Minh vào `data/stage-1.json`, theo hình nhà thật. Chạy lại được nhiều lần: phần thêm lần trước (`them: 1`) được thay mới. Xong thì chạy `npm run export-cover`.

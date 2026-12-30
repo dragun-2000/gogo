@@ -17,8 +17,11 @@ const TEP = .3; // phần thanh dành cho việc tải dữ liệu, còn lại l
 
 const MEO = {
   ban: [
-    'Giành từng điểm một, từ điểm giữa phố tới căn cứ địch.',
-    'Đứng sau rào chắn: đạn không xuyên qua được.',
+    'Mỗi trận chỉ có một mạng. Đội nào chết hết trước thì thua.',
+    'Vòng bo thu dần về ngã tư. Đứng ngoài thì mất máu, càng về sau càng nhanh.',
+    'Người lái không bắn được, người ngồi cùng xe thì bắn được.',
+    'Thùng tiếp tế cho giáp và bom. Thùng thả dù thì được gấp đôi.',
+    'Đứng sau rào chắn hay ô tô: đạn không xuyên qua được.',
     'Bắn trúng đầu mạnh gấp đôi.',
     'Năm giây không trúng đạn thì máu tự hồi.'
   ],
@@ -33,7 +36,9 @@ const MEO = {
     'Đang bị làm chậm mà ra chiêu tăng tốc thì hết chậm ngay.',
     'Khiên chắn được một bẫy. Thấy trên đường thì nhặt.',
     cham ? 'Kéo cần xuống để chạy chậm lại, chờ bẫy qua rồi hãy đi.' : 'Giữ S để chạy chậm lại, chờ bẫy qua rồi hãy đi.',
-    'Nhảy chỉ để qua bẫy. Chiêu của đối thủ thì phải có khiên mới chắn được.'
+    'Nhảy chỉ để qua bẫy. Chiêu thì phải có khiên mới chắn được.',
+    'Chiêu làm chậm trúng cả đồng đội trước và sau bạn. Nhìn quanh trước khi ra chiêu.',
+    'Chiêu giữ chân chỉ trói người gần bạn nhất, trước hay sau.'
   ]
 };
 
@@ -60,8 +65,8 @@ const ve = (i, dua) => {
   const L = MEO[BAN ? 'ban' : dua ? 'dua' : 'xa'], dau = Math.floor(Date.now() / 1000) % L.length;
   if (BAN) {
     $('tai-loai').textContent = 'Cảnh sát và Trộm';
-    $('tai-ten').textContent = 'Giành Phố';
-    $('tai-ta').textContent = 'Từ bến xe khách tới Điện Máy Xanh';
+    $('tai-ten').textContent = 'Vòng bo Ngã Tư';
+    $('tai-ta').textContent = 'Bán kính gần nửa cây số quanh ngã tư trung tâm';
   }
   $('tai-meo').textContent = '';
   L.forEach((_, k) => {

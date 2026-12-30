@@ -1,45 +1,14 @@
-// Khu đấu nhìn bằng số: đổi toạ độ 3D ra (mét dọc đường, lệch ngang), chỗ nào đứng được, đạn có bay lọt không,
-// và "trường dẫn đường" cho máy: mỗi ô 1 m ghi còn bao nhiêu bước nữa tới đích, tính một lần rồi dùng lại.
-import {KHU_DAU} from '../data/tracks.js';
+// Khu đấu nhìn bằng số: chỗ nào đứng được, đạn có bay lọt không, chỗ nào là mặt đường,
+// và "trường dẫn đường" cho máy: mỗi ô 2 m ghi còn bao xa nữa tới đích, tính một lần rồi dùng lại. Đi bộ và lái xe dùng hai lưới riêng.
+import {NGA_TU, R_KHU} from './roads.js';
 
 export const BK = .32; // bề ngang người
-const M0 = KHU_DAU[0] + 26, M1 = KHU_DAU[1] - 20, T_MAY = 13; // vùng máy đi lại; người thì rộng hơn
-export const T_NGUOI = 26;
+const O = 2, N = Math.ceil(R_KHU * 2 / O), X0 = Math.round(NGA_TU[0] - R_KHU), Z0 = Math.round(-NGA_TU[1] - R_KHU), NH = N * 4; // NH: số ô nửa mét mỗi cạnh
+const BEN = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]]; // tám hướng kề, hướng i + 4 là ngược lại
+// trong một ô 2 m có 16 ô nửa mét, thử từ giữa ra
+const THU = [5, 6, 9, 10, 1, 2, 4, 7, 8, 11, 13, 14, 0, 3, 12, 15];
 
-export function khuDau({P, nen}) {
-  const G = [];
-  for (let m = KHU_DAU[0]; m <= KHU_DAU[1]; m++) {
-    const c = P(m, 0), a = P(m - 1, 0), b = P(m + 1, 0), l = Math.hypot(b.x - a.x, b.z - a.z), s = P(m, 1);
-    const k = Math.hypot(s.x - c.x, s.z - c.z);
-    G.push({x: c.x, z: c.z, dx: (b.x - a.x) / l, dz: (b.z - a.z) / l, sx: (s.x - c.x) / k, sz: (s.z - c.z) / k});
-  }
-  // vị trí 3D -> trên đường; `goi` là mét lần trước, có thì tìm quanh đó
-  const doi = (x, z, goi) => {
-    let i = goi == null ? -1 : Math.round(goi) - KHU_DAU[0];
-    if (i < 0) {
-      let gan = 1e9;
-      for (let k = 0; k < G.length; k += 4) {
-        const d = (G[k].x - x) ** 2 + (G[k].z - z) ** 2;
-        if (d < gan) { gan = d; i = k; }
-      }
-    }
-    let d = 0;
-    for (let n = 0; n < 6; n++) {
-      i = Math.max(0, Math.min(G.length - 1, i));
-      const g = G[i];
-      d = (x - g.x) * g.dx + (z - g.z) * g.dz;
-      if (Math.abs(d) < .7)
-        break;
-      i += Math.round(d);
-    }
-    i = Math.max(0, Math.min(G.length - 1, i));
-    const g = G[i];
-    return {m: KHU_DAU[0] + i + d, t: (x - g.x) * g.sx + (z - g.z) * g.sz};
-  };
-  const huong = m => { // góc quay để nhìn theo chiều mét tăng
-    const g = G[Math.max(0, Math.min(G.length - 1, Math.round(m) - KHU_DAU[0]))];
-    return Math.atan2(g.dx, g.dz);
-  };
+export function khuDau({nen, duong}) {
   const dung = (x, z) => !nen.chan(x, z) && !nen.chan(x + BK, z) && !nen.chan(x - BK, z) && !nen.chan(x, z + BK) && !nen.chan(x, z - BK);
 
   /* Tia thẳng từ (x,y,z) theo hướng đơn vị (a,b,c): đi được bao xa thì chạm đất, tường, vật chắn.
@@ -54,7 +23,7 @@ export function khuDau({P, nen}) {
     if (!nen.chan(x, z))
       return true;
     const d = nen.dinh(x, z);
-    return d == 0 ? h > 3.2 : d > 2.2 ? h > 5 : h > d; // 0: thân cây; trên 2,2 m: tường nhà
+    return d == 0 ? h > 3.2 : d > 2.25 ? h > 5 : h > d; // 0: thân cây; trên 2,25 m: tường nhà
   };
   const tia = (x, y, z, a, b, c, xa, dau = 0) => {
     for (let s = dau; s < xa; s += .35)
@@ -71,101 +40,214 @@ export function khuDau({P, nen}) {
     return l < .5 || tia(p.x, p.y, p.z, a / l, b / l, c / l, l, .3) >= l - .4;
   };
 
-  // lưới cho máy tìm đường
-  const NM = M1 - M0 + 1, NT = T_MAY * 2 + 1, di = new Uint8Array(NM * NT), OX = new Float32Array(NM * NT), OZ = new Float32Array(NM * NT);
-  for (let i = 0; i < NM; i++)
-    for (let j = 0; j < NT; j++) {
-      const p = P(M0 + i, j - T_MAY), k = i * NT + j;
-      OX[k] = p.x;
-      OZ[k] = p.z;
-      const c = nen.cao(p.x, p.z);
-      di[k] = c != null && Math.abs(c - p.y) < 1.2 && dung(p.x, p.z) ? 1 : 0;
+  // ---- mặt đường: tô theo từng đoạn, mỗi ô 2 m
+  const matDuong = new Uint8Array(N * N);
+  const oCua = (x, z) => { const i = Math.floor((x - X0) / O), j = Math.floor((z - Z0) / O); return i < 0 || j < 0 || i >= N || j >= N ? -1 : j * N + i; };
+  const toDuong = d => {
+    for (let k = 1; k < d.q.length; k++) {
+      const a = d.q[k - 1], b = d.q[k], l = Math.hypot(b.x - a.x, b.z - a.z);
+      for (let s = 0; s <= l; s += .8)
+        for (let t = -d.rong; t <= d.rong; t += .8) {
+          const e = oCua(a.x + (b.x - a.x) * s / l - (b.z - a.z) / l * t, a.z + (b.z - a.z) * s / l + (b.x - a.x) / l * t);
+          if (e >= 0) matDuong[e] = 1;
+        }
     }
-  const o = (m, t) => Math.max(0, Math.min(NM - 1, Math.round(m) - M0)) * NT + Math.max(0, Math.min(NT - 1, Math.round(t) + T_MAY));
-  const gan = k => { // ô đứng được gần nhất
-    if (di[k])
-      return k;
-    const i0 = k / NT | 0, j0 = k % NT;
-    for (let r = 1; r < 14; r++)
-      for (let i = Math.max(0, i0 - r); i <= Math.min(NM - 1, i0 + r); i++)
-        for (let j = Math.max(0, j0 - r); j <= Math.min(NT - 1, j0 + r); j++)
-          if (Math.max(Math.abs(i - i0), Math.abs(j - j0)) == r && di[i * NT + j])
-            return i * NT + j;
-    return k;
   };
-  const thang = (x, z, u, v) => { // đi thẳng được không
-    const l = Math.hypot(u - x, v - z), n = Math.ceil(l / .25);
-    for (let s = 1; s <= n; s++)
-      if (!dung(x + (u - x) * s / n, z + (v - z) * s / n))
-        return false;
-    return true;
-  };
-  // hai ô kề nhau đều trống vẫn có thể vướng vật mỏng ở giữa: ghi sẵn lối nào thông. 1: sang phải, 2: tới trước
-  const noi = new Uint8Array(NM * NT);
-  for (let k = 0; k < noi.length; k++)
-    if (di[k])
-      noi[k] = (k % NT < NT - 1 && di[k + 1] && thang(OX[k], OZ[k], OX[k + 1], OZ[k + 1]) ? 1 : 0) | (k + NT < di.length && di[k + NT] && thang(OX[k], OZ[k], OX[k + NT], OZ[k + NT]) ? 2 : 0);
-  const ke = [0, 0, 0, 0];
-  const quanh = k => {
-    ke[0] = k >= NT && noi[k - NT] & 2 ? k - NT : -1;
-    ke[1] = noi[k] & 2 ? k + NT : -1;
-    ke[2] = k % NT && noi[k - 1] & 1 ? k - 1 : -1;
-    ke[3] = noi[k] & 1 ? k + 1 : -1;
-    return ke;
-  };
-  // bỏ những ô bị bít kín, không ra được mặt đường
+  duong.forEach(toDuong);
+
+  // ---- lưới cho máy tìm đường. D: ô nửa mét mà người đứng giữa ô không vướng gì; X: xe đi qua được
+  const D = new Uint8Array(NH * NH), X = new Uint8Array(NH * NH);
   {
-    const toi = new Uint8Array(di.length), L = [];
-    for (let i = 0; i < NM && !L.length; i++)
-      if (di[i * NT + T_MAY])
-        L.push(i * NT + T_MAY);
-    toi[L[0]] = 1;
-    while (L.length)
-      for (const n of quanh(L.pop()))
-        if (n >= 0 && !toi[n]) {
-          toi[n] = 1;
-          L.push(n);
-        }
-    di.set(toi);
+    const B = new Uint8Array(NH * NH).fill(1);
+    for (let j = 0; j < NH; j++)
+      for (let i = 0; i < NH; i++)
+        B[j * NH + i] = nen.chan(X0 + (i + .5) / 2, Z0 + (j + .5) / 2) ? 1 : 0;
+    const quanh = (A, k) => A[k] | A[k - 1] | A[k + 1] | A[k - NH] | A[k + NH];
+    for (let j = 2; j < NH - 2; j++)
+      for (let i = 2; i < NH - 2; i++) {
+        const k = j * NH + i;
+        D[k] = quanh(B, k) ? 0 : 1;
+      }
+    for (let j = 2; j < NH - 2; j++)
+      for (let i = 2; i < NH - 2; i++) {
+        const k = j * NH + i;
+        X[k] = D[k] & D[k - 1] & D[k + 1] & D[k - NH] & D[k + NH] & D[k - NH - 1] & D[k - NH + 1] & D[k + NH - 1] & D[k + NH + 1];
+      }
   }
-  const kho = new Map(), hang = new Int32Array(NM * NT);
-  const truong = k => {
-    if (kho.has(k))
-      return kho.get(k);
-    if (kho.size > 60)
-      kho.delete(kho.keys().next().value);
-    const F = new Int16Array(NM * NT).fill(32000);
-    let a = 0, b = 0;
-    F[hang[b++] = k] = 0;
-    while (a < b) {
-      const q = hang[a++], d = F[q] + 1;
-      for (const n of quanh(q))
-        if (n >= 0 && F[n] > d) {
-          F[n] = d;
-          hang[b++] = n;
+  // Một lưới: chỗ đứng `p` trong từng ô (0..15, 255 là bít), lối thông sang tám ô kề `ke` (mỗi hướng một bit)
+  const luoi = A => {
+    const p = new Uint8Array(N * N).fill(255), ke = new Uint8Array(N * N);
+    for (let j = 0; j < N; j++)
+      for (let i = 0; i < N; i++)
+        for (const t of THU)
+          if (A[(j * 4 + (t >> 2)) * NH + i * 4 + (t & 3)]) {
+            p[j * N + i] = t;
+            break;
+          }
+    const hx = k => k % N * 4 + (p[k] & 3), hz = k => (k / N | 0) * 4 + (p[k] >> 2);
+    for (let j = 0; j < N; j++)
+      for (let i = 0; i < N; i++) {
+        const k = j * N + i;
+        if (p[k] == 255)
+          continue;
+        for (let h = 0; h < 4; h++) {
+          const [a, b] = BEN[h], n = k + b * N + a;
+          if (i + a < 0 || i + a >= N || j + b >= N || p[n] == 255)
+            continue;
+          const x = hx(k), z = hz(k), u = hx(n) - x, v = hz(n) - z, l = Math.max(Math.abs(u), Math.abs(v)) * 2;
+          let thong = true;
+          for (let s = 1; s < l && thong; s++)
+            thong = !!A[Math.round(z + v * s / l) * NH + Math.round(x + u * s / l)];
+          if (thong) {
+            ke[k] |= 1 << h;
+            ke[n] |= 1 << h + 4;
+          }
+        }
+      }
+    // bỏ những ô bị bít kín, không ra được ngã tư
+    const toi = new Uint8Array(N * N), L = [];
+    let g = oCua(NGA_TU[0], -NGA_TU[1]);
+    for (let r = 0; p[g] == 255 && r < 40; r++) g++;
+    L.push(g);
+    toi[g] = 1;
+    while (L.length) {
+      const k = L.pop();
+      for (let h = 0; h < 8; h++)
+        if (ke[k] >> h & 1) {
+          const n = k + BEN[h][1] * N + BEN[h][0];
+          if (!toi[n]) { toi[n] = 1; L.push(n); }
         }
     }
-    kho.set(k, F);
+    let dem = 0;
+    for (let k = 0; k < p.length; k++)
+      toi[k] ? dem++ : (p[k] = 255, ke[k] = 0);
+    return {p, ke, dem, kho: new Map()};
+  };
+  const BO_ = luoi(D), XE_ = luoi(X);
+  const px = (l, k) => X0 + (k % N * 4 + (l.p[k] & 3) + .5) / 2, pz = (l, k) => Z0 + ((k / N | 0) * 4 + (l.p[k] >> 2) + .5) / 2;
+  const gan = (l, x, z) => { // ô đứng được gần nhất
+    const i0 = Math.max(0, Math.min(N - 1, Math.floor((x - X0) / O))), j0 = Math.max(0, Math.min(N - 1, Math.floor((z - Z0) / O)));
+    if (l.p[j0 * N + i0] != 255)
+      return j0 * N + i0;
+    for (let r = 1; r < 60; r++) {
+      let tot = -1, d = 1e9;
+      const thu = (i, j) => {
+        if (i < 0 || j < 0 || i >= N || j >= N || l.p[j * N + i] == 255) return;
+        const e = (i - i0) ** 2 + (j - j0) ** 2;
+        if (e < d) { d = e; tot = j * N + i; }
+      };
+      for (let k = -r; k <= r; k++) { thu(i0 + k, j0 - r); thu(i0 + k, j0 + r); thu(i0 - r, j0 + k); thu(i0 + r, j0 + k); }
+      if (tot >= 0)
+        return tot;
+    }
+    return oCua(NGA_TU[0], -NGA_TU[1]);
+  };
+
+  // Còn bao xa tới ô `k`: loang từ đích ra, giá mỗi bước là 5 (thẳng) hay 7 (chéo); xe ra khỏi đường thì đắt gấp bốn
+  const XO = Array.from({length: 64}, () => []);
+  let hanMuc = 1;
+  const truong = (l, k, ep) => {
+    const cu = l.kho.get(k);
+    if (cu) {
+      l.kho.delete(k); // dùng gần đây thì để cuối, đỡ bị bỏ
+      l.kho.set(k, cu);
+      return cu;
+    }
+    if (hanMuc <= 0 && !ep)
+      return null;
+    hanMuc--;
+    let F;
+    if (l.kho.size >= 14) { // dùng lại mảng cũ nhất
+      const c = l.kho.keys().next().value;
+      F = l.kho.get(c);
+      l.kho.delete(c);
+    } else F = new Uint16Array(N * N);
+    F.fill(65535);
+    F[k] = 0;
+    XO[0].push(k);
+    for (let g = 0, con = 1; con; g++) {
+      const L = XO[g & 63];
+      for (let q = 0; q < L.length; q++) {
+        const e = L[q];
+        if (F[e] != g)
+          continue;
+        for (let h = 0, b = l.ke[e]; b; h++, b >>= 1)
+          if (b & 1) {
+            const n = e + BEN[h][1] * N + BEN[h][0], c = g + (h & 1 ? 7 : 5) * (l == XE_ && !matDuong[n] ? 4 : 1);
+            if (c < F[n]) {
+              F[n] = c;
+              XO[c & 63].push(n);
+              con++;
+            }
+          }
+      }
+      con -= L.length;
+      L.length = 0;
+    }
+    l.kho.set(k, F);
     return F;
   };
-  // Đứng ở (x,z) muốn tới (m,t): nên bước về điểm nào. Trả về [x, z, số bước còn lại]
-  const dan = (x, z, md, td) => {
-    const p = doi(x, z), dich = gan(o(md, td)), F = truong(dich);
-    const goc = gan(o(p.m, p.t));
-    let k = goc, tot = k;
-    for (let n = 0; n < 9; n++) {
+
+  const khu = {
+    dung, tia, thay, nen, duong,
+    vuong: null, // cars.js gắn vào: chỗ này có ô tô đậu không
+    tren: (x, z) => { const k = oCua(x, z); return k >= 0 && matDuong[k] == 1; },
+    nhip() { hanMuc = 1; }, // mỗi khung hình tính nhiều nhất một trường mới
+    // đi bộ thẳng tới đó được không
+    thang(x, z, u, v) {
+      const n = Math.ceil(Math.hypot(u - x, v - z) / .25);
+      for (let s = 1; s <= n; s++) {
+        const a = x + (u - x) * s / n, b = z + (v - z) * s / n;
+        if (!dung(a, b) || khu.vuong?.(a, b))
+          return false;
+      }
+      return true;
+    },
+    // chỗ trống gần nhất; xe: chỗ xe đậu lọt
+    cho(x, z, xe) { const l = xe ? XE_ : BO_, k = gan(l, x, z); return {x: px(l, k), z: pz(l, k)}; },
+    // Đứng ở (x,z) muốn đi bộ tới (u,v): nên bước về điểm nào. Trả về [x, z, còn chừng mấy mét]; chưa tính kịp thì null
+    dan(x, z, u, v) {
+      const l = BO_, F = truong(l, gan(l, u, v)), goc = gan(l, x, z);
+      if (!F)
+        return null;
+      let k = goc, tot = k, dau = true;
+      for (let n = 0; n < 10 && F[k]; n++) {
+        const q = khu.ke(l, F, k);
+        if (q == k)
+          break;
+        k = q;
+        if (dau || khu.thang(x, z, px(l, k), pz(l, k)))
+          tot = k;
+        dau = false;
+      }
+      return [px(l, tot), pz(l, tot), F[goc] * O / 5];
+    },
+    // Lái xe: điểm trên lối đi, cách chừng `xa` mét phía trước
+    danXe(x, z, u, v, xa) {
+      const l = XE_, F = truong(l, gan(l, u, v)), goc = gan(l, x, z);
+      if (!F)
+        return null;
+      let k = goc;
+      for (let d = 0; d < xa && F[k];) {
+        const q = khu.ke(l, F, k);
+        if (q == k)
+          break;
+        d += Math.hypot(px(l, q) - px(l, k), pz(l, q) - pz(l, k));
+        k = q;
+      }
+      return [px(l, k), pz(l, k), F[goc] == 65535 ? 1e9 : F[goc] * O / 5];
+    },
+    ke(l, F, k) { // ô kề gần đích nhất
       let q = k;
-      for (const e of quanh(k))
-        if (e >= 0 && F[e] < F[q])
-          q = e;
-      if (q == k)
-        break;
-      k = q;
-      if (thang(x, z, OX[k], OZ[k]))
-        tot = k;
-    }
-    return [OX[tot], OZ[tot], F[goc]];
+      for (let h = 0, b = l.ke[k]; b; h++, b >>= 1)
+        if (b & 1) {
+          const n = k + BEN[h][1] * N + BEN[h][0];
+          if (F[n] < F[q]) q = n;
+        }
+      return q;
+    },
+    // cho bản đồ nhỏ và bài kiểm tra
+    luoi: {N, O, X0, Z0, bo: BO_, xe: XE_, matDuong}
   };
-  const cho = (m, t) => { const k = gan(o(m, t)); return {x: OX[k], z: OZ[k]}; };
-  return {doi, huong, dung, tia, thay, thang, dan, cho, nen, o, di, gan, truong, NT, NM};
+  return khu;
 }

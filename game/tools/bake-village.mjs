@@ -15,7 +15,7 @@ const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BANG = path.join(GOC, 'tools', 'map', 'village-baked.json'), CONG_KHAI = path.join(GOC, 'server', 'public'), KHO = path.join(CONG_KHAI, 't');
 
 // Những gì làm hình xã thay đổi. Sửa một trong các tệp này thì bản dựng sẵn coi như cũ.
-const NGUON = ['src/scenes', 'src/graphics', 'src/data', 'src/village/ground-map.js', 'src/village/town-center.js', 'src/village/baked/coding.js', 'src/village/baked/export.js', 'src/race/world/ambush.js', 'src/race/world/cover-finder.js', 'src/shooter/covers.js', 'src/shooter/ground.js'];
+const NGUON = ['src/scenes', 'src/graphics', 'src/data', 'src/village/ground-map.js', 'src/village/town-center.js', 'src/village/baked/coding.js', 'src/village/baked/export.js', 'src/race/world/ambush.js', 'src/race/world/cover-finder.js', 'src/shooter/roads.js', 'src/shooter/ground.js'];
 const BO = /graphics.(quality|post-processing|device)\.js$|data.heroes\.js$/; // không đụng tới nhà cửa cây cối
 export function chuKy() {
   const h = createHash('sha256'), di = p => {

@@ -71,15 +71,15 @@ function moDat({n, p, dinh, ...q}, b) {
   const M = Array.from(co, c => {
     if (!c)
       return null;
-    const san = new Float32Array(1024);
-    d.so(1024, 32, (i, v) => { san[i] = v / DAT; });
+    const san = new Int16Array(1024);
+    d.so(1024, 32, (i, v) => { san[i] = v; });
     return {san};
   });
   for (const m of M)
     if (m) m.co = d.byte(new Uint8Array(1024), 32);
   for (const m of M)
-    if (m && dinh) m.dinh = Float32Array.from(d.byte(new Uint8Array(1024), 32), v => v / dinh);
-  return {...q, M};
+    if (m && dinh) m.dinh = d.byte(new Uint8Array(1024), 32);
+  return {...q, M, kSan: 1 / DAT, kDinh: 1 / dinh};
 }
 
 const bitmap = (b, o) => createImageBitmap(new Blob([b], {type: 'image/webp'}), {premultiplyAlpha: 'none', colorSpaceConversion: 'none', ...o});

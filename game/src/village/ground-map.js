@@ -8,19 +8,23 @@ const BAC = .55; // bước lên được bậc cao chừng này
 const NGUOI_CAO = 1.7, QUAY_CAO = 4.5, MAI_CAO = 15;
 const CHAN = 1, KHUAT = 2, CHE = 4; // CHE: trên đầu có mái
 
-export function banDoNen({truoc, scene, P, gy, cay}, {a, b, rong, duong = true, buoc = 16, cau, dinh = false}) {
+export function banDoNen({truoc, scene, P, gy, cay}, {a, b, rong, duong = true, buoc = 16, cau, dinh = false, them = []}) {
   // các mảnh phủ quanh đường, tra bằng bảng cho nhanh vì phải tra hàng triệu lần
   const TM = TO * O, cac = new Map();
   let i0 = 1e9, i1 = -1e9, j0 = 1e9, j1 = -1e9;
+  const phu = p => {
+    const I = Math.floor(p.x / TM), J = Math.floor(p.z / TM);
+    cac.set(I + ',' + J, [I, J]);
+    i0 = Math.min(i0, I);
+    i1 = Math.max(i1, I);
+    j0 = Math.min(j0, J);
+    j1 = Math.max(j1, J);
+  };
   for (let m = a - 10; m <= b + 10; m += 8)
-    for (let t = -rong - 10; t <= rong + 10; t += 8) {
-      const p = P(m, t), I = Math.floor(p.x / TM), J = Math.floor(p.z / TM);
-      cac.set(I + ',' + J, [I, J]);
-      i0 = Math.min(i0, I);
-      i1 = Math.max(i1, I);
-      j0 = Math.min(j0, J);
-      j1 = Math.max(j1, J);
-    }
+    for (let t = -rong - 10; t <= rong + 10; t += 8)
+      phu(P(m, t));
+  for (const q of them) // {x, z}: chỗ ở ngoài tuyến P cũng cần đo, mỗi điểm phủ mảnh chứa nó
+    phu(q);
   const NI = i1 - i0 + 1, NJ = j1 - j0 + 1, M = Array(NI * NJ).fill(null);
   const X0 = i0 * TM, X1 = (i1 + 1) * TM, Z0 = j0 * TM, Z1 = (j1 + 1) * TM;
   const cx0 = i0 * TO, cz0 = j0 * TO, CX = NI * TO, CZ = NJ * TO;
@@ -213,7 +217,8 @@ export function banDoNen({truoc, scene, P, gy, cay}, {a, b, rong, duong = true, 
 }
 
 // Để riêng ngoài banDoNen: hàm sống lâu nằm trong đó sẽ giữ lại lưới gốc của cảnh
-export function tra({M, NI, CX, CZ, cx0, cz0}) {
+// kSan, kDinh: xã dựng sẵn giữ số nguyên cho nhẹ bộ nhớ, phải nhân lại mới ra mét
+export function tra({M, NI, CX, CZ, cx0, cz0, kSan = 1, kDinh = 1}) {
   const manh = (i, j) => i < 0 || j < 0 || i >= CX || j >= CZ ? null : M[(j >> 5) * NI + (i >> 5)];
   const o = (i, j) => (j & 31) * TO + (i & 31);
   const co = (x, z) => {
@@ -222,7 +227,7 @@ export function tra({M, NI, CX, CZ, cx0, cz0}) {
   };
   const cao1 = (i, j) => {
     const q = manh(i, j);
-    return q ? q.san[o(i, j)] : null;
+    return q ? q.san[o(i, j)] * kSan : null;
   };
   return {
     // độ cao mặt đất, nối mượt giữa các ô; ngoài vùng đi lại thì null
@@ -235,7 +240,16 @@ export function tra({M, NI, CX, CZ, cx0, cz0}) {
     },
     dinh(x, z) {
       const i = Math.floor(x / O) - cx0, j = Math.floor(z / O) - cz0, q = manh(i, j);
-      return q ? q.dinh[o(i, j)] : 9;
+      return q ? q.dinh[o(i, j)] * kDinh : 9;
+    },
+    // đặt thêm một vật cản cao h mét vào ô này (vật chắn của khu đấu súng)
+    dat(x, z, h) {
+      const i = Math.floor(x / O) - cx0, j = Math.floor(z / O) - cz0, q = manh(i, j);
+      if (!q)
+        return;
+      q.co[o(i, j)] |= CHAN | KHUAT;
+      if (q.dinh)
+        q.dinh[o(i, j)] = Math.max(q.dinh[o(i, j)], h / kDinh);
     },
     chan: (x, z) => !!(co(x, z) & CHAN), // ngoài vùng: co = -1 nên cũng là bị chặn
     che: (x, z) => !!(co(x, z) & CHE),

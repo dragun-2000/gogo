@@ -12,7 +12,7 @@ const NHIN = {chao: 'nen', nv: 'soi', xa: 'di', khach: 'cao', phong: 'di'}; // m
 
 // Mỗi lần mở trang chỉ dựng một cảnh. Đổi bản đồ là tải lại trang; máy chủ giữ chỗ trong lúc đó.
 const DUA = /[#&]dua=1/.test(location.hash); // vào phòng đua từ màn chọn chế độ, không qua xã (ui/loading/modes.js)
-export const taiCanh = (man, dua) => {
+const taiCanh = (man, dua) => {
   if (DUA && !dua)
     return window.CHE_DO.ve(); // rời phòng thì về màn chọn chế độ
   window.TAI.den(man, dua);

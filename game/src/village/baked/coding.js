@@ -1,9 +1,9 @@
 // Cách ghi số của xã dựng sẵn, dùng chung cho lúc ghi (export.js) và lúc nạp (load.js).
 // Số nguyên được ghi thành hiệu với số đứng trước rồi tách byte thấp, byte cao ra từng dải: phần lớn byte bằng 0 nên nén rất nhỏ.
-export const LUOI = 512; // toạ độ làm tròn tới 1/512 mét: hai lưới chạm nhau vẫn khít
+const LUOI = 512; // toạ độ làm tròn tới 1/512 mét: hai lưới chạm nhau vẫn khít
 export const DAT = 64; // độ cao mặt đất để đi lại
 export const CAY = 64; // chỗ trồng và cỡ cây
-export const LUOI_ANH = 16384; // toạ độ ảnh
+const LUOI_ANH = 16384; // toạ độ ảnh
 
 const zz = v => (v << 1) ^ (v >> 31), bo = v => (v >>> 1) ^ -(v & 1);
 

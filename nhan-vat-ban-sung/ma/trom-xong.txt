@@ -1,1 +1,0 @@
-log ke-trom: xong 13481 đỉnh, 11914 tam giác, 825 KB, 30 giây

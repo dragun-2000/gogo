@@ -93,7 +93,7 @@ function nenLuoi(g) {
 }
 
 export function luoi(canh) {
-  const {DP, scene, D, INS, W3, Pt, hd, tx} = canh;
+  const {DP, scene, D, INS, W3, Pt, hd} = canh;
 
   const gm = (map, ex) => {
     DEP.rock = canh.rock;
@@ -283,36 +283,5 @@ export function luoi(canh) {
     m.customProgramCacheKey = () => 'nf';
   };
 
-  // xe trên đường
-  const solo = g => {
-    const o = new T.Group();
-    flat(g, o);
-    const bb = new T.Box3().setFromObject(o),
-      sz = bb.getSize(new T.Vector3()),
-      ce = bb.getCenter(new T.Vector3());
-    o.traverse(e => { e.castShadow = false; } );
-    const bl = new T.Mesh(new T.PlaneGeometry(sz.x * 1.25 + .3, sz.z * 1.5 + .3), solo.m ??= new T.MeshBasicMaterial({
-      color: '#000',
-      transparent: true,
-      opacity: .62,
-      depthWrite: false,
-      polygonOffset: true,
-      polygonOffsetFactor: -4,
-      polygonOffsetUnits: -4,
-      alphaMap: tx(128, 128, (c, w, h) => {
-        c.fillStyle = '#000';
-        c.fillRect(0, 0, w, h);
-        c.filter = 'blur(14px)';
-        c.fillStyle = '#fff';
-        c.fillRect(26, 26, w - 52, h - 52);
-      })
-    }));
-    bl.rotation.x = -Math.PI / 2;
-    bl.position.set(ce.x + .12, .03, ce.z - .12);
-    o.add(bl);
-    scene.add(o);
-    return o;
-  };
-
-  Object.assign(canh, {gm, geo, cu, flat, gopDan, strip, V, VG, face, nfix, solo});
+  Object.assign(canh, {gm, geo, cu, flat, gopDan, strip, V, VG, face, nfix});
 }

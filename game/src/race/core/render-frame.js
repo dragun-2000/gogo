@@ -73,7 +73,7 @@ export function khungHinh(game) {
       l = TB(m + 9, 0, 1.6, 2);
       f = 58;
     } else {
-      const k = game.pha == 'xong' || me.xong ? 1 : 0, m = me.m, t = me.t;
+      const m = me.m, t = me.t;
       e = TB(m - (hep ? 6.2 : 5.4), t * .72, hep ? 3.3 : 2.75, 1);
       l = TB(m + 7, t * .55, .95, 2);
       f = 60 + (me.toc > 0 ? 9 : me.nhanh > game.tDua ? 6 : 0);

@@ -5,7 +5,7 @@ import {trongKhuTieuHoc} from './primary-school-area.js';
 
 
 export function cayCo(canh) {
-  const {ghep, TRG, lm, nfix, crown, card, mat, gy, Nr, D, SN, HN, HV, rN, LE, ZH, uv, PNx, PNy, PQ, rnd, rice, mia, rr, dem2, Pt, big, XY, zs, palm, VG, flat, scene, N, tx} = canh;
+  const {ghep, TRG, lm, nfix, gy, Nr, D, SN, HN, HV, rN, LE, ZH, uv, PNx, PNy, PQ, rnd, rice, mia, rr, dem2, Pt, big, XY, zs, palm, VG, flat, scene, N, tx} = canh;
 
   const wt = hoaTiet.wt(canh);
   canh.wt = wt;
@@ -15,11 +15,7 @@ export function cayCo(canh) {
   const gmM = hoaTiet.gmM(canh);
   const tuft = hoaTiet.tuft(canh);
   [lm, wm, gmM].forEach(nfix);
-  const GA = crown(74, .86);
-  const GB = crown(15, 1.5);
-  const GC = card(2);
-  const trk = new T.CylinderGeometry(.6, 1, 1, 6);
-  const bk = mat('#6b5a45');
+  canh.boQuaSo(534);
   const o3 = new T.Object3D();
   canh.o3 = o3;
   const kc = new T.Color();
@@ -203,7 +199,7 @@ export function cayCo(canh) {
       continue;
     tr('M', x, y, rr(2.5, 3.4), rr(.8, 1.2), gy(x, y) - .05);
   }
-  const GS1 = crown(26, 1.05);
+  canh.boQuaSo(156);
   const luaM = gmM.clone();
   luaM.color = new T.Color('#e2ff9a');
   nfix(luaM);

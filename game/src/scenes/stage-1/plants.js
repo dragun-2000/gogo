@@ -5,7 +5,7 @@ import {cayPho, trongPho} from './street-fronts.js';
 
 
 export function cayCo(canh) {
-  const {lamX, big, D, PNx, PNy, hz, Nr, SN, RV, rnd, rN, LN, urb, da, gy, rr, S0, Pt, N, cl, onB, heroZ, lm, nfix, crown, card, mat, TRG} = canh;
+  const {lamX, big, D, PNx, PNy, hz, Nr, SN, RV, rnd, rN, LN, urb, da, gy, rr, S0, Pt, N, cl, onB, heroZ, lm, nfix, TRG} = canh;
 
   const wt = hoaTiet.wt(canh);
   canh.wt = wt;
@@ -103,11 +103,7 @@ export function cayCo(canh) {
     }
 
   [lm, wm, gmM].forEach(nfix);
-  const GA = crown(74, .86);
-  const GB = crown(15, 1.5);
-  const GC = card(2);
-  const trk = new T.CylinderGeometry(.6, 1, 1, 6);
-  const bk = mat('#6b5a45');
+  canh.boQuaSo(534);
   const o3 = new T.Object3D();
   canh.o3 = o3;
   const kc = new T.Color();

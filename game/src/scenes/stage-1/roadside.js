@@ -5,7 +5,7 @@ import {nenPho, nhaPho, sanPho} from './street-fronts.js';
 
 
 export function venDuong(canh) {
-  const {M, text, mat, add, D, PNx, PNy, gy, hr, grp, W3, rnd, rr, box, wall, roofM, gable, trang, inn, shM, win, cyl, moto, umb, stall, stool, flag, veh, wheel, V, hd, face, palm, VG, Pt, SN, dem, N, onB, urb, da, TG, lerp, scene, sign, Lp, flat, gopDan, HG, car, chau} = canh;
+  const {M, text, mat, add, D, PNx, PNy, gy, hr, grp, W3, rnd, rr, box, wall, roofM, gable, trang, inn, shM, win, cyl, moto, umb, stall, stool, flag, veh, V, hd, face, palm, VG, Pt, SN, dem, N, onB, urb, da, TG, lerp, scene, sign, Lp, flat, gopDan, HG, car, chau} = canh;
 
   // ===== ven đường =====
   canh.sc = null;
@@ -198,23 +198,6 @@ export function venDuong(canh) {
     return g;
   };
 
-  const truck = (log) => {
-    const g = new T.Group();
-    box(g, 2, 2.1, 2.3, '#3f6f8c', 3.1, .7, 0);
-    box(g, .05, .9, 2, '#1c2328', 4.12, 1.7, 0);
-    box(g, 6.6, .25, 2.3, '#3c3f42', -1.4, .95, 0);
-    if (log) {
-      for (let i = 0; i < 70; i++)
-        add(g, new T.CylinderGeometry(.13, .13, rr(5.6, 6.3), 6), ['#8b5e3f', '#6f4a33', '#a57a55'][i % 3], -1.4, 1.35 + (i / 9 | 0) * .24, -1 + (i % 9) * .25, {r: [0, 0, Math.PI / 2]});
-      for (const x of[-4.2, 1.4])
-        for (const z of[-1.15, 1.15])
-          box(g, .1, 2.4, .1, '#5a4634', x, 1.1, z);
-    } else { box(g, 6.5, 1.7, 2.35, '#2f5e8a', -1.4, 1.2, 0); }
-    for (const x of[-3.7, -2.5, 3])
-      for (const z of[-1, 1])
-        wheel(g, x, z, .48);
-    return g;
-  };
 
   const put = (g, f, t, r = 0) => {
     g.position.copy(V(f, t, .05));
@@ -240,7 +223,6 @@ export function venDuong(canh) {
       box(g, 1.6, .75, .8, ['#8a7a63', '#b7bcbc', '#6b4a35', '#93897a'][i], -6 + i * 3.6, 0, 1.6);
   }
 
-  const pmM = M('#5f8443', {side: T.DoubleSide});
   for (let i = 0; i < 8; i++)
     palm(VG(S0 + 6 + i * .7, rr(13, 19)), rr(2.2, 4), 9, 2.8);
   // lan can, cọc tiêu, cột điện, biển báo
@@ -405,5 +387,5 @@ export function venDuong(canh) {
   for (const g of CH.values())
     flat(g, scene);
   flat(HG, scene);
-  Object.assign(canh, {CH, heroZ, S0, bus, truck, PL});
+  Object.assign(canh, {CH, heroZ, S0, PL});
 }

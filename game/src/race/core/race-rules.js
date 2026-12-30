@@ -4,7 +4,7 @@ import * as T from 'three';
 
 
 export function tranDau(game) {
-  const {RC, nho, chg, sinh, W, ra, cl, huong, P, cX, cD, chiaAnhHung, $, keu, hat, buiDat, TBAY, VJ, mTrong, NGUY, NGD, neChieu, heSoToc, lp, V0, phim, me, GG, TRUNG, TEN, rieng, hieu} = game;
+  const {RC, nho, chg, sinh, W, ra, cl, huong, P, cX, cD, chiaAnhHung, $, keu, hat, buiDat, TBAY, VJ, mTrong, NGUY, NGD, neChieu, heSoToc, lp, V0, me, GG, TRUNG, TEN, rieng, hieu} = game;
 
   const xep = () => {
     game.hang = [...RC].sort((a, b) => a.xong && b.xong ? a.xong - b.xong : a.xong ? -1 : b.xong ? 1 : b.m - a.m);

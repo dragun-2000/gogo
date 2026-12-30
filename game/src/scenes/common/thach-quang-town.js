@@ -7,7 +7,7 @@ import {CAY_NVH, nhaVanHoa} from './culture-house.js';
 
 
 export function phoThachQuang(canh) {
-  const {HG, dens, tuyPho, strip, dM, aM, grp, st, WE, box, wall, inn, shM, win, M, add, rr, cyl, dark, wheel, goods, fr, stool, roofM, sign, gable, glass, EA, moto, banTai, DP, tx, chau, xy, umb, stall, flag, pole, rnd} = canh;
+  const {HG, dens, tuyPho, strip, dM, grp, st, WE, box, wall, inn, shM, win, M, add, rr, cyl, dark, wheel, goods, fr, stool, roofM, sign, gable, glass, EA, moto, banTai, DP, tx, chau, xy, umb, stall, flag, pole, rnd} = canh;
 
   canh.sc = HG;
   // Đường nhánh vào trường mầm non: phễu mở ra ở ngã tư rồi hẹp dần, hai mép đọc trên ảnh vệ tinh 6/2026 (toạ độ quanh ngã tư)
@@ -337,7 +337,6 @@ export function phoThachQuang(canh) {
     add(g, new T.BoxGeometry(w, .1, 2.4), roofM('grey', w, 2), 0, 3.35, 1.2, {r: [.08, 0, 0]});
     const s = [14, 20],
       e = [16.3, 12.8],
-      l = Math.hypot(e[0] - s[0], e[1] - s[1]),
       h = grp(xy((s[0] + e[0]) / 2 - .3, (s[1] + e[1]) / 2), -Math.PI / 2 - .28);
     sign(h, 3.4, 2.5, '#3b8fb0', [['vinaphone', .5, .5, .32, '#fff']], -1.9, 3, 0);
     sign(h, 3.7, 2.7, '#c4cdd1', [['CHUYỂN TIỀN', .5, .33, .24, '#3a4a57'], ['RÚT TIỀN', .5, .68, .24, '#3a4a57']], 1.75, 3, 0);
@@ -442,8 +441,6 @@ export function phoThachQuang(canh) {
   canh.leaf = leaf;
   const lm = hoaTiet.lm(canh);
   canh.lm = lm;
-  const near = [];
-  const far = [];
 
   const big = [
     [st(-9, 23.5), 12.5, 6], [st(-18.5, 23.5), 12, 5], ...canh.chg == 1 ? [] : [[st(-27, 9), 10, 5]],

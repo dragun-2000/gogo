@@ -14,7 +14,6 @@ export function thac(canh) {
   };
   canh.Q = Q;
   const dirY = (dx, dy) => Math.atan2(dx, -dy);
-  const huong = (h, r) => [Math.sin(h * Math.PI / 180) * r, Math.cos(h * Math.PI / 180) * r];
 
   const daM = new T.MeshStandardMaterial({
     vertexColors: true,
@@ -201,8 +200,6 @@ export function thac(canh) {
 
   // ---- vật liệu
   const tre = '#b88748';
-  const treT = '#6f6a4c';
-  const gm2 = '#6b4a32';
   const ton = k => M('#fff', {side: T.DoubleSide, map: rep(C[k], 1, 1), roughness: .7});
 
   const tranh = M('#fff', {

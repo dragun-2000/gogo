@@ -3,11 +3,11 @@
 // Trong nhóm: x là mét về phía bắc dọc hàng rào, z là mét về phía đường, gốc nằm trên hàng rào.
 import * as T from 'three';
 
-export const NVH = {s: -26.3, t: -14.5, nam: -16, bac: 3.7, sau: -34}; // gốc nhóm, hai đầu hàng rào, lưng nhà
+const NVH = {s: -26.3, t: -14.5, nam: -16, bac: 3.7, sau: -34}; // gốc nhóm, hai đầu hàng rào, lưng nhà
 const XANH = '#6d9fc2', NHAT = '#a9c8d8', KEM = '#e3dcc4', DEN = '#2a2522';
 
 export function nhaVanHoa(canh) {
-  const {grp, st, WE, box, cyl, add, M, tx, noise, wall, roofM, inn, sign, flag, DP, palm} = canh;
+  const {grp, st, WE, box, cyl, add, M, tx, noise, wall, roofM, sign, flag, DP, palm} = canh;
   const g = grp(st(NVH.s, NVH.t), WE);
   const P = (x, z, y = 0) => st(NVH.s + x, NVH.t + z, y);
 

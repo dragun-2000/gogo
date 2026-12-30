@@ -93,16 +93,12 @@ Mỗi lần mở trang chỉ dựng một cảnh, ghi trong địa chỉ (`#c=1`
 
 Thêm một mục vào `ANH_HUNG` trong `data/heroes.js`: tên, `mau` (áo và nút), `sang` (hiệu ứng), ba chiêu theo thứ tự chậm, giữ, nhanh, mỗi chiêu một `id`. `sang` phải khác mọi anh hùng khác. Thêm `hieu` (danh hiệu), `tich` (sự tích), chân dung vào `ui/portraits/` và phông nền vào `ui/hero-select/backdrops/`. Rồi thêm hình của ba `id` đó vào `race/skills/effects/` và ba biểu tượng vào `ui/icons/`. Menu, nút, máy và bài kiểm tra tự nhận. Chỉ khi cần kiểu ra đòn mới thì mới sửa `KIEU`, `skill-rules.js` và `skill-visuals.js`.
 
-## Thư mục `game/legacy`
-
-Chiêu và mô hình cũ (Nga Mi, tám môn phái). Game không dùng, lệnh dựng không đọc tới; chỉ giữ để tham khảo, xoá cả thư mục cũng không ảnh hưởng.
-
 ## Quy ước
 
 1. **Một đối tượng chung cho mỗi khu:** `dh` (đồ họa), `canh` (cảnh), `game` (trận). Mỗi tệp xuất một hàm nhận đối tượng đó: lấy thứ mình cần ở dòng đầu, ghi thêm thứ mình làm ra ở cuối.
 2. **Biến đổi theo thời gian luôn viết đầy đủ** `game.tDua`, `game.pha`. Đừng tách ra biến riêng ở đầu hàm, vì sẽ giữ giá trị cũ.
 3. **Thứ tự nằm ở `index.js`** của từng khu. Phần sau dùng kết quả phần trước.
-4. **Cảnh dùng số ngẫu nhiên cố định** (`rnd`, `rr`) để lần nào cũng ra cùng một cảnh. Thêm lời gọi ở giữa sẽ làm cây cối phía sau đổi chỗ.
+4. **Cảnh dùng số ngẫu nhiên cố định** (`rnd`, `rr`) để lần nào cũng ra cùng một cảnh. Thêm lời gọi ở giữa sẽ làm cây cối phía sau đổi chỗ. Bỏ một lời gọi cũng vậy: thay bằng `canh.boQuaSo(n)` để nhảy qua đúng số lần nó đã lấy.
 5. Giống nhau từ hai cảnh trở lên thì đưa vào `scenes/common/`.
 6. Không vá chuỗi trong mã đã dựng. Cần đổi thì sửa thẳng trong `src`.
 

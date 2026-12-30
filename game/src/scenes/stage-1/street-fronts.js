@@ -170,7 +170,7 @@ export function nenPho({gy}, b, cao) {
 
 // Trả về hàm dựng một nhà trong bảng vào nhóm g (gốc ở tâm nhà, +z nhìn ra đường)
 export function nhaPho(canh) {
-  const {M, C, DP, add, box, cyl, wall, roofM, gable, win, inn, shM, glass, dark, tx, moto, umb, stool, flag, chau, car, wheel, goods, fr} = canh;
+  const {M, C, DP, add, box, cyl, wall, roofM, gable, win, inn, shM, glass, dark, tx, moto, umb, flag, chau, car} = canh;
   const dan = inBien(canh), nho = {}, HANG = ['#b83b35', '#d8a92f', '#2f6d9a', '#e0d9c8', '#2f7d57', '#8a5a3a'];
   const cuon = c => nho['c' + c] ??= M(c, {map: shM.map, normalMap: shM.normalMap, roughness: .55, metalness: .2});
   const ton = c => nho['t' + c] ??= M(c, {map: C.white.map || C.white, roughness: .6, metalness: .15});

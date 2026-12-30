@@ -6,7 +6,7 @@ import {PARS, exposure, SHINE} from '../../hero/hero-shading.js';
 
 // Tô sáng: màu lấy từ tranh, đồ vàng có ánh kim, thêm viền sáng quanh mình cho nổi khỏi nền.
 // q: {vien: màu viền, lua: 1 thì chỗ màu lửa tự sáng, da: nhuộm chỗ xám (da rồng), bom: nhuộm chỗ đỏ cam (bờm), bỏ trống thì giữ màu tranh}
-export const linhM = (map, {vien = [.5, .45, .3], lua = 0, dam = 1, da, bom} = {}) => {
+const linhM = (map, {vien = [.5, .45, .3], lua = 0, dam = 1, da, bom} = {}) => {
   const m = new T.MeshStandardMaterial({map, roughness: .75});
   m.onBeforeCompile = s => {
     s.uniforms.heroExposure = exposure;

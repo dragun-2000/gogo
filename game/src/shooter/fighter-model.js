@@ -112,7 +112,7 @@ export async function napDauSi(motions) {
 }
 
 const HIP = 0, SP = 1, NE = 2, HD = 3, CHAN = [12, 13, 14, 15, 16, 17];
-const q0 = QT(), q1 = QT(), q2 = QT(), qh = QT(), v0 = V(), v1 = V(), v2 = V(), v3 = V(), m0 = new T.Matrix4(), g1 = V(), MOT = V(1, 1, 1);
+const q0 = QT(), q1 = QT(), q2 = QT(), qh = QT(), v0 = V(), v1 = V(), v2 = V(), v3 = V(), m0 = new T.Matrix4(), g1 = V();
 const truc = (x, y, q) => { // góc xoay từ hai trục x, y
   v0.copy(x).normalize();
   v1.copy(y).addScaledVector(v0, -y.dot(v0)).normalize();
@@ -227,7 +227,7 @@ export class DauSi {
     this.nong.set(q.nong[0], q.nong[1], 0).applyQuaternion(S.quaternion).add(goc);
     // tay: đặt cổ tay đúng chỗ nắm rồi gập khuỷu
     const qs = S.quaternion, chon = (px, py) => v3.set(px, py, 0).applyQuaternion(qs).add(goc).clone();
-    const g = d.gc, coP = chon(q.p[0], q.p[1]).add(v3.set(-.062, -.012, .036).applyQuaternion(qs));
+    const coP = chon(q.p[0], q.p[1]).add(v3.set(-.062, -.012, .036).applyQuaternion(qs));
     const qP = QT().copy(qs).multiply(q1.copy(d.sung).invert());
     const qT = QT().copy(qs), coT = chon(q.t[0], q.t[1]);
     if (this.cam == 'ngan') qT.multiply(q1.setFromAxisAngle(Y, .5));

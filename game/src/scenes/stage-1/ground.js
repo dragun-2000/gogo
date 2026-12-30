@@ -5,7 +5,7 @@ import * as T from 'three';
 
 
 export function matDat(canh) {
-  const {ghep, tx, D, rr, gm, gyn, gx, GS, GV, cu, geo, LC, gb, Hp, Pt, N, M, DP, asph, dirt, H, Hn, urb, da, scene, dens, rN, PNx, PNy, gy, Nr, RV, rnd} = canh;
+  const {ghep, tx, D, rr, gm, gyn, gx, GS, GV, cu, geo, LC, gb, Hp, Pt, N, M, DP, asph, dirt, H, Hn, urb, da, scene, dens, rN, PNx, PNy, gy, Nr, RV} = canh;
 
   // vật liệu đất: lớp phủ + chi tiết + đá ở sườn dốc
   const PAL = {
@@ -25,7 +25,6 @@ export function matDat(canh) {
     c.putImageData(m, 0, 0);
   });
   const det = hoaTiet.det(canh);
-  const rock0 = 0;
   det.colorSpace = T.NoColorSpace;
   const rock = hoaTiet.rock(canh);
   canh.rock = rock;
@@ -210,7 +209,7 @@ export function matDat(canh) {
         continue;
       const w = main.includes(r.c) ? 6.4 : r.c == 'unclassified' ? 4.4 : 3.2;
       const v = [], u = [], id = [];
-      let ok = 0, s = 0;
+      let s = 0;
       p.forEach((q, i) => {
         const a = p[Math.max(0, i - 1)],
           b = p[Math.min(p.length - 1, i + 1)],
@@ -263,27 +262,8 @@ export function matDat(canh) {
   {
     const co0 = (x, y) => canh.vung && x > canh.vung.x0 && x < canh.vung.x1 && y > canh.vung.y0 && y < canh.vung.y1;
     const g = D.g2, v = [], u = [], id = [], X = D.X0 + 15, Xe = -D.X0 - 15, Y1 = D.Y0 + (gyn - 1) * GS;
-    const cm = DP.rungX.map,
-      cm0 = tx(
-        512, 512,
-        (c, w, h) => {
-          c.fillStyle = '#4b5f3b';
-          c.fillRect(0, 0, w, h);
-          for (let i = 0; i < 5200; i++) {
-            const x = rnd() * w, y = rnd() * h, r = rr(3, 9);
-            c.fillStyle = `hsl(${rr(84, 112)},${rr(22, 36)}%,${rr(19, 36)}%)`;
-            for (const a of[0, w, -w])
-              for (const b of[0, h, -h]) {
-                if (x + a < -9 || x + a > w + 9 || y + b < -9 || y + b > h + 9)
-                  continue;
-                c.beginPath();
-                c.arc(x + a, y + b, r, 0, 7);
-                c.fill();
-              }
-          }
-        },
-        [1, 1]
-      );
+    const cm = DP.rungX.map;
+    canh.boQuaSo(31200);
     for (let j = 0; j < g.ny; j++)
       for (let i = 0; i < g.nx; i++) {
         const x = g.x + i * g.s,

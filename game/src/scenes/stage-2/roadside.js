@@ -4,7 +4,7 @@ import * as T from 'three';
 
 
 export function venDuong(canh) {
-  const {ghep, M, tx, rr, noise, rep, tile, box, cyl, hip, D, gy, hr, grp, W3, rnd, wall, add, roofM, gable, trang, shM, win, moto, flag, V, Pt, SN, Nr, dem, N, urb, hd, VG, TG, lerp, scene, flat} = canh;
+  const {M, tx, rr, noise, rep, tile, box, cyl, hip, D, gy, hr, grp, W3, rnd, wall, add, roofM, gable, trang, shM, win, moto, flag, V, Pt, SN, Nr, dem, N, urb, hd, VG, TG, lerp, scene, flat} = canh;
 
   const flagT = hoaTiet.flagT(canh);
   canh.flagT = flagT;
@@ -16,7 +16,6 @@ export function venDuong(canh) {
     CH.has(k) || CH.set(k, new T.Group());
     canh.sc = CH.get(k);
   };
-  const pmM = M('#5f8443', {side: T.DoubleSide});
   const go = tx(
     256, 256,
     (c, w, h) => {
@@ -189,7 +188,6 @@ export function venDuong(canh) {
     }
   };
 
-  const kn = (lo) => lo;
   for (const [m, l, t] of[[2820, 60, 3.6], [3900, 46, 3.5], [5320, 40, 3.4], [6700, 50, -3.5], [7700, 44, 3.5], [8500, 40, 3.5]]) {
     const f = D.S + m / 4;
     if (f >= 0)

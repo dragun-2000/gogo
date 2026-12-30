@@ -172,6 +172,6 @@ export function tiengCanh(game) {
   };
 
   // trong xã: ai đó ra chiêu
-  Object.assign(game, {tieng, phatTieng: phat, tiengChieu: chieu});
+  Object.assign(game, {tieng, tiengChieu: chieu});
   window.TIENG = {kho, vong, phat, get loa() { return game.loa; }, get so() { return dang; }}; // cho công cụ kiểm tra đọc
 }

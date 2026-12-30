@@ -4,9 +4,8 @@ import {trongKhuTieuHoc} from './primary-school-area.js';
 
 
 export function nhaVenDuong(canh) {
-  const {ghep, M, Pt, gy, hr, grp, W3, face, box, wall, trang, gable, rnd, inn, shM, goods, add, roofM, cyl, sign, DP, car, hd, moto, win, hip, C, tile, geo, con, V, lerp, flag, scene, rN, PQ, D, uv, N, PNx, PNy, rr} = canh;
+  const {ghep, M, Pt, gy, hr, grp, W3, face, box, wall, trang, gable, rnd, inn, shM, goods, add, roofM, cyl, sign, DP, car, hd, moto, win, hip, C, geo, con, V, lerp, flag, scene, rN, PQ, D, uv, N, PNx, PNy, rr} = canh;
 
-  const pmM = M('#5f8443', {side: T.DoubleSide});
   canh.sc = null;
   const CH = new Map();
   const chunk = f => {
@@ -179,7 +178,6 @@ export function nhaVenDuong(canh) {
   {
     const g = o(300, -8);
     // cổng cơ quan xã: trụ đỏ, cánh vàng, băng rôn
-    const no = M('#fff', {map: tile, color: '#c98a80'});
     for (const x of[-5.4, 5.4]) {
       box(g, 1.15, 3.1, 1.15, '#8d3a34', x, 0, 0);
       box(g, 1.4, .22, 1.4, '#c9b7a0', x, 3.1, 0);
@@ -464,11 +462,9 @@ export function nhaVenDuong(canh) {
   canh.nhaT = 0;
 
   for (const b of D.b) {
-    const p = [b.x, b.y],
-      q = rN(b.x, b.y, 60),
+    const q = rN(b.x, b.y, 60),
       [u, v] = uv(b.x, b.y),
-      z0 = gy(b.x, b.y),
-      R0 = Math.max(b.w, b.d) / 2;
+      z0 = gy(b.x, b.y);
     if (u > -58 && u < 60 && v > 0 && v < 106 || ghep && !ghep.trong(b.x, b.y) || trongKhuTieuHoc(b.x, b.y))
       continue;
     if (q && q.f < N - 2 && (q.d < 3.4 + Math.min(b.w, b.d) / 2 || ZH.some(([d, t, w, e, s]) => Math.sign(q.t) == s && Math.abs(q.f * 4 - d) < w / 2 + b.w * .42 && Math.abs(q.d - t) < e / 2 + b.d * .42)))

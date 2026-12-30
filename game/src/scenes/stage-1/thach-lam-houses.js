@@ -318,7 +318,7 @@ export function thachLamNha(canh) {
 
   // nhà mái xanh kem + biển xanh ở ngã ba ngõ
   {
-    const g = hs(-9, 89, 15, 8, 3.1, dirY(.35, -1), 'green', '#ddd5bd', {cua: [1]});
+    hs(-9, 89, 15, 8, 3.1, dirY(.35, -1), 'green', '#ddd5bd', {cua: [1]});
     const p = grp(Q(7.5, 79.5), dirY(.75, -.6));
     sign(p, 3.4, 2.3, '#2f8a3c', [], 0, 1, 0);
     for (let i = 0; i < 5; i++)
@@ -327,11 +327,10 @@ export function thachLamNha(canh) {
       cyl(p, .05, 3.2, '#8a8d8f', x, 0, -.1);
   }
 
-  { const g = hs(6, 58, 6, 5, 2.6, dirY(.9, .4), 'red', '#a89c86'); }
+  { hs(6, 58, 6, 5, 2.6, dirY(.9, .4), 'red', '#a89c86'); }
 
   // các nhà phía bắc ngõ, gần trường
   {
-    const r = dirY(.86, -.5);
     const g = hs(-137.5, 91, 11, 12, 3.3, dirY(-.8, -.6), 'red', '#a39d90', {tron: 1});
     box(g, 2.6, 2.3, .1, inn, 2.6, .2, 6.04);
     cyl(g, .04, 1.2, '#888', 4, 3.4, 5);

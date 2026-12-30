@@ -18,17 +18,17 @@ const lay = async (u, o = {}, lan = 3) => {
 };
 const khuc = async (u, dau, dai) => Buffer.from(await (await lay(u, {headers: {Range: `bytes=${dau}-${dau + dai - 1}`}})).arrayBuffer());
 // làm việc song song nhưng có mức
-export const songSong = async (L, n, f) => {
+const songSong = async (L, n, f) => {
   const ra = [];
   let k = 0;
   await Promise.all(Array.from({length: n}, async () => { while (k < L.length) { const i = k++; ra[i] = await f(L[i], i); } }));
   return ra;
 };
-export const oTile = (lon, lat, z) => {
+const oTile = (lon, lat, z) => {
   const n = 2 ** z, s = Math.sin(lat * Math.PI / 180);
   return [(lon + 180) / 360 * n, (.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n];
 };
-export const oNguoc = (x, y, z) => {
+const oNguoc = (x, y, z) => {
   const n = 2 ** z;
   return [x / n * 360 - 180, Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI];
 };

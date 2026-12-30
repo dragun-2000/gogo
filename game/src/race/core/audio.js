@@ -1,7 +1,7 @@
 // Âm thanh
 // Tiếng báo hiệu, thay cho chữ khi chơi trên điện thoại: mỗi loại tin một tiếng dễ phân biệt.
 // Loa điện thoại gần như không phát được tiếng dưới 200 Hz. Mỗi nốt: [trễ, cao độ, dài, kiểu, to, cao độ cuối]
-export const HIEU = {
+const HIEU = {
   nham: [[0, 520, .1, 'square', .07, 780], [.12, 780, .17, 'square', .07, 1250]], // hai tiếng vút lên: đang bị nhắm
   lach: [[0, 950, .09, 'square', .06], [.12, 600, .09, 'square', .07], [.24, 950, .11, 'square', .06]], // cao, thấp, cao: lách
   dinh: [[0, 420, .32, 'sawtooth', .1, 90]],
@@ -105,5 +105,5 @@ export function amThanh(game) {
       mo();
   });
 
-  Object.assign(game, {keu, hieu, mo, loaChinh});
+  Object.assign(game, {keu, hieu, mo});
 }

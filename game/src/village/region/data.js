@@ -5,8 +5,8 @@ import {tranhDuong} from '../../scenes/common/clear-road.js';
 
 export const BUOC_KHOI = 35; // số ô đất mỗi cạnh của một khối lưới
 const RONG_SONG = [2.2, 5.5, 25]; // nửa bề rộng: suối, sông nhánh, sông Bưởi (đo trên ảnh vệ tinh)
-export const RONG_DUONG = [7.6, 6, 4.2, 3.2, 2.6, 1.3];
-export const TREN_DAT = .13; // mặt đường cao hơn đất chừng này
+const RONG_DUONG = [7.6, 6, 4.2, 3.2, 2.6, 1.3];
+const TREN_DAT = .13; // mặt đường cao hơn đất chừng này
 
 export const bam = (x, y, k = 0) => { // số "ngẫu nhiên" cố định theo chỗ
   const s = Math.sin(x * 12.9898 + y * 78.233 + k * 37.719) * 43758.5453;

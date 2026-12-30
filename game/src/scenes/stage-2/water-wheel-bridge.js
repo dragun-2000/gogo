@@ -3,7 +3,7 @@ import * as T from 'three';
 
 
 export function cauGuongNuoc(canh) {
-  const {z0, LC, grp, W3, thanh, rr, mat, cyl, add, tre, Q, LG, ptS, zp, scene} = canh;
+  const {z0, LC, grp, W3, thanh, rr, mat, cyl, add, tre, Q, LG, zp, scene} = canh;
 
   // ---- cầu tre ở đúng điểm bạn chọn (bờ tây điểm, bắc sang bãi đất phía đông)
   const CA = [-1.6, .2];
@@ -60,7 +60,7 @@ export function cauGuongNuoc(canh) {
   const guong = new T.Group();
 
   {
-    const v = ptS(13.5), x = 9.4, y = 10.6;
+    const x = 9.4, y = 10.6;
     guong.position.copy(W3(LC[0] + x, LC[1] + y, zp(12) + 1.75));
     guong.rotation.y = Math.PI / 2 + .28;
     const w = new T.Group();
@@ -95,7 +95,7 @@ export function cauGuongNuoc(canh) {
     thanh(g, [-1.6, .62, 0], [1.6, .75, 0], .2, '#5b4333');
     cyl(g, .16, .7, '#5b4333', -1.1, -.1, 0);
     cyl(g, .16, .75, '#5b4333', 1.1, -.1, 0);
-    const e = add(
+    add(
       LG, new T.PlaneGeometry(.35, 1),
       new T.MeshStandardMaterial({color: '#f2f6f6', transparent: true, opacity: .75, side: T.DoubleSide}), b.x,
       b.y - .5, b.z

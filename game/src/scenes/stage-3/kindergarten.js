@@ -111,7 +111,7 @@ export function truongMamNon(canh) {
       s.lineTo(2.4, 6.45);
       s.lineTo(2.4, 4.55);
       s.quadraticCurveTo(0, 5.7, -2.4, 4.55);
-      const e = add(g, new T.ExtrudeGeometry(s, {depth: .6, bevelEnabled: false}), '#efe8d6', 0, 0, -.3);
+      add(g, new T.ExtrudeGeometry(s, {depth: .6, bevelEnabled: false}), '#efe8d6', 0, 0, -.3);
       box(g, .45, .5, .74, '#f4f0e6', 0, 5.02, 0);
       const b = chuT(4.6, 1, [['TRƯỜNG MẦM NON THẠCH QUẢNG', .5, .52, .36, '#8a7434']]);
       add(g, new T.PlaneGeometry(4.6, .98), b, 0, 5.92, .32);
@@ -130,7 +130,7 @@ export function truongMamNon(canh) {
       hip(r, 3.7, 1.7, 4.66, .95, ngoi, .55);
     }
     box(g, 1.6, .06, .12, '#e9e9e4', 0, 6.5, 1.2);
-    const phu = add(g, new T.CylinderGeometry(.42, .42, .06, 8), '#c98e2e', -p0 - .0, 2.05, .6, {r: [Math.PI / 2, 0, 0]});
+    add(g, new T.CylinderGeometry(.42, .42, .06, 8), '#c98e2e', -p0 - .0, 2.05, .6, {r: [Math.PI / 2, 0, 0]});
     add(g, new T.CylinderGeometry(.2, .2, .08, 16), '#5a3a1c', -p0, 2.05, .62, {r: [Math.PI / 2, 0, 0]});
     box(g, .62, .55, .05, '#b08a3c', p0, 1.85, .6);
     // cánh cổng: cánh chính mở được khi lại gần
@@ -316,7 +316,7 @@ export function truongMamNon(canh) {
   tw([-17, 5.4], [-9.4, 9.2], 2.2, tranhT(0), {f: 1, r: 1});
   tw([10.6, 9], [17.2, 5.3], 2.2, tranhT(1), {f: 1, r: 1});
   {
-    const c = '#d8d8d0', q = [];
+    const c = '#d8d8d0';
     tw([-54.6, 9.6], [-17, 5.4], 2, c, {p: 3.7, r: 1});
     tw([17.2, 5.3], [52.7, 5.1], 2, '#d9d6ca', {p: 3.6});
     tw([52.7, 5.1], [52.5, 100], 2, '#dcdcd6', {p: 6});
@@ -556,7 +556,6 @@ export function truongMamNon(canh) {
   }
 
   {
-    const m = TR.children.length;
     flat(TR, scene);
     flat(HG, scene);
     for (const g of CH.values())

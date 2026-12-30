@@ -517,10 +517,6 @@ export function phucKich(game) {
     return V;
   };
 
-  const QX = (p, n) => {
-    const e = Math.atan2(n.x, n.z);
-    return [p, e];
-  };
   const vO = new T.Vector3();
 
   const vePhuc = (c0) => {
@@ -595,8 +591,5 @@ export function phucKich(game) {
     }
   };
 
-  const veHet = () => {
-    for (const E of Object.values(NB)) { E.instanceMatrix.needsUpdate = true; }
-  };
   Object.assign(game, {CHO, doT, datY, NB, phai, DON, capPhuc, NGD, vO, vePhuc});
 }

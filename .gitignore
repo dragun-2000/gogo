@@ -2,9 +2,7 @@
 node_modules/
 
 # Quá nặng hoặc không phải code game: chỉ giữ trên máy
-/luu-tru/
-/nhan-vat-3d/
-/thiet-ke/
+/art-source/
 
 *.log
 .env*

@@ -45,7 +45,7 @@ try {
     await p.vao(`${pathToFileURL(TEP).href}#c=${canh}`);
     await p.chay('chayKhung(6)');
     const co = await p.chay(`G.MAN.map((q, i) => q.c === ${canh} ? i : -1).filter(i => i >= 0)`);
-    const {vao, ra, bd, vat, khoi, vl} = await p.chay('DGC.bao');
+    const {ra, vat, khoi, vl} = await p.chay('DGC.bao');
     so.push({ten: `cảnh ${canh}`, tamGiac: ra, vatThe: vat, khoiVe: khoi, vatLieu: vl});
     await p.chay(`G.treo = true; G.auto = true; 0`);
     for (const man of co) {

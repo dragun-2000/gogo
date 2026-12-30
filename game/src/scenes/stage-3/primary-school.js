@@ -1,7 +1,7 @@
 // Ngã ba Trường Tiểu học Thạch Quảng: cổng và sân trường, dãy cửa hàng phía bắc, cửa hàng vật liệu Dũng Giang ở góc ngõ.
 // Đọc theo ảnh đường phố 7/2024 và ảnh vệ tinh 6/2026.
 import * as T from 'three';
-import {DAY, NGO, SAN, VT, trongDa} from './primary-school-area.js';
+import {DAY, SAN, VT, trongDa} from './primary-school-area.js';
 
 export function truongTieuHoc(canh) {
   const {CH, HV, M, DP, tx, W3, gy, grp, box, add, cyl, wall, roofM, gable, hip, win, sign, trang, shM, inn, flag, palm, chau, moto, geo, con, bui, rN, rr, rnd, TRG, scene, caNha, C, Pt} = canh;

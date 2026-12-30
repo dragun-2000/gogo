@@ -12,7 +12,7 @@ import {cacMan} from './lobby.js';
 import {xa as dungXa} from '../village/index.js';
 
 export function khach(game) {
-  const {RC, me, V0, VJ, GG, W, cl, keu, P, ganAnhHung, buocDi, capBay, capPhuc, hienMo, hienDinh, toeChieu, datY, CHO, nhan, cham, huong, $} = game;
+  const {RC, me, VJ, GG, W, cl, keu, P, ganAnhHung, buocDi, capBay, capPhuc, hienMo, hienDinh, toeChieu, datY, CHO, nhan, cham, huong, $} = game;
   const DON_BAY = 10; // tốc độ kéo hình về đúng chỗ, càng lớn càng nhanh
   const SOM = 3; // muốn phím tới máy chủ sớm mấy nhịp
 

@@ -1,5 +1,4 @@
 // Anh hùng và chiêu. Thêm anh hùng là thêm một mục ở đây, không phải sửa luật.
-// Tên và hình ảnh chiêu: nhan-vat-3d/du_an/co_trang/thiet_ke_14_nhan_vat.md và thiet-ke/chieu-24/
 
 // Ba loại chiêu, ai cũng mạnh như nhau. `he` nhân vào tốc độ, thời gian tính bằng giây.
 export const LOAI_CHIEU = {

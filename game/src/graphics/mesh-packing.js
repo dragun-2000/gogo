@@ -281,7 +281,7 @@ export function DONGGOI({T, scene, IM, P, INS, ms, themTuyen, truoc, tranh}) {
 
   const RONG = new T.BufferGeometry();
   let dau_ = 0;
-  const nho2 = new Map(), KQ = [], cc = new T.Color(), n3 = new T.Matrix3(), nm = new T.Vector3();
+  const nho2 = new Map(), KQ = [], nm = new T.Vector3();
   let ra = 0;
 
   for (const e of TH.values()) {

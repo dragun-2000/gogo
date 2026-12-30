@@ -4,7 +4,7 @@ import * as T from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {con, elip, nan} from './sculpt.js';
 import {cv, vienDS} from './textures.js';
-import {K, L, TAU, V} from './toolkit.js';
+import {K, TAU, V} from './toolkit.js';
 
 let sd = 1;
 const rd = (a = 0, b = 1) => { sd = (sd * 16807) % 2147483647; return a + (b - a) * sd / 2147483647; };
@@ -33,7 +33,7 @@ export const gopKhoi = G => {
 };
 
 // ---- vòng đồng, xích
-export const dongM = lam(() => new T.MeshStandardMaterial({color: '#e2a24a', metalness: .85, roughness: .32, bumpMap: vienDS(), bumpScale: 3, emissive: '#c2381a', emissiveIntensity: .35}));
+const dongM = lam(() => new T.MeshStandardMaterial({color: '#e2a24a', metalness: .85, roughness: .32, bumpMap: vienDS(), bumpScale: 3, emissive: '#c2381a', emissiveIntensity: .35}));
 export const vongDong = (r = .3, h = .13) => { const g = new T.Group(), pts = [[r, -h / 2], [r + .045, -h / 2], [r + .062, -h * .3], [r + .062, h * .3], [r + .045, h / 2], [r, h / 2], [r, -h / 2]].map(p => new T.Vector2(...p)), l = new T.LatheGeometry(pts, 72); const u = l.attributes.uv; for (let i = 0; i < u.count; i++) { u.setX(i, u.getX(i) * 5); } g.add(new T.Mesh(l, dongM())); for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + .4, q = new T.Mesh(new T.BoxGeometry(.05, h * 1.3, .05), dongM()); q.position.set(Math.cos(a) * (r + .06), 0, Math.sin(a) * (r + .06)); q.rotation.y = -a; g.add(q); } g.traverse(e => { if (e.isMesh) e.castShadow = true; }); return g; };
 export const xich = n => {
   const e = new T.InstancedMesh(new T.TorusGeometry(.05, .016, 6, 12).scale(1.5, 1, 1), dongM(), n), q = new T.Quaternion(), r = new T.Quaternion(), k = new T.Matrix4(), X = V(1, 0, 0), mot = V(1, 1, 1);
@@ -101,7 +101,7 @@ const dauRong = lam(() => { // đầu nhìn về +z, gốc ở gáy
   return gopKhoi(G);
 });
 // thân rồng cập nhật tại chỗ. G.dat(u => điểm, u => bán kính, độ trôi của vảy); G.dau là đầu
-const Zz = V(0, 0, 1), mt4 = new T.Matrix4(), O0 = V(), LEN = V(0, 1, 0);
+const mt4 = new T.Matrix4(), O0 = V(), LEN = V(0, 1, 0);
 export const huong = (e, d) => e.quaternion.setFromRotationMatrix(mt4.lookAt(d, O0, LEN)); // quay +z theo hướng d
 export const rong=(n=70,ds=.6)=>{const G=new T.Group(),m1=nuocM(),m2=nuocM({vay:0,dam:.55}),N=10,g=new T.BufferGeometry(),q=new T.BufferGeometry(),P=new Float32Array((n+1)*(N+1)*3),Nn=new Float32Array(P.length),U=new Float32Array((n+1)*(N+1)*2),I=[],P2=new Float32Array((n+1)*6),N2=new Float32Array((n+1)*6),U2=[],I2=[];for(let i=0;i<=n;i++){U2.push(i*.3,0,i*.3,1);if(i<n)I2.push(i*2,i*2+1,i*2+3,i*2,i*2+3,i*2+2);for(let j=0;j<=N;j++)if(i<n&&j<N){const b=i*(N+1)+j;I.push(b,b+N+1,b+N+2,b,b+N+2,b+1)}}
  g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(Nn,3));g.setAttribute('uv',new T.BufferAttribute(U,2));g.setIndex(I);q.setAttribute('position',new T.BufferAttribute(P2,3));q.setAttribute('normal',new T.BufferAttribute(N2,3));q.setAttribute('uv',new T.Float32BufferAttribute(U2,2));q.setIndex(I2);const A=new T.Mesh(g,m1),B=new T.Mesh(q,m2),D=dauRong().clone();D.scale.setScalar(ds);D.traverse(e=>e.renderOrder=7)

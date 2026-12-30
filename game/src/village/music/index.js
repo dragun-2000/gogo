@@ -13,7 +13,7 @@ const KIEU = `
 `;
 
 // Nhạc cụ. Mỗi cái: (ac, ra, lúc, cao độ, dài, to)
-export function nhacCu(ac) {
+function nhacCu(ac) {
   const N = {}, SR = 22050;
   // dây đàn gảy: làm sẵn một nốt, cao độ khác thì đổi tốc độ phát
   const day = (f, giay, mem, giu) => {

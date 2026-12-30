@@ -371,6 +371,5 @@ export function thachLamTruongQuan(canh) {
   }
   for (const [s, t] of[[131, -10.4], [150.5, -10.8], [158, -9.2], [164, -9.4], [170, -9.6]])
     palm(Q(...sT(s, t)), .5, 11, 1.7);
-  const GL = T.LineSegments && null;
   flat(LG, scene);
 }

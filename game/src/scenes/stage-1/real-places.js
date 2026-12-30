@@ -104,10 +104,10 @@ function sanPhang(canh) {
 export function dungDiaDanh(canh) {
   if (!canh.vung)
     return;
-  const {M, DP, tx, W3, gy, grp, box, add, cyl, wall, roofM, gable, hip, win, sign, shM, inn, palm, moto, umb, flag, wheel, geo, rN, rr, TRG, scene, C, flat, bonN, car} = canh;
+  const {M, DP, tx, W3, gy, grp, box, add, cyl, wall, roofM, gable, hip, win, sign, shM, inn, palm, moto, umb, flag, geo, rN, rr, TRG, scene, C, flat} = canh;
   const G = new T.Group();
   canh.sc = G;
-  const kinh = M('#7fa3b5', {roughness: .08, metalness: .35, envMapIntensity: 1.5}), trangS = '#eceae2', chu = '#fff';
+  const kinh = M('#7fa3b5', {roughness: .08, metalness: .35, envMapIntensity: 1.5});
 
   const dat = (x, y, fx, fy, w = 0, d = 0) => {
     const a = huong(fx, fy);
@@ -142,7 +142,6 @@ export function dungDiaDanh(canh) {
     return geo(v, u, id, m);
   };
   const be = M('#e9e5da', {side: T.DoubleSide, map: DP.btong.map, roughness: .95});
-  const daDam = M('#c9bfae', {side: T.DoubleSide, map: DP.buiD.map, normalMap: DP.buiD.normalMap, roughness: .95});
 
   // chữ rời, nền trong suốt
   const chuNoi = (g, w, h, t, x, y, z, c = '#d3202a', vien = '#f3e4e0') => add(g, new T.PlaneGeometry(w, h), M('#fff', {
@@ -540,7 +539,7 @@ export function dungDiaDanh(canh) {
   { // hàng cau vua và bồn hoa dọc đường trước bến
     const xanhLa = '#5f8a3c';
     for (let i = 0; i < 10; i++) {
-      const y = -2787 + i * 8.2, q = rN(-2 + i * 1.3, y, 60), x = -13.4 + (y + 2786.9) * .159 + 9.4, z = gy(x, y), h = rr(6.2, 7.8), v = W3(x, y, z), g = grp(v, 0);
+      const y = -2787 + i * 8.2, x = -13.4 + (y + 2786.9) * .159 + 9.4, z = gy(x, y), h = rr(6.2, 7.8), v = W3(x, y, z), g = grp(v, 0);
       cyl(g, .27, h, '#b7ad9b', 0, -.2, 0, {n: 12, r1: .17});
       cyl(g, .19, 1.3, xanhLa, 0, h - .3, 0, {n: 10, r1: .12});
       palm(W3(x, y, z + .6), h + .3, 13, 3.1);

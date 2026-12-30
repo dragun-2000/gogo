@@ -1,13 +1,13 @@
 // Sơn Tinh: Thạch Hãm (đất lún), Sơn Phong (núi vây), Sơn Bộ (bậc đá)
 import * as T from 'three';
-import {TAU, K, L, S, nay, R, RR, M, hat, mo} from './toolkit.js';
+import {TAU, K, L, S, nay, R, RR, hat, mo} from './toolkit.js';
 import {VT} from './textures.js';
 import {gieo, vachNui, tang, gopKhoi, nut1, nut2} from './models.js';
 import {dan} from './toolkit.js';
 import {nhom, bui, toe} from './shared.js';
 import {voiThan, nhacVoi} from './mounts.js';
 
-const REU = M('#9ad82e', 1), DAT = [.5, .45, .36], nut = (r, t) => dan(t, r * 2, r * 2, [1, 1, 1], {cong: 0, ro: 3});
+const DAT = [.5, .45, .36], nut = (r, t) => dan(t, r * 2, r * 2, [1, 1, 1], {cong: 0, ro: 3});
 // phiến đá nghiêng quanh một vòng, gộp thành một khối
 const phien = (hang, hat_) => {
   gieo(hat_);

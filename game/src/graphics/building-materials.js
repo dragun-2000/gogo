@@ -2,7 +2,7 @@
 import * as T from 'three';
 
 export const NHA = DP => {
-  const {tp, fbm, vn, ra, r0, sm, mix, NT, dt} = DP;
+  const {tp, fbm, vn, ra, r0, sm, mix, NT} = DP;
 
   // tường vữa sơn: loang màu, vệt nước dưới mép trên, ẩm mốc chân tường, chỗ bong
   const tuong = (c, ban = 1, chan = 1, o = {}) => {

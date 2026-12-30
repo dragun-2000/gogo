@@ -5,7 +5,7 @@ import {NGO} from './primary-school-area.js';
 
 
 export function matDat(canh) {
-  const {ghep, D, tx, rr, XY, noise, gm, gyn, gx, GH, cu, geo, DP, rnd, inn0, M, asph, dirt, N, Pt, ss, lerp, dens, rN, HN, gy} = canh;
+  const {ghep, D, tx, rr, XY, noise, gm, gyn, gx, GH, cu, geo, DP, inn0, M, asph, dirt, N, Pt, ss, lerp, dens, rN, HN, gy} = canh;
 
   // lớp phủ: ô 4 m rồi vẽ đè các mảng đã nhận ra trên ảnh
   const PAL = {c: [84, 108, 54], f: [62, 80, 44], g: [100, 122, 62], m: [112, 114, 76], s: [140, 116, 80], p: [170, 154, 124]};
@@ -66,7 +66,6 @@ export function matDat(canh) {
   });
 
   const det = hoaTiet.det(canh);
-  const rock0 = 0;
   det.colorSpace = T.NoColorSpace;
   const rock = hoaTiet.rock(canh);
   canh.rock = rock;
@@ -90,27 +89,8 @@ export function matDat(canh) {
 
   if (!ghep) {
     const g = D.g2, v = [], u = [], id = [];
-    const cm = DP.rungX.map,
-      cm0 = tx(
-        512, 512,
-        (c, w, h) => {
-          c.fillStyle = '#4b5f3b';
-          c.fillRect(0, 0, w, h);
-          for (let i = 0; i < 5200; i++) {
-            const x = rnd() * w, y = rnd() * h, r = rr(3, 9);
-            c.fillStyle = `hsl(${rr(84, 112)},${rr(22, 36)}%,${rr(19, 36)}%)`;
-            for (const a of[0, w, -w])
-              for (const b of[0, h, -h]) {
-                if (x + a < -9 || x + a > w + 9 || y + b < -9 || y + b > h + 9)
-                  continue;
-                c.beginPath();
-                c.arc(x + a, y + b, r, 0, 7);
-                c.fill();
-              }
-          }
-        },
-        [1, 1]
-      );
+    const cm = DP.rungX.map;
+    canh.boQuaSo(31200);
     for (let j = 0; j < g.ny; j++)
       for (let i = 0; i < g.nx; i++) {
         const x = g.x + i * g.s, y = g.y + j * g.s;
@@ -125,8 +105,7 @@ export function matDat(canh) {
   }
 
   const con = M('#fff', {side: T.DoubleSide, map: DP.btong.map, normalMap: DP.btong.normalMap});
-  const grv = hoaTiet.grv(canh);
-  const soil = M('#fff', {side: T.DoubleSide, map: DP.datL.map, normalMap: DP.datL.normalMap});
+  canh.boQuaSo(130000);
   // mặt đường: nhựa cũ phủ bụi, lề đất
   const bui = M('#fff', {side: T.DoubleSide, map: DP.buiD.map, normalMap: DP.buiD.normalMap, roughness: .95});
   const aM = DP.duong(M('#fff', {map: asph, side: T.DoubleSide}));

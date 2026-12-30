@@ -7,7 +7,7 @@ import {nhom, dia, lua, LUA, quanhChan, bui, vongNo} from './shared.js';
 import {hoLua, nhacHo} from './mounts.js';
 
 const DO = M('#ff4a1c', 1.1), CAM = M('#ff7a2a', 1.2), KHOI = [.14, .1, .09];
-let matT, coT;
+let matT;
 const nhoTrong = {};
 // trống trận: thân đỏ, mặt da, đinh đồng. Mặt trống là vật liệu riêng từng chiếc để loé theo nhịp
 const trong = () => {

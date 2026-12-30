@@ -37,7 +37,7 @@ export function chonNgoTay(canh) {
 }
 
 export function dungNgoTay(canh) {
-  const {M, DP, tx, W3, gy, grp, box, add, cyl, wall, roofM, gable, win, sign, palm, moto, geo, TRG, scene, inn} = canh;
+  const {M, DP, tx, W3, gy, grp, box, add, cyl, wall, roofM, gable, win, palm, moto, geo, TRG, scene, inn} = canh;
   const G = new T.Group(), sc0 = canh.sc;
   scene.add(G);
   canh.sc = G;

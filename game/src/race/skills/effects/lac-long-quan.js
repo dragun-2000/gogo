@@ -1,5 +1,4 @@
 // Lạc Long Quân: Long Uy (rồng gầm), Long Trói (rồng quấn), Long Hành (cưỡi rồng nước)
-import * as T from 'three';
 import {rongNuoc, nhacRong} from './mounts.js';
 import {TAU, V, K, L, S, bat, R, RR, M, hat, dan, mo} from './toolkit.js';
 import {VT} from './textures.js';

@@ -4,7 +4,7 @@ import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 
 export function vatThe(canh) {
-  const {add, dark, grp, rnd, box, rr, M, DP, cyl, st, A, WE, mat, scene, INS} = canh;
+  const {add, dark, grp, rnd, box, rr, M, DP, cyl, A, WE, mat, scene, INS} = canh;
 
   // xe bán tải trắng
   const wheel = (p, x, z, r) => {
@@ -80,14 +80,6 @@ export function vatThe(canh) {
   };
 
   // lan can, cờ, cọc, cột điện
-  const rail = (s0, s1, t) => {
-    for (let s = s0; s < s1; s += 2)
-      box(grp(st(s, t), A * -1), .16, .8, .16, '#b9b4a6', 0, 0, 0);
-    const p = st((s0 + s1) / 2, t);
-    const g = grp(p, -A);
-    box(g, .08, .32, s1 - s0, '#c9b98f', 0, .45, 0);
-  };
-
   const flag = (v, h = 3) => {
     const g = grp(v, -A + rr(-.5, .5));
     cyl(g, .025, h, '#ddd', 0, 0, 0);
@@ -368,5 +360,5 @@ export function vatThe(canh) {
     DP.them('bui', v.x, v.y, v.z, h, h * .48);
   };
 
-  Object.assign(canh, {chau, wheel, stool, goods, fr, moto, umb, stall, rail, flag, pole, crown, veh, car, banTai, palm, card, hip, lay});
+  Object.assign(canh, {chau, wheel, stool, goods, fr, moto, umb, stall, flag, pole, crown, veh, car, banTai, palm, card, hip, lay});
 }

@@ -55,7 +55,7 @@ export function lanQuan(canh) {
     // băng vải trước quán, lưới che nắng (theo ảnh 8/2020; không ghi số điện thoại)
     sign(g, 6.2, .95, '#f2d024', [['ẨM THỰC · GIẢI KHÁT', .5, .36, .42, '#c3201c'], ['CHO THUÊ SẠP', .5, .78, .24, '#1f3f9a']], -.6, 2.3, 3.5);
     add(g, new T.PlaneGeometry(6, 1.9), M('#23272a', {side: T.DoubleSide, roughness: 1}), -4.45, 1.95, 0, {r: [0, Math.PI / 2, 0]});
-    const b = add(g, new T.ConeGeometry(.22, 2.2, 8), '#24408c', 3.8, 1.9, 3.1);
+    add(g, new T.ConeGeometry(.22, 2.2, 8), '#24408c', 3.8, 1.9, 3.1);
     thanh(g, [3.8, 0, 3.1], [3.8, 3.2, 3.1], .03, '#999');
   }
 
@@ -93,9 +93,9 @@ export function lanQuan(canh) {
       box(g, .05, .7, .05, tre, -3 + i * .5, .7, 2.3);
     thanh(g, [-3.1, 1.42, 2.3], [3.1, 1.42, 2.3], .04, tre);
     add(g, new T.PlaneGeometry(.9, .8), M('#3f8f6a', {side: T.DoubleSide}), -1, 1.5, 2.4);
-    const c = lan(-10.6, 20.6, 4.6, 3.4, .5, -.85, 2.2, M('#a3282a', {side: T.DoubleSide}), {nc: .9});
-    const v = Q(-9, 14.6),
-      e = add(LG, new T.PlaneGeometry(2.2, .9, 6, 1), M('#cf2524', {side: T.DoubleSide}), v.x, v.y + 2.6, v.z, {r: [.1, .5, -.25]});
+    lan(-10.6, 20.6, 4.6, 3.4, .5, -.85, 2.2, M('#a3282a', {side: T.DoubleSide}), {nc: .9});
+    const v = Q(-9, 14.6);
+    add(LG, new T.PlaneGeometry(2.2, .9, 6, 1), M('#cf2524', {side: T.DoubleSide}), v.x, v.y + 2.6, v.z, {r: [.1, .5, -.25]});
     thanh(LG, [v.x + 1, v.y, v.z], [v.x + 1, v.y + 3.1, v.z], .05, '#8a7752');
   }
 
@@ -147,7 +147,7 @@ export function lanQuan(canh) {
     const g = grp(Q(20, -29), .55);
     box(g, 10, 1.4, 7, '#b9b3a4', 0, -1.15, 0);
     box(g, 8.6, .06, 5.6, M('#5fa9b8', {roughness: .1}), 0, .24, 0);
-    const k = lan(24, -18.5, 8, 6, -.6, -.7, 2.6, ton('red'), {nc: 1.2});
+    lan(24, -18.5, 8, 6, -.6, -.7, 2.6, ton('red'), {nc: 1.2});
   }
 
   // ---- nhà sàn quán ăn và sân (toàn cảnh 360° thứ hai)

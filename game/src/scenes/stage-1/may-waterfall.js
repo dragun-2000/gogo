@@ -5,7 +5,7 @@ import {tuyenDuong} from '../common/route.js';
 import {luoi} from '../common/mesh-tools.js';
 import {vatThe} from '../common/props.js';
 import {doiGoc} from '../common/graft.js';
-import {giaiMa} from '../stage-2/decode.js';
+import {giaiMa} from '../common/decode.js';
 import {diaHinh} from '../stage-2/terrain.js';
 import {matDat} from '../stage-2/ground.js';
 import {venDuong} from '../stage-2/roadside.js';

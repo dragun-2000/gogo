@@ -1,11 +1,10 @@
 // Cây, cỏ, tre ven đường
 import {hoaTiet} from '../common/textures.js';
 import * as T from 'three';
-import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 
 export function cayCo(canh) {
-  const {ghep, LC, sdt, wd, RN, D, BN, SN, rnd, gr, RB, rN, tn, urb, rr, gy, N, Lp, dem2, cl, Pt, nfix, crown, card, mat, M, TRG} = canh;
+  const {ghep, LC, sdt, wd, RN, D, BN, SN, rnd, gr, RB, rN, tn, urb, rr, gy, N, Lp, dem2, cl, Pt, nfix, TRG} = canh;
 
   // ===== cây =====
   const leaf = hoaTiet.leaf(canh);
@@ -164,36 +163,13 @@ export function cayCo(canh) {
     }
 
   [lm, wm, gmM].forEach(nfix);
-  const GA = crown(74, .86);
-  const GB = crown(15, 1.5);
-  const GC = card(2);
-  const trk = new T.CylinderGeometry(.6, 1, 1, 6);
-  const bk = mat('#6b5a45');
+  canh.boQuaSo(534);
   const o3 = new T.Object3D();
   canh.o3 = o3;
   const kc = new T.Color();
   canh.kc = kc;
   const cnt = {};
-  const treG = n => {
-    const a = [];
-    for (let i = 0; i < n; i++) {
-      const g = new T.CylinderGeometry(.006, .013, 1.25, 5);
-      g.translate(0, .6, 0);
-      g.rotateZ(rr(.02, .34));
-      g.rotateY(rnd() * 6.3);
-      g.translate(rr(-.09, .09), 0, rr(-.09, .09));
-      a.push(g);
-    }
-    return mergeGeometries(a);
-  };
-  const GT = treG(16);
-  const tmM = M('#7b8350');
-  const GS1 = crown(26, 1.05);
-  const trC = (() => {
-    const g = crown(110, .62);
-    g.scale(1, 1.05, 1);
-    return g;
-  })();
+  canh.boQuaSo(880);
   for (const {ty, a}of TC.values()) {
     cnt[ty] = (cnt[ty] || 0) + a.length;
     for (const [x, y, z, h, r] of a)

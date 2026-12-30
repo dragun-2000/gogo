@@ -27,6 +27,8 @@ export function khoiTao(canh) {
   canh.rnd = rnd;
   const rr = (a, b) => a + rnd() * (b - a);
   canh.rr = rr;
+  // Mọi cây cối, nhà cửa lấy chung một dãy số. Bỏ một món không dùng nữa thì phải nhảy qua đúng số lần nó đã lấy, không thì cả cảnh phía sau đổi chỗ.
+  canh.boQuaSo = n => { while (n--) rnd(); };
   const INS = [];
   const {cha} = canh; // cảnh ghép vào cảnh khác (stage-1/kindergarten-road.js) dùng chung máy vẽ và vật liệu của cảnh đó
   const R = cha ? cha.R : new T.WebGLRenderer({
@@ -142,44 +144,9 @@ export function khoiTao(canh) {
 
   const tile = DP.ngoi.map;
 
-  const tile0 = tx(
-    256, 256,
-    (c, w, h) => {
-      c.fillStyle = '#a5483a';
-      c.fillRect(0, 0, w, h);
-      for (let y = 0; y < 16; y++)
-        for (let x = 0; x < 16; x++) {
-          c.fillStyle = `hsl(${rr(7, 15)},${rr(30, 42)}%,${rr(33, 44)}%)`;
-          c.fillRect(x * 16 + (y % 2) * 8, y * 16, 15, 14);
-        }
-      c.fillStyle = 'rgba(0,0,0,.25)';
-      for (let y = 0; y < 16; y++)
-        c.fillRect(0, y * 16 + 13, w, 3);
-    },
-    [1, 1]
-  );
+  canh.boQuaSo(768);
 
-  const plaster = col => tx(256, 256, (c, w, h) => {
-    c.fillStyle = col;
-    c.fillRect(0, 0, w, h);
-    noise(c, w, h, 2500, .12, ['#000', '#fff', '#765'], 4);
-    const g = c.createLinearGradient(0, h * .7, 0, h);
-    g.addColorStop(0, 'rgba(70,60,40,0)');
-    g.addColorStop(1, 'rgba(70,60,40,.3)');
-    c.fillStyle = g;
-    c.fillRect(0, 0, w, h);
-  });
 
-  const shut = tx(128, 128, (c, w, h) => {
-    c.fillStyle = '#8d8a83';
-    c.fillRect(0, 0, w, h);
-    for (let y = 0; y < 16; y++) {
-      c.fillStyle = 'rgba(0,0,0,.3)';
-      c.fillRect(0, y * 8, w, 2);
-      c.fillStyle = 'rgba(255,255,255,.18)';
-      c.fillRect(0, y * 8 + 3, w, 2);
-    }
-  });
   const rep = (t, a, b) => {
     const q = t.clone();
     q.wrapS = q.wrapT = T.RepeatWrapping;
@@ -401,28 +368,7 @@ export function khoiTao(canh) {
   };
 
   /*const sky=new T.Mesh(*/
-  const sky0 = new T.Mesh(new T.SphereGeometry(1, 3, 2), new T.MeshBasicMaterial({
-    side: T.BackSide,
-    fog: false,
-    map: tx(1024, 512, (c, w, h) => {
-      const g = c.createLinearGradient(0, 0, 0, h * .52);
-      g.addColorStop(0, '#7fa9cc');
-      g.addColorStop(.6, '#b7cfdf');
-      g.addColorStop(1, '#e6edf0');
-      c.fillStyle = g;
-      c.fillRect(0, 0, w, h);
-      for (let i = 0; i < 260; i++) {
-        const x = rnd() * w, y = rr(.12, .49) * h, r = rr(14, 60);
-        const q = c.createRadialGradient(x, y, 0, x, y, r);
-        q.addColorStop(0, 'rgba(255,255,255,.2)');
-        q.addColorStop(1, 'rgba(255,255,255,0)');
-        c.fillStyle = q;
-        c.setTransform(1, 0, 0, .38, 0, y * .62);
-        c.fillRect(x - r, y - r, 2 * r, 2 * r);
-        c.setTransform(1, 0, 0, 1, 0, 0);
-      }
-    })
-  }));
+  canh.boQuaSo(780);
 
   const sky = DP.sky;
   scene.add(new T.HemisphereLight(0, 0, 0));

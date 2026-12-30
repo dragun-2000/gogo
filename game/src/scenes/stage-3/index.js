@@ -2,7 +2,7 @@
 // Thứ tự trong danh sách là thứ tự dựng: phần sau dùng kết quả của phần trước, đừng đảo.
 import {dungLanLuot} from '../common/build-steps.js';
 import {khoiTao} from '../common/scene-setup.js';
-import {giaiMa} from './decode.js';
+import {giaiMa} from '../common/decode.js';
 import {tuyenDuong} from '../common/route.js';
 import {luoi} from '../common/mesh-tools.js';
 import {vatThe} from '../common/props.js';

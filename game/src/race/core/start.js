@@ -9,7 +9,7 @@ import {CHATLUONG} from '../../graphics/quality.js';
 
 
 export async function khoiDong(game) {
-  const {cl, chg, RC, me, batdau, tick, ve, nhay, phim, V0, W, TRUNG, NGUY, TBAY, CO, EV, taoBay, tung, chonAnhHung, DON, CHO, phai, veHud, dinh, goiM, LOAI, scene, P, INS, TRUOC, tranh, tam, R, sun, HET, nho, cam, veMenu} = game;
+  const {cl, chg, RC, me, batdau, tick, ve, nhay, phim, V0, W, TRUNG, NGUY, TBAY, CO, EV, taoBay, tung, chonAnhHung, DON, CHO, phai, veHud, dinh, goiM, LOAI, scene, P, INS, TRUOC, tranh, tam, R, sun, HET, nho, veMenu} = game;
 
   const hh = new URLSearchParams(location.hash.slice(1));
   game.man = cl(+(hh.get('man') ?? MAN.findIndex(q => q.c == chg)), 0, MAN.length - 1);

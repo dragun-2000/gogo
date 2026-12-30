@@ -30,7 +30,7 @@ const NOI = [
 ];
 
 export function xa(game, {noi, khiCong}) {
-  const {$, me, cl, lp, P, huong, D, gy, rN, scene, cam, sky, sun, DP, R, INS, HET, TRUOC, nhan, ganAnhHung, dang, poseHero, cX, cD, VJ, GG} = game;
+  const {$, me, cl, P, huong, D, gy, rN, scene, cam, sky, sun, DP, R, INS, HET, TRUOC, nhan, ganAnhHung, dang, poseHero, cX, cD, VJ, GG} = game;
   const DU = [...game.RC], tuong = chonTuong(game);
   const vung = game.vung ? vungXa(game.vung, {scene, DP, D, gy, HET, R, ghep: game.ghep, thacMay: game.thacMay}) : null, VV = vung?.V;
   game.nhinXa = vung && ((x, z, cao) => {
@@ -223,7 +223,7 @@ export function xa(game, {noi, khiCong}) {
 
   // ---- điều khiển
   const phim = {}, can = {x: 0, y: 0}, tay = new Map();
-  let muonNhay = false, keoLuc = -9, chup = 0;
+  let muonNhay = false, keoLuc = -9;
   const batPhim = () => o.dung && !o.khoa && !o.xemBanDo && (o.kieu == 'di' || o.kieu == 'cao') && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
   const PH = {KeyW: 'w', ArrowUp: 'w', KeyS: 's', ArrowDown: 's', KeyA: 'a', ArrowLeft: 'a', KeyD: 'd', ArrowRight: 'd', ShiftLeft: 'nhanh', ShiftRight: 'nhanh', KeyQ: 'q', KeyE: 'e'};
   addEventListener('keydown', e => {
@@ -801,11 +801,9 @@ export function xa(game, {noi, khiCong}) {
     };
 
   // ---- bật, tắt, đổi cách nhìn
-  let daDon = false;
   o.mo = kieu => {
     if (!o.dung) {
       o.dung = true;
-      daDon = false;
       than.dataset.p = 'xa';
       for (const r of DU) {
         datLai(r);

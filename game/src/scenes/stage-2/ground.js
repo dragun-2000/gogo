@@ -4,7 +4,7 @@ import * as T from 'three';
 
 
 export function matDat(canh) {
-  const {ghep, YT, tx, D, rr, gm, gyn, gx, GS, GV, cu, GD, RB, geo, LC, H, sdt, wd, zp, gb, rN, bil, Pt, M, DP, dirt, N, tn, urb, dens, gr, gy, asph, Nr, rnd} = canh;
+  const {ghep, YT, tx, D, rr, gm, gyn, gx, GS, GV, cu, GD, RB, geo, LC, H, sdt, wd, zp, gb, rN, bil, Pt, M, DP, dirt, N, tn, urb, dens, gr, gy, asph, Nr} = canh;
 
   const PAL = {
     c: [88, 112, 54], f: [52, 68, 38], g: [92, 114, 56], m: [112, 114, 66], s: [132, 108, 74], p: [158, 140, 106],
@@ -25,7 +25,6 @@ export function matDat(canh) {
   });
 
   const det = hoaTiet.det(canh);
-  const rock0 = 0;
   det.colorSpace = T.NoColorSpace;
   const rock = hoaTiet.rock(canh);
   canh.rock = rock;
@@ -96,8 +95,7 @@ export function matDat(canh) {
   };
 
   const con = M('#f1ece1', {side: T.DoubleSide, map: DP.btong.map, normalMap: DP.btong.normalMap});
-  const grv = hoaTiet.grv(canh);
-  const soil = M('#fff', {side: T.DoubleSide, map: DP.datL.map, normalMap: DP.datL.normalMap});
+  canh.boQuaSo(130000);
   const dM = M('#fff', {map: dirt, side: T.DoubleSide});
 
   for (let i = 0; i < N - 1; i += 60) {
@@ -225,27 +223,8 @@ export function matDat(canh) {
   // núi xa
   if (!ghep) {
     const g = D.g2, v = [], u = [], id = [];
-    const cm = DP.rungX.map,
-      cm0 = tx(
-        512, 512,
-        (c, w, h) => {
-          c.fillStyle = '#43583a';
-          c.fillRect(0, 0, w, h);
-          for (let i = 0; i < 5200; i++) {
-            const x = rnd() * w, y = rnd() * h, r = rr(3, 9);
-            c.fillStyle = `hsl(${rr(88, 118)},${rr(22, 36)}%,${rr(17, 33)}%)`;
-            for (const a of[0, w, -w])
-              for (const b of[0, h, -h]) {
-                if (x + a < -9 || x + a > w + 9 || y + b < -9 || y + b > h + 9)
-                  continue;
-                c.beginPath();
-                c.arc(x + a, y + b, r, 0, 7);
-                c.fill();
-              }
-          }
-        },
-        [1, 1]
-      );
+    const cm = DP.rungX.map;
+    canh.boQuaSo(31200);
     for (let j = 0; j < g.ny; j++)
       for (let i = 0; i < g.nx; i++) {
         const x = g.x + i * g.s, y = g.y + j * g.s, [d] = gr(x, y);

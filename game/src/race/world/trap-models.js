@@ -17,24 +17,11 @@ export function vatPham(game) {
   const DA2 = '#6d7066';
   const TRE = '#c9ad68';
   const TRE2 = '#a58a4b';
-  const XH = .75;
   const day = (L, n, f) => { for (let i = 0; i < n; i++)
     L.push(f(i)); } ;
   const box3 = (w, h, d, c, ...a) => pc(new T.BoxGeometry(w, h, d), c, ...a);
   const non = (r, h, n, c, ...a) => pc(new T.ConeGeometry(r, h, n), c, ...a);
 
-  const laG = (() => {
-    const L = [];
-    day(L, 70, i => {
-      const a = i * 2.4, r = .115 * Math.sqrt(i);
-      return pc(
-        new T.CircleGeometry(.15, 5), ['#7d7a3c', '#8f7440', '#5f6e33', '#a08a4e', '#6c5a30'][i % 5],
-        Math.cos(a) * r, .02 + .02 * (i % 4), Math.sin(a) * r, -Math.PI / 2 + .25 * Math.sin(i * 3), 0, i * 1.7, 1.25, .62, 1
-      );
-    });
-    day(L, 5, i => pc(cy(.018, .018, 1.9, 5), TRE2, -.6 + i * .3, .03, 0, Math.PI / 2, 0, .08 * Math.sin(i * 4)));
-    return gop(L);
-  })();
 
   const hoG = (() => {
     const L = [
@@ -56,15 +43,6 @@ export function vatPham(game) {
     return gop(L);
   })();
 
-  const khaG = (() => {
-    const L = [], n = Math.round(W * 2 / .34);
-    for (let i = 0; i <= n; i++) {
-      const x = -W + i * W * 2 / n;
-      L.push(pc(new T.CircleGeometry(.12, 10), '#1c130c', x, .015, .1 * Math.sin(i * 2.1), -Math.PI / 2));
-      L.push(pc(new T.RingGeometry(.12, .17, 10), '#7a5d3e', x, .017, .1 * Math.sin(i * 2.1), -Math.PI / 2));
-    }
-    return gop(L);
-  })();
 
   const cocG = (() => {
     const L = [], n = Math.round(W * 2 / .34);
@@ -77,30 +55,7 @@ export function vatPham(game) {
     return gop(L);
   })();
 
-  const mai = (w, y) => {
-    const L = [];
-    for (const s of[-1, 1]) {
-      L.push(box3(w, .07, .62, '#7d3528', 0, y, s * .25, s * .55));
-      day(L, Math.round(w / .2), i => pc(cy(.05, .05, .62, 6), i % 2 ? '#9a4532' : '#8a3b2b', -w / 2 + .1 + i * .2, y + .05, s * .26, Math.PI / 2 + s * .55));
-    }
-    L.push(box3(w + .2, .12, .12, '#5e2a20', 0, y + .2, 0));
-    for (const s of[-1, 1])
-      L.push(pc(new T.TorusGeometry(.24, .05, 6, 10, 1.9), '#5e2a20', s * (w / 2 + .05), y + .42, 0, 0, 0, s > 0 ? -1.7 : -.2 + Math.PI));
-    return L;
-  };
 
-  const giaG = (() => {
-    const L = [], x = W + XH;
-    for (const s of[-1, 1]) {
-      L.push(pc(cy(.14, .17, 5, 12), SON, s * x, 2.5, 0));
-      L.push(pc(cy(.3, .36, .35, 12), DA, s * x, .17, 0));
-      L.push(box3(.09, 1.5, .09, GO, s * (x - .42), 4.3, 0, 0, 0, s * .75));
-      day(L, 3, i => pc(cy(.18, .18, .06, 12), '#d0a23c', s * x, 1.1 + i * 1.4, 0));
-    }
-    L.push(pc(cy(.13, .13, 2 * x + 1.1, 10), GO, 0, 4.75, 0, 0, 0, Math.PI / 2));
-    L.push(pc(cy(.2, .2, .3, 12), '#3f4346', 0, 4.75, 0, 0, 0, Math.PI / 2));
-    return gop([...L, ...mai(2 * x + .9, 5.1)]);
-  })();
 
   const LC2 = 3.75;
 
@@ -120,60 +75,9 @@ export function vatPham(game) {
     return gop(L);
   })();
 
-  const ND = W > 3 ? 3 : 2;
-  const WD = W * 2 / ND;
 
-  const khungG = (() => {
-    const L = [];
-    for (let i = 0; i <= ND; i++) {
-      const x = i == 0 ? -W - .15 : i == ND ? W + .15 : -W + i * WD;
-      L.push(box3(.17, 5, .24, i == 0 || i == ND ? SON : GO, x, 2.5, 0));
-      if (i == 0 || i == ND)
-        L.push(box3(.5, .3, .6, DA, x, .15, 0));
-    }
-    L.push(box3(W * 2 + .9, .24, .3, SON, 0, 4.9, 0));
-    L.push(box3(W * 2 + .5, .12, .2, '#d0a23c', 0, 4.68, 0));
-    return gop([...L, ...mai(W * 2 + 1.2, 5.25)]);
-  })();
 
-  const daoG = (() => {
-    const s = new T.Shape(), w = WD / 2 - .14;
-    s.moveTo(-w, .95);
-    s.lineTo(w, .95);
-    s.lineTo(w, .16);
-    s.quadraticCurveTo(0, -.12, -w, .34);
-    s.closePath();
-    const g = new T.ExtrudeGeometry(s, {depth: .05, bevelEnabled: true, bevelThickness: .02, bevelSize: .03, bevelSegments: 1});
-    const e = new T.Shape();
-    e.moveTo(-w, .42);
-    e.lineTo(-w, .3);
-    e.quadraticCurveTo(0, -.16, w, .12);
-    e.lineTo(w, .24);
-    e.quadraticCurveTo(0, -.02, -w, .42);
-    return gop([
-      pc(g, '#aeb8bd', 0, 0, -.025),
-      pc(new T.ExtrudeGeometry(e, {depth: .09, bevelEnabled: false}), '#ffffff', 0, 0, -.045),
-      box3(w * 2 + .06, .2, .16, GO, 0, 1.02, 0), box3(.05, 3, .05, '#c6b48a', 0, 2.5, 0),
-      pc(new T.TorusGeometry(.13, .035, 6, 14), '#d0a23c', 0, .72, .05)
-    ]);
-  })();
 
-  const noG = (() => {
-    const L = [
-      box3(1.1, .5, 1.1, DA, 0, .25, 0), box3(.9, .16, .9, DA2, 0, .56, 0), pc(cy(.1, .14, .5, 10), GO, 0, .8, 0),
-      box3(.2, .16, 1.7, GO2, 0, 1.02, .05), box3(.26, .1, .5, SON, 0, 1.13, -.45),
-      pc(new T.TorusGeometry(.95, .05, 8, 24, 2.3), GO, 0, 1.05, -.32, Math.PI / 2, 0, Math.PI / 2 - 1.15, 1, 1, 1.3),
-      pc(sp(.11, 12, 10), DONG, 0, 1.18, -.72, 0, 0, 0, 1, 1, 1.5)
-    ];
-    for (const s of[-1, 1]) {
-      L.push(pc(cy(.012, .012, 1.05, 4), '#efe6cf', s * .42, 1.06, .02, 0, s * 1.02, Math.PI / 2));
-      L.push(non(.06, .2, 8, DONG, s * .88, 1.05, .06, 0, 0, -s * 1.57));
-      L.push(pc(cy(.16, .16, .07, 14), DONG, s * .17, 1.02, -.35, 0, 0, Math.PI / 2));
-    }
-    day(L, 5, i => pc(cy(.015, .015, .95, 5), TRE, (i - 2) * .07, 1.15, .3, Math.PI / 2));
-    day(L, 5, i => non(.03, .12, 5, DONG, (i - 2) * .07, 1.15, .82, Math.PI / 2));
-    return gop(L);
-  })();
 
   const tenG = gop([
     pc(cy(.018, .018, 1, 5), TRE, 0, 0, 0, Math.PI / 2), non(.045, .17, 6, '#d9a24a', 0, 0, .56, Math.PI / 2),
@@ -297,14 +201,6 @@ export function vatPham(game) {
     return gop(L);
   })();
 
-  const canh = (n, r, h, ng, c) => Array.from({length: n}, (_, i) => {
-    const a = i / n * TAU, g = new T.ConeGeometry(.17, h, 8);
-    g.scale(1, 1, .22);
-    g.translate(0, h / 2, 0);
-    g.rotateX(ng);
-    g.rotateY(-a + Math.PI / 2);
-    return pc(g, c, Math.cos(a) * r, .05, Math.sin(a) * r);
-  });
   const vongG = pc(new T.RingGeometry(.52, .64, 36), '#fff', 0, .025, 0, -Math.PI / 2);
 
   const hinh = {

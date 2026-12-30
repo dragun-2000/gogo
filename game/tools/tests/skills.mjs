@@ -128,6 +128,12 @@ const DO = `(() => {
         [10, x, -10, -x].forEach((m, j) => ok(luc[j] != null, ten + ': người cách ' + m + ' m không dính'));
         ok(luc[4] == null, ten + ': người ngoài phạm vi vẫn dính');
         ok(luc[1] < luc[0], ten + ': người gần dính trước người xa');
+        // người quanh mình đang được miễn chiêu thì vẫn thả chỗ họ, không rơi sang người ở ngoài phạm vi
+        xepTran(a.id, 8);
+        q.mien = G.tDua + 3;
+        Object.assign(G.RC[2], {xong: 0, mien: 0, m: r.m + K.tam + 60});
+        ok(B.tung(r, i), ten + ': người ở gần đang miễn chiêu thì không ra được');
+        ok(G.tran.DON_CHIEU.every(e => Math.abs((e.b ?? e.m ?? e.q?.m ?? r.m) - q.m) < 25), ten + ': rơi sang người ở ngoài phạm vi');
         // không có ai trong phạm vi thì rơi trước mặt người gần nhất, trước hay sau
         for (const m of [K.tam + 20, -K.tam - 20]) {
           const l = thu([m, 3 * m, 3.2 * m, -3 * m, 3.4 * m], 3);

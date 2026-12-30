@@ -48,6 +48,7 @@ export function chieuLuat(game) {
 
   const cach = (r, q) => Math.abs(q.m - r.m);
   const quanhDay = (r, tam) => RC.filter(q => q != r && dinhDuoc(q) && cach(r, q) <= tam);
+  const quanhCaMien = (r, tam) => RC.filter(q => q != r && !q.xong && cach(r, q) <= tam); // kể cả người đang được miễn chiêu
   const truocMat = (r, q) => q.m - r.m > -1; // người chạy ngang mình cũng tính là phía trước
   const nhat = (L, f) => L.reduce((a, q) => !a || f(q) > f(a) ? q : a, null);
   const ganNhat = (r, L) => nhat(L, q => -cach(r, q));
@@ -61,10 +62,10 @@ export function chieuLuat(game) {
   const mucTieu = (r, c, dk) => {
     if (c.loai == 'nhanh')
       return {};
-    const {tam} = KIEU[c.kieu], trong = quanhDay(r, tam);
+    const {tam} = KIEU[c.kieu], coThe = quanhDay(r, tam), trong = coThe.length ? coThe : quanhCaMien(r, tam);
     if (c.loai == 'giu') {
-      const q = ganNhat(r, dk ? trong.filter(dk) : trong);
-      return q ? {q} : {vi: `không có ai trong ${tam} m`};
+      const q = ganNhat(r, dk ? coThe.filter(dk) : coThe);
+      return q ? {q} : {vi: trong.length ? 'người ở gần đang được miễn chiêu' : `không có ai trong ${tam} m`};
     }
     const q = nhat(trong, q => cach(r, q)) ?? ganNgoai(r);
     return q ? {q, trong} : {vi: 'không còn ai đang chạy'};

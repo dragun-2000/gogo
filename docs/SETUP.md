@@ -39,7 +39,7 @@ Lệnh cuối in ra địa chỉ để mở game. Mở Claude trong thư mục `
 Trang: https://play-fun.onrender.com. Tên dịch vụ trên Render: `play-fun`, gói miễn phí, lấy nhánh `chuan-bi-render`. Bản web dựng sẵn nằm trong `game/server/public` nên phải `npm run build` rồi commit cả thư mục đó.
 
 1. Người dùng đồng ý. Ghép `develop` vào `chuan-bi-render`, dựng, kiểm tra đủ, đẩy lên.
-2. Mở https://play-fun.onrender.com/status: `pha` khác `dua` nghĩa là không có trận nào đang đua.
+2. Mở https://play-fun.onrender.com/status (bản `dce7d31` đang chạy còn dùng địa chỉ cũ `/tinh-trang`): `pha` khác `dua` nghĩa là không có trận nào đang đua.
 3. Trong trang quản lý Render, chọn dịch vụ `play-fun`, Manual Deploy, Deploy latest commit. Khoảng 40 giây.
 4. Mở lại trang, xem tên tệp `main-*.js` đã đổi chưa.
 

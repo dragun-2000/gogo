@@ -1,6 +1,6 @@
 # Kế hoạch dọn mã và đổi tên sang tiếng Anh
 
-Ghi ngày 30/12/2026, rà trên `develop` bản `cac5c2f`. **Chờ người dùng duyệt, chưa sửa dòng mã nào.**
+Ghi ngày 30/12/2026, rà trên `develop` bản `cac5c2f`. **Người dùng duyệt bước 1 đến 4, đã làm xong cùng ngày; chưa đưa lên web. Bước 5 chưa làm.** Bảng số đo bên dưới là lúc chưa dọn.
 
 ## Nhận xét chung
 
@@ -48,7 +48,7 @@ Không có tệp mã nào trong `game/src` bị bỏ quên. Không có bộ ch�
 | `fighters/canh-sat, ke-trom, vu-khi` | `police, thief, weapons` |
 | Đuôi `.linh`, `.khu` | `.model`, `.chunk` |
 | Gói `chay-bay-thach-quang`; lệnh `nguon-hinh` | `lac-hong`; `art-source` |
-| Cờ `--mang`, `--de-doc`, `--theo-doi`, `--ra`, `--anh`, `--xem` | `--online`, `--readable`, `--watch`, `--out`, `--shots`, `--view` |
+| Cờ `--mang`, `--de-doc`, `--theo-doi`, `--khong-xa`, `--ra`, `--anh`, `--tep`, `--xem` | `--online`, `--readable`, `--watch`, `--no-village`, `--out`, `--shots`, `--file`, `--view` |
 | Biến `CONG`, `TRINH_DUYET` | `PORT`, `BROWSER_PATH` |
 
 **Giữ nguyên, có lý do:**
@@ -56,6 +56,8 @@ Không có tệp mã nào trong `game/src` bị bỏ quên. Không có bộ ch�
 - Khoá lưu trên máy người chơi (`chaybay.*`): đổi là người chơi mất tên, nhân vật và cài đặt đã lưu.
 - Nhánh `chuan-bi-render`: Render đang lấy mã từ đó. Muốn đổi thì phải sửa cài đặt trên Render cùng lúc.
 - Địa chỉ `/tinh-trang`: thêm `/status`, giữ địa chỉ cũ chạy song song.
+- Thư mục con trong `art-source/` (`linh-sung`, `mau-8`...): tranh và khối nhắc nhau bằng đường dẫn cũ, nằm ở nhánh riêng, game không dùng.
+- Tên nhánh `nguon-hinh`: máy khác đang lấy nguồn hình theo tên này.
 
 ### 3. Sắp lại tài liệu (không đụng mã)
 
@@ -64,7 +66,7 @@ Không có tệp mã nào trong `game/src` bị bỏ quên. Không có bộ ch�
 
 ### 4. Tách tệp quá dài (rủi ro vừa)
 
-`village/index.js` trước, rồi `ambush.js`, `real-places.js`, `kindergarten.js`. Chỉ chuyển chỗ, không viết lại. Phần đất và cây của ba cảnh chỉ giống nhau 7 tới 20% số dòng nên không gộp: lợi ít, dễ lệch cảnh.
+`village/index.js` trước, rồi `ambush.js`, `real-places.js`, `kindergarten.js`. Chỉ chuyển chỗ, không viết lại. Đã tách: 4 tệp (2.750 dòng) thành 20 tệp, dài nhất 315 dòng. Phần đất và cây của ba cảnh chỉ giống nhau 7 tới 20% số dòng nên không gộp: lợi ít, dễ lệch cảnh.
 
 ### 5. Đổi tên biến, hàm trong mã sang tiếng Anh (tuỳ chọn, việc lớn nhất)
 

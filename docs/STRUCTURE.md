@@ -36,7 +36,9 @@ Mỗi lần mở trang chỉ dựng một cảnh, ghi trong địa chỉ (`#c=1`
 |---|---|
 | Tốc độ, nhảy, máy điều khiển, về đích | `race/core/race-rules.js` |
 | Luật bẫy, sự kiện bất ngờ | `race/world/traps.js`; hình bẫy: `race/world/trap-models.js` |
-| Quân phục kích | `race/world/ambush.js` |
+| Quân phục kích | luật và đòn: `race/world/ambush.js`; tìm chỗ nấp: `cover-finder.js`; hình: `ambush-models.js`; vẽ mỗi khung: `ambush-draw.js` |
+| Đi lại trong xã | trạng thái, đổi cách nhìn, dữ liệu mạng: `village/index.js`; phím và cần điều khiển: `controls.js`; một nhịp đi, nhảy, cưỡi: `walk-step.js`; chỗ đi được: `walkable.js`; vẽ và máy quay: `draw.js`; tên nơi: `place-names.js`; cổng chiến trường: `battle-gate.js` |
+| Trường mầm non | `scenes/stage-3/kindergarten.js`, chia tiếp: `kindergarten-gate.js`, `-walls.js`, `-classrooms.js`, `-playground.js` |
 | Anh hùng, tên chiêu, màu, thời gian hồi, tầm đánh | `data/heroes.js` |
 | Luật chiêu, cách máy ra chiêu và tránh vùng chiêu | `race/skills/skill-rules.js` (người và máy dùng chung) |
 | Dấu báo chiêu và hình chiêu đơn giản (khi ở xa) | `race/skills/skill-visuals.js` |
@@ -82,7 +84,7 @@ Mỗi lần mở trang chỉ dựng một cảnh, ghi trong địa chỉ (`#c=1`
 | Tên địa danh, nơi tới nhanh trên bản đồ | `village/region/places.js` |
 | Trục ngã tư vào trường mầm non trong xã | `scenes/stage-1/kindergarten-road.js` (ghép cảnh 3 vào cảnh 1) |
 | Thác Mây trong xã | `scenes/stage-1/may-waterfall.js` (ghép cảnh 2 vào cảnh 1); đổi gốc toạ độ: `scenes/common/graft.js` |
-| Bến xe, cây xăng Dũng Thủy, Điện Máy Xanh, nhà mái vòm, sân bóng, uỷ ban Thạch Lâm trong xã | `scenes/stage-1/real-places.js` |
+| Bến xe, cây xăng Dũng Thủy, Điện Máy Xanh, nhà mái vòm, sân bóng, uỷ ban Thạch Lâm trong xã | danh sách, san phẳng đất, đồ dùng chung: `scenes/stage-1/real-places.js`; nhà: `market-shops.js`, `bus-station.js`, `thach-lam-committee.js` |
 | Sông, suối trong xã: lòng sông, mặt nước, bờ cát, cây ven bờ | `village/region/data.js` (`tamSong`), `ground.js`, `index.js` (`oBo`) |
 | Màn chọn chế độ | `ui/loading/modes.js` |
 | Bài nhạc, nhạc cụ, bảng âm thanh trong xã | `village/music/songs.js`, `index.js` |
@@ -99,8 +101,9 @@ Thêm một mục vào `ANH_HUNG` trong `data/heroes.js`: tên, `mau` (áo và n
 2. **Biến đổi theo thời gian luôn viết đầy đủ** `game.tDua`, `game.pha`. Đừng tách ra biến riêng ở đầu hàm, vì sẽ giữ giá trị cũ.
 3. **Thứ tự nằm ở `index.js`** của từng khu. Phần sau dùng kết quả phần trước.
 4. **Cảnh dùng số ngẫu nhiên cố định** (`rnd`, `rr`) để lần nào cũng ra cùng một cảnh. Thêm lời gọi ở giữa sẽ làm cây cối phía sau đổi chỗ. Bỏ một lời gọi cũng vậy: thay bằng `canh.boQuaSo(n)` để nhảy qua đúng số lần nó đã lấy.
-5. Giống nhau từ hai cảnh trở lên thì đưa vào `scenes/common/`.
-6. Không vá chuỗi trong mã đã dựng. Cần đổi thì sửa thẳng trong `src`.
+5. Tệp dài quá chừng 400 dòng thì tách. Tệp con xuất một hàm, nhận đối tượng chung (`game`, `canh`) và một gói những thứ riêng cần thêm.
+6. Giống nhau từ hai cảnh trở lên thì đưa vào `scenes/common/`.
+7. Không vá chuỗi trong mã đã dựng. Cần đổi thì sửa thẳng trong `src`.
 
 ## Tải trang (bản web)
 

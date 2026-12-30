@@ -69,7 +69,11 @@ async function chay() {
     fs.mkdirSync(KHO, {recursive: true});
     const TEN = await p.chay('XUAT.tep');
     for (const t of TEN) {
-      const tho = Buffer.from(await p.chay(`XUAT.lay(${JSON.stringify(t)})`), 'base64');
+      // lấy từng khúc: WebSocket của Node 20 treo khi nhận một gói vài MB
+      const dai = await p.chay(`XUAT.lay(${JSON.stringify(t)}).then(s => (window.KHUC = s).length)`), KH = 1 << 18;
+      let chu = '';
+      for (let i = 0; i < dai; i += KH) chu += await p.chay(`KHUC.slice(${i}, ${i + KH})`);
+      const tho = Buffer.from(chu, 'base64');
       viec.push(nen(tho));
     }
     for (const [i, t] of TEN.entries()) {

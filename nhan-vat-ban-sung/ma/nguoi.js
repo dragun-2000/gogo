@@ -13,28 +13,33 @@ export function soLau(){const c=document.createElement('canvas');c.width=1000;c.
  for(let k=-5;k<=5;k++){const u=k*.0083,h=.0155-.0009*k*k*.35,w=.0033;for(const[y0,y1]of[[1.6205,1.6205+h],[1.6185,1.6185-h*.9]]){x.beginPath();x.roundRect(X(u-w),Math.min(Y(y0),Y(y1)),w*2*5000,Math.abs(Y(y0)-Y(y1)),12);x.fill()}}
  x.globalCompositeOperation='destination-out';for(let i=0;i<9000;i++){x.globalAlpha=rn()*.6;x.beginPath();x.arc(rn()*1000,rn()*1200,rn()**3*9+1,0,7);x.fill()}x.globalAlpha=.9;x.lineWidth=5;for(const P of[[[.03,1.775],[.036,1.758],[.030,1.748],[.040,1.735]],[[-.05,1.765],[-.042,1.752],[-.050,1.742]]]){x.beginPath();P.forEach(([a,b],i)=>i?x.lineTo(X(a),Y(b)):x.moveTo(X(a),Y(b)));x.stroke()}
  const T=new THREE.CanvasTexture(c);T.colorSpace='srgb';T.anisotropy=8;return T}
-export function nguoi(loai,min=1){
+// khung=true: đứng dang tay chữ A, bỏ súng, túi tiền và các món rời, để gắn xương (dong-goi.js)
+export const TAY_A=[.7193,-.6947,0];
+export function nguoi(loai,min=1,khung=false){
  const CS=loai==='canh-sat',parts=[],G=new THREE.Group();
  const HA=.050,DAU=new Set(['mat','may','trum','mu','ray','gong','kinh','daikinh','tai','quaimu','mic','trong','gongk','matna','loc','nvg','nvgk','de113']);
  const add=(ten,f,lo,hi,h,m)=>{if(DAU.has(ten)){const g=f;f=(x,y,z)=>g(x,y+HA,z);lo=[lo[0],lo[1]-HA,lo[2]];hi=[hi[0],hi[1]-HA,hi[2]]}parts.push({ten,f,lo,hi,h:h*min,m})};
  const cung=(g,m,mt)=>{const o=new THREE.Mesh(g.index?g.toNonIndexed():g,m);{const N=o.geometry.attributes.normal,M=new Float32Array(N.count*2),E=g.type==='ExtrudeGeometry';if(E)for(let i=0;i<N.count;i++){const a=ab(N.getZ(i));M[i*2]=a>.15&&a<.97?.8:0}o.geometry.setAttribute('mep',new THREE.BufferAttribute(M,2))}if(mt)o.geometry.applyMatrix4(mt);const n=o.geometry.attributes.position.count;o.geometry.setAttribute('color',new THREE.BufferAttribute(new Float32Array(n*3).fill(.92),3));o.castShadow=o.receiveShadow=true;G.add(o);return o};
  // ---- khung xương
- const hip=[[-.088,.93,0],[.088,.93,0]],ank=CS?[[-.245,.10,-.130],[.205,.10,.125]]:[[-.225,.10,.085],[.190,.10,-.085]],yaw=CS?[-.75,.22]:[-.38,.62];
- const knee=[0,1].map(i=>ik(hip[i],ank[i],.436,.436,[(i?1:-1)*.35,0,1]));
+ const hip=[[-.088,.93,0],[.088,.93,0]],ank=khung?[[-.105,.10,0],[.105,.10,0]]:CS?[[-.245,.10,-.130],[.205,.10,.125]]:[[-.225,.10,.085],[.190,.10,-.085]],yaw=khung?[-.12,.12]:CS?[-.75,.22]:[-.38,.62];
+ const knee=[0,1].map(i=>ik(hip[i],ank[i],khung?.4157:.436,khung?.4157:.436,[(i?1:-1)*.35,0,1]));
  const sh=[[-.205,1.432,-.005],[.205,1.432,-.005]];
  const gX=CS?[.74,-.36,.32]:[-.34,.92,.12],gY=CS?[.35,.9,.02]:[-.55,-.1,-.83];
  const gc=CS?[.205,-.075,0]:[.262,-.085,0],g0=CS?null:frame([0,0,0],gX,gY).w([gc[0],gc[1],0]);
- const gun=frame(CS?[-.150,1.362,.205]:[-.385,1.385,.185].map((v,i)=>v-g0[i]),gX,gY);
- const hx=CS?.475:0,duoi=CS?-.016:-.010,tay=CS?gun:frame([.395,.895,.05],[.30,0,.95],[-.665,-.7,.21]);
- const wr=[gun.w([gc[0]-.062,gc[1]-.012,.036]),tay.w([hx-.035,duoi-.052,-.045])];
- const el=[ik(sh[0],wr[0],.285,.265,CS?[-.9,-.75,-.25]:[-.55,-1,.05]),ik(sh[1],wr[1],.285,.27,CS?[.75,-.9,-.1]:[.6,0,-1])];
+ const hx=CS?.475:0,duoi=CS?-.016:-.010;
+ function khungP(){const X=[-TAY_A[0],TAY_A[1],0],Y=[0,0,1],F=frame([0,0,0],X,Y),w=[-(.205+.553*TAY_A[0]),1.432+.553*TAY_A[1],-.005],o=F.w([gc[0]-.062,gc[1]-.012,.036]);return frame(w.map((v,i)=>v-o[i]),X,Y)}
+ function khungT(){const f=V(-.045,.052,.035).normalize(),q=new THREE.Quaternion().setFromUnitVectors(f,V(...TAY_A)),X=V(0,0,1).applyQuaternion(q).toArray(),Y=V(0,1,0).applyQuaternion(q).toArray(),F=frame([0,0,0],X,Y),w=[.205+.553*TAY_A[0],1.432+.553*TAY_A[1],-.005],o=F.w([hx-.035,duoi-.052,-.045]);return frame(w.map((v,i)=>v-o[i]),X,Y)}
+ const gun=khung?khungP():frame(CS?[-.150,1.362,.205]:[-.385,1.385,.185].map((v,i)=>v-g0[i]),gX,gY);
+ const tay=khung?khungT():CS?gun:frame([.395,.895,.05],[.30,0,.95],[-.665,-.7,.21]);
+ const wr=khung?[-1,1].map(s=>[s*(.205+.553*TAY_A[0]),1.432+.553*TAY_A[1],-.005]):[gun.w([gc[0]-.062,gc[1]-.012,.036]),tay.w([hx-.035,duoi-.052,-.045])];
+ const el=khung?[-1,1].map(s=>[s*(.205+.285*TAY_A[0]),1.432+.285*TAY_A[1],-.005]):[ik(sh[0],wr[0],.285,.265,CS?[-.9,-.75,-.25]:[-.55,-1,.05]),ik(sh[1],wr[1],.285,.27,CS?[.75,-.9,-.1]:[.6,0,-1])];
  // ---- thân
  const T=loft([[.84,.140,.100,-.005],[.93,.168,.118,-.008],[1.01,.160,.110,-.002],[1.10,.146,.104,.004],[1.20,.163,.114,.008],[1.31,.192,.128,.008],[1.39,.190,.118,.002],[1.45,.140,.092,-.012],[1.50,.085,.070,-.02],[1.55,.062,.060,-.02]]);
  const vai=su(.07,T,ell([-.180,1.420,-.005],[.078,.068,.078]),ell([.180,1.420,-.005],[.078,.068,.078]),cone([-.045,1.505,-.03],[-.14,1.455,-.015],.030,.028),cone([.045,1.505,-.03],[.14,1.455,-.015],.030,.028));
  const arm=(i,r)=>su(.03,cone(sh[i],el[i],r[0],r[1]),cone(el[i],L3(el[i],wr[i],.35),r[1],r[2]),cone(L3(el[i],wr[i],.35),wr[i],r[2],r[3]));
  const leg=(i,r)=>su(.03,cone(hip[i],knee[i],r[0],r[1]),cone(knee[i],L3(knee[i],ank[i],.35).map((v,j)=>j===2?v-.018:v),r[1],r[2]),cone(L3(knee[i],ank[i],.35).map((v,j)=>j===2?v-.018:v),ank[i],r[2],r[3]));
  // ---- quần
- const Lg=[0,1].map(i=>nep(nep(leg(i,CS?[.094,.073,.071,.060]:[.090,.069,.066,.062]),hip[i],knee[i],.0085,[.08,.95],{base:.35,fq:20}),knee[i],ank[i],.0095,[.05,CS?.55:.9],{base:.3,fq:26}));
+ const Lg=[0,1].map(i=>nep(nep(leg(i,CS?[.094,.073,.071,.060]:[.090,.069,.066,.062]),hip[i],knee[i],.0085,[.08,.95],{base:.35,fq:20}),knee[i],ank[i],khung?.0065:.0095,[.05,CS?.55:.9],{base:.3,fq:26}));
  const hong=it(.02,T,(x,y,z)=>y-(CS?1.0:.955)),quan=su(.028,hong,...Lg);
  const mQ=CS?vl(8,'#1c2536',{mau2:'#0e131c'}):vl(5,'#12151d');
  const cat=CS?y=>.225-y:y=>.095-y;
@@ -242,7 +247,7 @@ export function nguoi(loai,min=1){
   q(thep,cy(.60,.86,-.002,.0085),cy(.60,.735,.030,.0095),sp([[.715,-.012],[.735,-.012],[.755,.034],[.735,.042],[.715,.040]],.020,.003),sp([[.795,-.012],[.825,-.012],[.822,.03],[.818,.066],[.806,.066],[.800,.03]],.014,.002),cy(.855,.895,-.002,.0125),(()=>{const g=new THREE.TorusGeometry(.012,.003,8,20);g.rotateY(Math.PI/2);g.translate(.812,.064,0);return g})(),cy(.52,.83,-.020,.003));
   q(bong,bx(.36,.425,.0,.012,.0355),bx(.395,.405,.002,.010,.066,.016));
  }
- return{G,parts,gun,DAU,HA,CS,Ar}}
+ return{G,parts,gun,tay,DAU,HA,CS,Ar,hip,knee,ank,sh,el,wr,T,vai,gc,hx,duoi,cuon:typeof cuonP==='undefined'?null:cuonP}}
 
 export function dung(loai,min=1){const n=nguoi(loai,min),{G,parts,DAU,HA,CS,Ar}=n;
  const all=(x,y,z)=>{let d=1;for(const p of parts){const a=p.lo,b=p.hi;if(x<a[0]-.06||y<a[1]-.06||z<a[2]-.06||x>b[0]+.06||y>b[1]+.06||z>b[2]+.06)continue;const e=p.f(x,y,z);if(e<d)d=e}return Math.min(d,y+.001)};

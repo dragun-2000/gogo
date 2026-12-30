@@ -29,5 +29,5 @@ export function vl(kieu,mau,{rough=.85,metal=0,mau2='#000',cl=0,env=1,map=null}=
    }`).replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
 ${kieu===9?'':'roughnessFactor=clamp(roughnessFactor*(.72+.56*fb(vL*26.)),.05,1.);'}`).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
    {float e=.0004,h0=hg(vL);vec3 g=vec3(hg(vL+vec3(e,0,0))-h0,hg(vL+vec3(0,e,0))-h0,hg(vL+vec3(0,0,e))-h0)/e;g=clamp(g,-1.2,1.2)*.55;vec3 G=vA*g.x+vB*g.y+vC*g.z;normal=normalize(normal-(G-dot(G,normal)*normal));}`)};
- m.customProgramCacheKey=()=>'k'+kieu;return m}
+ m.customProgramCacheKey=()=>'k'+kieu;m.userData={kieu,mau,mau2,rough,metal,map};return m}
 export function chu(t,{w=512,h=128,nen='#0b0d12',mau='#f3f3ee',co=84,vien=0,font='Arial'}={}){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');if(nen){x.fillStyle=nen;x.fillRect(0,0,w,h)}if(vien){x.strokeStyle=mau;x.lineWidth=vien;x.strokeRect(vien,vien,w-2*vien,h-2*vien)}x.fillStyle=mau;x.textAlign='center';x.textBaseline='middle';x.font=`700 ${co}px ${font}`;x.fillText(t,w/2,h/2+co*.06,w*.92);const T=new THREE.CanvasTexture(c);T.colorSpace='srgb';T.anisotropy=8;return T}

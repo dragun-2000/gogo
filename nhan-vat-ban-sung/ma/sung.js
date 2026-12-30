@@ -3,13 +3,14 @@ import * as THREE from 'three';
 import {toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
 import {vl,chu} from './vat-lieu.js';
 import {soLau} from './nguoi.js';
+export const NHE={bat:false}; // bật thì hình bớt cạnh, dùng cho game
 const V=(...a)=>new THREE.Vector3(...a);
 const duong=(P,r,C=THREE.Shape)=>{const s=new C(),n=P.length;P.forEach((p,i)=>{const a=P[(i+n-1)%n],b=P[(i+1)%n],k=(q)=>{const dx=q[0]-p[0],dy=q[1]-p[1],l=Math.hypot(dx,dy),t=Math.min(r,l*.45)/l;return[p[0]+dx*t,p[1]+dy*t]},u=k(a),w=k(b);i?s.lineTo(...u):s.moveTo(...u);s.quadraticCurveTo(p[0],p[1],...w)});s.closePath();return s};
-export const tam=(P,d,{b=.0018,r=.003,z=0,lo=[],lr=.004}={})=>{const s=duong(P,r);s.holes=lo.map(h=>duong(h,lr,THREE.Path));const g=new THREE.ExtrudeGeometry(s,{depth:d-2*b,bevelEnabled:true,bevelSize:b,bevelThickness:b,bevelSegments:3,curveSegments:6,bevelOffset:-b});g.translate(0,0,-d/2+b+z);return g};
+export const tam=(P,d,{b=.0018,r=.003,z=0,lo=[],lr=.004}={})=>{const s=duong(P,r);s.holes=lo.map(h=>duong(h,lr,THREE.Path));const g=new THREE.ExtrudeGeometry(s,{depth:d-2*b,bevelEnabled:true,bevelSize:b,bevelThickness:b,bevelSegments:NHE.bat?1:3,curveSegments:NHE.bat?1:6,bevelOffset:-b});g.translate(0,0,-d/2+b+z);return g};
 const hop=(x0,x1,y0,y1,d,z=0,b=.0009)=>tam([[x0,y0],[x1,y0],[x1,y1],[x0,y1]],d,{z,b,r:b}),cn=(x0,x1,y0,y1)=>[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
-const cx=(x0,x1,y,r,r2=r,z=0,n=40)=>{const g=new THREE.CylinderGeometry(r2,r,x1-x0,n);g.rotateZ(-Math.PI/2);g.translate((x0+x1)/2,y,z);return g},cz=(x,y,r,d,z=0,n=28)=>{const g=new THREE.CylinderGeometry(r,r,d,n);g.rotateX(Math.PI/2);g.translate(x,y,z);return g},cy=(x,y0,y1,r,r2=r,z=0,n=40)=>{const g=new THREE.CylinderGeometry(r2,r,y1-y0,n);g.translate(x,(y0+y1)/2,z);return g};
-const vx=(x,y,r,t,z=0)=>{const g=new THREE.TorusGeometry(r,t,12,40);g.rotateY(Math.PI/2);g.translate(x,y,z);return g},vz=(x,y,r,t,z=0)=>{const g=new THREE.TorusGeometry(r,t,12,36);g.translate(x,y,z);return g};
-const day=(P,r,n=60)=>new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P.map(p=>V(...p))),n,r,10);
+const cx=(x0,x1,y,r,r2=r,z=0,n=40)=>{const g=new THREE.CylinderGeometry(r2,r,x1-x0,NHE.bat?Math.min(n,14):n);g.rotateZ(-Math.PI/2);g.translate((x0+x1)/2,y,z);return g},cz=(x,y,r,d,z=0,n=28)=>{const g=new THREE.CylinderGeometry(r,r,d,NHE.bat?(r<.008?8:r>.05?28:14):n);g.rotateX(Math.PI/2);g.translate(x,y,z);return g},cy=(x,y0,y1,r,r2=r,z=0,n=40)=>{const g=new THREE.CylinderGeometry(r2,r,y1-y0,NHE.bat?Math.min(n,14):n);g.translate(x,(y0+y1)/2,z);return g};
+const vx=(x,y,r,t,z=0)=>{const g=new THREE.TorusGeometry(r,t,...(NHE.bat?[4,14]:[12,40]));g.rotateY(Math.PI/2);g.translate(x,y,z);return g},vz=(x,y,r,t,z=0)=>{const g=new THREE.TorusGeometry(r,t,...(NHE.bat?[4,r>.05?28:12]:[12,36]));g.translate(x,y,z);return g};
+const day=(P,r,n=60)=>new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P.map(p=>V(...p))),NHE.bat?14:n,r,NHE.bat?5:10);
 const khung=(x0,x1,y,w,h,t)=>{const g=tam([[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]],x1-x0,{b:.0012,r:.004,lo:[[[-w/2+t,-h/2+t],[w/2-t,-h/2+t],[w/2-t,h/2-t],[-w/2+t,h/2-t]]],lr:.003});g.rotateY(Math.PI/2);g.translate((x0+x1)/2,y,0);return g};
 class Mon{constructor(){this.G=new THREE.Group()}
  t(m,...gs){for(let g of gs.flat()){const N0=g.type==='ExtrudeGeometry'?(g.index?g.toNonIndexed():g).attributes.normal:null;g=toCreasedNormals(g,.62);const n=g.attributes.position.count,M=new Float32Array(n*2);if(N0){N0.count===n&&(()=>{for(let i=0;i<n;i++){const a=[N0.getX(i),N0.getY(i),N0.getZ(i)].map(Math.abs).sort()[2];const k=Math.abs(N0.getZ(i)),kx=Math.abs(N0.getX(i));M[i*2]=(k>.12&&k<.985)||(kx>.12&&kx<.985&&k<.985&&k>.05)?.85:0}})()}

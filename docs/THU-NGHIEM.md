@@ -9,7 +9,7 @@ Ghi ngày 30/12/2026. Người dùng chốt: **thử xong bản này rồi mới
 | Trên web | https://play-fun.onrender.com | Thử điện thoại thật, 4G, nhiều người |
 | Trên máy | bấm đúp `game/play-online.bat`, mở `http://localhost:8090` | Thử thoải mái, không tốn lượt tải. Điện thoại cùng Wi-Fi mở địa chỉ `http://192.168...` mà cửa sổ in ra |
 
-Nhánh: `dev/release/v1.0.0`. Bản trên web là `1bda653`; các commit sau đó chỉ thêm tài liệu và nguồn hình.
+Nhánh: `dev/release/v1.0.0`. Bản trên web là `dce7d31` (21:29 ngày 30/12/2026): v1.0.0 thêm mặt mũ mới của tám anh hùng và quán Trịnh Tình.
 
 ## Giới hạn khi thử trên web
 
@@ -31,6 +31,8 @@ Chạy ngày 30/12/2026 trên commit `6ad4924`, máy Windows: **bảy bài đề
 | `memory` | Tham quan 161 MB, đấu súng 94 MB, đều dưới mức cho phép |
 
 Các bài này chạy trên máy tính, không thay được việc thử trên điện thoại thật và 4G.
+
+Bản `dce7d31` chạy lại trên Ubuntu: `skills`, `online`, `shooter`, `memory`, `tracks` đạt; `mobile`, `flow` **chưa chạy lại**.
 
 ## Cần người thật thử
 

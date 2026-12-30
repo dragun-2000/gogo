@@ -5,7 +5,7 @@ Ghi ngày 30/12/2026.
 ## Ghép mặt mũ mới, quán Trịnh Tình với bản v1.0.0 (30/12/2026)
 
 - `develop` đã có cả hai phía: đấu súng, chơi mượt, ngõ bê tông, dãy phố thật, nhà văn hóa, và mặt mũ mới của tám anh hùng, quán Trịnh Tình. Quán nằm đúng chỗ dãy phố mới chừa ra (mét -7,7 tới -18,7 phía đông). Đã dựng sẵn lại xã.
-- Người dùng yêu cầu ghép tiếp vào `dev/release/v1.0.0` và đưa lên web để thử.
+- **Đã đưa lên web** 21:29 ngày 30/12/2026 (bản `dce7d31`) theo lời người dùng để thử, từ `dev/release/v1.0.0` qua `chuan-bi-render`. Đủ 409 tệp, vào xã được, không lỗi.
 - Kiểm tra trên Ubuntu (i7-6700T): `skills`, `online`, `shooter`, `memory` đạt; `tracks` đạt khi chạy cảnh 1 riêng (mở cả ba cảnh cùng lúc thì cảnh 1 quá hạn 2 phút vì máy chậm; mở một mình 35 giây, bằng bản trước khi ghép). `mobile`, `flow` chưa chạy.
 
 ## Bản gộp để nghiệm thu (30/12/2026, nhánh `nghiem-thu-tong`, chờ người dùng thử)
@@ -72,7 +72,7 @@ Trưng Trắc: phượng lửa. Sơn Tinh: voi chín ngà (trước là đỉnh 
 
 ## Việc chờ người dùng quyết
 
-- Đưa lên web: ngày 30/12/2026 đã deploy bản `1bda653` (v1.0.0); trước đó ngày 29/12/2026 bản `194a769` (giảm lượng tải, siêu nhẹ cho điện thoại 4 GB, sửa nút Rời trận) theo lời người dùng. Lần deploy sau vẫn phải hỏi trước.
+- Đưa lên web: ngày 30/12/2026 đã deploy bản `dce7d31` (v1.0.0 thêm mặt mũ mới, quán Trịnh Tình), trước đó cùng ngày bản `1bda653` (v1.0.0); trước đó ngày 29/12/2026 bản `194a769` (giảm lượng tải, siêu nhẹ cho điện thoại 4 GB, sửa nút Rời trận) theo lời người dùng. Lần deploy sau vẫn phải hỏi trước.
 - Tên Lạc Hồng: tìm trên mạng hai lượt không thấy game nào trùng tên. Đây không phải tra cứu nhãn hiệu; muốn chắc thì tra ở Cục Sở hữu trí tuệ (ipvietnam.gov.vn).
 
 ## Hình nhân vật: cả tám đã vào game bằng cách mới

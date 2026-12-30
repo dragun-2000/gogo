@@ -1,6 +1,6 @@
 # Thiết kế đưa game lên web công khai
 
-Ghi ngày 30/12/2026. **Đề xuất, chưa làm, chờ người dùng duyệt.** Mục tiêu: 1.000 người xem cùng lúc, 50 người chơi cùng lúc, điện thoại và máy tính.
+Ghi ngày 30/12/2026. **Đề xuất, chưa làm.** Người dùng chốt thử xong bản v1.0.0 trước (`THU-NGHIEM.md`) rồi mới làm phần này. Mục tiêu: 1.000 người xem cùng lúc, 50 người chơi cùng lúc, điện thoại và máy tính.
 
 Hiểu "người xem" là người mở trang và ngắm xã (nút khách), chưa phải xem trực tiếp một trận đua.
 

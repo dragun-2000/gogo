@@ -2,7 +2,7 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "xa-lac-hong",
+      "name": "lac-hong",
       "runtimeExecutable": "node",
       "runtimeArgs": [
         "game/server/index.mjs"

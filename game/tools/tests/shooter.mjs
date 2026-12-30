@@ -8,7 +8,7 @@ import {mo} from './browser.mjs';
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..'), CONG = 15000 + process.pid % 1000;
 const cho = ms => new Promise(r => setTimeout(r, ms)), loi = [], ok = (dk, t) => { if (!dk) loi.push(t); };
-const mc = spawn(process.execPath, [path.join(GOC, 'server', 'index.mjs')], {env: {...process.env, CONG}, stdio: ['ignore', 'pipe', 'inherit']});
+const mc = spawn(process.execPath, [path.join(GOC, 'server', 'index.mjs')], {env: {...process.env, PORT: CONG}, stdio: ['ignore', 'pipe', 'inherit']});
 await new Promise((r, hong) => { mc.stdout.once('data', r); mc.once('exit', () => hong(Error('máy chủ không mở được'))); });
 const WEB = `http://localhost:${CONG}/`;
 const den = async (p, dk, giay, ten) => {
@@ -23,7 +23,7 @@ const web = async b => {
   const p = await b.tab(), moMan = async () => { await p.goi('Page.navigate', {url: 'about:blank'}); await p.goi('Page.navigate', {url: WEB}); await den(p, `!!document.getElementById('cd-ban')`, 10, 'màn chọn chế độ'); };
   await moMan();
   await cho(800);
-  ok(!/stage-|village|\.khu|\.hero/.test(await daTai(p)), 'chưa chọn chế độ mà đã tải bản đồ');
+  ok(!/stage-|village|\.chunk|\.hero/.test(await daTai(p)), 'chưa chọn chế độ mà đã tải bản đồ');
   await p.chay(`document.getElementById('cd-ban').click()`);
   await den(p, '!!window.G?.ban', 40, 'vào đấu súng');
   const t = await daTai(p);

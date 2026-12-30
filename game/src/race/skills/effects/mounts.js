@@ -1,6 +1,6 @@
 // Linh sủng cưỡi lúc tăng tốc, mỗi anh hùng một con:
 //   chim lạc lửa, voi chín ngà, rồng nước, ngựa sắt, hạc ngọc, rùa vàng, hổ lửa, rồng lửa
-// Hình con vật ở models/mounts/*.linh (mount-models.js).
+// Hình con vật ở models/mounts/*.model (mount-models.js).
 // Ở đây là cử động và mây, lửa, gió đi kèm. Người đứng cao CAO mét trên mặt đường (nhac), con vật nằm ngay dưới chân.
 import * as T from 'three';
 import {TAU, V, K, L, S, nay, R, RR, M, hat, dan, mo, it} from './toolkit.js';
@@ -8,13 +8,13 @@ import {VT} from './textures.js';
 import {sung, gopKhoi} from './models.js';
 import {nhom, LUA, vetGio, dom} from './shared.js';
 import {linh, guong} from './mount-models.js';
-import tepPhuong from '../../../models/mounts/phuong.linh';
-import tepHac from '../../../models/mounts/hac.linh';
-import tepHo from '../../../models/mounts/ho.linh';
-import tepNgua from '../../../models/mounts/ngua.linh';
-import tepVoi from '../../../models/mounts/voi.linh';
-import tepRua from '../../../models/mounts/rua.linh';
-import tepRong from '../../../models/mounts/rong.linh';
+import tepPhuong from '../../../models/mounts/phoenix.model';
+import tepHac from '../../../models/mounts/crane.model';
+import tepHo from '../../../models/mounts/tiger.model';
+import tepNgua from '../../../models/mounts/horse.model';
+import tepVoi from '../../../models/mounts/elephant.model';
+import tepRua from '../../../models/mounts/turtle.model';
+import tepRong from '../../../models/mounts/dragon.model';
 
 export const CAO = .8;
 const nhip = (x, tan = 5) => .07 * Math.sin(x * tan);

@@ -4,7 +4,7 @@ Ghi ngày 29/12/2026. **Mặt và mũ cả tám người đã làm (xem cuối b
 
 ## Vì sao hiện nay chưa đẹp
 
-Soi từ ảnh so sánh trong `thiet-ke/mau-8/dung-3d/so-sanh/` và số đo trong tệp `game/src/models/heroes/`.
+Soi từ ảnh so sánh trong `art-source/mau-8/dung-3d/so-sanh/` và số đo trong tệp `game/src/models/heroes/`.
 
 | Nguyên nhân | Thấy ở đâu |
 |---|---|
@@ -17,7 +17,7 @@ Soi từ ảnh so sánh trong `thiet-ke/mau-8/dung-3d/so-sanh/` và số đo tro
 
 ## Đã có sẵn: bản "đẹp nhất" của Trưng Trắc
 
-`thiet-ke/mau-8/dep-nhat/` làm nét ảnh gấp bốn, vẽ lại mặt, gươm, tóc, áo choàng viền trống đồng, có ảnh chất liệu. Đã vào game cho Trưng Trắc; tài liệu trước đây không nhắc.
+`art-source/mau-8/dep-nhat/` làm nét ảnh gấp bốn, vẽ lại mặt, gươm, tóc, áo choàng viền trống đồng, có ảnh chất liệu. Đã vào game cho Trưng Trắc; tài liệu trước đây không nhắc.
 
 - Dùng lại được: cách làm tóc, áo choàng, gươm, ánh kim, khuôn mặt được nhiều chỗ hơn trong ảnh màu.
 - Chưa dùng ngay được cho người khác: toạ độ mặt trong `net.py` viết riêng cho Trưng Trắc.
@@ -68,7 +68,7 @@ Quyết sau khi xem Lê Lợi bản mẫu, không phải quyết bây giờ.
 
 ## Đã làm: mặt và mũ Trưng Trắc (29/12/2026)
 
-Người dùng chọn làm Trưng Trắc trước. Chỉ thay ảnh màu phần đầu, khối, xương và dung lượng lưới giữ nguyên. Ảnh cũ và mới: `thiet-ke/mau-8/dung-3d/so-sanh/trung-trac-mat-mu.jpg`. Lệnh, chạy trong `thiet-ke/mau-8/dep-nhat`:
+Người dùng chọn làm Trưng Trắc trước. Chỉ thay ảnh màu phần đầu, khối, xương và dung lượng lưới giữ nguyên. Ảnh cũ và mới: `art-source/mau-8/dung-3d/so-sanh/trung-trac-mat-mu.jpg`. Lệnh, chạy trong `art-source/mau-8/dep-nhat`:
 
 ```bash
 python dau.py mau                      # cắt đầu từ tranh gốc
@@ -83,18 +83,18 @@ Còn lại: phía sau mũ chỉ là màu đoán; thân, váy, tay chân chưa đ
 
 ### Làm mượt khối mũ
 
-Người dùng giữ mặt mới, chọn làm mượt mũ. `python mu.py VAO.json RA.json 12` chia cạnh dài hơn 12 mm ở mũ rồi kéo về khối gốc `nan2.glb`; mặt và thân không xê dịch. Lưới từ 25.712 lên 31.274 tam giác (mức 8 mm lên 40.282 mà nhìn gần như nhau). Ảnh: `thiet-ke/mau-8/dung-3d/so-sanh/trung-trac-mu-muot.jpg`.
+Người dùng giữ mặt mới, chọn làm mượt mũ. `python mu.py VAO.json RA.json 12` chia cạnh dài hơn 12 mm ở mũ rồi kéo về khối gốc `nan2.glb`; mặt và thân không xê dịch. Lưới từ 25.712 lên 31.274 tam giác (mức 8 mm lên 40.282 mà nhìn gần như nhau). Ảnh: `art-source/mau-8/dung-3d/so-sanh/trung-trac-mu-muot.jpg`.
 
 ## Đã làm: mặt và mũ bảy người còn lại (30/12/2026)
 
-Dùng chung `.claude/skills/dung-hinh-3d/cong-cu-nhan-vat/lam-dep.py`, chạy trong `thiet-ke/mau-8/dep-nhat`; mỗi người một thư mục. Ảnh: `thiet-ke/mau-8/dung-3d/so-sanh/bay-nguoi-mat-mu.jpg`.
+Dùng chung `.claude/skills/build-3d-models/hero-tools/polish-head.py`, chạy trong `art-source/mau-8/dep-nhat`; mỗi người một thư mục. Ảnh: `art-source/mau-8/dung-3d/so-sanh/bay-nguoi-mat-mu.jpg`.
 
 ```bash
-python lam-dep.py mo ID GOC.json         # tách đầu, chia nhỏ lưới, chia lại ảnh màu
+python polish-head.py mo ID GOC.json         # tách đầu, chia nhỏ lưới, chia lại ảnh màu
 ./ve-loat.sh a; ./ve-loat.sh a2; ./ve-loat.sh b   # vẽ mặt trước 512, 512, 768
 ./ve-loat.sh c                           # vẽ hai góc chéo rồi dán cả ba
-python lam-dep.py sua ID                 # chấm vệt theo ID/sua.json
-python lam-dep.py goi ID GOC.json RA.json
+python polish-head.py sua ID                 # chấm vệt theo ID/sua.json
+python polish-head.py goi ID GOC.json RA.json
 ```
 
 | Người | Tam giác cũ | Mới |

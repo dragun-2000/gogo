@@ -72,7 +72,7 @@ const hinh = [...M.values(), ...TAY.map(q => q.map(([a, b]) => [tx + (a - 433.5)
 const tam = fs.mkdtempSync(path.join(os.tmpdir(), 'lap-nha-')), trang = path.join(tam, 'index.html'), goc = fs.readFileSync(TEP);
 fs.writeFileSync(TEP, JSON.stringify(D));
 try {
-  execFileSync(process.execPath, [path.join(GOC, 'tools/build.mjs'), '--mang', '--ra=' + trang]);
+  execFileSync(process.execPath, [path.join(GOC, 'tools/build.mjs'), '--online', '--out=' + trang]);
 } catch (e) { fs.writeFileSync(TEP, goc); throw e; }
 const b = await mo(320, 180);
 let nha;

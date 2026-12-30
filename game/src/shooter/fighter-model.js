@@ -1,11 +1,11 @@
-// Nhân vật bắn súng: nạp lưới có xương và vũ khí (models/fighters/*.linh), tạo dáng cầm súng, chạy, thay đạn, ném, ngã.
-// Tệp .linh do nhan-vat-ban-sung/ma/dong-goi.js làm ra. Xương trùng tên với anh hùng nên dùng lại động tác chạy.
+// Nhân vật bắn súng: nạp lưới có xương và vũ khí (models/fighters/*.model), tạo dáng cầm súng, chạy, thay đạn, ném, ngã.
+// Tệp .model do fighters/code/pack.js ở nhánh nguon-hinh làm ra. Xương trùng tên với anh hùng nên dùng lại động tác chạy.
 // Trục của vũ khí: x tới nòng, y lên, z sang phải. Trong khung nhân vật: z tới trước, x sang trái.
 import * as T from 'three';
 import {SUC} from '../graphics/device.js';
-import csURL from '../models/fighters/canh-sat.linh';
-import tromURL from '../models/fighters/ke-trom.linh';
-import sungURL from '../models/fighters/vu-khi.linh';
+import csURL from '../models/fighters/police.model';
+import tromURL from '../models/fighters/thief.model';
+import sungURL from '../models/fighters/weapons.model';
 
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), QT = () => new T.Quaternion();
 const cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, em = x => (x = cl(x), x * x * (3 - 2 * x));

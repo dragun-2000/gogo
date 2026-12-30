@@ -6,7 +6,7 @@ import path from 'node:path';
 
 const cho = ms => new Promise(r => setTimeout(r, ms));
 const TRINH_DUYET = [
-  process.env.TRINH_DUYET,
+  process.env.BROWSER_PATH,
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
   'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
   'C:/Program Files/Google/Chrome/Application/chrome.exe',
@@ -53,7 +53,7 @@ const GIA_LAP = `(() => {
 
 export async function mo(rong = 960, cao = 540) {
   const tep = TRINH_DUYET.find(f => fs.existsSync(f));
-  if (!tep) throw Error('Không tìm thấy Edge hoặc Chrome. Đặt biến TRINH_DUYET trỏ tới tệp chạy của trình duyệt.');
+  if (!tep) throw Error('Không tìm thấy Edge hoặc Chrome. Đặt biến BROWSER_PATH trỏ tới tệp chạy của trình duyệt.');
   const hoSo = fs.mkdtempSync(path.join(os.tmpdir(), 'kiem-tra-'));
   const tt = spawn(tep, ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + hoSo,
     '--no-first-run', '--disable-sync', '--disable-extensions', '--disable-component-update', '--disable-features=msImplicitSignin,msEdgeIdentity', '--hide-scrollbars', '--mute-audio', 'about:blank'], {stdio: 'ignore'});

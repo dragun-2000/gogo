@@ -9,7 +9,7 @@ const [SO = SO_NGUOI, TRE = 0, RUNG = 0, MAY0 = 0, MAY1 = 0] = process.argv.slic
 const DUA = SO + MAY0 + MAY1; // số người chạy phải có trong trận
 const CONG = 18000 + process.pid % 2000;
 const cho = ms => new Promise(r => setTimeout(r, ms));
-const mc = spawn(process.execPath, [fileURLToPath(new URL('../../server/index.mjs', import.meta.url))], {env: {...process.env, CONG}, stdio: ['ignore', 'pipe', 'inherit']});
+const mc = spawn(process.execPath, [fileURLToPath(new URL('../../server/index.mjs', import.meta.url))], {env: {...process.env, PORT: CONG}, stdio: ['ignore', 'pipe', 'inherit']});
 await new Promise((ok, hong) => { mc.stdout.once('data', ok); mc.once('exit', () => hong(Error('máy chủ không mở được'))); });
 
 // Trễ và rung nhưng vẫn giữ đúng thứ tự, như TCP
@@ -117,7 +117,7 @@ try {
     if (L.some(p => JSON.stringify(p.kq) !== JSON.stringify(kq))) loi.push('mỗi người nhận một kết quả khác nhau');
     console.log(`Điểm ${kq.diem.join('–')}; về đích ${kq.hang.filter(h => h.xong).length}/${DUA}; nhất: ${kq.hang[0].ten} ${kq.hang[0].xong}s; dính bẫy trung bình ${(kq.hang.reduce((a, h) => a + h.dinh, 0) / DUA).toFixed(1)}`);
   }
-  const som = L.flatMap(p => p.som).sort((a, b) => a - b), tt = await (await fetch(`http://localhost:${CONG}/tinh-trang`)).json();
+  const som = L.flatMap(p => p.som).sort((a, b) => a - b), tt = await (await fetch(`http://localhost:${CONG}/status`)).json();
   console.log(`Trận ${giay.toFixed(0)}s; mỗi người nhận ${((byteVe - b0) / giay / SO / 1024).toFixed(1)} KB/s, gửi ${((byteDi - d0) / giay / SO / 1024).toFixed(1)} KB/s; phím tới sớm ít nhất ${som[Math.floor(som.length * .02)]} nhịp; tin riêng ${L.reduce((a, p) => a + p.tin, 0)}`);
   console.log(`Máy chủ: ${tt.msMoiNhip} ms mỗi nhịp (được phép 20), trễ nhất ${tt.treNhatMs} ms, RAM ${tt.ramMB} MB`);
   if (tt.msMoiNhip > 5) loi.push('máy chủ tính quá chậm');

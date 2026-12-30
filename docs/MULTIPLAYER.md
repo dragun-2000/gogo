@@ -9,7 +9,7 @@ Bấm đúp `game/play-online.bat`, hoặc trong thư mục `game` gõ `npm run 
 - `http://localhost:8090`: mở trên chính máy này.
 - `http://192.168...:8090`: đưa cho người cùng mạng Wi-Fi. Windows hỏi tường lửa thì phải cho phép mạng riêng.
 
-Đổi cổng: đặt biến `CONG`. Xem tình trạng máy chủ: mở `/tinh-trang`.
+Đổi cổng: đặt biến `PORT`. Xem tình trạng máy chủ: mở `/status`.
 
 ## Luật
 

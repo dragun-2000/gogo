@@ -1,7 +1,7 @@
 // Dựng xã Thạch Quảng một lần trong trình duyệt chạy ẩn rồi ghi ra tệp, để người chơi chỉ việc nạp khu quanh mình.
 //   npm run bake
 // Chạy lại mỗi khi sửa cảnh. Quên thì game vẫn đúng, chỉ là trang tự dựng lấy xã như trước (chờ lâu, tốn bộ nhớ).
-// Tệp nằm ở server/public/t/*.khu, bảng kê ở tools/map/village-baked.json. Cách ghi: src/village/baked/.
+// Tệp nằm ở server/public/t/*.chunk, bảng kê ở tools/map/village-baked.json. Cách ghi: src/village/baked/.
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 import {promisify} from 'node:util';
@@ -30,7 +30,7 @@ export function chuKy() {
 
 // Bảng tệp cho tools/build.mjs; bản dựng sẵn thiếu hoặc đã cũ thì trả về null
 export function docXa() {
-  if (process.argv.includes('--khong-xa')) return null;
+  if (process.argv.includes('--no-village')) return null;
   const b = fs.existsSync(BANG) && JSON.parse(fs.readFileSync(BANG, 'utf8'));
   if (b && b.ky === chuKy() && Object.values(b.tep).every(([u]) => fs.existsSync(path.join(CONG_KHAI, u)))) return b.tep;
   console.warn('CHÚ Ý: chưa có xã dựng sẵn hoặc nó đã cũ so với mã cảnh, trang web sẽ tự dựng xã (chờ lâu). Chạy: npm run bake');
@@ -43,7 +43,7 @@ const nen = b => promisify(zlib.brotliCompress)(b, {params: {[zlib.constants.BRO
 async function chay() {
   const {default: esbuild} = await import('esbuild'), {mo} = await import('./tests/browser.mjs');
   const node = (...q) => execFileSync(process.execPath, q, {cwd: GOC, stdio: 'inherit'});
-  node('tools/build.mjs', '--mang', '--khong-xa');
+  node('tools/build.mjs', '--online', '--no-village');
   const xuat = esbuild.buildSync({entryPoints: [path.join(GOC, 'src/village/baked/export.js')], bundle: true, format: 'iife', write: false}).outputFiles[0].text;
   const LOAI = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.webp': 'image/webp'};
   const may = http.createServer((q, r) => {
@@ -78,14 +78,14 @@ async function chay() {
     }
     for (const [i, t] of TEN.entries()) {
       const than = await viec[i];
-      const f = `${t.replace(/[^a-z]/g, '')}-${createHash('sha256').update(than).digest('hex').slice(0, 10)}.khu`;
+      const f = `${t.replace(/[^a-z]/g, '')}-${createHash('sha256').update(than).digest('hex').slice(0, 10)}.chunk`;
       fs.writeFileSync(path.join(KHO, f), than);
       tep[t] = ['/t/' + f, than.length];
       nang += than.length;
     }
     const giu = new Set(Object.values(tep).map(q => path.basename(q[0])));
     for (const f of fs.readdirSync(KHO)) // bản dựng sẵn cũ
-      if (/^[a-z]+-[0-9a-f]{10}\.khu$/.test(f) && !giu.has(f)) fs.unlinkSync(path.join(KHO, f));
+      if (/^[a-z]+-[0-9a-f]{10}\.chunk$/.test(f) && !giu.has(f)) fs.unlinkSync(path.join(KHO, f));
     fs.writeFileSync(BANG, JSON.stringify({ky: chuKy(), tep}, null, 1) + '\n');
     console.log(`Đã dựng sẵn xã: ${giu.size} tệp, ${(nang / 1e6).toFixed(2)} MB, ${Math.round((Date.now() - t0) / 1000)} giây`);
     const nhom = {};
@@ -95,7 +95,7 @@ async function chay() {
     await b.dong();
     may.close();
   }
-  node('tools/build.mjs', '--mang');
+  node('tools/build.mjs', '--online');
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url))

@@ -1,6 +1,6 @@
 // Kiểm tra game sau khi sửa. Chạy ẩn Edge hoặc Chrome, mất chừng một phút.
 //   node tools/tests/tracks.mjs
-//   thêm --tep=TỆP để kiểm một game.html khác, --anh=THƯ_MỤC để lưu ảnh chụp
+//   thêm --file=TỆP để kiểm một game.html khác, --shots=THƯ_MỤC để lưu ảnh chụp
 //
 // Mỗi đường: vào trận, để máy tự chạy tới đích (hai đường dài chỉ chạy 200 giây đầu).
 // Hỏng nếu trang báo lỗi, trận không kết thúc, hoặc có người bị lỗi toạ độ.
@@ -11,8 +11,8 @@ import {mo} from './browser.mjs';
 
 const DAY = path.dirname(fileURLToPath(import.meta.url));
 const thamSo = k => process.argv.find(a => a.startsWith(`--${k}=`))?.slice(k.length + 3);
-const TEP = path.resolve(thamSo('tep') || path.join(DAY, '../../../game.html'));
-const ANH = thamSo('anh');
+const TEP = path.resolve(thamSo('file') || path.join(DAY, '../../../game.html'));
+const ANH = thamSo('shots');
 
 // Chạy trong trang: đua trọn đường thứ `man`, trả về diễn biến.
 const DUA = man => `(() => {

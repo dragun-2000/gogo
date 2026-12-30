@@ -1,17 +1,17 @@
 // Thử cả luồng tham gia với hai người thật trên hai trang: đăng ký, gặp nhau trong xã, vào phòng,
 // chủ chọn bản đồ khác, cả hai được đưa sang bản đồ đó đua, rời trận về lại xã. Khoảng một phút.
-//   node tools/tests/flow.mjs [--anh=THƯ_MỤC]
+//   node tools/tests/flow.mjs [--shots=THƯ_MỤC]
 import {spawn} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {mo} from './browser.mjs';
 
-const ANH = process.argv.find(a => a.startsWith('--anh='))?.slice(6);
+const ANH = process.argv.find(a => a.startsWith('--shots='))?.slice(8);
 const CONG = 14000 + process.pid % 2000;
 const cho = ms => new Promise(r => setTimeout(r, ms));
 const loi = [], ok = (dk, t) => { if (!dk) loi.push(t); };
-const mc = spawn(process.execPath, [fileURLToPath(new URL('../../server/index.mjs', import.meta.url))], {env: {...process.env, CONG}, stdio: ['ignore', 'pipe', 'inherit']});
+const mc = spawn(process.execPath, [fileURLToPath(new URL('../../server/index.mjs', import.meta.url))], {env: {...process.env, PORT: CONG}, stdio: ['ignore', 'pipe', 'inherit']});
 let b;
 try {
   await new Promise((r, hong) => { mc.stdout.once('data', r); mc.once('exit', () => hong(Error('máy chủ không mở được'))); });

@@ -1,4 +1,4 @@
-// Linh sủng có xương: nạp tệp models/mounts/*.linh (lưới, xương, ảnh màu), dựng hình, giữ phần dùng chung.
+// Linh sủng có xương: nạp tệp models/mounts/*.model (lưới, xương, ảnh màu), dựng hình, giữ phần dùng chung.
 // Tệp chỉ tải khi trong trận hoặc trong xã có người dùng tới. Cách làm ra tệp: docs/HEROES-3D.md.
 import * as T from 'three';
 import {SUC} from '../../../graphics/device.js';

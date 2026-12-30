@@ -1,11 +1,11 @@
 """Vuốt lại ảnh tóc rời trong src/models/heroes/*.json: bịt lỗ thủng, làm trơn mép, tách ngọn tóc thành lọn nhọn.
 Chạy sau add-extras.py, vì tệp đó cắt tóc từ tranh nên mép hay nham nhở.
-  python tools/hero/smooth-hair.py au-co [--xem=TỆP.png]      (bản hiện tại chỉ áp cho Âu Cơ)
+  python tools/hero/smooth-hair.py au-co [--view=TỆP.png]      (bản hiện tại chỉ áp cho Âu Cơ)"""
 import sys, json, base64, glob, os
 import numpy as np, cv2
 from scipy import ndimage as nd
 GOC = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src', 'models', 'heroes')
-ids = [a for a in sys.argv[1:] if not a.startswith('--')]; xem = next((a[6:] for a in sys.argv if a.startswith('--xem=')), None); L = []
+ids = [a for a in sys.argv[1:] if not a.startswith('--')]; xem = next((a[7:] for a in sys.argv if a.startswith('--view=')), None); L = []
 for f in sorted(glob.glob(GOC + '/*.json')):
     k = os.path.basename(f)[:-5]; s = open(f, encoding='utf8', newline='').read(); h = json.loads(s).get('hair')
     if not h or ids and k not in ids: continue

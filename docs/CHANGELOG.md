@@ -1,0 +1,181 @@
+# Nhật ký thay đổi
+
+Việc đã làm, số đo và lý do chọn, mới ở trên. Mỗi mục ghi theo lúc nó được viết: các dòng "chờ duyệt", "chưa đưa lên web" có thể đã cũ. Việc còn dở hiện nay: `IN-PROGRESS.md`.
+
+## Dọn mã, đổi tên tệp và thư mục sang tiếng Anh (30/12/2026, chưa đưa lên web)
+
+- Người dùng duyệt bước 1 đến 4 của `CLEANUP-PLAN.md`. Luật chơi, hình và chữ trong game không đổi.
+- Bỏ `game/legacy` và nguồn hình đấu súng khỏi `develop` (nguồn hình sang nhánh `nguon-hinh`, thư mục `fighters/`). Bỏ khai báo thừa; hình dựng ra rồi vứt thay bằng `canh.boQuaSo(n)` để cây cối không đổi chỗ.
+- Tên cũ → mới: `thiet-ke/` → `art-source/`; skill `dung-hinh-3d` → `build-3d-models`; đuôi `.linh` → `.model`, `.khu` → `.chunk`; cờ `--mang` → `--online`; biến `CONG` → `PORT`, `TRINH_DUYET` → `BROWSER_PATH`; `/tinh-trang` → `/status` (địa chỉ cũ vẫn chạy). Bảng đủ: `CLEANUP-PLAN.md`.
+- Cách chứng minh cảnh không đổi: dựng sẵn lại xã rồi so mã nội dung từng tệp với bản dựng từ mã cũ. Vài tệp ảnh và tệp đầu mục tự đổi mỗi lần dựng dù mã giữ nguyên, phải dựng mã cũ hai lần để biết là tệp nào.
+
+## Ghép mặt mũ mới, quán Trịnh Tình với bản v1.0.0 (30/12/2026)
+
+- `develop` đã có cả hai phía: đấu súng, chơi mượt, ngõ bê tông, dãy phố thật, nhà văn hóa, và mặt mũ mới của tám anh hùng, quán Trịnh Tình. Quán nằm đúng chỗ dãy phố mới chừa ra (mét -7,7 tới -18,7 phía đông). Đã dựng sẵn lại xã.
+- **Đã đưa lên web** 21:29 ngày 30/12/2026 (bản `dce7d31`) theo lời người dùng để thử, từ `dev/release/v1.0.0` qua `chuan-bi-render`. Đủ 409 tệp, vào xã được, không lỗi.
+- Kiểm tra trên Ubuntu (i7-6700T): `skills`, `online`, `shooter`, `memory` đạt; `tracks` đạt khi chạy cảnh 1 riêng (mở cả ba cảnh cùng lúc thì cảnh 1 quá hạn 2 phút vì máy chậm; mở một mình 35 giây, bằng bản trước khi ghép). `mobile`, `flow` chưa chạy.
+
+## Bản gộp để nghiệm thu (30/12/2026, nhánh `nghiem-thu-tong`, chờ người dùng thử)
+
+- Gộp ba việc bên dưới: ngõ 100 m (`nhanh-thu-4`), chơi mượt trên điện thoại (`nghiem-thu-muot-dien-thoai`), đấu súng (`nghiem-thu-dau-sung`). Hai nhánh sau là bản chụp phần chưa commit ở `nhe-dien-thoai` và `develop`; ai làm tiếp ở hai nơi đó thì phải gộp lại.
+- Tiếng nền làng quê chỉ còn một bên phát (`race/core/soundscape.js`); bảng Âm thanh (`village/music`) bật tắt nó qua `game.imNen`. Nhạc đi qua `game.loa`.
+- Bỏ xe máy đứng giữa cầu Quảng Công theo lời người dùng.
+- Nguồn hình đấu súng ở `fighters/` trên nhánh `nguon-hinh`. **Đang ở bước thử bản v1.0.0** theo `docs/TEST-PLAN.md`; người dùng chốt thử xong mới triển khai chuẩn theo `docs/DEPLOYMENT.md`.
+- Mở trên máy: `npm run play-online` trong `game/`. Các nhánh và thư mục tạm lúc nghiệm thu đã dọn, lịch sử nằm trong nhánh phát hành.
+- **Đã đưa lên web** 18:02 ngày 30/12/2026 (bản `1bda653`) theo lời người dùng; nhánh phát hành là `dev/release/v1.0.0`, đã ghép vào `chuan-bi-render`. Chưa ghép về `develop`. Các dòng "chưa đưa lên web" ở ba mục dưới ghi trước lần này.
+
+## Nhánh thứ 4 của ngã tư: ngõ bê tông phía tây (30/12/2026, nhánh `nhanh-thu-4`, chờ người dùng xem)
+
+- Lúc đầu người dùng muốn 200 m, sau chốt **chỉ 100 m** tính từ ngã tư. Tách từ `develop` ở `cb809d0`; chưa ghép về, chưa đưa lên web.
+- Đã dựng: mặt ngõ bê tông, quán nhỏ mái tôn, nhà hai tầng có cổng mái ngói, tường gạch, trạm và cột phát sóng dây néo, nhà mái xanh có cổng sắt ở mét thứ 100, cột điện, chuối, mía, tre. Sửa hai nhà ở góc ngõ: thêm cửa sổ bên hông, nhà phía bắc xoay theo ngõ.
+- Tim ngõ trên bản đồ lệch chỗ thật tới gần 8 m, đã chỉnh theo vị trí ảnh đường phố, khớp vệ tinh.
+- Nguồn: đầu ngõ có ảnh 8/2025 và 7/2024; **trong ngõ Google chỉ có ảnh 9/2017**, nên dùng vệ tinh 2026 để biết nhà nào mới.
+- Ước đoán: mặt trước nhà mái xanh (màu theo nhà năm 2017), hai bên hông nhà hai tầng, hai nhà ngói phía sau, chiều cao cột phát sóng (chừng 55 m), chữ trên biển quán bị cây che nên để mảng màu.
+
+## Chơi mượt trên điện thoại (30/12/2026, nhánh `nhe-dien-thoai`, chờ người dùng thử)
+
+- Người dùng yêu cầu nhánh riêng cho việc này; tách từ `develop` ở `cb809d0`. Chưa ghép về, chưa đưa lên web.
+- Đo trận 14 máy ở Phố trung tâm, giả lập điện thoại trên i3-12100 (card UHD 730), hình mỗi giây, bản cũ → mới: tầm trung (bộ xử lý chậm 3 lần) 16-23 → 44-48; yếu, 4 GB (chậm 6 lần) 8-12 → 18-20. Lần khựng dài nhất ở máy yếu 617 → 167 ms. PC như cũ.
+- Lượt vẽ mỗi hình 987 → khoảng 330, tam giác 1,26 → 0,56 triệu.
+- Đã làm: vải tính theo khoảng cách, tấm đất thưa ở xa, ẩn nhà quá xa, bảng tên không bắt xếp lại trang, hình chiêu dựng dồn lúc đếm ngược. Cách làm: `STRUCTURE.md`, mục Giữ cho mượt trên điện thoại.
+- Sáu bài kiểm tra đều đạt. **Chưa thử trên điện thoại thật.**
+- Còn lại: máy yếu chưa tới 30 hình mỗi giây (phần lớn thời gian nằm ở lệnh vẽ); bộ nhớ và thời gian vào xã gần như chưa đổi; tự chỉnh đồ họa vẫn giảm độ nét dù nghẽn ở bộ xử lý; trang xem bản đồ phẳng chưa làm.
+
+## Hiệu ứng gọn, phòng 8 người, âm thanh (30/12/2026, nhánh `nhe-dien-thoai`, chờ người dùng thử)
+
+- **Người dùng chốt:** tối đa 8 người chơi (trước là 14), không trùng nhân vật, ai chọn trước thì được, tướng đã có người chọn thì mờ đi. Hiểu là vẫn hai đội, 4 đấu 4.
+- Vào phòng mà tướng của mình đã có người giữ thì máy chủ cho tạm một tướng còn trống và báo. Ngoài phòng (đi trong xã) vẫn được trùng.
+- **Hiệu ứng chiêu:** bỏ trời sầm, cột sáng, quầng loé, sét chớp, bớt vòng và hạt. Hình chiêu đơn giản (dùng khi đông) bỏ que màu lớn và đĩa màu đặc, chỉ còn viền mảnh. Vùng trúng và luật không đổi. Lúc đông chiêu máy yếu nhẹ hơn khoảng 6%; được chủ yếu là dễ nhìn.
+- **Âm thanh:** iPhone gạt im lặng thì mất tiếng trang web, nay báo cho máy đây là tiếng chính. Thêm 18 tiếng tính bằng công thức: bước chân, đáp đất, trống và chiêng xuất phát, sáu chất chiêu, trúng, trói, ngã, về đích, gió khi bay, tiếng làng quê, nhạc trống hội. **Chưa nghe trên iPhone thật**; bài thử chỉ đo được có sóng âm ra loa.
+
+## Đấu súng, tách chế độ, nhạc tham quan (30/12/2026, chờ người dùng chơi thử)
+
+- Làm ở worktree `.claude/worktrees/ban-sung` (nhánh `develop`), chưa commit, chưa lên web. Chưa ghép với phần đang làm ở nhánh `nhe-dien-thoai`; hai bên cùng sửa `network/client.js`, `network/lobby.js`, `village/baked/load.js`, `tests/flow.mjs`, `tests/mobile.mjs`. Bên đó cũng có tiếng nền riêng cho xã (`race/core/soundscape.js`): khi ghép phải bỏ bớt một bên để không chồng tiếng, và nối nhạc vào `game.loa`.
+- Người dùng chốt: một bản đồ duy nhất, ba chế độ tách nhau, mỗi chế độ chỉ tải phần cần; đấu súng góc nhập vai có ống ngắm, dễ chơi trên điện thoại; nhạc tham quan nhẹ hơn, có nhạc Tết đổi bài liên tục, tắt riêng nhạc và tiếng nền.
+- Nhạc Tết hiện là bốn bài tự soạn. Người dùng muốn bài đang nổi: cần tệp được phép dùng, bỏ vào `game/src/music`.
+- Chưa làm: đấu súng qua mạng; thử trên điện thoại thật; các đường đua ngoài phố trung tâm vẫn tự dựng cảnh riêng.
+
+## Trung tâm Thạch Quảng theo ảnh thật (30/12/2026, chờ người dùng xem)
+
+- Người dùng muốn khu bán kính 1 km quanh ngã tư đúng nhà và đường ngoài đời.
+- Đã dựng: nhà văn hóa Thôn Phố; 90 mục nhà mặt đường (biển hiệu, màu, cửa, mái, đồ bày) và 13 nhà lùi phía sau. Phủ từ khoảng 230 m phía nam tới 390 m phía bắc ngã tư. Khối nhà trên bản đồ nằm giữa ruộng, sân trống đã bỏ.
+- Nguồn để nhìn và đo: ảnh đường phố 7/2024 (cả tuyến), 8/2025 (vài đoạn sát ngã tư, có WinMart+ mới), vệ tinh 2026. Không đưa ảnh vào game, không chép số điện thoại.
+- Đường lấy từ bản đồ, chồng lên ảnh vệ tinh thấy lệch không quá vài mét nên giữ nguyên.
+- Chỗ ước đoán: mục có `doan` trong bảng (chữ bị cây che, mặt nhà chỉ thấy từ trên cao). Từ 390 m tới 1 km và các ngõ bên trong: nhà theo khối trên bản đồ, mặt nhà tự sinh.
+- Sửa một nhà: sửa dòng của nó trong `data/street-fronts.js`, `npm run build`, chụp bằng `tests/view.mjs` để so, rồi `npm run bake`.
+
+**Làm đẹp tám nhân vật (mặt và mũ đã xong cả tám, chờ duyệt ảnh; còn vết rách Âu Cơ, Lê Lợi):** `HERO-BEAUTY-PLAN.md`.
+
+**Kế hoạch đăng nhập bằng Facebook, chờ người dùng duyệt:** `FACEBOOK-LOGIN-PLAN.md`.
+
+## Linh sủng mới cho chiêu tăng tốc (29/12/2026, xong)
+
+Trưng Trắc: phượng lửa. Sơn Tinh: voi chín ngà (trước là đỉnh núi bay). Lạc Long Quân: rồng nước. Thánh Gióng: ngựa sắt. Âu Cơ: hạc ngọc. Lê Lợi: đứng trên Rùa Vàng, bốn gươm hộ hai bên (trước là đứng trên gươm). Nguyễn Huệ: hổ lửa. Hưng Đạo: rồng lửa có cánh.
+
+- Phượng và hạc: thân và đầu làm riêng rồi ghép (`ghep` trong skill `build-3d-models`). Đầu hạc dựng bằng mã (`dau_hac.py` ở nhánh `nguon-hinh`).
+- Rồng (người dùng chọn tranh ngày 29/12/2026, chê bản cũ giống con sâu): rồng có cánh, dựng cả con thành một khối `dragon.model`. Tranh gốc có năm chân, đã bỏ chân trước giơ lên. Hưng Đạo giữ màu tranh, Lạc Long Quân nhuộm xanh bằng `da`, `bom` trong `effects/mounts.js`. Người dùng còn gửi ảnh tượng rồng đồng thời Nguyễn làm mẫu, sau đó chọn con có cánh; ảnh tượng chỉ có trên máy cũ vì không rõ tác giả.
+- Hình vẽ bằng máy vẽ AI chạy tại chỗ; mặt khuất trong tranh là đoán.
+- Sáu bài kiểm tra đều đạt với cả tám con; chơi chung 178 MB (được phép 220).
+
+## Việc chờ người dùng quyết
+
+- Đưa lên web: ngày 30/12/2026 đã deploy bản `dce7d31` (v1.0.0 thêm mặt mũ mới, quán Trịnh Tình), trước đó cùng ngày bản `1bda653` (v1.0.0); trước đó ngày 29/12/2026 bản `194a769` (giảm lượng tải, siêu nhẹ cho điện thoại 4 GB, sửa nút Rời trận) theo lời người dùng. Lần deploy sau vẫn phải hỏi trước.
+- Tên Lạc Hồng: tìm trên mạng hai lượt không thấy game nào trùng tên. Đây không phải tra cứu nhãn hiệu; muốn chắc thì tra ở Cục Sở hữu trí tuệ (ipvietnam.gov.vn).
+
+## Hình nhân vật: cả tám đã vào game bằng cách mới
+
+Bản đầu (TripoSR) bị người dùng loại ngày 28/12/2026 vì khối quá thô. Cách mới dùng TripoSG (giấy phép MIT), rồi nắn khối và mặt theo ảnh mẫu.
+
+- **Trưng Trắc: người dùng đã duyệt.** Bảy người còn lại làm theo cùng cách, duyệt ngày 29/12/2026.
+- Ảnh so sánh: `art-source/mau-8/dung-3d/so-sanh/so-<id>.jpg` (đứng, bốn hướng) và `dong-tac-<id>.jpg` (chạy, nhảy, chiêu).
+- Nguồn từng người: `art-source/mau-8/dung-3d/<id>/`; công cụ: `.claude/skills/build-3d-models/hero-tools/`. Cách làm: `docs/HEROES-3D.md`.
+- **Bản 2 (người dùng duyệt ngày 29/12/2026):** màu đúng như ảnh, đứng đúng dáng ảnh mẫu, vẽ lại hai bên hông, mặt khiên và đầu búa; tóc và váy sau cắt từ tranh lưng thành lớp mềm. Ảnh lưng khi chạy: `so-sanh/lung-<id>.jpg`.
+- Bài học: phải soi cỡ lớn đủ bốn hướng cạnh ảnh mẫu trước khi nói là đạt.
+
+## Chiêu: vùng rộng hơn, hình kiểu tu tiên (người dùng duyệt ngày 29/12/2026)
+
+- Chiêu nhắm người phía trước: tầm 20 → 32 m, trúng cả nhóm cách mục tiêu không quá 6 m. Sóng quanh mình: 8 → 15 m. Phủ đường: dài 8 → 15 m, rộng hơn. Thạch Hãm: đặt trước mặt đối thủ thay vì sau lưng mình, chỉ khi không có ai phía trước mới chặn phía sau.
+- Số giây chậm, giữ chân, hồi chiêu giữ nguyên.
+- **Nhảy không còn né được chiêu**, chỉ để qua bẫy (người dùng chốt ngày 29/12/2026). Chiêu đuổi và sóng chỉ khiên chắn được; mưa và Thạch Hãm thì chạy ra ngoài vùng.
+- Người sẽ trúng có vòng ngắm dưới chân, nút chiêu sáng viền khi có mục tiêu.
+- Mọi chiêu có thêm lớp hình chung ở `effects/aura.js`. Tranh linh thú vẽ mới bằng máy vẽ tại chỗ, không lấy hình trong phim. Tranh tướng quân bị loại (mũ kiểu Hy Lạp), Hưng Đạo dùng rồng vàng.
+- Tăng tốc: ai cũng cưỡi vật bay riêng (`effects/mounts.js`): bản đang làm lại ở mục đầu trang. Chỉ là hình: tốc độ và luật nhảy, dính bẫy không đổi.
+
+## Màn chọn tướng (29/12/2026, chờ người dùng duyệt)
+
+- Màn tạo nhân vật của bản web làm lại thành màn chọn tướng: nhân vật 3D đứng trên bục trống đồng, sau lưng là linh thú và phông tranh riêng từng người. Kéo để xoay. Bấm một chiêu là nhân vật ra thử chiêu đó.
+- Tên, danh hiệu, sự tích ngắn, ba chiêu ở bên trái; tám thẻ chân dung, ô tên và nút Vào xã ở bên phải. Điện thoại ngang và dọc có bố cục riêng.
+- Thẻ chân dung cắt từ ảnh mẫu `art-source/mau-8`, dùng chung cho menu chơi đơn và phòng chờ.
+- Bấm Quay lại thì giữ anh hùng cũ (trước đây đổi luôn dù chưa lưu).
+- Tóc rời của Âu Cơ vá lại bằng `tools/hero/smooth-hair.py`; chạy lại `add-extras.py` cho Âu Cơ thì phải chạy tệp này sau.
+- Ba phông nền vẽ bằng máy vẽ tại chỗ (`~/video-to-3d/draw.py`), năm phông còn lại ghép từ các tranh đó. 24 biểu tượng chiêu làm lại từ tranh linh thú. Mã ghép và tranh gốc: `art-source/chon-tuong/`.
+- Máy vẽ có lúc cần hơn 13 GB bộ nhớ, làm đầy ổ C. Đừng chạy cùng lúc với trình duyệt hay các bài thử.
+
+## Tải trang và vào cảnh nhanh hơn (29/12/2026)
+
+- Bản web chia gói, chỉ tải phần cần. Cách chia và quy ước: `STRUCTURE.md`, mục Tải trang và Vào cảnh nhanh.
+- Đo trên máy có card Intel UHD 750, trình duyệt sạch, trang vào xã: dữ liệu tải 8,3 → 2,7 MB; vào được sau 26,6 → 18,9 giây; mạng 10 Mbps 35,0 → 19,7 giây.
+- Xem toàn cảnh đã vào hẳn thì bản cũ và mới như nhau, khoảng 60 hình mỗi giây trên máy này.
+- Còn lại: trang xã chiếm khoảng 2,5 GB ở card đồ họa. Mở hai trang xã trên máy 16 GB có thể hết bộ nhớ, trình duyệt thu lại bộ vẽ 3D. `flow.mjs` vì vậy cho hai người vào lần lượt và dọn rác giữa hai lần.
+
+## Điện thoại tải mãi không vào, chiêu chói mắt (29/12/2026)
+
+- Nguyên nhân nhiều khả năng nhất: trang xã dùng quá nhiều bộ nhớ nên trình duyệt điện thoại tắt trang rồi mở lại. **Chưa thử trên điện thoại thật.**
+- Trước đây trang tự tải lại không giới hạn mỗi khi mất bộ vẽ 3D, thành vòng tải mãi. Nay mỗi lần mất là một lần sập: lần sau vào mức nhẹ, ba lần liền thì dừng và báo (`canhBoVe` trong `graphics/device.js`). Đã thử bằng cách ép mất bộ vẽ ba lần.
+- Đo giả lập điện thoại trên máy tính, lúc cao nhất: trang 1,48 → 1,02 GB, card đồ họa 2,27 → 1,56 GB; mức dự phòng 0,94 và 1,32 GB.
+- Máy tính: dữ liệu khối 317 → 198 MB nhờ bỏ đỉnh trùng, độ nét giữ nguyên.
+- Hình chiêu: chặn độ sáng, bớt lớp chồng, sét chớp 7 lần thay vì 16 lần mỗi giây, bớt sầm trời. Luật và vùng trúng không đổi.
+
+## Siêu nhẹ cho điện thoại 4 GB (29/12/2026)
+
+- Người dùng báo: Android từ 4 GB trở xuống, tải rồi tự mở lại; muốn giảm bộ nhớ 100 lần. Không làm được tới đó: trang 3D trống đã tốn hơn mức ấy.
+- Đo giả lập điện thoại 4 GB, bản web `e886003` → bản này: trang vào xã 574 → khoảng 460 MB, đua 14 máy 618 → 476-596 MB tùy lần đo (trên trang thật 596); ảnh và lưới trên card lúc đua 355 → 178 MB; tiến trình đồ họa 1.616 → 1.072 MB; tải về 29,2 → 11,2 MB. Đua 27 → 31 hình mỗi giây.
+- Khi đo đừng bật `Network.enable`: công cụ gỡ lỗi giữ bản tải về, cộng khống 100-150 MB.
+- Đã thử thêm nấc "cứu nguy" (chỉ dựng nhà trong 350 m): giảm không đáng kể nên bỏ.
+- Người dùng xác nhận điện thoại của mình đã vào được game (bản `84f63dd`).
+- Nút Rời trận bị lẹm mép phải trên điện thoại: đã sửa và deploy (bản `194a769`).
+
+## Xã dựng sẵn, nạp theo khu (29/12/2026)
+
+- `npm run bake` dựng xã một lần rồi ghi ra tệp; trang web chỉ nạp khu quanh người chơi. Cách làm và khi nào phải chạy lại: `STRUCTURE.md`, mục Tải trang.
+- Đo cùng máy, bản cũ → bản mới: vào xã 30,1 → 9,7 giây; giả lập điện thoại 19,7 → 8,3 giây. Bộ nhớ cao nhất: trang 1,29 → 0,67 GB, đồ họa 2,45 → 1,37 GB; giả lập điện thoại 1,05 → 0,63 và 1,43 → 0,98 GB. **Chưa thử trên điện thoại thật và mạng thật.**
+- Mười một chỗ chụp cạnh nhau trông như cũ; danh sách nhà, độ cao đất, chỗ nấp, số cây khớp bản cũ.
+- **Giảm lượng tải (người dùng chọn, 29/12/2026)**, vì gói miễn phí của Render ghi 5 GB gửi đi mỗi tháng. Vào xã rồi đứng yên: cả trang 29,3 → 16,6 MB, riêng phần xã 22,4 → 9,8 MB. Cả bộ tệp xã 25 → 14,2 MB; mỗi lần dựng sẵn lại, kho git nặng thêm tới chừng đó.
+- Bản đầu chờ nhầm khu quanh gốc bản đồ thay vì ngã tư trung tâm nơi người chơi đứng (`village/town-center.js`): vừa tải thừa vừa để nhà quanh người chơi hiện ra sau màn tải. Đã sửa.
+- Phần nặng nhất còn lại không thuộc xã: tám anh hùng và linh sủng, 4,9 MB, tải nền sau khi vào.
+- Ảnh nền đất phải ghi nguyên (webp không mất chi tiết): đất pha cỏ theo màu ảnh, lệch một chút là đồi đất thành đồi cỏ.
+- Người dùng chọn hướng này ("Dựng sẵn và chỉ nạp khu gần người chơi"), chấp nhận tải về nhiều hơn. Đã đưa lên web ngày 29/12/2026.
+- Sáu bài kiểm tra đều đạt trong dự án. Thiếu tệp dựng sẵn hoặc bản đã cũ thì trang tự dựng xã như trước (đã thử cả hai).
+- Còn việc: thử điện thoại thật và mạng chậm; ghép xong phần khác có sửa `scenes/`, `graphics/`, `data/` thì chạy `npm run bake`.
+- Còn làm được tiếp: đất và nhà ngoài dải dọc đường (`village/region`) vẫn dựng lúc vào, mất khoảng 2 giây.
+
+## Đã xong
+
+- Bỏ đặt bẫy bằng E và Q: nhân vật chỉ dùng ba chiêu của mình. Bẫy có sẵn trên đường và quân phục kích giữ nguyên.
+- Mã nguồn chia lại theo khu, tên tệp và thư mục bằng tiếng Anh. Tên biến và hàm trong mã vẫn là tiếng Việt.
+
+## Khác ảnh mẫu
+
+- **Mặt lưng là vẽ thêm**, vì ảnh mẫu chỉ có mặt trước.
+- Hai bên hông cũng là vẽ thêm.
+- Âu Cơ: nách trái và chân tóc nhìn ngang còn vài mảnh nhỏ. Lê Lợi: gấu áo bên phải còn hơi sờn khi nhìn chéo.
+- Ngón tay và nét mặt không cử động.
+
+## Còn lại từ trước
+
+- Chưa thử trên điện thoại thật.
+- Mức Vừa và Khó vẫn khó hơn mong muốn.
+
+## Cầu Quảng Công (29/12/2026, chờ người dùng duyệt)
+
+- Dựng theo ảnh thật ở Km 513+379, mét 34 tới 68 phía bắc ngã tư: `game/src/scenes/common/quang-cong-bridge.js`. Lòng suối đào trong `scenes/stage-1/terrain.js` và `ground.js`.
+- Cảnh 3 (đường vào trường mầm non) chỉ có lan can và biển, không đào suối.
+- Bài thử `flow.mjs` đang hỏng ở "vào trận" cả khi bỏ cầu ra; phần chiêu trong xã đang sửa dở lúc đó.
+
+## Quán xe đạp điện Trịnh Tình (29/12/2026, chờ người dùng duyệt)
+
+- Người dùng gửi vị trí trên Google Earth (20,27973° B, 105,52166° Đ). Tên và chữ trên biển đọc ở ảnh tháng 5/2022; ảnh 8/2025 biển đã cũ, bị cây che.
+- Hai cây to trước quán dời ra sau để thấy biển. Biển ghi số 0943 019 380 theo yêu cầu của người dùng; số thứ hai trên biển thật không đưa vào.
+- Hiện trên bản đồ lớn (tấm biển nhỏ, nút tới nhanh), bản đồ góc và Toàn cảnh. Chưa đưa lên web.
+- `npm run export-cover` đang hỏng: nó mở trang bằng `file://`, còn bản web chia gói cần máy chủ. Mở qua máy chủ thì trang vẫn báo `G is not defined`, chưa tìm ra vì sao. Vì vậy chưa đo lại chỗ nấp sau khi thêm quán; bài thử chơi chung vẫn đạt với số đo cũ.
+- Sáu bài thử đều đạt, chạy bằng Node 20 với `NODE_OPTIONS=--experimental-websocket` (dự án cần Node 22).

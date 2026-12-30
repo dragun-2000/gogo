@@ -1,12 +1,12 @@
 // Kiểm từng chiêu của từng anh hùng: đúng con số, nhảy không né được, miễn chiêu, hồi chiêu. Mất vài giây.
-//   node tools/tests/skills.mjs [--anh=THƯ_MỤC]
+//   node tools/tests/skills.mjs [--shots=THƯ_MỤC]
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {mo} from './browser.mjs';
 
 const TEP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../game.html');
-const ANH = process.argv.find(a => a.startsWith('--anh='))?.slice(6);
+const ANH = process.argv.find(a => a.startsWith('--shots='))?.slice(8);
 
 // Đường trống, không bẫy, máy không ra chiêu. `q` là người chịu đòn, luôn chạy thẳng cùng tốc độ với `r`.
 const CHUAN_BI = `

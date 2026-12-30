@@ -1,7 +1,7 @@
 // Chụp trung tâm xã từ đúng chỗ đứng của một ảnh đường phố, để đặt cạnh ảnh thật mà so.
-//   node tools/tests/view.mjs --ra=THƯ_MỤC tên:vĩ,kinh,cao,hướng,ngẩng,góc ...
+//   node tools/tests/view.mjs --out=THƯ_MỤC tên:vĩ,kinh,cao,hướng,ngẩng,góc ...
 // vĩ, kinh, hướng, ngẩng, góc chép từ địa chỉ Google Maps; cao là mét trên mặt đường (xe chụp cao chừng 2,4 m).
-// Thêm --mang để chụp bản chơi chung (xã dựng sẵn).
+// Thêm --online để chụp bản chơi chung (xã dựng sẵn).
 // Kinh độ dạng s=... và vĩ độ dạng t=... thì hiểu là mét dọc và lệch ngang tính từ ngã tư trung tâm.
 import {spawn} from 'node:child_process';
 import fs from 'node:fs';
@@ -10,11 +10,11 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 import {mo} from './browser.mjs';
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
-const ra = path.resolve(process.argv.find(a => a.startsWith('--ra='))?.slice(5) || '.');
+const ra = path.resolve(process.argv.find(a => a.startsWith('--out='))?.slice(6) || '.');
 const cho = process.argv.slice(2).filter(a => !a.startsWith('--')).map(a => { const [ten, q] = a.split(':'); return [ten, q.split(',')]; });
 fs.mkdirSync(ra, {recursive: true});
-const CONG = 18000 + process.pid % 1000, mang = process.argv.includes('--mang');
-const mc = mang && spawn(process.execPath, [path.join(GOC, 'game/server/index.mjs')], {env: {...process.env, CONG}, stdio: ['ignore', 'pipe', 'inherit']});
+const CONG = 18000 + process.pid % 1000, mang = process.argv.includes('--online');
+const mc = mang && spawn(process.execPath, [path.join(GOC, 'game/server/index.mjs')], {env: {...process.env, PORT: CONG}, stdio: ['ignore', 'pipe', 'inherit']});
 if (mc)
   await new Promise((r, hong) => { mc.stdout.once('data', r); mc.once('exit', () => hong(Error('máy chủ không mở được'))); });
 const b = await mo(1024, 768);

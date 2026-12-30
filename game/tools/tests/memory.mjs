@@ -9,7 +9,7 @@ const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..
 const mot = path.join(GOC, '..', 'game.html');
 // bản web chia thành nhiều gói nên phải mở qua máy chủ
 const CONG = 13000 + process.pid % 1000;
-const mc = spawn(process.execPath, [path.join(GOC, 'server', 'index.mjs')], {env: {...process.env, CONG}, stdio: ['ignore', 'pipe', 'inherit']});
+const mc = spawn(process.execPath, [path.join(GOC, 'server', 'index.mjs')], {env: {...process.env, PORT: CONG}, stdio: ['ignore', 'pipe', 'inherit']});
 await new Promise((r, hong) => { mc.stdout.once('data', r); mc.once('exit', () => hong(Error('máy chủ không mở được'))); });
 process.on('exit', () => mc.kill());
 const CAC = [ // tên, trang, phần sau #, mức cho phép (MB)

@@ -1,9 +1,9 @@
 # Tệp mã giữ xuống dòng kiểu LF trên mọi máy, để bản dựng ở Windows, Ubuntu và Render ra giống nhau
 * text=auto eol=lf
 *.bat text eol=crlf
-*.linh binary
+*.model binary
 *.hero binary
-*.khu binary
+*.chunk binary
 *.webp binary
 *.png binary
 *.jpg binary

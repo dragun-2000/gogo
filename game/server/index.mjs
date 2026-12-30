@@ -1,6 +1,6 @@
 // Máy chủ chơi chung: phát trang game, giữ xã chung và phòng đua.
 //   node server/index.mjs            mở ở cổng 8090
-//   CONG=9000 node server/index.mjs  mở ở cổng khác
+//   PORT=9000 node server/index.mjs  mở ở cổng khác
 import {createHash} from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
@@ -14,7 +14,7 @@ import {DT} from '../src/network/protocol.js';
 import {TheGioi} from './world.js';
 import {batTay} from './ws.mjs';
 
-const CONG = +(process.env.CONG || process.env.PORT || 8090);
+const CONG = +(process.env.PORT || 8090);
 const TRANG = fileURLToPath(new URL('./public/index.html', import.meta.url));
 const NOI_TOI_DA = 60; // cả người đang xem lẫn đang chơi
 const TIN_MOI_GIAY = 120;
@@ -25,10 +25,10 @@ if (!fs.existsSync(TRANG)) {
 }
 // Trang vỏ luôn hỏi lại máy chủ. Tệp trong t/ có mã nội dung trong tên nên trình duyệt giữ mãi, khỏi hỏi.
 // Đọc hết vào bộ nhớ lúc mở: dựng lại game giữa chừng thì người đang chơi vẫn lấy được tệp của bản họ đang chạy.
-const LOAI = {html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', json: 'application/json', hero: 'application/octet-stream', linh: 'application/octet-stream', webp: 'image/webp', khu: 'application/octet-stream', mp3: 'audio/mpeg', ogg: 'audio/ogg', m4a: 'audio/mp4'};
+const LOAI = {html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', json: 'application/json', hero: 'application/octet-stream', model: 'application/octet-stream', webp: 'image/webp', chunk: 'application/octet-stream', mp3: 'audio/mpeg', ogg: 'audio/ogg', m4a: 'audio/mp4'};
 const doc = tep => {
   const than = fs.readFileSync(tep), duoi = path.extname(tep).slice(1);
-  return {than, loai: LOAI[duoi], etag: '"' + createHash('sha1').update(than).digest('base64url') + '"', nen: duoi != 'webp', br: duoi == 'khu' ? than : null};
+  return {than, loai: LOAI[duoi], etag: '"' + createHash('sha1').update(than).digest('base64url') + '"', nen: duoi != 'webp', br: duoi == 'chunk' ? than : null};
 };
 const TEP = new Map([['/', doc(TRANG)]]), KHO = path.join(path.dirname(TRANG), 't');
 for (const f of fs.existsSync(KHO) ? fs.readdirSync(KHO) : [])
@@ -50,7 +50,7 @@ const do_ = {ms: 0, nhip: 0, tre: 0};
 const may = http.createServer((req, res) => {
   const duong = (req.url || '/').split('?')[0];
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405).end(); return; }
-  if (duong === '/tinh-trang') {
+  if (duong === '/status' || duong === '/tinh-trang') {
     res.writeHead(200, {'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store'});
     res.end(JSON.stringify({
       dangNoi: noiDang.size, trongXa: tg.trongXa.length, pha: tg.phong.pha, trongPhong: tg.phong.nguoi.length, man: tg.phong.man,

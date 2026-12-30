@@ -28,7 +28,7 @@ Mỗi lần mở trang chỉ dựng một cảnh, ghi trong địa chỉ (`#c=1`
 | `network/` | Chơi chung: dữ liệu gửi qua mạng, phòng chờ. Máy chủ nằm ở `game/server/`. Xem `MULTIPLAYER.md` |
 | `data/` | Bảy đường chạy, ba mức khó, dữ liệu bản đồ |
 | `models/heroes/` | Tám nhân vật 3D và bộ động tác chung, đã đóng gói |
-| `models/mounts/` | Vật cưỡi đã đóng gói (`.linh`: lưới, xương, ảnh màu), làm ra bằng skill `dung-hinh-3d` |
+| `models/mounts/` | Vật cưỡi đã đóng gói (`.model`: lưới, xương, ảnh màu), làm ra bằng skill `build-3d-models` |
 
 ## Muốn sửa gì thì mở tệp nào
 
@@ -49,7 +49,7 @@ Mỗi lần mở trang chỉ dựng một cảnh, ghi trong địa chỉ (`#c=1`
 | Tiếng báo hiệu cho riêng mình (bị nhắm, lách, trúng), mở loa trên iPhone | `race/core/audio.js` |
 | Số chỗ trong phòng; luật mỗi anh hùng một người | `SO_NGUOI` trong `network/protocol.js`; `aiGiu` trong `server/room.js`, `khoaTuong` trong `network/lobby.js` |
 | Số hình chiêu vẽ đầy đủ cùng lúc | `race/skills/effects/pool.js` |
-| Biểu tượng chiêu | `ui/icons/` (mã ghép: `thiet-ke/chon-tuong/icon.py`) |
+| Biểu tượng chiêu | `ui/icons/` (mã ghép: `art-source/chon-tuong/icon.py`) |
 | Nút chiêu, thẻ chọn anh hùng và danh sách chiêu (dùng chung cho menu, màn chọn tướng, phòng chờ) | `race/skills/skill-buttons.js`; kiểu dáng: `#anh`, `#mtc` trong `ui/style.css`; chân dung: `ui/portraits/` |
 | Màn chọn tướng: bố cục, chữ, cỡ điện thoại | `ui/hero-select/style.css`; khung chữ: `#nv` trong `network/lobby.html` |
 | Sân khấu chọn tướng: bục trống đồng, ánh sáng, máy quay, xem thử chiêu | `ui/hero-select/stage.js`. Cảnh này vẽ riêng qua `HET.san`, không vẽ xã |
@@ -115,7 +115,7 @@ Thêm một mục vào `ANH_HUNG` trong `data/heroes.js`: tên, `mau` (áo và n
 | Tranh, chân dung, phông nền | Khi màn hình cần tới |
 
 - Các gói nằm ở `server/public/t/`, tên có mã theo nội dung. Trình duyệt giữ lại mãi, chỉ tải lại gói nào đổi. Đừng sửa tay thư mục này.
-- **Xã dựng sẵn**: tệp `.khu` trong `t/` là xã Thạch Quảng đã dựng xong, do `npm run bake` ghi ra (chừng một phút rưỡi, cần Edge hoặc Chrome). Trang chỉ dựng địa hình rồi nạp khu quanh người chơi: mặt đất và cây cả xã, nhà to trong vòng 2 km (điện thoại gần hơn, lên cao thì xa hơn), món nhỏ trong vòng 170 m, cỏ và bụi trong tầm thấy. Tệp nằm sẵn dạng brotli, máy chủ gửi nguyên và trình duyệt tự mở; máy không nhận brotli thì máy chủ đổi sang gzip. Sửa gì trong `scenes/`, `graphics/`, `data/` thì chạy lại `npm run bake`; quên thì `npm run build` nhắc và trang tự dựng cả xã như trước: vẫn đúng nhưng chờ lâu gấp ba, tốn gấp đôi bộ nhớ. Mã ở `village/baked/`: `export.js` ghi, `load.js` nạp, `coding.js` cách ghi số.
+- **Xã dựng sẵn**: tệp `.chunk` trong `t/` là xã Thạch Quảng đã dựng xong, do `npm run bake` ghi ra (chừng một phút rưỡi, cần Edge hoặc Chrome). Trang chỉ dựng địa hình rồi nạp khu quanh người chơi: mặt đất và cây cả xã, nhà to trong vòng 2 km (điện thoại gần hơn, lên cao thì xa hơn), món nhỏ trong vòng 170 m, cỏ và bụi trong tầm thấy. Tệp nằm sẵn dạng brotli, máy chủ gửi nguyên và trình duyệt tự mở; máy không nhận brotli thì máy chủ đổi sang gzip. Sửa gì trong `scenes/`, `graphics/`, `data/` thì chạy lại `npm run bake`; quên thì `npm run build` nhắc và trang tự dựng cả xã như trước: vẫn đúng nhưng chờ lâu gấp ba, tốn gấp đôi bộ nhớ. Mã ở `village/baked/`: `export.js` ghi, `load.js` nạp, `coding.js` cách ghi số.
 - Thêm vật liệu có mã riêng (`onBeforeCompile`) vào cảnh 1 thì đặt `customProgramCacheKey` và thêm tên đó vào hàm `ma` trong `village/baked/load.js`.
 - Dựng lại bản web xong phải khởi động lại máy chủ, vì nó giữ các gói trong bộ nhớ.
 - Hình nào thêm bằng `import` thì `build.mjs` tự tách, không phải khai báo.
@@ -165,7 +165,7 @@ Thêm một mục vào `ANH_HUNG` trong `data/heroes.js`: tên, `mau` (áo và n
 
 ## Công cụ `game/tools`
 
-- `build.mjs`: dựng game. Thêm `--de-doc` để mã không bị nén khi dò lỗi.
+- `build.mjs`: dựng game. Thêm `--readable` để mã không bị nén khi dò lỗi.
 - `bake-village.mjs`: dựng sẵn xã cho bản web, bảng kê ở `map/village-baked.json`.
 - `tests/view.mjs`: chụp trong game từ đúng chỗ đứng của một ảnh đường phố để so với ảnh thật.
 - `tests/memory.mjs`: đo bộ nhớ từng cảnh, báo hỏng nếu phình.

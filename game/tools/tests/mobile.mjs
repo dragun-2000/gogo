@@ -1,16 +1,16 @@
 // Thử chơi chung trên điện thoại giả lập: thêm, bớt máy; chơi ngang; cần điều khiển; nhắc xoay máy. Khoảng nửa phút.
-//   node tools/tests/mobile.mjs [--anh=THƯ_MỤC]
+//   node tools/tests/mobile.mjs [--shots=THƯ_MỤC]
 import {spawn} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {mo} from './browser.mjs';
 
-const ANH = process.argv.find(a => a.startsWith('--anh='))?.slice(6);
+const ANH = process.argv.find(a => a.startsWith('--shots='))?.slice(8);
 const CONG = 16000 + process.pid % 2000;
 const cho = ms => new Promise(r => setTimeout(r, ms));
 const loi = [], ok = (dk, t) => { if (!dk) loi.push(t); };
-const mc = spawn(process.execPath, [fileURLToPath(new URL('../../server/index.mjs', import.meta.url))], {env: {...process.env, CONG}, stdio: ['ignore', 'pipe', 'inherit']});
+const mc = spawn(process.execPath, [fileURLToPath(new URL('../../server/index.mjs', import.meta.url))], {env: {...process.env, PORT: CONG}, stdio: ['ignore', 'pipe', 'inherit']});
 let b;
 try {
   await new Promise((r, hong) => { mc.stdout.once('data', r); mc.once('exit', () => hong(Error('máy chủ không mở được'))); });

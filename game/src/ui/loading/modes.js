@@ -73,7 +73,7 @@ ${chiTran ? '<button type="button" id="cd-dong">Ở lại xã</button>' : ''}</d
   addEventListener('keydown', phim, true);
   // hỏi máy chủ xem phòng đua đang ở bản đồ nào để tải đúng bản đồ đó
   let man = 1;
-  const hoi = fetch('/tinh-trang').then(r => r.json()).then(x => {
+  const hoi = fetch('/status').then(r => r.json()).then(x => {
     man = x.man ?? 1;
     if (x.trongPhong)
       $('#cd-phong').textContent = `Đang có ${x.trongPhong} người trong phòng${x.pha == 'dua' ? ', trận đang chạy' : ''}. Hai đội né bẫy, ra chiêu.`;

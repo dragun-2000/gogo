@@ -7,7 +7,7 @@ import leLoi from './le-loi.webp';
 import nguyenHue from './nguyen-hue.webp';
 import hungDao from './hung-dao.webp';
 
-// Chân dung tám anh hùng, cắt từ ảnh mẫu thiet-ke/mau-8
+// Chân dung tám anh hùng, cắt từ ảnh mẫu art-source/mau-8
 export const CHAN_DUNG = {
   'trung-trac': trungTrac,
   'son-tinh': sonTinh,

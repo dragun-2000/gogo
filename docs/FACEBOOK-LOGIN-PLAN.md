@@ -225,7 +225,7 @@ Cần người am hiểu luật xem trước khi mở rộng rãi. Các điểm 
 | `game/src/network/connection.js`, `client.js` | Báo rõ khi bị ngắt với mã 4001; bỏ `chaybay.ghe` khi đăng xuất |
 | `game/src/network/protocol.js` | Tăng `PHIEN_BAN` |
 | `game/tools/tests/login.mjs` (mới), `game/package.json` | Bài kiểm tra `npm run test:login`, thêm `pg` |
-| `docs/FLOW.md`, `MULTIPLAYER.md`, `STRUCTURE.md`, `CHUYEN-MAY.md` | Cập nhật luồng, biến môi trường, cách đưa lên web |
+| `docs/FLOW.md`, `MULTIPLAYER.md`, `STRUCTURE.md`, `SETUP.md` | Cập nhật luồng, biến môi trường, cách đưa lên web |
 
 `/tai-khoan` được gọi song song với lúc tải xã, chờ tối đa 3 giây, nên không làm chậm việc vào game. Không sửa `scenes/`, `graphics/`, `data/` nên không phải chạy `npm run bake`.
 

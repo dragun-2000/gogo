@@ -1,9 +1,9 @@
 // Dựng game thành một tệp duy nhất: ../game.html (mở là chơi, không cần mạng).
 //   node tools/build.mjs              dựng một lần
-//   node tools/build.mjs --theo-doi   tự dựng lại mỗi khi sửa tệp trong src
-//   node tools/build.mjs --de-doc     không nén mã, để dò lỗi
-//   node tools/build.mjs --ra=TỆP     ghi ra chỗ khác
-//   node tools/build.mjs --mang       dựng bản chơi chung: server/public/index.html và các tệp nhỏ trong server/public/t
+//   node tools/build.mjs --watch   tự dựng lại mỗi khi sửa tệp trong src
+//   node tools/build.mjs --readable     không nén mã, để dò lỗi
+//   node tools/build.mjs --out=TỆP     ghi ra chỗ khác
+//   node tools/build.mjs --online       dựng bản chơi chung: server/public/index.html và các tệp nhỏ trong server/public/t
 import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
@@ -16,7 +16,7 @@ const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const src = (...p) => path.join(GOC, 'src', ...p);
 const doc = (...p) => fs.readFileSync(src(...p), 'utf8');
 const co = ten => process.argv.includes('--' + ten);
-const ra = path.resolve(process.argv.find(a => a.startsWith('--ra='))?.slice(5) || (co('mang') ? path.join(GOC, 'server', 'public', 'index.html') : path.join(GOC, '..', 'game.html')));
+const ra = path.resolve(process.argv.find(a => a.startsWith('--out='))?.slice(6) || (co('online') ? path.join(GOC, 'server', 'public', 'index.html') : path.join(GOC, '..', 'game.html')));
 
 // "</script" nằm trong mã sẽ làm trình duyệt đóng thẻ sớm
 const the = ma => `<script>${ma.replace(/<\/script/g, '<\\/script')}</script>`;
@@ -31,11 +31,11 @@ function dungMot() {
   const goi = tep => esbuild.buildSync({
     entryPoints: [src(...tep)],
     bundle: true,
-    minify: !co('de-doc'),
+    minify: !co('readable'),
     format: 'iife',
     target: 'es2022',
     write: false,
-    loader: {'.webp': 'dataurl', '.linh': 'dataurl'},
+    loader: {'.webp': 'dataurl', '.model': 'dataurl'},
     logLevel: 'warning',
   }).outputFiles[0].text;
   const ma = goi(['main.js']);
@@ -82,18 +82,18 @@ function dungMang() {
     const {outputFiles} = esbuild.buildSync({
       entryPoints: [src(...tep)],
       bundle: true,
-      minify: !co('de-doc'),
+      minify: !co('readable'),
       format: 'iife',
       target: 'es2022',
       write: false,
       outdir: goc,
-      loader: {'.webp': 'file', '.linh': 'file'},
+      loader: {'.webp': 'file', '.model': 'file'},
       assetNames: 't/[name]-[hash]',
       publicPath: '/',
       logLevel: 'warning',
     });
     for (const f of outputFiles)
-      if (/\.(webp|linh)$/.test(f.path)) {
+      if (/\.(webp|model)$/.test(f.path)) {
         dung_.add(path.basename(f.path));
         if (!fs.existsSync(f.path))
           fs.writeFileSync(f.path, f.contents);
@@ -122,7 +122,7 @@ function dungMang() {
   for (const q of Object.values(xa || {}))
     dung_.add(path.basename(q[0]));
   for (const f of fs.readdirSync(kho))
-    if (!dung_.has(f) && /^[\w-]+-[0-9a-zA-Z]{8,10}\.(js|json|hero|webp|linh|mp3|ogg|m4a)$/.test(f))
+    if (!dung_.has(f) && /^[\w-]+-[0-9a-zA-Z]{8,10}\.(js|json|hero|webp|model|mp3|ogg|m4a)$/.test(f))
       fs.unlinkSync(path.join(kho, f));
   fs.writeFileSync(ra, trang);
   const nang = [...dung_].reduce((s, f) => s + fs.statSync(path.join(kho, f)).size, 0);
@@ -152,11 +152,11 @@ function dongHero(d) {
   return Buffer.concat([so, dau, ...khoi]);
 }
 
-export const dung = () => co('mang') ? dungMang() : dungMot();
+export const dung = () => co('online') ? dungMang() : dungMot();
 
 dung();
 
-if (co('theo-doi')) {
+if (co('watch')) {
   console.log('Đang theo dõi src. Bấm Ctrl+C để dừng.');
   let hen;
   fs.watch(src(), {recursive: true}, () => {

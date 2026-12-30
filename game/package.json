@@ -1,21 +1,21 @@
 {
-  "name": "chay-bay-thach-quang",
+  "name": "lac-hong",
   "version": "2.0.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node tools/build.mjs && node tools/build.mjs --mang",
-    "nguon-hinh": "node tools/get-art-sources.mjs",
+    "build": "node tools/build.mjs && node tools/build.mjs --online",
+    "art-source": "node tools/get-art-sources.mjs",
     "bake": "node tools/bake-village.mjs",
-    "watch": "node tools/build.mjs --theo-doi",
-    "play-online": "node tools/build.mjs --mang && node server/index.mjs",
+    "watch": "node tools/build.mjs --watch",
+    "play-online": "node tools/build.mjs --online && node server/index.mjs",
     "test": "node tools/tests/tracks.mjs && node tools/tests/skills.mjs",
     "test:shooter": "node tools/tests/shooter.mjs",
     "test:online": "node tools/tests/online.mjs",
     "test:flow": "node tools/tests/flow.mjs",
     "test:mobile": "node tools/tests/mobile.mjs",
     "test:memory": "node tools/tests/memory.mjs",
-    "export-cover": "node tools/build.mjs --mang && node tools/export-cover-spots.mjs",
+    "export-cover": "node tools/build.mjs --online && node tools/export-cover-spots.mjs",
     "balance": "node tools/tests/balance.mjs"
   },
   "dependencies": {

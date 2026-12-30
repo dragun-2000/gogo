@@ -7,7 +7,7 @@ Ghi ngày 30/12/2026.
 - Gộp ba việc bên dưới: ngõ 100 m (`nhanh-thu-4`), chơi mượt trên điện thoại (`nghiem-thu-muot-dien-thoai`), đấu súng (`nghiem-thu-dau-sung`). Hai nhánh sau là bản chụp phần chưa commit ở `nhe-dien-thoai` và `develop`; ai làm tiếp ở hai nơi đó thì phải gộp lại.
 - Tiếng nền làng quê chỉ còn một bên phát (`race/core/soundscape.js`); bảng Âm thanh (`village/music`) bật tắt nó qua `game.imNen`. Nhạc đi qua `game.loa`.
 - Bỏ xe máy đứng giữa cầu Quảng Công theo lời người dùng.
-- Nguồn hình đấu súng ở `nhan-vat-ban-sung/` (44 MB, game không cần để chạy). Đề xuất đưa lên web công khai: `docs/TRIEN-KHAI.md`, chờ duyệt.
+- Nguồn hình đấu súng ở `nhan-vat-ban-sung/` (44 MB, game không cần để chạy). **Đang ở bước thử bản v1.0.0** theo `docs/THU-NGHIEM.md`; người dùng chốt thử xong mới triển khai chuẩn theo `docs/TRIEN-KHAI.md`.
 - Mở trên máy: `npm run play-online` trong `game/`. Các nhánh và thư mục tạm lúc nghiệm thu đã dọn, lịch sử nằm trong nhánh phát hành.
 - **Đã đưa lên web** 18:02 ngày 30/12/2026 (bản `1bda653`) theo lời người dùng; nhánh phát hành là `dev/release/v1.0.0`, đã ghép vào `chuan-bi-render`. Chưa ghép về `develop`. Các dòng "chưa đưa lên web" ở ba mục dưới ghi trước lần này.
 

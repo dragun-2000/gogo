@@ -17,6 +17,7 @@ export function menu(game) {
     game.cam_ = !game.cam_;
     nho.set('tat', game.cam_ ? 1 : 0);
     am();
+    mo();
     $('am').blur();
   };
   am();

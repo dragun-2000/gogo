@@ -55,7 +55,7 @@ Không hồi chiêu, không trúng ai, không ảnh hưởng trận đua. Mã: `
 
 ## Giới hạn hiện tại
 
-- Chỉ một phòng 14 chỗ, cố ý giữ đơn giản. Mọi trạng thái của phòng nằm trong `server/room.js`, nên sau này thêm nhiều phòng thì chỉ phải sửa `server/world.js` và thêm màn chọn phòng.
+- Chỉ một phòng 8 chỗ, cố ý giữ đơn giản. Mọi trạng thái của phòng nằm trong `server/room.js`, nên sau này thêm nhiều phòng thì chỉ phải sửa `server/world.js` và thêm màn chọn phòng.
 - Nhân vật nhớ trên trình duyệt của người chơi, chưa có mật khẩu, đổi máy là tạo lại.
 - Đi lại được khắp địa giới xã (123 km²). Nút "Bản đồ" mở bản đồ lớn; chạm một nơi rồi bấm "Tới đây" để tới con đường gần đó nhất. Xem `MAP.md`.
 - Mỗi máy vẽ 13 người gần nhất; người ở xa hơn chỉ là chấm trên bản đồ nhỏ.

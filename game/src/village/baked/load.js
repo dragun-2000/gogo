@@ -8,7 +8,7 @@ import {DIEM_ANH, SUC} from '../../graphics/device.js';
 import {gopMau, matMang} from '../../graphics/mesh-packing.js';
 import {CAY, CO, DAT, Doc, docLuoi, mauCay} from './coding.js';
 
-const XA = [2000, 1300, 900][SUC], MO = SUC ? 3 : 6; // điện thoại nhìn gần hơn, mở ít khối một lúc hơn cho đỡ bộ nhớ
+const XA = [2000, 900, 600][SUC], MO = SUC ? 3 : 6; // điện thoại nhìn gần hơn, mở ít khối một lúc hơn cho đỡ bộ nhớ
 const LEN = 10; // máy quay cao thêm một mét thì nhìn thêm LEN mét
 const TAM = [1e9, 900, 170, 85, 40]; // như mesh-packing.js: tầng chi tiết thấy được tới bao xa
 const DU = 90, THA = 90; // nạp sớm chừng này mét, đi quá thêm chừng này nữa mới thả
@@ -367,7 +367,11 @@ export function quanLy(san, {scene, R}) {
     KQ.splice(KQ.indexOf(e), 1);
     thaVL(e.k.v);
   };
-  const hien = (e, d) => {
+  const hien = (e, d, that = d * he) => {
+    if (e.k.f & 8 && that > KQL.xaDat) { // đất ở xa đã có tấm thưa của region/far-view.js
+      e.m.visible = false;
+      return;
+    }
     if (!e.moc) {
       e.m.visible = d < 130;
       return;
@@ -433,7 +437,8 @@ export function quanLy(san, {scene, R}) {
     scene.add(G);
     return () => { scene.remove(G); for (const l of G.children) l.geometry.dispose(); };
   };
-  return {
+  const KQL = {
+    xaDat: Infinity,
     KQ, cap, mauThu,
     // chờ xong mọi thứ trong vòng `xa` mét quanh điểm p
     async cho(p, xa) {
@@ -452,4 +457,5 @@ export function quanLy(san, {scene, R}) {
     get he() { return he; },
     bao: {khoi: P.length, vl: D.vl.length}
   };
+  return KQL;
 }

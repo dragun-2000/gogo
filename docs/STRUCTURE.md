@@ -39,10 +39,13 @@ Mỗi lần mở trang chỉ dựng một cảnh, ghi trong địa chỉ (`#c=1`
 | Luật chiêu, cách máy ra chiêu và tránh vùng chiêu | `race/skills/skill-rules.js` (người và máy dùng chung) |
 | Dấu báo chiêu và hình chiêu đơn giản (khi ở xa) | `race/skills/skill-visuals.js` |
 | Hình riêng của từng chiêu | `race/skills/effects/`, mỗi anh hùng một tệp; quy ước ghi ở `index.js` |
-| Lớp hình kiểu tu tiên của mọi chiêu (trận pháp, linh thú, cột sáng, sét, sóng), màu từng anh hùng | `race/skills/effects/aura.js`, bảng `KHI`; tranh linh thú: `effects/spirits/` (nền đen, chỗ sáng là chỗ hiện) |
+| Lớp hình kiểu tu tiên của mọi chiêu (trận pháp, linh thú, sóng), màu từng anh hùng | `race/skills/effects/aura.js`, bảng `KHI`; tranh linh thú: `effects/spirits/` (nền đen, chỗ sáng là chỗ hiện) |
 | Vật cưỡi bay khi tăng tốc, độ cao bay | `race/skills/effects/mounts.js` (từng con); nạp tệp hình và dáng phi: `effects/mount-models.js` |
 | Vùng trúng của chiêu | `KIEU` trong `data/heroes.js` |
-| Trời sầm lại khi ra chiêu | `phuToi` trong `race/skills/effects/pool.js` |
+| Tiếng của khung cảnh: bước chân, chiêu, trống, nhạc trận, tiếng làng quê; to nhỏ, nghe được bao xa | `race/core/soundscape.js` |
+| Cách tạo ra từng tiếng (tính bằng công thức, không có tệp âm thanh) | `race/core/sound-bank.js` |
+| Tiếng báo hiệu cho riêng mình (bị nhắm, lách, trúng), mở loa trên iPhone | `race/core/audio.js` |
+| Số chỗ trong phòng; luật mỗi anh hùng một người | `SO_NGUOI` trong `network/protocol.js`; `aiGiu` trong `server/room.js`, `khoaTuong` trong `network/lobby.js` |
 | Số hình chiêu vẽ đầy đủ cùng lúc | `race/skills/effects/pool.js` |
 | Biểu tượng chiêu | `ui/icons/` (mã ghép: `thiet-ke/chon-tuong/icon.py`) |
 | Nút chiêu, thẻ chọn anh hùng và danh sách chiêu (dùng chung cho menu, màn chọn tướng, phòng chờ) | `race/skills/skill-buttons.js`; kiểu dáng: `#anh`, `#mtc` trong `ui/style.css`; chân dung: `ui/portraits/` |
@@ -69,6 +72,8 @@ Mỗi lần mở trang chỉ dựng một cảnh, ghi trong địa chỉ (`#c=1`
 | Mức nhẹ bộ nhớ cho điện thoại, máy yếu | `graphics/device.js` |
 | Độ chói của hình chiêu | `RA` trong `race/skills/effects/toolkit.js` |
 | Xã: đất, đường, nhà, cây, cột điện ngoài trung tâm | `village/region/ground.js`, `houses.js`, `index.js`, `roadside.js` |
+| Đất, nhà ngoài hành lang được vẽ tới bao xa; tấm đất thưa ở chân trời | `village/region/far-view.js` |
+| Tóc, váy, áo choàng: mấy người được tính đủ, xa bao nhiêu thì dùng bản nhẹ | các số `SO`, `XA`, `BU`, `LAP` đầu `race/hero/hero-extras.js` |
 | Màu, chữ, khung chung của giao diện (nền sơn tối, vàng đồng, đỏ son) | các biến `--vang`, `--kem`, `--go`, `--son`, `--tua` ở đầu `ui/style.css`; màn nào cũng lấy từ đây |
 | Chiêu khi đi lại trong xã (không hồi chiêu), tốc độ bay | `village/skills.js` |
 | Tên địa danh, nơi tới nhanh trên bản đồ | `village/region/places.js` |
@@ -118,6 +123,15 @@ Chiêu và mô hình cũ (Nga Mi, tám môn phái). Game không dùng, lệnh d�
 
 - `HET.bienDich()` (`graphics/post-processing.js`) cho card đồ họa chuẩn bị mọi vật liệu cùng lúc khi màn tải còn hiện. Đổi kiểu đổ bóng, thêm đèn, đổi chế độ màu sau bước này sẽ làm khung hình đầu đứng vài giây.
 - Hàm được gọi hàng trăm nghìn lần khi dựng cảnh (`Nr` trong `scenes/common/route.js`, `zp` ở Thác Mây, `ganSong` trong `village/region/data.js`, `traiRa` trong `mesh-tools.js`) đã viết lại để tính nhanh, kết quả giống từng số. Sửa chúng thì phải giữ đúng kết quả cũ.
+
+## Giữ cho mượt trên điện thoại
+
+Điện thoại nghẽn ở bộ xử lý chứ không phải ở độ nét, nên bớt việc mỗi khung hình trước rồi mới nghĩ tới giảm hình.
+
+- **Vải** chỉ tính đủ cho vài người gần máy quay nhất (`poseSheet`); người khác uốn theo công thức (`bayNhe`).
+- **Đất và nhà ở xa** gộp thành một tấm thưa hoặc ẩn đi. Thêm nhóm lưới mới trải khắp xã thì cho nó qua `far-view.js`, đừng để vẽ cả xã lúc đang đua.
+- **Đừng đọc cỡ trang (`innerWidth`, `getBoundingClientRect`) xen giữa các lần đổi kiểu dáng**: mỗi lần đọc là trình duyệt xếp lại cả trang.
+- Hình chiêu dựng sẵn dồn vào lúc đếm ngược (`dungMotCai` trong `effects/pool.js`).
 
 ## Giữ bộ nhớ thấp
 

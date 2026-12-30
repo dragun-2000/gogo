@@ -91,6 +91,7 @@ export async function khoiDong(game) {
         CL?.do(ms);
       tick(dt);
       ve(game.dung ? 0 : dt);
+      game.tieng();
       veHud();
     }
     if (++game.nf == 4)

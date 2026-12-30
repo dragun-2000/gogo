@@ -1,6 +1,6 @@
 // Âu Cơ: Mây Tiên (mây và chim hạc), Bọc Trăm Trứng (vỏ trứng ngọc), Cánh Tiên (cánh trắng)
 import * as T from 'three';
-import {TAU, V, K, L, S, nay, R, RR, M, hat, dai} from './toolkit.js';
+import {TAU, V, K, L, S, nay, R, RR, M, hat, dai, vongKhep} from './toolkit.js';
 import {VT} from './textures.js';
 import {sang} from './models.js';
 import {nhom, dia, vongNo, dom, bayToi} from './shared.js';
@@ -20,7 +20,7 @@ export default {
     don(_, __, ___, tam) {
       const m = hat(110, VT.may(), {cong: 0}), h = hat(5, VT.hac(), {cong: .2}), d = dia(NGOC, 1.5), g = dom(20, TIA[0], 1.4), G = nhom(m, h, d, g);
       return {G, ve(x, e) {
-        const k = 1 - S(x, e.het + .05, e.het + .5), song = Math.min(tam, Math.max(0, x - e.k.bao) * e.k.lan), v = S(x, 0, .3);
+        const k = 1 - S(x, e.het + .05, e.het + .5), song = vongKhep(x, e.k), v = S(x, 0, .3);
         d.ve(v * k, -x);
         g.ve(x, v * k);
         m.dat((i, o) => {
@@ -34,7 +34,7 @@ export default {
           o.c = MAY[i % 5];
         });
         h.dat((i, o) => {
-          const a = i / 5 * TAU + x * 1.6, r = 1.1 + song * .8;
+          const a = i / 5 * TAU + x * 1.6, r = 1.1 + song * .5;
           o.x = Math.cos(a) * r;
           o.y = 1 + song * .16 + .2 * Math.sin(x * 5 + i);
           o.z = Math.sin(a) * r;

@@ -1,6 +1,6 @@
 // Hưng Đạo Đại Vương: Hịch Tướng Sĩ (lời hịch vàng), Cọc Bạch Đằng, Hào Khí Đông A (đoàn quân ánh sáng)
 import * as T from 'three';
-import {TAU, V, K, L, S, nay, R, RR, M, hat, dan, mo, dai} from './toolkit.js';
+import {TAU, V, K, L, S, nay, R, RR, M, hat, dan, mo, dai, vongKhep} from './toolkit.js';
 import {cv, VT} from './textures.js';
 import {gopKhoi} from './models.js';
 import {nhom, dia, vongNo, dom, toe} from './shared.js';
@@ -40,13 +40,13 @@ export default {
       const giay = new T.Mesh(new T.PlaneGeometry(1.9, .7).rotateY(-Math.PI / 2), new T.MeshBasicMaterial({map: hichT, side: T.DoubleSide, fog: false})), truc = [-1, 1].map(() => new T.Mesh(new T.CylinderGeometry(.05, .05, .84, 10), new T.MeshStandardMaterial({color: '#8a2412', roughness: .5, emissive: '#2a0803'}))), cuon = nhom(giay, ...truc);
       const n = 14, C = [...Array(n)].map((_, i) => toChu(i)), s = [0, 1, 2].map(() => dan(VT.vong(), 2, 2, VANG)), d = dia(VANG, 1.5), G = nhom(cuon, ...C, ...s, d);
       return {G, ve(x, e) {
-        const k = 1 - S(x, e.het, e.het + .45), song = Math.max(0, x - e.k.bao) * e.k.lan, m = nay(x, .05, .4);
+        const k = 1 - S(x, e.het, e.het + .45), song = vongKhep(x, e.k), m = nay(x, .05, .4);
         cuon.position.set(.6, 2.75 + .04 * Math.sin(x * 5), 0);
         cuon.scale.setScalar(S(x, 0, .12) * k + .001);
         giay.scale.z = Math.max(.03, m);
         truc.forEach((q, i) => q.position.z = (i ? 1 : -1) * .95 * m);
         d.ve(S(x, 0, .2) * k, x);
-        s.forEach((q, i) => { const c = Math.min(tam, song - i * 1.1); q.scale.setScalar(Math.max(.01, c)); mo(q, c > 0 ? (1 - i * .25) * k * (1 - .5 * S(c, tam * .8, tam)) : 0); });
+        s.forEach((q, i) => { const c = Math.min(tam, song > 0 ? song + i * 1.1 : 0); q.scale.setScalar(Math.max(.01, c)); mo(q, c > 0 ? (1 - i * .25) * k * (1 - .5 * S(c, tam * .8, tam)) : 0); });
         C.forEach((q, i) => { const a = i / n * TAU + .2, c = Math.min(tam, song) * (i % 2 ? .95 : .62); q.position.set(Math.cos(a) * c, .75 + .5 * (i % 2) - song * .03, Math.sin(a) * c); q.scale.setScalar(.7 + song * .06); mo(q, song > .2 ? k : 0); });
       }};
     },

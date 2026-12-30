@@ -3,7 +3,7 @@
 // - Người khác: chạy tiếp theo tốc độ đang có cho kịp giờ của mình, lệch thì kéo về từ từ.
 // - Bẫy, đạn, chiêu: máy chủ báo thời điểm bắt đầu, hình tính ra từ đó.
 import * as T from 'three';
-import {ANH_HUNG, KIEU} from '../data/heroes.js';
+import {ANH_HUNG, soKieu} from '../data/heroes.js';
 import {docPhim, DOI, doiCua, DT, ganPhim, MAN_XA, moViTri, moXa, NHAY, SO_NGUOI, tinhDiem, VAT} from './protocol.js';
 import {MAN} from '../data/tracks.js';
 import {goiPhim} from './protocol.js';
@@ -70,7 +70,7 @@ export function khach(game) {
       if (d.q != null)
         d.q = roi[d.q];
       if (d.kieu)
-        d.k = KIEU[d.kieu];
+        d.k = soKieu(d.kieu, W);
       if ('c' in d)
         d.c = d.r.anh.chieu[d.c];
     }
@@ -322,7 +322,7 @@ export function khach(game) {
         if (r.ra && (r.st > 0 || game.tDua - r.ra.t0 > .7))
           r.ra = null;
     }
-    game.DON_CHIEU = game.DON_CHIEU.filter(e => game.tDua - e.t0 < (e.no ?? e.het) + .05);
+    game.DON_CHIEU = game.DON_CHIEU.filter(e => game.tDua - e.t0 < Math.max(e.no ?? 0, e.het ?? 0) + .05);
     for (; phimGui.length; phimGui = phimGui.slice(20))
       noi.nhi(goiPhim(n - phimGui.length + 1, phimGui.slice(0, 20)));
     hienDiem();

@@ -29,7 +29,7 @@ export function chieuHinh(game) {
   const NH = {
     cau: nhieu(new T.IcosahedronGeometry(.2, 2), sang({opacity: 1}), 12),
     duoi: nhieu(new T.ConeGeometry(.18, 1.5, 10, 1, true).rotateX(-Math.PI / 2).translate(0, 0, -.75), sang({opacity: .5}), 12),
-    vong: nhieu(new T.RingGeometry(.84, 1, 44).rotateX(-Math.PI / 2), sang(satDat), 48),
+    vong: nhieu(new T.RingGeometry(.84, 1, 44).rotateX(-Math.PI / 2), sang(satDat), 96),
     vien: nhieu(new T.RingGeometry(.975, 1, 72).rotateX(-Math.PI / 2), sang({...satDat, opacity: .7}), 24), // vòng rộng: chỉ kẻ viền, kẻo thành mảng màu che đường
     khoa: nhieu(new T.TorusGeometry(.46, .045, 8, 32).rotateX(Math.PI / 2), sang({opacity: .95}), 24),
     vet: nhieu(new T.PlaneGeometry(.045, .5), sang({opacity: .5}), 72),
@@ -104,9 +104,12 @@ export function chieuHinh(game) {
   const VE = {
     duoi(e, x, c, du) {
       const q = e.q, con = cl(1 - x / e.no, 0, 1);
-      // vòng khép dần dưới chân mục tiêu: khép kín là lúc trúng
-      dat('vong', P(q.m, q.t, .05), 0, .55 + e.k.nhom * .6 * con, c, 1);
-      dat('vong', P(q.m, q.t, .05), 0, .5, c, .5);
+      // vòng khép dần dưới chân những người sẽ dính: khép kín là lúc trúng
+      for (const z of RC)
+        if (z == q || e.c.loai == 'cham' && z != e.r && !z.xong && Math.abs(z.m - e.r.m) <= e.k.tam) {
+          dat('vong', P(z.m, z.t, .05), 0, .55 + (z == q ? e.k.nhom * .6 : 1.6) * con, c, 1);
+          dat('vong', P(z.m, z.t, .05), 0, .5, c, .5);
+        }
       if (x < e.k.bao || du)
         return;
       e.p0 ??= P(e.r.m, e.r.t, 1.2);
@@ -117,22 +120,21 @@ export function chieuHinh(game) {
       hat(p, new T.Vector3(ra(-.5, .5), ra(0, .7), ra(-.5, .5)), .15, .03, .3, c, true);
     },
     vong(e, x, c, du) {
-      const p = P(e.r.m, e.r.t, .05), con = cl(x / e.k.bao, 0, 1);
+      const M_ = e.m ?? e.r.m, T_ = e.t ?? e.r.t, p = P(M_, T_, .05), con = cl(x / e.k.bao, 0, 1);
       if (x < e.k.bao) {
-        dat('vien', p, 0, e.k.tam * (1 - con) + .5, c, con);
+        dat('vien', p, 0, e.k.tam * con + .5, c, con);
         dat('vien', p, 0, e.k.tam, c, .8);
         return;
       }
+      // sóng khép từ ngoài vào: người xa dính trước
+      const R = Math.max(.2, e.k.tam - (x - e.k.bao) * e.k.lan);
+      dat('vien', p, 0, R, c, 1);
       if (du)
         return;
-      const R = Math.min(e.k.tam, Math.max(.2, (x - e.k.bao) * e.k.lan));
-      for (let i = 0; i < 2; i++)
-        if (R - i * 1.1 > 0)
-          dat('vien', p, 0, R - i * 1.1, c, 1 - i * .25);
       // bụi nước bắn lên theo mép sóng, chỉ trong lòng đường
       for (let i = 0; i < 2; i++) {
-        const t = ra(-W, W), d = Math.sqrt(Math.max(0, R * R - (t - e.r.t) ** 2));
-        hat(P(e.r.m + (i % 2 ? d : -d), t, .15), new T.Vector3(ra(-.4, .4), ra(1.5, 3), ra(-.4, .4)), .22, .05, .35, c, true);
+        const t = ra(-W, W), d = Math.sqrt(Math.max(0, R * R - (t - T_) ** 2));
+        hat(P(M_ + (i % 2 ? d : -d), t, .15), new T.Vector3(ra(-.4, .4), ra(1.5, 3), ra(-.4, .4)), .22, .05, .35, c, true);
       }
     },
     mua(e, x, c, du, soDai) {
@@ -209,16 +211,11 @@ export function chieuHinh(game) {
   const veNgam = () => {
     if (game.pha != 'chay' || me.xong)
       return;
-    const co = new Set();
-    for (const i of [0, 1]) {
-      const q = game.coMuc(me, i);
-      if (q && q != me && q != true)
-        co.add(q);
-    }
-    for (const q of co) {
+    // một vòng: sẽ bị làm chậm; thêm vòng nhỏ bên trong: sẽ bị giữ chân
+    for (const q of game.trongTam(me, 0))
       dat('vong', P(q.m, q.t, .05), 0, 1.05 + .12 * Math.sin(game.tg * 6), me.anh.sang, 1);
-      dat('vong', P(q.m, q.t, .05), 0, .72, me.anh.sang, .8);
-    }
+    for (const q of game.trongTam(me, 1))
+      dat('vong', P(q.m, q.t, .05), 0, .66, me.anh.sang, .8);
   };
 
   const veChieu = () => {

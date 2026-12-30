@@ -16,7 +16,7 @@ export function nutChieu(game) {
         cd = Math.max(0, me.cd[i] - game.tDua),
         p = Math.min(1, cd / LOAI_CHIEU[c.loai].hoi),
         s = cd > 0 ? Math.ceil(cd) + '' : '',
-        muc = !!game.coMuc(me, i),
+        muc = game.trongTam(me, i).length > 0,
         k = Math.round(p * 60) + ',' + s + muc;
       if (b._k == k)
         return;
@@ -34,7 +34,7 @@ export function nutChieu(game) {
     if (c.loai == 'nhanh')
       return `${hoa(c.ta)}. Bạn nhanh thêm ${Math.round((L.he - 1) * 100)}% trong ${L.giay} giây, đang bị chậm thì hết chậm.`;
     const k = KIEU[c.kieu];
-    return `${hoa(c.ta)}. ${hoa(k.ai)} ${c.loai == 'giu' ? 'đứng yên' : `chậm ${Math.round((1 - L.he) * 100)}%`} ${String(L.giay).replace('.', ',')} giây. ${k.ne ? `Muốn thoát phải ${k.ne}` : 'Đã nhắm là trúng, chỉ khiên chắn được'}.`;
+    return `${hoa(c.ta)}. ${hoa(c.loai == 'giu' ? `người gần bạn nhất trong ${k.tam} m, trước hay sau,` : k.ai)} ${c.loai == 'giu' ? 'đứng yên' : `chậm ${Math.round((1 - L.he) * 100)}%`} ${String(L.giay).replace('.', ',')} giây. ${k.ne ? `Muốn thoát phải ${k.ne}` : 'Đã nhắm là trúng, chỉ khiên chắn được'}.${c.loai == 'cham' ? ' Không có ai trong phạm vi thì chiêu rơi trước mặt người gần nhất.' : ''}`;
   };
 
   const chonAnhHung = id => {

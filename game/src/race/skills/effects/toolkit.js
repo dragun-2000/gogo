@@ -4,6 +4,10 @@ import * as T from 'three';
 import {SUC} from '../../../graphics/device.js';
 
 export const TAU = Math.PI * 2;
+// Bán kính vòng sóng lúc này: khép từ tầm xa nhất vào người ra chiêu. Chưa trúng thì 0
+export const vongKhep = (x, k) => x < k.bao ? 0 : Math.max(0, k.tam - (x - k.bao) * k.lan);
+// Độ dày hạt của hình sắp vẽ: 1 là đủ. pool.js hạ xuống cho chiêu của người khác khi đông
+export const DAY = {v: 1};
 export const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 export const K = x => x < 0 ? 0 : x > 1 ? 1 : x;
 export const L = (a, b, t) => a + (b - a) * t;
@@ -52,8 +56,9 @@ export const hat = (n, map, {cong = .35, sau = 0} = {}) => {
   e.frustumCulled = false;
   e.renderOrder = 10 + sau;
   e.dat = f => {
+    const n_ = n > 12 ? Math.ceil(n * DAY.v) : n; // nhóm ít hạt là hình chính (chim, hạc), không bớt
     let so = 0;
-    for (let i = 0; i < n; i++) {
+    for (let i = 0; i < n_; i++) {
       o.x = o.y = o.z = o.r = 0;
       o.s = .1;
       o.k = o.a = 1;

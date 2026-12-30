@@ -28,6 +28,12 @@ Ngày 28/12/2026. Thứ tự: **chơi được với đủ kỹ năng trước, 
 
 - Vừa bị chậm hoặc trói thì được miễn chiêu 3 giây, để không ai bị khóa liên tục.
 - Chiêu có báo trước khoảng nửa giây và **nhảy không né được** (người dùng chốt ngày 29/12/2026: nhảy chỉ để qua bẫy). Đuổi và vòng: đã nhắm là trúng, chỉ khiên chắn được. Mưa và bẫy: chạy ra ngoài vùng thì thoát.
+- Người dùng chốt ngày 30/12/2026: trúng cả đồng đội, chỉ người ra chiêu không dính; phạm vi rộng gấp rưỡi bản trước.
+  - **Giữ chân (chiêu 2)**: một người gần nhất trong 48 m, trước hay sau. Không có ai thì không ra chiêu, không mất hồi.
+  - **Làm chậm (chiêu 1)**: chặn cả trước lẫn sau, người xa nhất dính trước rồi tới người gần. Thuận Thiên quét trong 48 m, sóng khép vào từ 22,5 m, mưa dài 22,5 m (tầm 54 m), vùng nứt dài 10,8 m (tầm 48 m).
+  - Mưa và vùng nứt đặt trước người chạy đầu ở mỗi phía, những người sau tự chạy vào. Nhóm phía sau chạy tới vùng phía trước trong 2,5 giây thì chỉ đặt một vùng.
+  - Không có ai trong phạm vi: chiêu 1 rơi trước mặt người gần nhất còn đang chạy, xa mấy cũng được.
+  - Bề ngang mưa giữ 74% lòng đường và vùng nứt không quá 74%, để vẫn còn lối tránh.
 - Đang bị trói thì không tăng tốc được. Đang chậm mà tăng tốc thì hết chậm.
 
 ### Ý tưởng thêm: cùng sức mạnh, khác cách đánh

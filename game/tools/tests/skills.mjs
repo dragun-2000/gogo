@@ -30,6 +30,7 @@ const CHUAN_BI = `
     q.h = giu.h; q.vh = 0; q.tt = q.t;
     G.tick(.02);
   };
+  window.dinhMinh = z => z.troi > G.tDua || z.cham > G.tDua;
   window.dinh = (loai) => loai === 'giu' ? q.troi > G.tDua : q.cham > G.tDua;
 `;
 
@@ -92,24 +93,46 @@ const DO = `(() => {
       if (K.ne) {
       xepTran(a.id, cach);
       if (c.kieu === 'mua') giu.tQ = G.W - .3;
-      else giu.tQ = K.bk + .3;
+      else giu.tQ = Math.min(K.bk, G.W * .74) + .3;
       B.tung(r, i);
       for (const x = G.tDua; G.tDua < x + 4;) nhip();
       ok(!q.mien, ten + ': đứng ngoài vùng mà vẫn dính');
       }
-      // 4b. trúng cả nhóm quanh mục tiêu, không trúng người ngoài vùng
-      if (c.kieu === 'duoi') {
-        xepTran(a.id, cach);
-        const [,, g, x] = G.RC;
-        for (const z of [g, x]) Object.assign(z, {xong: 0, mien: 0, st: 0, troi: 0, cham: 0, t: 0, h: 0});
-        B.tung(r, i);
-        for (const h = G.tDua + K.bao + K.bay + .1; G.tDua < h;) {
-          g.m = q.m + K.nhom - 1; x.m = q.m + K.nhom + 3;
-          g.h = x.h = 0; g.kn = x.kn = 0; g.v = x.v = r.v;
-          nhip();
+      // 4b. ai dính. Người thứ hai, ba, tư (j < 4) cùng đội với r: đồng đội cũng phải dính
+      const thu = (cho, giay) => {
+        xepTran(a.id, cho[0]);
+        const N = G.RC.slice(1), luc = [];
+        G.RC.forEach((z, j) => { z.doi = j < 4 ? 1 : 2; });
+        const xep = () => N.forEach((z, j) => { z.m = r.m + cho[j]; z.t = z.tt = 0; z.h = z.vh = 0; z.kn = 0; z.v = r.v; });
+        N.forEach(z => Object.assign(z, {xong: 0, mien: 0, st: 0, troi: 0, cham: 0}));
+        xep();
+        ok(B.tung(r, i), ten + ': không ra được, người quanh cách ' + cho);
+        for (const x = G.tDua; G.tDua < x + giay;) { xep(); nhip(); N.forEach((z, j) => { if (z.mien > 0) luc[j] ??= G.tDua - x; }); }
+        ok(!r.mien && !dinhMinh(r), ten + ': tự trúng chiêu của mình');
+        for (const z of G.RC) delete z.doi;
+        return luc;
+      };
+      if (c.loai === 'giu') {
+        // chỉ người gần nhất, trước hay sau
+        for (const cho of [[-3, 5, 8, 20, K.tam - 1], [4, -6, -9, 15, 30], [K.tam - 1, K.tam + 5, -K.tam - 5, 99, 120]]) {
+          const luc = thu(cho, 1.6);
+          ok(luc[0] != null, ten + ': người gần nhất (' + cho[0] + ' m) không dính');
+          ok(luc.filter(x => x != null).length === 1, ten + ': trói ' + luc.filter(x => x != null).length + ' người');
         }
-        ok(c.loai === 'giu' ? g.troi > G.tDua : g.cham > G.tDua, ten + ': người đứng sát mục tiêu không dính');
-        ok(!x.mien, ten + ': người ngoài vùng vẫn dính');
+        // không có ai trong tầm thì không tốn hồi chiêu
+        xepTran(a.id, K.tam + 5);
+        ok(!B.tung(r, i) && !(r.cd[i] > G.tDua), ten + ': không có ai trong tầm mà vẫn ra chiêu');
+      } else {
+        // cả hai phía đều dính, phía trước thì người xa dính trước người gần; người ngoài phạm vi thì không
+        const x = Math.min(K.tam - 2, 40), luc = thu([10, x, -10, -x, K.tam + 8], 7);
+        [10, x, -10, -x].forEach((m, j) => ok(luc[j] != null, ten + ': người cách ' + m + ' m không dính'));
+        ok(luc[4] == null, ten + ': người ngoài phạm vi vẫn dính');
+        ok(luc[1] < luc[0], ten + ': người gần dính trước người xa');
+        // không có ai trong phạm vi thì rơi trước mặt người gần nhất, trước hay sau
+        for (const m of [K.tam + 20, -K.tam - 20]) {
+          const l = thu([m, 3 * m, 3.2 * m, -3 * m, 3.4 * m], 3);
+          ok(l[0] != null && l.slice(1).every(x => x == null), ten + ': không có ai trong tầm thì phải rơi trước người gần nhất, cách ' + m + ' m');
+        }
       }
       // 5. khiên
       xepTran(a.id, cach);

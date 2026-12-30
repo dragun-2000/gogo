@@ -1,6 +1,6 @@
 // Lạc Long Quân: Long Uy (rồng gầm), Long Trói (rồng quấn), Long Hành (cưỡi rồng nước)
 import {rongNuoc, nhacRong} from './mounts.js';
-import {TAU, V, K, L, S, bat, R, RR, M, hat, dan, mo} from './toolkit.js';
+import {TAU, V, K, L, S, bat, R, RR, M, hat, dan, mo, vongKhep} from './toolkit.js';
 import {VT} from './textures.js';
 import {rong, huong} from './models.js';
 import {nhom, dia, vongNo, dom} from './shared.js';
@@ -12,7 +12,7 @@ export default {
     don(_, __, ___, tam) {
       const r = rong(80, .5), d = dia(NUOC, 1.6), s = [0, 1, 2].map(() => dan(VT.vong(), 2, 2, NUOC)), g = hat(70, VT.toa(), {cong: .5}), G = nhom(r, d, ...s, g);
       return {G, ve(x, e) {
-        const q = S(x, 0, e.k.bao), k = 1 - S(x, e.het, e.het + .4), song = Math.max(0, x - e.k.bao) * e.k.lan, gam = bat(x, .45, .55, .9, 1.1);
+        const q = S(x, 0, e.k.bao), k = 1 - S(x, e.het, e.het + .4), song = vongKhep(x, e.k), gam = bat(x, .45, .55, .9, 1.1);
         d.ve(S(x, 0, .2) * k, x);
         r.visible = k > .02;
         r.dat(u => {
@@ -23,7 +23,7 @@ export default {
         huong(r.dau, V(1, -.12 + .1 * Math.sin(x * 40) * gam, 0));
         r.dau.scale.setScalar((.5 + .05 * gam) * k * S(q, .1, .4) + .001);
         s.forEach((o, i) => {
-          const c = Math.min(tam, song - i * .9);
+          const c = Math.min(tam, song > 0 ? song + i * .9 : 0);
           o.scale.setScalar(Math.max(.01, c));
           mo(o, c > 0 ? (1 - i * .25) * k * (1 - .5 * S(c, tam * .8, tam)) : 0);
         });

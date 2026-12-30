@@ -120,11 +120,11 @@ const vanTran = () => VT.phap ??= cv(CO_PHAP, CO_PHAP, c => {
 // Trận pháp trên mặt đường. ve(rõ, giây, đã vẽ xong bao nhiêu phần)
 export const tran = (q, r, {cong = .55} = {}) => {
   const e = new T.Mesh(new T.PlaneGeometry(r * 2, r * 2).rotateX(-Math.PI / 2), bo({m: {value: vanTran()}, ...mau(q), cong: {value: cong}},
-    `uniform sampler2D m;const float LO=${SUC ? '2.5' : '3.5'};vec2 q(vec2 p,float g){float c=cos(g),s=sin(g);return mat2(c,-s,s,c)*p+.5;}
+    `uniform sampler2D m;const float LO=3.5;vec2 q(vec2 p,float g){float c=cos(g),s=sin(g);return mat2(c,-s,s,c)*p+.5;}
 void main(){vec2 p=u-.5;float d=length(p)*2.;if(d>1.)discard;float g=atan(p.y,p.x)/6.2832+.5;
 float n1=texture2D(m,q(p,t*.55)).r,n2=texture2D(m,q(p,-t*.9)).g;
 float ve=smoothstep(0.,.08,k*1.1-fract(g+.25*floor(d*3.)));float net=(n1+n2)*ve;
-float mem=(texture2D(m,q(p,t*.55),LO).r+texture2D(m,q(p,-t*.9),LO).g)*ve;
+float mem=${SUC ? 'net*.5' : '(texture2D(m,q(p,t*.55),LO).r+texture2D(m,q(p,-t*.9),LO).g)*ve'};
 float song=smoothstep(.1,.0,abs(d-fract(t*.9)))*.5;
 float nen=(.10+.22*smoothstep(.45,1.,d)*(1.-smoothstep(.95,1.,d))+song*.35)*k;
 float A=clamp(net*1.25+mem*.9+nen,0.,1.)*o;vec3 c=mix(a,b*1.2,clamp(net*.85+mem*.15,0.,1.));gl_FragColor=vec4(c,1.);${RA}}`,
@@ -231,18 +231,17 @@ export const raChieu = (q, loai) => {
 
 // Lúc trúng, tại mục tiêu hoặc giữa vùng: trận pháp bằng đúng cỡ vùng trúng, một vòng sóng, vệt bay tới mục tiêu
 export const lucTrung = (q, c, k) => {
-  const duoi = c.kieu == 'duoi', r = {duoi: k.nhom * .62, vong: k.tam * .5, mua: 3.4, bay: k.dai}[c.kieu], kiem = q.chat == 'kiem';
+  const duoi = c.kieu == 'duoi', r = {duoi: k.nhom * .62, vong: 4.5, mua: 3.4, bay: k.dai}[c.kieu], kiem = q.chat == 'kiem';
   const d = tran(q, r), s = song(q, r * 1.5), h = linhKhi(q, 22, r * .8, 3), n = duoi ? linh('no', 5, {q, cong: .4, tron: 1}) : null;
   const vet = duoi ? dai(22, q.a, .4, .5) : null, cat_ = kiem && c.loai == 'cham' ? [0, 1].map(() => linh('chem', 3.4, {q, cong: .5, tron: 1})) : [];
   const ch = kiem ? muaKiem(q, 6, r * .75) : null, G = nhom(...[d, s, h, n, vet, ch, ...cat_].filter(Boolean));
   if (c.kieu == 'bay' || c.kieu == 'mua') d.scale.set(c.kieu == 'mua' ? k.dai / 2 / r * 1.02 : 1, 1, c.kieu == 'bay' ? k.bk / r : 1);
   G.userData.ve = (x, e, v) => {
-    const no0 = e.no ?? e.k.bao, het = e.het ?? e.no + .35, y = x - no0, tat = 1 - S(x, het - .3, het + .25), song_ = c.kieu == 'vong';
+    const no0 = e.no ?? e.k.bao, het = duoi ? e.no + .35 : e.het, y = x - no0, tat = 1 - S(x, het - .3, het + .25), song_ = c.kieu == 'vong';
     d.ve(S(x, 0, .12) * tat * (y < 0 ? .8 : 1 - .5 * S(y, .3, .9)), x, K(x / (no0 * .8)));
-    if (song_) {
-      d.scale.setScalar(L(.35, 2, K(y * e.k.lan / e.k.tam)));
+    // trận pháp giữ cỡ nhỏ: phóng ra cả tầm sóng thì phủ kín màn hình, card đồ họa yếu là giật
+    if (song_)
       d.material.uniforms.o.value *= .6;
-    }
     s.ve(y);
     h.ve(x, tat * S(y, -.1, .1) * .8);
     if (n) {

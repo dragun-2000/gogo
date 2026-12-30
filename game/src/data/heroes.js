@@ -13,16 +13,22 @@ export const KHOA_DAU = 5; // đầu trận cả đoàn đứng sát nhau nên c
 // Kiểu ra đòn. `bao` là giây báo trước, `tam` là tầm theo mét.
 // Nhảy không né được chiêu, nhảy chỉ để qua bẫy. `ne` có ở những chiêu phủ một vùng đường: đứng ngoài vùng thì không dính.
 // Không có `ne` là đã nhắm thì trúng, chỉ khiên chắn được.
-//   duoi: nhắm người gần nhất phía trước, trúng cả những ai cách người đó không quá `nhom` mét
-//   vong: sóng lan quanh người ra chiêu
+// Ai cũng dính, trước hay sau, kể cả đồng đội; chỉ người ra chiêu không dính.
+// Chiêu giữ chân: đúng một người gần nhất trong `tam` mét, trước hay sau.
+// Chiêu làm chậm: chặn trước mặt người xa nhất rồi tới người gần. Không có ai trong `tam` mét thì rơi trước mặt người gần nhất.
+//   duoi: phóng tới mục tiêu. Làm chậm thì quét từ người xa nhất vào gần, nhanh `lan` mét mỗi giây. `nhom` là cỡ trận pháp dưới chân mục tiêu
+//   vong: vòng sóng quanh người ra chiêu, khép từ ngoài vào trong
 //   mua: phủ `dai` mét đường, rộng `rong` phần lòng đường
-//   bay: vùng bầu dục nằm lại trên đường, nửa rộng `bk`, nửa dài `dai`. Có người phía trước thì đặt trước mặt họ
+//   bay: vùng bầu dục nằm lại trên đường, nửa rộng `bk`, nửa dài `dai`. Đường hẹp thì thu lại (soKieu)
+// `mua` và `bay` rơi trước người chạy đầu ở mỗi phía: những người sau tự chạy vào. Đứng im trên đường nên người xa dính trước, người gần dính sau
 export const KIEU = {
-  duoi: {ai: 'cả nhóm phía trước', bao: .5, bay: .35, tam: 32, nhom: 6},
-  vong: {ai: 'mọi người ở gần', bao: .5, tam: 15, lan: 28},
-  mua: {ai: 'cả đoạn đường phía trước', ne: 'chạy ra mép đường', bao: .85, tam: 36, dai: 15, rong: .74, giay: 2.4},
-  bay: {ai: 'đoạn đường trước mặt đối thủ', ne: 'tránh sang bên', bao: .5, tam: 32, bk: 1.45, dai: 3.6, giay: 8}
+  duoi: {ai: 'mọi người trong 48 m trước và sau bạn, từ xa vào gần,', bao: .5, bay: .35, tam: 48, nhom: 4, lan: 80},
+  vong: {ai: 'mọi người trong 22,5 m trước và sau bạn, từ xa vào gần,', bao: .5, tam: 22.5, lan: 28},
+  mua: {ai: 'chặn trước người chạy đầu ở phía trước và phía sau bạn, ai vào vùng mưa', ne: 'chạy ra mép đường', bao: .85, tam: 54, dai: 22.5, rong: .74, giay: 2.4},
+  bay: {ai: 'chặn trước người chạy đầu ở phía trước và phía sau bạn, ai chạy vào', ne: 'tránh sang bên', bao: .5, tam: 48, bk: 2.2, dai: 5.4, giay: 8}
 };
+// Vùng nứt phải chừa lối tránh trên đường hẹp. W là nửa bề rộng lòng đường
+export const soKieu = (kieu, W) => kieu == 'bay' ? {...KIEU.bay, bk: Math.min(KIEU.bay.bk, W * .74)} : KIEU[kieu];
 
 // `id` của chiêu dùng để tìm hình riêng (src/race/skills/effects/) và biểu tượng (src/ui/icons/).
 // `hieu`, `tich` là danh hiệu và sự tích ngắn ở màn chọn tướng.

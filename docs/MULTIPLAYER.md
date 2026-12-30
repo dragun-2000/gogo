@@ -16,7 +16,7 @@ Bấm đúp `game/play-online.bat`, hoặc trong thư mục `game` gõ `npm run 
 - Cả game chỉ có một phòng. Chủ phòng chọn bản đồ, số máy và bấm Bắt đầu khi những người khác đã sẵn sàng. Quyền trong phòng: xem `FLOW.md`.
 - Trận chỉ có người thật và số máy đã chọn (nút − và + ở mỗi đội). Đội đủ 4 mà có người vào thêm thì máy nhường chỗ. Phòng vắng hết người thì số máy về 0.
 - Người về bét được 1 điểm, hơn mỗi người thêm 1 điểm. Hai đội lệch số người thì so điểm trung bình. Bằng điểm thì đội có người về nhất thắng. Chỉ có một đội thì không tính điểm đội.
-- Chiêu không trúng đồng đội. Bẫy của đường và quân phục kích thì trúng mọi người.
+- Chiêu trúng cả đồng đội (người dùng chốt ngày 30/12/2026); chỉ người ra chiêu không dính. Giữ chân chỉ trói một người gần nhất, làm chậm thì chặn cả trước lẫn sau. Máy chỉ nhắm đối thủ, nhưng chiêu làm chậm của máy vẫn trúng đồng đội đứng trong phạm vi. Bẫy của đường và quân phục kích cũng trúng mọi người.
 - Có người về đích rồi thì những người còn lại có 45 giây.
 - Dính bẫy thì đứng 1 giây (`HOI_SINH` trong `data/tracks.js`).
 - Trên điện thoại không hiện chữ thông báo, mỗi loại tin có một tiếng riêng (`HIEU` trong `race/core/audio.js`).

@@ -50,7 +50,8 @@ export function trangThai(game) {
   const phim = {};
   me.phim = phim;
   me.nguoi = true; // người thật cầm lái; máy lái thì không có
-  // Chơi một mình không ai có `doi` (đội), nên mọi người đều là đối thủ
+  // Chơi một mình không ai có `doi` (đội), nên mọi người đều là đối thủ.
+  // Chỉ để máy biết nên nhắm ai; chiêu đã ra thì trúng cả đồng đội (skill-rules.js)
   const doiThu = (r, q) => q != r && (!r.doi || r.doi != q.doi);
   // Thông báo và âm thanh chỉ dành cho người `r`. Máy chủ thay hàm này để gửi qua mạng.
   const rieng = game.rieng ?? ((r, f) => { if (r == me) f(); });

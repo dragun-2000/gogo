@@ -23,7 +23,8 @@ export function nhipBo(b, dt) {
   }
   b.r = b.rCu = b.rSau;
   if (b.i == BO.length - 1) {
-    b.con = Infinity;
+    b.con = Infinity; // đứng yên mãi, trận đánh tới khi một đội chết hết
+    b.thu = false;
     return null;
   }
   b.i++;

@@ -253,10 +253,22 @@ export function tranDau({khu, P, soMoiDoi, bao}) {
       const g = nen.cao(x, z);
       return g != null && g - r.y - r.h < .6 && dung(x, z);
     };
-    const ket = !dung(r.x, r.z);
+    const ket = !dung(r.x, r.z), muon = Math.hypot(r.vx, r.vz);
     for (let i = 0; i < n; i++) {
       const x = r.x + r.vx * dt / n, z = r.z + r.vz * dt / n;
       if (vao(x, z) || ket && nen.cao(x, z) != null) { r.x = x; r.z = z; }
+      else if (muon > .5) {
+        // vướng mép: khe hẹp ngay trước mặt mà đứng hơi lệch thì tự lách vào giữa khe, không thì trượt dọc theo tường
+        const a = r.vx / muon, b = r.vz / muon, d = muon * dt / n;
+        let lach = 0;
+        for (const e of [.08, -.08, .16, -.16, .26, -.26, .36, -.36])
+          if (vao(r.x - b * e, r.z + a * e) && [.15, .35, .55].every(l => vao(r.x - b * e + a * l, r.z + a * e + b * l))) { lach = e; break; }
+        const k = Math.sign(lach) * Math.min(Math.abs(lach), d);
+        if (lach && vao(r.x - b * k, r.z + a * k)) { r.x -= b * k; r.z += a * k; }
+        else if (vao(x, r.z)) { r.x = x; r.vz *= .5; }
+        else if (vao(r.x, z)) { r.z = z; r.vx *= .5; }
+        else { r.vx = r.vz = 0; break; }
+      }
       else if (vao(x, r.z)) { r.x = x; r.vz *= .5; }
       else if (vao(r.x, z)) { r.z = z; r.vx *= .5; }
       else { r.vx = r.vz = 0; break; }

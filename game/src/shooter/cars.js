@@ -1,5 +1,5 @@
 // Ô tô trong trận: lái, va chạm, chỗ ngồi, tông người, trúng đạn, nổ. Không đụng tới hình; hình ở car-view.js, số liệu ở rules.js.
-// Xe là một hình chữ nhật trên nền: chạm ô bị chặn thì trượt hoặc bật lại.
+// Xe là một hình chữ nhật trên nền: chạm ô bị chặn thì bị đẩy ra vừa đủ rồi trượt tiếp, không bao giờ đứng chết một chỗ.
 import {XE} from './car-size.js';
 import {BAI_XE} from './roads.js';
 import {O_TO, XE_MOI} from './rules.js';
@@ -23,9 +23,34 @@ export function oTo({khu, van, bao, P}) {
     let n = 0, lx = 0, lz = 0;
     for (const [a, b] of MEP[c.k]) {
       const u = x + a * k + b * s, v = z - a * s + b * k, y = nen.cao(u, v);
-      if (y == null || nen.chan(u, v) || y - c.y > 1.5) { n++; lx += a; lz += b; }
+      if (y == null || khu.chan(u, v) || y - c.y > 1.5) { n++; lx += a; lz += b; }
     }
     return n && {n, lx: lx / n, lz: lz / n};
+  };
+  const HUONG = [[0, -1], [0, 1], [1, 0], [-1, 0], [.7, -.7], [-.7, -.7], [.7, .7], [-.7, .7]];
+  // Chỗ trống gần nhất quanh tư thế này, trong vòng `xa` mét: [x, z] hoặc null
+  const cho = (c, x, z, yaw, xa) => {
+    const s = Math.sin(yaw), k = Math.cos(yaw);
+    for (let l = .05; l <= xa; l += l < .4 ? .05 : .2)
+      for (const [a, b] of HUONG) {
+        const u = x + (a * k + b * s) * l, v = z + (b * k - a * s) * l;
+        if (!cham(c, u, v, yaw)) return [u, v];
+      }
+    return null;
+  };
+  // Đường cùng: chỗ gần đây mà xe đậu lọt và còn nhích được cả tới lẫn lui
+  const goKet = c => {
+    for (let r = .3; r < 8; r += .3)
+      for (let i = 0; i < 12; i++) {
+        const x = c.x + Math.sin(i * .5236) * r, z = c.z + Math.cos(i * .5236) * r;
+        for (const d of [0, .35, -.35, .8, -.8, 1.57]) {
+          const yaw = c.yaw + d, s = Math.sin(yaw), k = Math.cos(yaw);
+          if ([0, 1.2, 2.4, -1.2].every(l => !cham(c, x + s * l, z + k * l, yaw)) && !L.some(q => q != c && Math.hypot(q.x - x, q.z - z) < 5)) {
+            Object.assign(c, {x, z, yaw, v: 0});
+            return;
+          }
+        }
+      }
   };
   const xeMoi = (g, i) => {
     let p, huong;
@@ -42,7 +67,7 @@ export function oTo({khu, van, bao, P}) {
       const a = P(g.m - 2, g.t), b = P(g.m + 2, g.t);
       huong = Math.atan2(b.x - a.x, b.z - a.z) + (g.doi ? Math.PI : 0);
     }
-    const c = {id: i, k: g.k, bai: i, x: p.x, z: p.z, y: nen.cao(p.x, p.z) ?? 0, yaw: huong, v: 0, be: 0, lan: 0, ngua: 0, nghieng: 0, mau: O_TO[g.k].mau, ghe: XE[g.k].ghe.map(() => null), chet: -1, chay: 0, ai: null, va: 0};
+    const c = {id: i, k: g.k, bai: i, x: p.x, z: p.z, y: nen.cao(p.x, p.z) ?? 0, yaw: huong, v: 0, be: 0, lan: 0, ngua: 0, nghieng: 0, mau: O_TO[g.k].mau, ghe: XE[g.k].ghe.map(() => null), chet: -1, chay: 0, ai: null, va: 0, vuong: 0, moc: null};
     // tìm quanh đó chỗ xe đậu vừa
     for (let n = 0; n < 220; n++) {
       const r = n * .09, a = n * 2.4, x = p.x + Math.sin(a) * r, z = p.z + Math.cos(a) * r;
@@ -191,40 +216,62 @@ export function oTo({khu, van, bao, P}) {
     const q = O_TO[c.k], r = c.ghe[0], ga = r ? kep(r.di[1], -1, 1) : 0, be = r ? kep(r.di[0], -1, 1) : 0, duong = khu.tren(c.x, c.z), toc = q.toc * (duong ? 1 : q.ngoai);
     if (r?.phanh || !r) c.v -= Math.sign(c.v) * Math.min(Math.abs(c.v), (r ? 15 : 5) * dt);
     else if (ga > .05) c.v += (c.v < 0 ? 18 : c.v < toc * ga ? q.ga * ga * (1 - .55 * kep(c.v / toc, 0, 1) ** 2) : 0) * dt;
-    else if (ga < -.05) c.v = c.v > .4 ? Math.max(0, c.v + 18 * ga * dt) : Math.max(-6, c.v + 6 * ga * dt);
+    else if (ga < -.05) c.v = c.v > .4 ? Math.max(0, c.v + 18 * ga * dt) : Math.max(-7, c.v + 10 * ga * dt);
     else c.v -= Math.sign(c.v) * Math.min(Math.abs(c.v), (2 + Math.abs(c.v) * .12) * dt);
     if (c.v > toc) c.v = Math.max(toc, c.v - (duong ? 4 : 13) * dt);
     c.duong = duong;
     c.be += (be - c.be) * Math.min(1, dt * 7);
-    const dai = XE[c.k].banh[1] - XE[c.k].banh[2], w = -c.v / dai * Math.tan(c.be * q.be / (1 + (c.v / 10) ** 2) * (r?.phanh && c.v > 5 ? 1.7 : 1));
+    const dai = XE[c.k].banh[1] - XE[c.k].banh[2], w0 = -c.v / dai * Math.tan(c.be * q.be / (1 + (c.v / 12) ** 2) * (r?.phanh && c.v > 5 ? 1.7 : 1));
     c.goc = c.be * q.be / (1 + (c.v / 16) ** 2); // góc bánh trước, cho hình
-    // chia nhỏ để không xuyên qua vật mỏng
-    const n = Math.ceil(Math.abs(c.v) * dt / .3) || 1, h = dt / n, yaw0 = c.yaw;
-    let dang = !!cham(c, c.x, c.z, c.yaw);
-    for (let i = 0; i < n && (c.v || w); i++) {
-      const yaw = c.yaw + w * h, x = c.x + Math.sin(yaw) * c.v * h, z = c.z + Math.cos(yaw) * c.v * h, d = cham(c, x, z, yaw);
-      if (!d || dang && d.n <= (cham(c, c.x, c.z, c.yaw).n || 0)) {
-        c.x = x;
-        c.z = z;
-        c.yaw = yaw;
-        continue;
-      }
-      const manh = Math.abs(c.v), b = XE[c.k].rong / 2;
-      // quệt một bên thì trượt dọc theo, đâm thẳng thì bật lại
-      const lech = Math.sign(d.lx) * Math.sign(c.v) * -.07, ngang = [Math.cos(c.yaw), -Math.sin(c.yaw)], e = -Math.sign(d.lx) * .08;
-      if (Math.abs(d.lx) > b * .35 && !cham(c, c.x + Math.sin(c.yaw + lech) * c.v * h + ngang[0] * e, c.z + Math.cos(c.yaw + lech) * c.v * h + ngang[1] * e, c.yaw + lech)) {
-        c.yaw += lech;
-        c.x += Math.sin(c.yaw) * c.v * h + ngang[0] * e;
-        c.z += Math.cos(c.yaw) * c.v * h + ngang[1] * e;
-        c.v *= .93;
-      } else {
-        c.v *= -.25;
-        if (Math.abs(c.v) < .6) c.v = 0;
-        if (manh > 7) hong(c, (manh - 7) * 9);
-        if (manh > 2.5 && c.va <= 0) { c.va = .35; bao({k: 'va', c, manh}); }
-        break;
+    // vừa chạm vật mà vẫn đạp ga, bẻ lái: cho xoay tại chỗ để quay mũi ra, khỏi phải lùi nhiều lần
+    c.vuong = Math.max(0, c.vuong - dt);
+    const w = c.vuong && Math.abs(ga) > .2 && Math.abs(be) > .2 && Math.abs(c.v) < 3 ? -be * Math.sign(ga) * 1.1 : w0;
+    const n = Math.ceil(Math.max(Math.abs(c.v), Math.abs(w) * 2.5) * dt / .25) || 1, h = dt / n, yaw0 = c.yaw; // chia nhỏ để không xuyên qua vật mỏng
+    if (cham(c, c.x, c.z, c.yaw)) { // đang lọt vào vật: đưa dần ra
+      const p = cho(c, c.x, c.z, c.yaw, 1.5);
+      if (p) {
+        const l = Math.hypot(p[0] - c.x, p[1] - c.z), k = Math.min(1, 4 * dt / l);
+        c.x += (p[0] - c.x) * k;
+        c.z += (p[1] - c.z) * k;
       }
     }
+    for (let i = 0; i < n && (c.v || w); i++) {
+      const buoc = c.v * h, manh = Math.abs(c.v);
+      let yaw = c.yaw + w * h, x = c.x + Math.sin(yaw) * buoc, z = c.z + Math.cos(yaw) * buoc;
+      if (cham(c, x, z, yaw)) {
+        // đẩy ra vừa đủ; bị đẩy ngược chiều chạy bao nhiêu thì mất bấy nhiêu tốc độ
+        c.vuong = .5;
+        let p = cho(c, x, z, yaw, .3);
+        if (!p) {
+          yaw = c.yaw;
+          x = c.x + Math.sin(yaw) * buoc;
+          z = c.z + Math.cos(yaw) * buoc;
+          p = cham(c, x, z, yaw) ? cho(c, x, z, yaw, .3) : [x, z];
+        }
+        if (!p) {
+          c.v = 0;
+          break;
+        }
+        const toi = ((p[0] - c.x) * Math.sin(yaw) + (p[1] - c.z) * Math.cos(yaw)) * Math.sign(c.v), mat = kep(1 - toi / (Math.abs(buoc) || 1), 0, 1);
+        [x, z] = p;
+        if (manh > .5 && mat > .5) { // đâm thẳng
+          c.v *= -.12;
+          if (manh > 7) hong(c, (manh - 7) * 9);
+          if (manh > 2.5 && c.va <= 0) { c.va = .35; bao({k: 'va', c, manh}); }
+        } else c.v *= 1 - mat * .5 - Math.min(.04, h * 1.2); // quệt sườn thì trượt dọc theo
+      }
+      c.x = x;
+      c.z = z;
+      c.yaw = yaw;
+      if (c.chet >= 0)
+        return;
+    }
+    // người lái đạp ga mà 1,8 giây không nhích nổi nửa mét, cũng không xoay được: nhấc xe sang chỗ trống kế bên
+    if (r && !r.may && !r.phanh && Math.abs(ga) > .2) {
+      const m = c.moc;
+      if (!m || Math.hypot(m.x - c.x, m.z - c.z) > .6 || Math.abs(goc(m.yaw - c.yaw)) > .5) c.moc = {x: c.x, z: c.z, yaw: c.yaw, t: 0};
+      else if ((m.t += dt) > 1.8) { goKet(c); c.moc = null; }
+    } else c.moc = null;
     c.va -= dt;
     const quay = goc(c.yaw - yaw0);
     if (quay)
@@ -247,9 +294,16 @@ export function oTo({khu, van, bao, P}) {
           const p = ra(a, 0, u * XE[a.k].dai / 4), q = ra(b, 0, v * XE[b.k].dai / 4), dx = q[0] - p[0], dz = q[1] - p[1], l = Math.hypot(dx, dz) || .01, can = (XE[a.k].rong + XE[b.k].rong) / 2 + .15;
           if (l >= can)
             continue;
-          const s = (can - l) / 2 / l, manh = Math.abs(a.v - b.v * Math.cos(a.yaw - b.yaw));
-          for (const [c, k] of [[a, -1], [b, 1]])
-            if (!cham(c, c.x + dx * s * k, c.z + dz * s * k, c.yaw)) { c.x += dx * s * k; c.z += dz * s * k; }
+          const manh = Math.abs(a.v - b.v * Math.cos(a.yaw - b.yaw)), day = (c, k, s) => {
+            const x = c.x + dx * s * k, z = c.z + dz * s * k;
+            if (cham(c, x, z, c.yaw) && !cham(c, c.x, c.z, c.yaw)) return false;
+            c.x = x;
+            c.z = z;
+            return true;
+          };
+          // mỗi xe nhường một nửa; xe nào bị tường chặn thì xe kia nhường hết
+          const s = (can - l) / l, x = day(a, -1, s / 2), y = day(b, 1, s / 2);
+          if (x != y) x ? day(a, -1, s / 2) : day(b, 1, s / 2);
           if (manh > 3 && a.va <= 0) {
             a.va = .35;
             bao({k: 'va', c: a, manh});
@@ -259,8 +313,9 @@ export function oTo({khu, van, bao, P}) {
               hong(b, (manh - 6) * 8, x);
             }
           }
-          a.v *= .9;
-          b.v *= .9;
+          // chỉ hãm xe đang húc tới; đang lùi ra thì không hãm
+          for (const [c, k] of [[a, 1], [b, -1]])
+            if ((Math.sin(c.yaw) * dx + Math.cos(c.yaw) * dz) * k * c.v > 0) c.v *= .96;
         }
       }
   };

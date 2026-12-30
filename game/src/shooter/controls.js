@@ -162,6 +162,11 @@ export function dieuKhien({$, canvas, van, cam, nho, choi, dung, mo, phongTo, xe
         r.di[0] = can.v[0];
         r.di[1] = can.v[1];
         r.nhanh = can.v[1] > .85;
+        if (r.xe) { // lái xe: đẩy chếch vẫn đủ ga, gạt ngang vẫn chạy chậm để quẹo, giữa cần êm tay
+          const [a, b] = can.v;
+          r.di[0] = Math.sign(a) * Math.abs(a) ** 1.4;
+          r.di[1] = Math.abs(b) > .2 ? Math.max(-1, Math.min(1, b * 1.7)) : Math.abs(a) > .4 ? .4 : 0;
+        }
       }
       r.ngam = zoom;
       if (cam)

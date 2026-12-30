@@ -41,7 +41,7 @@ export function bangTin({$, cam, van}) {
       chu(s1, 's1', van.con(1) + ' Cảnh sát');
       chu(gio, 'g', bo.con == Infinity ? '' : phut(bo.con));
       const ngoai = r.chet < 0 && cachTam(r) > bo.r;
-      chu($('bs-bo'), 'bo', ngoai ? `Ngoài vòng bo, vào trong ${Math.ceil(cachTam(r) - bo.r)} m` : bo.con == Infinity ? 'Vòng bo đã đóng' : bo.thu ? 'Vòng bo đang thu' : 'Vòng bo sắp thu');
+      chu($('bs-bo'), 'bo', ngoai ? `Ngoài vòng bo, vào trong ${Math.ceil(cachTam(r) - bo.r)} m` : bo.con == Infinity ? 'Đánh tới khi một đội hết người' : bo.thu ? 'Vòng bo đang thu' : 'Vòng bo sắp thu');
       if (cu.ngoai !== ngoai) $('bs-bo').classList.toggle('ngoai', cu.ngoai = ngoai);
       const c = r.xe;
       lop('lai', !!c && !r.ghe);

@@ -65,8 +65,8 @@ const ve = (i, dua) => {
   const L = MEO[BAN ? 'ban' : dua ? 'dua' : 'xa'], dau = Math.floor(Date.now() / 1000) % L.length;
   if (BAN) {
     $('tai-loai').textContent = 'Cảnh sát và Trộm';
-    $('tai-ten').textContent = 'Vòng bo Ngã Tư';
-    $('tai-ta').textContent = 'Bán kính gần nửa cây số quanh ngã tư trung tâm';
+    $('tai-ten').textContent = 'Truy Kích';
+    $('tai-ta').textContent = 'Ngã tư sinh tử';
   }
   $('tai-meo').textContent = '';
   L.forEach((_, k) => {

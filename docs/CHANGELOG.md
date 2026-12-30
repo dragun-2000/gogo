@@ -2,7 +2,22 @@
 
 Việc đã làm, số đo và lý do chọn, mới ở trên. Mỗi mục ghi theo lúc nó được viết: các dòng "chờ duyệt", "chưa đưa lên web" có thể đã cũ. Việc còn dở hiện nay: `IN-PROGRESS.md`.
 
-## Đấu súng làm lại thành "Vòng bo Ngã Tư" (30/12/2026)
+## Chơi trọn màn hình trên điện thoại (31/12/2026)
+
+- Người dùng báo thanh địa chỉ chiếm chỗ. Trước đây chỉ mở toàn màn hình khi vào phòng đua hoặc bắt đầu chạy; tải lại trang là trình duyệt tự thoát, và chỉ mở lại khi đang trong trận đua.
+- Nay chạm vào là mở, ở mọi chế độ, kể cả lúc đang tải. Đua và đấu súng thì xin xoay ngang; đi trong xã thì không ép. Đã bấm "Thu nhỏ lại" thì thôi tới khi đóng thẻ.
+- Thêm được vào màn hình chính, mở ra không có thanh địa chỉ. Màn chọn chế độ có lời nhắc, tắt được. iPhone không cho trang tự mở toàn màn hình nên chỉ có cách này.
+- Chỉ có ở bản web; `game.html` không đổi. Bài thử: `test:app`. Chưa thử trên điện thoại thật.
+
+## Đấu súng: xe hết mắc, khe hẹp đi và bắn lọt, đánh tới khi một đội chết hết (30/12/2026)
+
+- Người chơi báo xe mắc, không lùi không tiến được. Dựng lại được: chạm vật thì cả bước đi lẫn bước quay bị hủy, nên đâm vào vật rồi vừa tiến vừa bẻ lái là kẹt cả 524/524 lần, 34 lần thử cả năm cách đều kẹt. Hai xe chạm nhau còn bị hãm mỗi khung hình.
+- Nay xe chạm vật thì bị đẩy ra rồi trượt tiếp, xoay được tại chỗ, 1,8 giây không nhích thì được nhấc sang chỗ trống. Bài thử: 76 lần đâm, không lần nào kẹt hẳn. Lái dọc 12 con đường: trước 7 đường bị chôn chân.
+- Lái dễ hơn: lùi nhanh hơn, quẹo gắt hơn, máy quay về sau xe sớm hơn; trên điện thoại đẩy cần chếch vẫn đủ ga. Vật chắn ở đường nhỏ lùi xa lối xe.
+- Khe rộng nửa mét trên bản đồ: đi lọt từ 0/30 lên 26/29. Khe hẹp hơn mức đo của bản đồ nền thì vẫn bít.
+- Vòng bo dừng ở 110 m, không thu về 0 nữa. Sửa luôn lỗi bán kính bo thành NaN khi đứng yên.
+
+## Đấu súng làm lại thành "Truy Kích" (30/12/2026; lúc đầu tên là "Vòng bo Ngã Tư")
 
 - Bỏ luật giành năm điểm và súng lục. Nay: vòng bo thu về ngã tư, mỗi người một mạng, thùng tiếp tế, năm mẫu ô tô lái được. Luật và tệp: `SHOOTER.md`.
 - Khu chơi từ một dải phố 700 m thành hình tròn bán kính 476 m, đi bộ được mọi chỗ không phải nhà, tường, gốc cây. Thêm bốn đường đất theo nét người dùng vẽ; hai đường có đoạn ngõ hẹp xe không lọt nên thêm hai nhánh cho xe. Đường Đông Ngoài ra Vòng Đông sớm hơn nét vẽ vì phía dưới là tường trường học.

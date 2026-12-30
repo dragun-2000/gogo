@@ -2,14 +2,58 @@
 // và "trường dẫn đường" cho máy: mỗi ô 2 m ghi còn bao xa nữa tới đích, tính một lần rồi dùng lại. Đi bộ và lái xe dùng hai lưới riêng.
 import {NGA_TU, R_KHU} from './roads.js';
 
-export const BK = .32; // bề ngang người
-const O = 2, N = Math.ceil(R_KHU * 2 / O), X0 = Math.round(NGA_TU[0] - R_KHU), Z0 = Math.round(-NGA_TU[1] - R_KHU), NH = N * 4; // NH: số ô nửa mét mỗi cạnh
+export const BK = .26; // nửa bề ngang người
+const O = 2, N = Math.ceil(R_KHU * 2 / O / 4) * 4, X0 = Math.round(NGA_TU[0] - R_KHU), Z0 = Math.round(-NGA_TU[1] - R_KHU), NH = N * 4; // NH: số ô nửa mét mỗi cạnh
+const GOT = .13, CAY = .22;
 const BEN = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]]; // tám hướng kề, hướng i + 4 là ngược lại
 // trong một ô 2 m có 16 ô nửa mét, thử từ giữa ra
 const THU = [5, 6, 9, 10, 1, 2, 4, 7, 8, 11, 13, 14, 0, 3, 12, 15];
 
 export function khuDau({nen, duong}) {
-  const dung = (x, z) => !nen.chan(x, z) && !nen.chan(x + BK, z) && !nen.chan(x - BK, z) && !nen.chan(x, z + BK) && !nen.chan(x, z - BK);
+  /* Nền đo theo ô nửa mét, vật chỉ chạm một góc cũng tính bít cả ô, nên khe hở trong bản đồ hẹp hơn khe nhìn thấy.
+     Bù lại: ô bít nằm sát một khe hẹp (1 hay 2 ô trống) thì gọt bớt GOT mét ở mép quay ra khe; gốc cây chỉ tính một vòng tròn nhỏ giữa ô.
+     V: 1 là bít, 2 4 8 16 là gọt mép +x -x +z -z, 32 là gốc cây */
+  const MV = NH / 16, so = new Uint16Array(MV * MV); // giữ theo mảnh 16 x 16 ô nối liền trong `mang`, số 0 là mảnh trống, số 1 là mảnh bít hết
+  let mang;
+  {
+    const V = new Uint8Array(NH * NH);
+    for (let j = 0; j < NH; j++)
+      for (let i = 0; i < NH; i++) {
+        const x = X0 + (i + .5) / 2, z = Z0 + (j + .5) / 2;
+        V[j * NH + i] = nen.chan(x, z) ? nen.cao(x, z) != null && nen.dinh(x, z) == 0 ? 33 : 1 : 0;
+      }
+    for (let j = 3; j < NH - 3; j++)
+      for (let i = 3; i < NH - 3; i++) {
+        const k = j * NH + i;
+        if (V[k] & 1)
+          [1, -1, NH, -NH].forEach((d, h) => { if (!(V[k + d] & 1) && (V[k + 2 * d] | V[k + 3 * d]) & 1) V[k] |= 2 << h; });
+      }
+    const tam = new Uint8Array(NH * NH + 512).fill(1, 256, 512), m = new Uint8Array(256);
+    let n = 2;
+    for (let J = 0; J < MV; J++)
+      for (let I = 0; I < MV; I++) {
+        for (let j = 0; j < 16; j++) m.set(V.subarray((J * 16 + j) * NH + I * 16, (J * 16 + j) * NH + I * 16 + 16), j * 16);
+        if (m.every(v => v == 1)) so[J * MV + I] = 1;
+        else if (m.some(v => v)) {
+          tam.set(m, n * 256);
+          so[J * MV + I] = n++;
+        }
+      }
+    mang = tam.slice(0, n * 256);
+  }
+  const chan = (x, z) => {
+    const a = (x - X0) * 2, b = (z - Z0) * 2, i = Math.floor(a), j = Math.floor(b);
+    if (i < 0 || j < 0 || i >= NH || j >= NH)
+      return true;
+    const v = mang[so[(j >> 4) * MV + (i >> 4)] * 256 + (j & 15) * 16 + (i & 15)];
+    if (!v)
+      return false;
+    const u = (a - i) / 2, w = (b - j) / 2; // vị trí trong ô, mét
+    if (v & 32)
+      return (u - .25) ** 2 + (w - .25) ** 2 < CAY * CAY;
+    return !(v & 2 && u > .5 - GOT || v & 4 && u < GOT || v & 8 && w > .5 - GOT || v & 16 && w < GOT);
+  };
+  const dung = (x, z) => !chan(x, z) && !chan(x + BK, z) && !chan(x - BK, z) && !chan(x, z + BK) && !chan(x, z - BK);
 
   /* Tia thẳng từ (x,y,z) theo hướng đơn vị (a,b,c): đi được bao xa thì chạm đất, tường, vật chắn.
      Ô nửa mét nên sai số chừng nửa mét, bù lại mỗi viên đạn chỉ tốn vài trăm phép tra. */
@@ -20,15 +64,15 @@ export function khuDau({nen, duong}) {
     const h = y - g;
     if (h < 0)
       return false;
-    if (!nen.chan(x, z))
+    if (!chan(x, z))
       return true;
     const d = nen.dinh(x, z);
     return d == 0 ? h > 3.2 : d > 2.25 ? h > 5 : h > d; // 0: thân cây; trên 2,25 m: tường nhà
   };
   const tia = (x, y, z, a, b, c, xa, dau = 0) => {
-    for (let s = dau; s < xa; s += .35)
+    for (let s = dau; s < xa; s += .23) // ngắn hơn bức tường mỏng nhất sau khi gọt
       if (!lot(x + a * s, y + b * s, z + c * s)) {
-        for (let k = 0; k < 4 && s > dau; k++, s -= .08) // lùi lại cho sát mặt
+        for (let k = 0; k < 3 && s > dau; k++, s -= .08) // lùi lại cho sát mặt
           if (lot(x + a * s, y + b * s, z + c * s))
             break;
         return s;
@@ -56,24 +100,19 @@ export function khuDau({nen, duong}) {
   duong.forEach(toDuong);
 
   // ---- lưới cho máy tìm đường. D: ô nửa mét mà người đứng giữa ô không vướng gì; X: xe đi qua được
-  const D = new Uint8Array(NH * NH), X = new Uint8Array(NH * NH);
-  {
-    const B = new Uint8Array(NH * NH).fill(1);
-    for (let j = 0; j < NH; j++)
-      for (let i = 0; i < NH; i++)
-        B[j * NH + i] = nen.chan(X0 + (i + .5) / 2, Z0 + (j + .5) / 2) ? 1 : 0;
-    const quanh = (A, k) => A[k] | A[k - 1] | A[k + 1] | A[k - NH] | A[k + NH];
+  const lapLuoi = () => {
+    const D = new Uint8Array(NH * NH), X = new Uint8Array(NH * NH);
     for (let j = 2; j < NH - 2; j++)
       for (let i = 2; i < NH - 2; i++) {
-        const k = j * NH + i;
-        D[k] = quanh(B, k) ? 0 : 1;
+        D[j * NH + i] = dung(X0 + (i + .5) / 2, Z0 + (j + .5) / 2) ? 1 : 0;
       }
     for (let j = 2; j < NH - 2; j++)
       for (let i = 2; i < NH - 2; i++) {
         const k = j * NH + i;
         X[k] = D[k] & D[k - 1] & D[k + 1] & D[k - NH] & D[k + NH] & D[k - NH - 1] & D[k - NH + 1] & D[k + NH - 1] & D[k + NH + 1];
       }
-  }
+    return [luoi(D), luoi(X)];
+  };
   // Một lưới: chỗ đứng `p` trong từng ô (0..15, 255 là bít), lối thông sang tám ô kề `ke` (mỗi hướng một bit)
   const luoi = A => {
     const p = new Uint8Array(N * N).fill(255), ke = new Uint8Array(N * N);
@@ -123,7 +162,7 @@ export function khuDau({nen, duong}) {
       toi[k] ? dem++ : (p[k] = 255, ke[k] = 0);
     return {p, ke, dem, kho: new Map()};
   };
-  const BO_ = luoi(D), XE_ = luoi(X);
+  const [BO_, XE_] = lapLuoi();
   const px = (l, k) => X0 + (k % N * 4 + (l.p[k] & 3) + .5) / 2, pz = (l, k) => Z0 + ((k / N | 0) * 4 + (l.p[k] >> 2) + .5) / 2;
   const gan = (l, x, z) => { // ô đứng được gần nhất
     const i0 = Math.max(0, Math.min(N - 1, Math.floor((x - X0) / O))), j0 = Math.max(0, Math.min(N - 1, Math.floor((z - Z0) / O)));
@@ -189,7 +228,7 @@ export function khuDau({nen, duong}) {
   };
 
   const khu = {
-    dung, tia, thay, nen, duong,
+    dung, chan, tia, thay, nen, duong,
     vuong: null, // cars.js gắn vào: chỗ này có ô tô đậu không
     tren: (x, z) => { const k = oCua(x, z); return k >= 0 && matDuong[k] == 1; },
     nhip() { hanMuc = 1; }, // mỗi khung hình tính nhiều nhất một trường mới

@@ -1,11 +1,11 @@
-# Đấu súng "Vòng bo Ngã Tư"
+# Đấu súng "Truy Kích"
 
 Cảnh sát đấu trộm quanh ngã tư trung tâm, bán kính gần nửa cây số. Máy tính 5 đấu 5, điện thoại 4 đấu 4. Hiện là một người chơi với máy, chưa đấu qua mạng. Bản đồ: `shooter-map.png`. Mẫu xe: `shooter-cars.png`.
 
 ## Luật
 
-- Hai đội xuất phát ở hai đầu phố. **Mỗi người một mạng**, đội nào chết hết trước thì thua; cùng chết hết một lúc thì hòa.
-- Vòng bo lấy ngã tư làm tâm, thu dần 480, 300, 170, 80, 30 rồi 0 m, hết chừng 4 phút rưỡi. Đứng ngoài thì mất máu, càng về sau càng nhanh, giáp không đỡ được. Máy đấu máy thường xong trong 2 tới 4 phút.
+- Hai đội xuất phát ở hai đầu phố. **Mỗi người một mạng**, đội nào chết hết trước thì thua; cùng chết hết một lúc thì hòa. **Trận không có giờ kết thúc** (người dùng chốt 2026-12-30).
+- Vòng bo lấy ngã tư làm tâm, thu dần 480, 300, 170 rồi 110 m và đứng yên ở đó. Đứng ngoài thì mất máu, giáp không đỡ được. Bo đứng yên thì máy tự đi lùng địch còn sống. Máy đấu máy thường xong trong 2 tới 4 phút.
 - Yên 5 giây thì máu tự hồi. Chết rồi thì xem tiếp theo đồng đội còn sống, bấm để đổi người.
 - Mỗi đội một súng trường có ống ngắm và một loại bom. Đồ nhặt chỉ có thùng tiếp tế: đi ngang là nhận giáp, máu, bom. Đầu đợt bo thứ hai và ba thả dù một thùng lớn.
 - Mọi con số ở `src/shooter/rules.js`.
@@ -17,6 +17,7 @@ Năm mẫu: U-oát, bán tải (4 chỗ), siêu xe mui trần Hỏa Long, Bão B
 - Người lái không bắn được, người ngồi cùng thì bắn được. Tông địch gây sát thương theo tốc độ.
 - Xe đỡ đạn, còn dưới 35% thì bốc khói, dưới 15% thì cháy rồi nổ. Ra khỏi đường thì chậm lại, siêu xe chậm nhiều nhất.
 - Đồng đội máy đứng gần tự lên xe bạn. Máy kẹt xe 5 giây thì bỏ xe đi bộ.
+- Va chạm (`cars.js`): xe chạm vật thì bị đẩy ra vừa đủ rồi trượt tiếp; vừa đạp ga vừa bẻ lái thì xoay tại chỗ được. Người lái đạp ga 1,8 giây mà xe không nhích thì xe được nhấc sang chỗ trống kế bên.
 
 ## Điều khiển
 
@@ -33,7 +34,7 @@ Góc nhìn đi bộ mặc định là nhập vai, đổi sang sau vai trong menu
 
 ## Bản đồ
 
-Không có bản đồ riêng: đứng trên đúng xã. **Chỗ nào không phải nhà, tường, gốc cây thì đi bộ qua được.**
+Không có bản đồ riêng: đứng trên đúng xã. **Chỗ nào không phải nhà, tường, gốc cây thì đi bộ qua được.** Nền đo theo ô nửa mét nên khe trong bản đồ hẹp hơn khe nhìn thấy; `arena.js` gọt bớt mép các khe 0,5 tới 1 m để người và đạn lọt qua, `match.js` tự lách người vào giữa khe.
 
 - `roads.js`: đường Hồ Chí Minh, Vòng Đông, Vòng Tây, Vòng Bắc (đường thật); bốn đường đất người dùng vẽ thêm (Tây Trong, Tây Ngoài, Đông Trong, Đông Ngoài) và hai nhánh Tây Bắc, Đông Nam. Đường `moi: true` không có trong xã thật, `road-view.js` trải mặt đất và chỉ hiện trong đấu súng.
 - Đầu Tây Trong ra phố và cuối Đông Trong ra Vòng Đông là ngõ hẹp giữa nhà, **chỉ người đi lọt**; ô tô dùng hai nhánh.

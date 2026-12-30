@@ -1,4 +1,4 @@
-// Chế độ bắn súng "Vòng bo Ngã Tư": cảnh sát đấu trộm quanh ngã tư trung tâm, đấu với máy, mỗi người một mạng, có ô tô.
+// Chế độ bắn súng "Truy Kích": cảnh sát đấu trộm quanh ngã tư trung tâm, đấu với máy, mỗi người một mạng, có ô tô.
 // Vào bằng địa chỉ có `ban=1`. Dùng lại cảnh 1, chỉ dựng kỹ khu quanh ngã tư. Luật: rules.js; tài liệu: docs/SHOOTER.md.
 import * as T from 'three';
 import {KHU_DAU} from '../data/tracks.js';
@@ -42,7 +42,7 @@ export function moCua() {
     const b = document.createElement('button');
     b.id = 'vao-ban';
     b.className = lop;
-    b.textContent = 'Đấu súng: Vòng bo Ngã Tư';
+    b.textContent = 'Đấu súng: Truy Kích';
     b.onclick = () => {
       location.hash = 'c=1&ban=1';
       location.reload();
@@ -84,7 +84,7 @@ export async function vaoBanSung(dungCanh, san) {
 
   await TAI.buoc('bs.chan', 'Kéo rào chắn ra phố');
   const truoc = new Set(scene.children); // vật chắn đã là lưới gọn, khỏi gộp lại
-  const nen = nenKhuDau(canh, {P}), trong = [...NHA.map(m => ({...P(m, 0), r: 11})), ...BAI_XE.map(g => ({...(g.q ? {x: g.q[0], z: -g.q[1]} : P(g.m, g.t)), r: 5}))];
+  const nen = nenKhuDau(canh, {P}), trong = [...NHA.map(m => ({...P(m, 0), r: 11})), ...BAI_XE.map(g => ({...(g.q ? {x: g.q[0], z: -g.q[1]} : P(g.m, g.t)), r: 8}))];
   const chan = vatChan({duong, nen, tranh: trong}), datMoi = matDuongMoi({duong, nen});
   scene.add(...chan.luoi, ...datMoi);
   const khu = khuDau({nen, duong});
@@ -330,7 +330,7 @@ export async function vaoBanSung(dungCanh, san) {
       return;
     }
     const minh = r == van.toi, chet = r.chet >= 0, xe = r.xe, lai = xe && !r.ghe, zoom = minh && r.ngam && !chet && !lai ? 1 : 0;
-    if (minh && lai && van.t - (r.lucNhin ?? -9) > (camUng ? .5 : 1.1)) { // máy quay kéo về sau xe
+    if (minh && lai && van.t - (r.lucNhin ?? -9) > (camUng ? .4 : .6)) { // máy quay kéo về sau xe
       const k = Math.min(1, dt * 3.2);
       r.yaw += goc(xe.yaw - r.yaw) * k;
       r.pitch += (-.10 - r.pitch) * k;

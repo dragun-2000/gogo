@@ -120,8 +120,8 @@ export const KHUNG = `
 <div id="bs-tay" hidden><div id="bs-can"><i></i></div><button data-n="ban">Bắn</button><button data-n="ngam">Ngắm</button><button data-n="nhay">Nhảy</button><button data-n="bom">Bom</button><div id="bs-doi"><button data-n="nap">Nạp đạn</button><button data-n="ghe" hidden>Đổi ghế</button></div></div>
 <div id="bs-nut2"><button id="bs-dung">Dừng</button></div>
 </div>
-<div id="bs-menu" class="bs-mh"><div><h2>Vòng bo Ngã Tư</h2>
-<p>Hai đội xuất phát ở hai đầu phố. Vòng an toàn thu dần về ngã tư trung tâm, đứng ngoài thì mất máu. Mỗi người chỉ có một mạng, đội nào chết hết trước thì thua. Ô tô đậu sẵn ở nhà và trên các cung đường, lại gần là lái được.</p>
+<div id="bs-menu" class="bs-mh"><div><h2>Truy Kích</h2>
+<p><b>Ngã tư sinh tử.</b> Hai đội xuất phát ở hai đầu phố. Vòng an toàn thu dần về ngã tư trung tâm, đứng ngoài thì mất máu. Mỗi người chỉ có một mạng, đội nào chết hết trước thì thua. Ô tô đậu sẵn ở nhà và trên các cung đường, lại gần là lái được.</p>
 <h3>Bạn vào đội nào</h3><div class="bs-hang phe" id="bs-phe">
 <button data-doi="1">Cảnh sát<small>Lôi Phong bắn nhanh, êm và chuẩn. Bom choáng làm địch lóa mắt.</small></button>
 <button data-doi="0">Trộm<small>Hắc Hổ băng 45 viên, bắn đau hơn nhưng giật. Bom hẹn giờ nổ mạnh.</small></button></div>

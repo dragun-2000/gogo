@@ -9,7 +9,7 @@ Ghi ngày 30/12/2026. Chỉ giữ việc còn mở. Việc đã xong, số đo v
 
 ## Chờ người dùng quyết
 
-- **Đấu súng "Vòng bo Ngã Tư"** (`SHOOTER.md`) làm xong, đã đưa lên web tối 30/12/2026 theo lời người dùng. Chưa ai chơi thử bằng tay hay trên điện thoại thật, cần xem: độ dài trận, độ khó, tay lái ô tô, bốn đường mở thêm.
+- **Đấu súng "Truy Kích"** (`SHOOTER.md`) làm xong, đã đưa lên web tối 30/12/2026 theo lời người dùng. Người dùng chơi thử, báo xe bị mắc, khó lái, khe hẹp không lọt và muốn đánh tới khi một đội chết hết: đã sửa, đưa lên web 31/12/2026 (`CHANGELOG.md`). Còn cần người dùng xem lại: tay lái ô tô, độ khó, điện thoại thật.
 - Lần deploy sau: vẫn phải hỏi trước.
 - Bước 5 của `CLEANUP-PLAN.md`: đổi tên biến và hàm sang tiếng Anh. Nên đợi thử xong v1.0.0.
 - Đăng nhập bằng Facebook: `FACEBOOK-LOGIN-PLAN.md`.
@@ -20,6 +20,7 @@ Ghi ngày 30/12/2026. Chỉ giữ việc còn mở. Việc đã xong, số đo v
 ## Chưa làm hoặc chưa thử
 
 - Thử trên điện thoại thật: độ mượt, âm thanh trên iPhone, đấu súng, mạng chậm. Người dùng mới xác nhận điện thoại của mình vào được game (bản `84f63dd`).
+- Chơi trọn màn hình (`ui/loading/app-mode.js`): chưa thử trên Android và iPhone thật, nhất là chỗ tai thỏ và thanh giờ khi mở từ biểu tượng.
 - Đấu súng qua mạng.
 - Các đường đua ngoài phố trung tâm vẫn tự dựng cảnh riêng.
 - Điện thoại yếu chưa tới 30 hình mỗi giây; tự chỉnh đồ họa vẫn giảm độ nét dù nghẽn ở bộ xử lý.

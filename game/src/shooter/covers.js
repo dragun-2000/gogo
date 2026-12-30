@@ -125,7 +125,7 @@ export function vatChan({duong, nen, tranh}) {
         continue;
       const k = rong && n % 6 == 3 ? 'xe' : ['rao', 'cat', 'thung', 'rao', 'phi', 'cat'][n % 6];
       const thu = (ben, k, t, lech) => dat(k, p.x + Math.cos(g) * t * ben, p.z - Math.sin(g) * t * ben, g + lech);
-      const doc = Math.PI / 2 + (rn() - .5) * .2, ngang = (rn() - .5) * .3, le = d.rong + .7 + rn() * .5;
+      const doc = Math.PI / 2 + (rn() - .5) * .2, ngang = (rn() - .5) * .3, le = Math.max(2.2, d.rong) + 1.1 + rn() * .5; // chừa lối rộng hơn bề ngang ô tô
       // đường lớn thì đặt chắn ngang nửa làn, đường nhỏ thì đặt dọc theo lề
       if (rong && k != 'xe') thu(ben, k, 4.3, ngang) || thu(-ben, k, 4.3, ngang) || thu(ben, k, 4.4, doc) || thu(-ben, k, 4.4, doc);
       else if (k == 'xe') thu(ben, k, 4.0, .1 * ben) || thu(-ben, k, 4.0, -.1 * ben);
@@ -146,7 +146,17 @@ export function vatChan({duong, nen, tranh}) {
     }
   const vl = new T.MeshStandardMaterial({vertexColors: true, roughness: .85}), luoi = [];
   for (const k of khuc.values()) {
-    const e = new T.Mesh(mergeGeometries(k), vl);
+    const g = mergeGeometries(k);
+    // màu và pháp tuyến giữ bằng số nguyên cho nhẹ bộ nhớ, mắt không thấy khác
+    const c = g.attributes.color, n = g.attributes.normal, C = new Uint8Array(c.count * 4), N = new Int8Array(n.count * 4);
+    for (let i = 0; i < c.count; i++)
+      for (let j = 0; j < 3; j++) {
+        C[i * 4 + j] = Math.min(255, Math.round(c.array[i * 3 + j] * 255));
+        N[i * 4 + j] = Math.round(n.array[i * 3 + j] * 127);
+      }
+    g.setAttribute('color', new T.BufferAttribute(C.map((v, i) => i % 4 == 3 ? 255 : v), 4, true));
+    g.setAttribute('normal', new T.BufferAttribute(N, 4, true));
+    const e = new T.Mesh(g, vl);
     e.castShadow = e.receiveShadow = true;
     e.geometry.computeBoundingSphere();
     luoi.push(e);

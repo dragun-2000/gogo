@@ -30,6 +30,11 @@ function chonDen(van, khu, r) {
     if (q.r.doi != r.doi && q.r.chet < 0 && van.t - q.t < 9 && cachTam(q) < R + 20 && xa2(q, r) < g) { g = xa2(q, r); nghe = q; }
   if (nghe)
     return khu.cho(nghe.x + (Math.random() - .5) * 24, nghe.z + (Math.random() - .5) * 24);
+  // vòng bo đã đứng yên: không còn gì dồn hai đội lại nên tự đi lùng, tới quanh chỗ một địch còn sống
+  if (bo.con == Infinity) {
+    const D = van.ds.filter(q => q.doi != r.doi && q.chet < 0), q = D[Math.random() * D.length | 0];
+    if (q) return khu.cho(q.x + (Math.random() - .5) * 50, q.z + (Math.random() - .5) * 50);
+  }
   return trong(0, Math.max(6, R * .75));
 }
 

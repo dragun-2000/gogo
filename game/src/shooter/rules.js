@@ -1,4 +1,4 @@
-// Luật "Vòng bo Ngã Tư": hai đội bắt đầu ở hai đầu khu, vòng an toàn thu dần về ngã tư, mỗi người một mạng, đội nào chết hết thì thua.
+// Luật "Truy Kích": hai đội bắt đầu ở hai đầu khu, vòng an toàn thu dần về ngã tư, mỗi người một mạng, đội nào chết hết thì thua.
 // Mọi con số của chế độ này nằm ở đây. Không đụng tới hình ảnh.
 export const DOI = [
   {k: 'ke-trom', n: 'Trộm', mau: '#ff7a3d'},
@@ -9,14 +9,12 @@ export const TOC = 4.6, TOC_NHANH = 7, TOC_NGAM = 2.6, VJ = 4.6, G = 13;
 export const MAU = 100, CHO_HOI = 5, HOI = 22; // yên 5 giây thì hồi 22 máu mỗi giây
 
 /* Vòng bo: đứng yên `cho` giây, rồi thu trong `thu` giây tới bán kính `r`. st: máu mất mỗi giây khi đứng ngoài, tính từ lúc đợt này bắt đầu.
-   Đợt cuối thu tới 0 nên trận nào cũng có kết quả, chậm nhất chừng 4 phút rưỡi. */
+   Đợt cuối dừng ở một vùng đủ rộng rồi đứng yên mãi: trận không có giờ kết thúc, đánh tới khi một đội chết hết. */
 export const R_DAU = 480;
 export const BO = [
   {cho: 30, thu: 40, r: 300, st: 1},
   {cho: 22, thu: 35, r: 170, st: 2},
-  {cho: 20, thu: 30, r: 80, st: 4},
-  {cho: 20, thu: 25, r: 30, st: 7},
-  {cho: 18, thu: 25, r: 0, st: 12}
+  {cho: 25, thu: 30, r: 110, st: 3}
 ];
 
 // st: sát thương thân, nhip: giây giữa hai viên, tan: độ tản khi ngắm bắn, giat: độ hất nòng

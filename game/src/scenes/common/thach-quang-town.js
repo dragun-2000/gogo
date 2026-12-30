@@ -304,7 +304,6 @@ export function phoThachQuang(canh) {
   moto(st(-15, 9.8), EA + .5, '#333a40');
   moto(st(27, -8), WE + .2, '#6c7075');
   moto(xy(13.2, 12.6), 1, '#7a2430');
-  moto(st(60, RC + 1.6), WE + 0.02, '#2a4f86');
 
   // ---- Minh Sơn Mobile + dãy bên
   {

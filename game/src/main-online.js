@@ -6,7 +6,11 @@ import {dungChang3} from './scenes/stage-3/index.js';
 import {vaoTran} from './scenes/enter-race.js';
 import {MAN} from './data/tracks.js';
 import {moSan} from './village/baked/load.js';
+import {SUC} from './graphics/device.js';
+import {duongPho, nenKhuDau} from './shooter/ground.js';
 import {khach} from './network/client.js';
+import {nhacXa} from './village/music/index.js';
+import {BAN, moCua, vaoBanSung} from './shooter/index.js';
 import {MAN_PHONG, MAN_XA, SO_NGUOI} from './network/protocol.js';
 
 const DUNG = {1: dungChang1, 2: dungChang2, 3: dungChang3};
@@ -14,10 +18,22 @@ const hoi = +/[#&]m=(\d)/.exec(location.hash)?.[1], man = MAN_PHONG.includes(hoi
 
 (async () => {
   await window.TAI.duLieu; // ui/loading/online.js đã bắt đầu tải đúng phần của bản đồ này từ lúc trang vừa mở
+  const mo = khu => window.XUAT ? null : moSan(khu).catch(e => { console.warn(e); return null; });
+  // Chiến trường dùng chung bản đồ với xã, chỉ nạp khu của mình: nhà cửa trong `toi` mét, mặt đất trong `dat` mét
+  if (BAN)
+    return vaoBanSung(dungChang1, await mo({nen: 1, toi: [650, 330, 330][SUC], dat: SUC ? 340 : Infinity}));
   // dữ liệu cả xã chỉ có ở bản đồ của xã
   const V = window.VUNG || null, vung = V && {x0: V.x, x1: V.x + V.n * V.o, y0: V.y, y1: V.y + V.n * V.o};
   delete window.VUNG;
-  const san = vung && !window.XUAT && await moSan().catch(e => { console.warn(e); return null; });
+  const san = V ? await mo() : man == MAN_XA ? await mo({toi: [900, 600, 400][SUC]}) : null;
   const canh = await DUNG[c]({chiMan: man, vung, san});
-  await vaoTran(canh, c, {vung: V, soNguoi: SO_NGUOI, chiMan: man, khach: true, chen: khach});
+  if (window.XUAT) { // đang dựng sẵn xã: đo luôn khu đấu súng rồi cất vật chắn đi
+    const {chan} = nenKhuDau(canh, duongPho(canh));
+    canh.scene.remove(...chan.luoi);
+  }
+  const game = await vaoTran(canh, c, {vung: V, soNguoi: SO_NGUOI, chiMan: man, khach: true, chen: khach});
+  if (V) {
+    moCua();
+    nhacXa(game);
+  }
 })().catch(e => { window.TAI.hong(e); throw e; });

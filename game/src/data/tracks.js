@@ -9,8 +9,14 @@ export const MAN = [
   {c: 2, a: 20, b: 9205, n: 'Cả chặng Thạch Lâm → Thác Mây', d: 'Đường dài', dai: 1}
 ];
 
+// Khu đấu bắn súng (shooter/): từ bến xe khách tới Điện Máy Xanh, cảnh 1
+export const KHU_DAU = [800, 1500];
+export const DIEM_M = [872, 1016, 1180, 1312, 1436]; // năm điểm phải giành: bến xe, cây xăng, nhà văn hóa, phố trung tâm, điện máy
+
 // Đoạn đường cần dựng kỹ ở cảnh `chg`: phủ mọi đường chạy của cảnh, hoặc chỉ một đường `chiMan` (chơi chung)
 export const doanDung = (chg, chiMan) => {
+  if (Array.isArray(chiMan)) // khu đấu bắn súng: đưa thẳng [đầu, cuối]
+    return chiMan;
   const q = MAN.filter((q, i) => q.c == chg && (chiMan == null || i == chiMan));
   return [Math.min(...q.map(x => x.a)) - 40, Math.max(...q.map(x => x.b)) + 80];
 };

@@ -12,9 +12,16 @@ import m4 from '../maps/4.webp';
 const ANH = window.ANH_MAN = {0: m0, 1: m1, 2: m2, 3: m3, 4: m4}; // phòng chiến trường dùng lại (ui/maps/index.js)
 const $ = id => document.getElementById(id), hash = new URLSearchParams(location.hash.slice(1));
 const cham = matchMedia('(pointer:coarse)').matches;
+const BAN = /[#&]ban=1/.test(location.hash); // chế độ bắn súng (shooter/)
 const TEP = .3; // phần thanh dành cho việc tải dữ liệu, còn lại là dựng cảnh
 
 const MEO = {
+  ban: [
+    'Giành từng điểm một, từ điểm giữa phố tới căn cứ địch.',
+    'Đứng sau rào chắn: đạn không xuyên qua được.',
+    'Bắn trúng đầu mạnh gấp đôi.',
+    'Năm giây không trúng đạn thì máu tự hồi.'
+  ],
   xa: [
     cham ? 'Chạm nút Bay để cưỡi vật bay, rồi Bay cao để vượt qua mái nhà.' : 'Bấm 3 để cưỡi vật bay, rồi bấm Space để vượt qua mái nhà.',
     'Chiêu trong xã không phải chờ hồi, cứ ra liên tục.',
@@ -50,7 +57,12 @@ const ve = (i, dua) => {
   $('tai-loai').textContent = dua ? 'Ra chiến trường' : 'Đang vào';
   $('tai-ten').textContent = dua ? q.n : 'Xã Thạch Quảng';
   $('tai-ta').textContent = dua ? q.d : 'Ngã tư, chợ, núi và Thác Mây, đi đâu cũng được';
-  const L = MEO[dua ? 'dua' : 'xa'], dau = Math.floor(Date.now() / 1000) % L.length;
+  const L = MEO[BAN ? 'ban' : dua ? 'dua' : 'xa'], dau = Math.floor(Date.now() / 1000) % L.length;
+  if (BAN) {
+    $('tai-loai').textContent = 'Cảnh sát và Trộm';
+    $('tai-ten').textContent = 'Giành Phố';
+    $('tai-ta').textContent = 'Từ bến xe khách tới Điện Máy Xanh';
+  }
   $('tai-meo').textContent = '';
   L.forEach((_, k) => {
     const e = document.createElement('span');
@@ -171,10 +183,10 @@ TAI.khung = $('tai');
   // bản web: #m=<bản đồ>, không có là vào xã. Bản một người: #c=<cảnh>&man=<bản đồ>
   const m = hash.get('m'), web = TAI.khung.dataset.ban == 'mang', c = +(hash.get('c') || 3);
   const i = web ? +(m ?? 1) : +(hash.get('man') ?? MAN.findIndex(q => q.c == c));
-  khoa = 'chaybay.tai.' + (web ? 'm' : 'c') + i;
+  khoa = 'chaybay.tai.' + (BAN ? 'ban' : (web ? 'm' : 'c') + i);
   cu = doc(khoa);
   if (!Object.keys(cu).length)
     cu = MAC_DINH[web ? 'm' + i : 'c' + c] || MAC_DINH.m1;
   tong = Object.values(cu).reduce((a, b) => a + b, 0) || 1;
-  ve(i, !web || m != null);
+  ve(BAN ? 1 : i, !web || m != null);
 }

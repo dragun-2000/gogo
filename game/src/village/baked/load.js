@@ -15,7 +15,8 @@ const DU = 90, THA = 90; // nạp sớm chừng này mét, đi quá thêm chừn
 const S_ = [512, 256, 128][SUC];
 const DOI = new T.Matrix4();
 
-export async function moSan() {
+// khu: chỉ lấy một khu cho chiến trường (đấu súng, chạy đua). {toi, dat}: nạp nhà cửa, mặt đất trong vòng chừng này mét; {nen}: lấy bản đồ nền của khu đấu súng
+export async function moSan(khu) {
   const {KHO, BANG} = window, B = BANG?.xa;
   if (!B || !window.createImageBitmap)
     return null;
@@ -27,7 +28,7 @@ export async function moSan() {
     }
     return tho.get(ten);
   };
-  const CHUNG = ['dat', 'cay', 'vat', 'lop', 'anh'];
+  const CHUNG = [...(khu ? khu.nen && B.khudau ? ['khudau'] : [] : ['dat']), 'cay', 'vat', 'lop', 'anh'];
   for (const t of CHUNG) lay(t).catch(() => {}); // về song song với bảng kê
   const dau = await lay('dau');
   tho.delete('dau');
@@ -42,25 +43,29 @@ export async function moSan() {
   // đường, mái nhà quanh chỗ vào xã: gọi về trước, trong lúc còn dựng địa hình
   for (const k of D.khoi) {
     const d = Math.hypot(k.o[0] - D.mat[0], k.o[2] - D.mat[2]) - k.o[3];
-    if (k.A && d < 600 && !(k.f & 4)) lay(tepCua(k.A[0])).catch(() => {});
+    if (k.A && d < Math.min(600, khu?.toi ?? 600) && !(k.f & 4)) lay(tepCua(k.A[0])).catch(() => {});
     if (k.B && d < TAM[2]) lay(tepCua(k.B[0])).catch(() => {});
   }
   for (const q of D.cay)
     if (q.o && Math.hypot(q.o[0] + D.coO / 2 - D.mat[0], q.o[1] + D.coO / 2 - D.mat[2]) < D.coO * .7 + 100) lay(tepCua(q.p)).catch(() => {});
-  const san = {D, mat: new T.Vector3(...D.mat), lay, phan, tepCua, boTho, cho: D.cho.map(q => ({...q, p: new T.Vector3(...q.p), n: new T.Vector3(...q.n)}))};
+  const san = {D, khu, mat: new T.Vector3(...D.mat), lay, phan, tepCua, boTho, cho: D.cho.map(q => ({...q, p: new T.Vector3(...q.p), n: new T.Vector3(...q.n)}))};
   // trang vẫn dựng địa hình trong lúc chờ các phần này; hỏng mạng thì napSan báo ra màn tải
   san.ve = (async () => {
-    const [dat, cay, vat] = await Promise.all([Promise.all(D.dat.map(q => phan(q.p))), Promise.all(D.cay.map(q => q.o ? null : phan(q.p))), Promise.all(D.phan.map((q, i) => D.ten[q[0]] == 'vat' ? phan(i).then(b => b.slice()) : null))]);
+    const [dat, cay, vat] = await Promise.all([khu ? [] : Promise.all(D.dat.map(q => phan(q.p))), Promise.all(D.cay.map(q => q.o ? null : phan(q.p))), Promise.all(D.phan.map((q, i) => D.ten[q[0]] == 'vat' ? phan(i).then(b => b.slice()) : null))]);
     for (const t of ['dat', 'cay', 'vat'])
       tho.delete(t);
-    Object.assign(san, {dat: D.dat.map((q, i) => moDat(q, dat[i])), cay, vat});
+    Object.assign(san, {dat: khu ? [] : D.dat.map((q, i) => moDat(q, dat[i])), cay, vat});
+    if (khu?.nen && D.ban) {
+      san.ban = moDat(D.ban, await phan(D.ban.p));
+      tho.delete('khudau');
+    }
   })();
   san.ve.catch(() => {});
   return san;
 }
 
 // mặt đất để đi lại (village/ground-map.js)
-function moDat({n, p, ...q}, b) {
+function moDat({n, p, dinh, ...q}, b) {
   const d = new Doc(b), co = b.subarray(0, n);
   d.i = n;
   const M = Array.from(co, c => {
@@ -72,6 +77,8 @@ function moDat({n, p, ...q}, b) {
   });
   for (const m of M)
     if (m) m.co = d.byte(new Uint8Array(1024), 32);
+  for (const m of M)
+    if (m && dinh) m.dinh = Float32Array.from(d.byte(new Uint8Array(1024), 32), v => v / dinh);
   return {...q, M};
 }
 
@@ -299,7 +306,9 @@ export function quanLy(san, {scene, R}) {
   }
   for (const q of D.cay) // cỏ, bụi: trồng một lần, nhẹ nên khỏi thả
     if (q.o) P.push({cay: q, c: {x: q.o[0] + D.coO / 2, y: 0, z: q.o[1] + D.coO / 2}, r: D.coO * .71, q: [q.p], xa: q.xa, m: null, cho: 0});
-  const tam = e => e.cay || e.k.f & 8 ? e.xa : e.xa > 1e8 ? XA + LEN * Math.max(0, py - e.c.y) : e.xa * he;
+  const {toi = Infinity, dat = Infinity} = san.khu || {};
+  const tam = e => Math.min(e.k?.f & 8 ? dat : toi, tamThay(e));
+  const tamThay = e => e.cay || e.k.f & 8 ? e.xa : e.xa > 1e8 ? XA + LEN * Math.max(0, py - e.c.y) : e.xa * he;
   const can = new Map(); // tệp → còn mấy khối phải đọc từ nó
   const docXong = e => {
     const t = tepCua(e.q[0]), n = can.get(t) - 1;

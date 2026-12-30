@@ -486,7 +486,8 @@ export function khach(game) {
     }
   });
   let idToi = 0;
-  const xa = canh == MAN_XA ? dungXa(game, {noi, khiCong: () => man.vaoPhong()}) : null;
+  const DUA = /[#&]dua=1/.test(location.hash); // vào thẳng phòng đua, trang này không dựng xã để đi lại
+  const xa = canh == MAN_XA && !DUA ? dungXa(game, {noi, khiCong: () => man.vaoPhong()}) : null;
   game.xa = xa;
   const man = cacMan(game, noi, xa);
   noi.chaoHoi = () => ({...man.chaoHoi(canh), ve: maGiu()});

@@ -11,9 +11,12 @@ const MO = {chao: 'chao', nv: 'nv', xa: 'xa', khach: 'xa', phong: 'pc'}; // màn
 const NHIN = {chao: 'nen', nv: 'soi', xa: 'di', khach: 'cao', phong: 'di'}; // màn → cách nhìn xã
 
 // Mỗi lần mở trang chỉ dựng một cảnh. Đổi bản đồ là tải lại trang; máy chủ giữ chỗ trong lúc đó.
+const DUA = /[#&]dua=1/.test(location.hash); // vào phòng đua từ màn chọn chế độ, không qua xã (ui/loading/modes.js)
 export const taiCanh = (man, dua) => {
+  if (DUA && !dua)
+    return window.CHE_DO.ve(); // rời phòng thì về màn chọn chế độ
   window.TAI.den(man, dua);
-  location.hash = man == MAN_XA ? '' : 'm=' + man;
+  location.hash = DUA ? 'dua=1&m=' + man : man == MAN_XA ? 'xa=1' : 'm=' + man;
   roiDi();
   window.G?.tran?.R?.forceContextLoss(); // trả card đồ họa ngay, không thì máy yếu có thể không mở được cảnh sau
   location.reload();
@@ -338,6 +341,8 @@ export function cacMan(game, noi, xa) {
         const cu = P;
         P = null;
         khoaTuong();
+        if (DUA)
+          return noi.gui({k: 'vaophong'});
         if (canh != MAN_XA)
           return taiCanh(MAN_XA); // cảnh đua chỉ dành cho người đang ở trong phòng
         if (cu && man == 'phong')

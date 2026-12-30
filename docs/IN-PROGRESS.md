@@ -26,6 +26,13 @@ Ghi ngày 30/12/2026.
 - **Hiệu ứng chiêu:** bỏ trời sầm, cột sáng, quầng loé, sét chớp, bớt vòng và hạt. Hình chiêu đơn giản (dùng khi đông) bỏ que màu lớn và đĩa màu đặc, chỉ còn viền mảnh. Vùng trúng và luật không đổi. Lúc đông chiêu máy yếu nhẹ hơn khoảng 6%; được chủ yếu là dễ nhìn.
 - **Âm thanh:** iPhone gạt im lặng thì mất tiếng trang web, nay báo cho máy đây là tiếng chính. Thêm 18 tiếng tính bằng công thức: bước chân, đáp đất, trống và chiêng xuất phát, sáu chất chiêu, trúng, trói, ngã, về đích, gió khi bay, tiếng làng quê, nhạc trống hội. **Chưa nghe trên iPhone thật**; bài thử chỉ đo được có sóng âm ra loa.
 
+## Đấu súng, tách chế độ, nhạc tham quan (30/12/2026, chờ người dùng chơi thử)
+
+- Làm ở worktree `.claude/worktrees/ban-sung` (nhánh `develop`), chưa commit, chưa lên web. Chưa ghép với phần đang làm ở nhánh `nhe-dien-thoai`; hai bên cùng sửa `network/client.js`, `network/lobby.js`, `village/baked/load.js`, `tests/flow.mjs`, `tests/mobile.mjs`. Bên đó cũng có tiếng nền riêng cho xã (`race/core/soundscape.js`): khi ghép phải bỏ bớt một bên để không chồng tiếng, và nối nhạc vào `game.loa`.
+- Người dùng chốt: một bản đồ duy nhất, ba chế độ tách nhau, mỗi chế độ chỉ tải phần cần; đấu súng góc nhập vai có ống ngắm, dễ chơi trên điện thoại; nhạc tham quan nhẹ hơn, có nhạc Tết đổi bài liên tục, tắt riêng nhạc và tiếng nền.
+- Nhạc Tết hiện là bốn bài tự soạn. Người dùng muốn bài đang nổi: cần tệp được phép dùng, bỏ vào `game/src/music`.
+- Chưa làm: đấu súng qua mạng; thử trên điện thoại thật; các đường đua ngoài phố trung tâm vẫn tự dựng cảnh riêng.
+
 ## Trung tâm Thạch Quảng theo ảnh thật (30/12/2026, chờ người dùng xem)
 
 - Người dùng muốn khu bán kính 1 km quanh ngã tư đúng nhà và đường ngoài đời.

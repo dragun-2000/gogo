@@ -16,7 +16,7 @@ let b;
 try {
   await new Promise((r, hong) => { mc.stdout.once('data', r); mc.once('exit', () => hong(Error('máy chủ không mở được'))); });
   b = await mo(800, 450);
-  const url = `http://localhost:${CONG}/`;
+  const url = `http://localhost:${CONG}/#xa=1`;
   const den = async (p, dk, giay, ten) => {
     for (let i = 0; i < giay * 10; i++) { if (await p.chay(dk).catch(() => false)) return true; await cho(100); }
     throw Error('chờ quá lâu: ' + ten);
@@ -73,11 +73,12 @@ try {
   ok(await q.chay(`document.getElementById('bdl').hidden && Math.hypot(MANG.xa.vt.x + 7665, MANG.xa.vt.z + 6990) < 400`), 'bản đồ lớn không đưa tới Thác Mây');
   await den(p, `[...MANG.xa.nguoi.values()].some(g => g.dx < -7000)`, 15, 'An thấy Bình đã sang Thác Mây');
 
-  await bam(p, 'xa-tran');
+  const vaoDua = async t => { await bam(t, 'xa-tran'); await bam(t, 'cd-dua'); };
+  await vaoDua(p);
   await den(p, 'MANG.man.phong', 15, 'An vào phòng');
   await cho(300);
   await anh(q, '2-xa-co-phong');
-  await bam(q, 'xa-tran');
+  await vaoDua(q);
   await den(p, 'MANG.man.phong.ghe.filter(Boolean).length === 2', 15, 'Bình vào phòng');
   ok(await p.chay(`document.getElementById('pc').classList.contains('chu')`) && !await q.chay(`document.getElementById('pc').classList.contains('chu')`), 'An phải là chủ phòng, Bình thì không');
   // cả hai vào với cùng một anh hùng: Bình được đổi sang người khác, tướng của An mờ đi và bấm không ăn

@@ -13,7 +13,8 @@ const mc = spawn(process.execPath, [path.join(GOC, 'server', 'index.mjs')], {env
 await new Promise((r, hong) => { mc.stdout.once('data', r); mc.once('exit', () => hong(Error('máy chủ không mở được'))); });
 process.on('exit', () => mc.kill());
 const CAC = [ // tên, trang, phần sau #, mức cho phép (MB)
-  ['Chơi chung', `http://localhost:${CONG}/`, '', 220],
+  ['Tham quan', `http://localhost:${CONG}/`, '#xa=1', 220],
+  ['Đấu súng', `http://localhost:${CONG}/`, '#m=1&ban=1', 130],
   ['Cảnh 1', mot, '#c=1', 280],
   ['Cảnh 2', mot, '#c=2', 230],
   ['Cảnh 3', mot, '#c=3', 130],

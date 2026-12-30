@@ -136,7 +136,7 @@ export function tiengCanh(game) {
     const v = game.xa?.vt;
     dem = null;
     datNen('nhac', 0);
-    datNen('lang', .32);
+    datNen('lang', game.imNen ? 0 : .32); // nút tắt ở bảng Âm thanh (village/music)
     if (!v)
       return;
     const bay = v.cuoi || v.dap;

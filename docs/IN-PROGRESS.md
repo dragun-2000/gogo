@@ -2,6 +2,14 @@
 
 Ghi ngày 30/12/2026.
 
+## Bản gộp để nghiệm thu (30/12/2026, nhánh `nghiem-thu-tong`, chờ người dùng thử)
+
+- Gộp ba việc bên dưới: ngõ 100 m (`nhanh-thu-4`), chơi mượt trên điện thoại (`nghiem-thu-muot-dien-thoai`), đấu súng (`nghiem-thu-dau-sung`). Hai nhánh sau là bản chụp phần chưa commit ở `nhe-dien-thoai` và `develop`; ai làm tiếp ở hai nơi đó thì phải gộp lại.
+- Tiếng nền làng quê chỉ còn một bên phát (`race/core/soundscape.js`); bảng Âm thanh (`village/music`) bật tắt nó qua `game.imNen`. Nhạc đi qua `game.loa`.
+- Bỏ xe máy đứng giữa cầu Quảng Công theo lời người dùng.
+- Mở trên máy: cổng 8110 bản gộp, 8111 ngõ, 8112 mượt điện thoại, 8113 đấu súng (`CONG=8110 node game/server/index.mjs` trong từng thư mục ở `.claude/worktrees`: `tong`, `nhanh-thu-4`, `nt-muot`, `nt-dau-sung`).
+- Chưa ghép về `develop`, chưa đưa lên web. Thư mục `nhan-vat-ban-sung/` (44 MB, nguồn hình đấu súng) chưa vào git.
+
 ## Nhánh thứ 4 của ngã tư: ngõ bê tông phía tây (30/12/2026, nhánh `nhanh-thu-4`, chờ người dùng xem)
 
 - Lúc đầu người dùng muốn 200 m, sau chốt **chỉ 100 m** tính từ ngã tư. Tách từ `develop` ở `cb809d0`; chưa ghép về, chưa đưa lên web.

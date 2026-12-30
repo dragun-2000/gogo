@@ -8,6 +8,7 @@ Xã dựng theo địa giới hiện nay (sau sáp nhập, gồm Thạch Lâm v�
 |---|---|---|
 | Phố trung tâm và dọc đường Hồ Chí Minh (dải rộng 960 m) | cảnh 1, `scenes/stage-1/` | dựng tay từng nhà mặt đường ở phố trung tâm và Thạch Lâm; hàng quán, cột điện, vỉa hè |
 | Ngã tư vào trường mầm non | cảnh 3, ghép bằng `scenes/stage-1/kindergarten-road.js` | dựng tay theo ảnh |
+| Quán xe đạp điện Trịnh Tình ở ngã tư | `scenes/common/trinh-tinh-shop.js` | mặt tiền và biển theo ảnh đường phố 5/2022; đồ nghề, xe bày là thêm vào |
 | Thác Mây | cảnh 2, ghép bằng `scenes/stage-1/may-waterfall.js` | dựng tay theo ảnh |
 | Bến xe, cây xăng Dũng Thủy, Điện Máy Xanh, nhà mái vòm | `scenes/stage-1/real-places.js` | dựng tay theo ảnh đường phố 7/2024, 8/2025 và ảnh vệ tinh |
 | Uỷ ban xã Thạch Lâm cũ, nhà văn hoá, sân bóng cạnh bến xe | `scenes/stage-1/real-places.js` | vị trí, khối nhà, màu mái theo ảnh vệ tinh; mặt tiền uỷ ban là ước đoán vì Google không có ảnh gần |

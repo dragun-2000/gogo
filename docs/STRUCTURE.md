@@ -53,6 +53,7 @@ Mỗi lần mở trang chỉ dựng một cảnh, ghi trong địa chỉ (`#c=1`
 | Mặt đường nhựa, lề đất, tường, mái | `graphics/building-materials.js`; màu tán cây: `graphics/foliage.js` |
 | Thác Mây (cảnh 2) | bậc đá: `scenes/stage-2/terrain.js`; nước, đá: `waterfall.js`; cây quanh thác: `waterfall-plants.js`; quán: `huts-shops.js`; sông: `ground.js` |
 | Khu ngã tư Thạch Quảng (cảnh 1 và 3) | `scenes/common/thach-quang-town.js`; hai cửa hàng riêng và biển lớn: `scenes/stage-1/roadside.js` |
+| Quán xe đạp điện Trịnh Tình (góc đông nam ngã tư): biển hiệu, xe bày, đồ nghề | `scenes/common/trinh-tinh-shop.js`; tấm biển trên bản đồ: `bien` trong `village/region/places.js` |
 | Ngã ba Trường Tiểu học: cổng, sân, dãy lớp, cửa hàng quanh ngã ba | `scenes/stage-3/primary-school.js`; ranh giới khu, tim ngõ rẽ: `primary-school-area.js` |
 | Cầu Quảng Công phía bắc ngã tư | `scenes/common/quang-cong-bridge.js`; lòng suối: `scenes/stage-1/terrain.js`, `ground.js` |
 | Món nhỏ bị bỏ khi ở xa đường | `graphics/distance-culling.js`. Trong xã tính cả đường vào trường mầm non (`themTuyen` trong `race/core/start.js`) |

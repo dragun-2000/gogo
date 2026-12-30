@@ -484,7 +484,14 @@ export function xa(game, {noi, khiCong}) {
     noiHen = setTimeout(() => e.classList.remove('hien'), 3200);
   };
   const baoNoi = () => {
-    const t = VV?.noi.find(q => (q.x - vt.x) ** 2 + (q.y + vt.z) ** 2 < 70 ** 2);
+    let t = null, gan = 1e9;
+    for (const q of VV?.noi || []) {
+      const xa_ = Math.hypot(q.x - vt.x, q.y + vt.z), d = q.gan ? xa_ - 100 : xa_; // nơi có vòng riêng được ưu tiên hơn nơi rộng bao quanh nó
+      if (xa_ < (q.gan ?? 70) && d < gan) {
+        gan = d;
+        t = q;
+      }
+    }
     if (t) {
       if (t != noiCu)
         hienNoi(t.n);
@@ -737,9 +744,10 @@ export function xa(game, {noi, khiCong}) {
         e.style.transform = `translate(-50%,-100%) translate(${(vn.x * .5 + .5) * innerWidth}px,${(-vn.y * .5 + .5) * innerHeight}px)`;
     });
     if (o.kieu == 'di' && ++demNho % 6 == 0)
-      veNho(vt, L, [cong]);
+      veNho(vt, L, [cong], bienNho);
   };
 
+  const bienNho = (VV?.noi || []).filter(q => q.bien);
   const moc = [...NOI, [cong.m, cong.t, 'Cổng chiến trường', 1]].map(([m, t, chu, c]) => {
     const e = document.createElement('div');
     e.className = 'moc' + (c ? ' cong' : '');
@@ -751,11 +759,14 @@ export function xa(game, {noi, khiCong}) {
     return {e, p};
   });
   for (const q of VV?.noi || []) {
-    if (NOI.some(([m, t]) => { const p = P(m, t); return Math.hypot(p.x - q.x, p.z + q.y) < 90; }))
+    if (!q.bien && NOI.some(([m, t]) => { const p = P(m, t); return Math.hypot(p.x - q.x, p.z + q.y) < 90; }))
       continue; // đã có tên ở chỗ đó
     const e = document.createElement('div');
-    e.className = 'moc';
-    e.textContent = q.n;
+    e.className = q.bien ? 'moc bien' : 'moc';
+    if (q.bien)
+      e.append(...q.bien.map(t => Object.assign(document.createElement('b'), {textContent: t})));
+    else
+      e.textContent = q.n;
     e.hidden = true;
     $('xa-moc').append(e);
     moc.push({e, p: new T.Vector3(q.x, (nen.cao(q.x, -q.y) ?? 40) + 9, -q.y)});
@@ -902,8 +913,9 @@ export function xa(game, {noi, khiCong}) {
     let p = null;
     const thac = game.thacMay;
     const r = rN(x, -z, 60), q = VV?.ganDuong(x, -z, 900), g = game.ghep, r3 = g?.c3.rN(x - g.dx, -z - g.dy, 120);
-    const noi = VV?.noi.find(n => n.dung && Math.hypot(n.x - x, n.y + z) < 30);
-    if (noi && trong(noi.dung[0], -noi.dung[1]) && !vuong(noi.dung[0], -noi.dung[1])) {
+    // nơi gần chỗ chọn nhất, vì có nơi chỉ cách nhau hơn chục mét
+    const xaNoi = n => Math.hypot(n.x - x, n.y + z), noi = VV?.noi.filter(n => xaNoi(n) < 30).sort((a, b) => xaNoi(a) - xaNoi(b))[0];
+    if (noi?.dung && trong(noi.dung[0], -noi.dung[1]) && !vuong(noi.dung[0], -noi.dung[1])) {
       const [a, b, c, d] = noi.dung;
       p = {x: a, z: -b, huong: Math.atan2(c, -d)};
     } else if (thac?.trongKhu(x, -z)) { // Thác Mây: đứng trên cầu tre nhìn lên thác

@@ -2,10 +2,11 @@
 import * as T from 'three';
 import {hoaTiet} from './textures.js';
 import {cauQuangCong} from './quang-cong-bridge.js';
+import {quanTrinhTinh} from './trinh-tinh-shop.js';
 
 
 export function phoThachQuang(canh) {
-  const {HG, dens, tuyPho, strip, dM, aM, grp, st, WE, box, wall, inn, shM, win, M, add, rr, cyl, dark, wheel, goods, fr, stool, roofM, sign, gable, glass, EA, moto, banTai, DP, tx, chau, xy, umb, stall, flag, pole} = canh;
+  const {HG, dens, tuyPho, strip, dM, aM, grp, st, WE, box, wall, inn, shM, win, M, add, rr, cyl, dark, wheel, goods, fr, stool, roofM, sign, gable, glass, EA, moto, banTai, DP, tx, chau, xy, umb, stall, flag, pole, rnd} = canh;
 
   canh.sc = HG;
   // Đường nhánh vào trường mầm non: phễu mở ra ở ngã tư rồi hẹp dần, hai mép đọc trên ảnh vệ tinh 6/2026 (toạ độ quanh ngã tư)
@@ -241,25 +242,11 @@ export function phoThachQuang(canh) {
     }
   }
 
-  // quán dưới tán cây s -5.5..-22
+  // quán xe đạp điện Trịnh Tình s -7.7..-18.7, tấm bạt cam bên cạnh
   {
-    const g = grp(st(-13.2, 11), EA), w = 11;
-    box(g, w, 3, 3, wall('#8f8a78'), 0, 0, -1.5);
-    box(g, w - 1, 2.5, .1, inn, 0, 0, .03);
-    add(g, new T.BoxGeometry(w, .1, 4.5), roofM('grey', w, 4), 0, 2.95, 1.5, {r: [.08, 0, 0]});
-    for (const x of[-5.3, 0, 5.3])
-      cyl(g, .06, 2.8, '#6d6a63', x, 0, 3.4);
-    sign(g, 5, 1.1, '#4d7f86', [['CHUYÊN ...', .5, .5, .4, '#e8efef']], 1, 3.05, 2.2);
-    box(g, 2.2, .06, .9, '#d8d4c4', -2.6, .74, 3);
-    for (const x of[-3.5, -1.7])
-      box(g, .06, .74, .7, '#999', x, 0, 3);
-    for (const [x, z] of[[-3.7, 2.4], [-3.8, 3.7], [-1.4, 2.4], [-1.3, 3.6]]) {
-      box(g, .42, .05, .42, '#3f8f86', x, .42, z);
-      box(g, .42, .5, .05, '#3f8f86', x, .45, z + .2);
-      for (const a of[-.17, .17])
-        for (const b of[-.17, .17])
-          box(g, .04, .42, .04, '#3f8f86', x + a, 0, z + b);
-    }
+    quanTrinhTinh(canh);
+    for (let i = 0; i < 3500; i++) // quán cũ ở đây đã lấy chừng này số ngẫu nhiên; giữ nguyên để cây cối phía sau không đổi chỗ
+      rnd();
     const q = grp(st(-21.4, 10.5), EA);
     box(q, 4, 2.6, 4, '#6a5b48', 0, 0, -2);
     add(q, new T.BoxGeometry(4.6, .1, 5), roofM('grey', 4, 4), 0, 2.7, -1.2, {r: [.1, 0, 0]});
@@ -269,8 +256,6 @@ export function phoThachQuang(canh) {
 
   moto(st(-13.5, -10), WE + .4, '#a22d2d');
   moto(st(-14.6, -10.2), WE + .5, '#2b3f66');
-  moto(st(-14, 9.6), EA + .3, '#8c2a30');
-  moto(st(-15, 9.8), EA + .5, '#333a40');
   moto(st(27, -8), WE + .2, '#6c7075');
   moto(xy(13.2, 12.6), 1, '#7a2430');
   moto(st(60, RC + 1.6), WE + 0.02, '#2a4f86');
@@ -451,7 +436,7 @@ export function phoThachQuang(canh) {
   const far = [];
 
   const big = [
-    [st(-12.5, 8.3), 12.5, 6], [st(-17, 9.5), 11, 5], [st(-27, 9), 10, 5], [st(-31, -10), 8.5, 4.2],
+    [st(-9, 23.5), 12.5, 6], [st(-18.5, 23.5), 12, 5], [st(-27, 9), 10, 5], [st(-31, -10), 8.5, 4.2],
     [st(-38, -10.5), 8, 4], [st(-24, -15), 11, 5], [xy(17.5, 36), 11, 6], [xy(22, 31), 10.5, 5.5],
     [xy(13.5, 42), 10, 5.5], [xy(20, 43), 10.5, 5.5], [st(8.5, -19), 10, 3.6], [st(40, -14), 10, 4.6],
     [st(65.5, -14.5), 9.5, 4.6], [st(33, -22), 11, 4.5],

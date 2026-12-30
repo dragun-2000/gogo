@@ -1,6 +1,7 @@
 // Màn tải của bản web: ngoài màn tải chung còn bắt đầu tải ngay dữ liệu của bản đồ sắp vào, song song với mã game.
 import './index.js';
 import './assets.js';
+import './app-mode.js';
 import {LAN_SAP, batDauNap, baoHet} from '../../graphics/device.js';
 import {MAN} from '../../data/tracks.js';
 import {MAN_PHONG, MAN_XA} from '../../network/protocol.js';

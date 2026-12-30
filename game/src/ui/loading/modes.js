@@ -5,6 +5,7 @@
 //   #dua=1&m=<số>  chiến trường, chạy đua: vào thẳng phòng, chỉ tải bản đồ của phòng
 //   #m=<số>        đang ở trong xã rồi vào trận đua; xong thì về lại xã
 import anhBan from '../maps/shooter.webp';
+import {nhacCai} from './app-mode.js';
 
 const H = location.hash;
 export const DUA = /[#&]dua=1/.test(H), BAN = /[#&]ban=1/.test(H);
@@ -33,6 +34,12 @@ const KIEU = `
 #cd input{display:block;width:100%;margin-top:4px;padding:9px 12px;font:inherit;font-size:17px;color:#fff;border:1px solid var(--vien);border-radius:4px;background:rgba(0,0,0,.35)}
 #cd form button,#cd-dong{min-height:44px;padding:6px 20px;font-size:16px;font-weight:600}
 #cd-dong{margin-top:16px}
+#cd-app{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px;padding:10px 14px;border:1px solid var(--vien);border-radius:8px;background:var(--go)}
+#cd-app p{flex:1 1 240px}
+#cd-app b{display:block;color:var(--vang)}
+#cd-app button{min-height:44px;padding:6px 16px}
+#cd-app button[hidden]{display:none}
+#cd #cd-cai{background:var(--vang);color:#2a1708;font-weight:600}
 #cd.nho #cd-hang{grid-template-columns:1fr}
 @media(orientation:portrait) and (max-width:700px){#cd-hang{grid-template-columns:1fr}#cd section>div{grid-auto-flow:row}#cd .the{flex-direction:row}#cd .the i{width:36%;height:auto;min-height:96px;flex:none}}
 @media(orientation:landscape) and (max-height:480px){#cd h1{font-size:26px}#cd .the i{height:26vh}#cd .the span{padding:7px 11px 9px}#cd-hang{margin-top:10px}}
@@ -106,6 +113,8 @@ ${chiTran ? '<button type="button" id="cd-dong">Ở lại xã</button>' : ''}</d
   };
   if (chiTran)
     $('#cd-dong').onclick = dong;
+  else
+    nhacCai(e.firstElementChild);
   $('.the').focus({preventScroll: true});
 }
 

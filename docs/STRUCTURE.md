@@ -87,6 +87,7 @@ Mỗi lần mở trang chỉ dựng một cảnh, ghi trong địa chỉ (`#c=1`
 | Bến xe, cây xăng Dũng Thủy, Điện Máy Xanh, nhà mái vòm, sân bóng, uỷ ban Thạch Lâm trong xã | danh sách, san phẳng đất, đồ dùng chung: `scenes/stage-1/real-places.js`; nhà: `market-shops.js`, `bus-station.js`, `thach-lam-committee.js` |
 | Sông, suối trong xã: lòng sông, mặt nước, bờ cát, cây ven bờ | `village/region/data.js` (`tamSong`), `ground.js`, `index.js` (`oBo`) |
 | Màn chọn chế độ | `ui/loading/modes.js` |
+| Chơi trọn màn hình trên điện thoại (chạm là mở), lời nhắc thêm vào màn hình chính | `ui/loading/app-mode.js`; khai báo app: `khaiBaoApp` trong `tools/build.mjs`; biểu tượng: `ui/app/`, vẽ lại bằng `node tools/make-app-icons.mjs` |
 | Bài nhạc, nhạc cụ, bảng âm thanh trong xã | `village/music/songs.js`, `index.js` |
 | Màn chào, tạo nhân vật, phòng | `network/lobby.*`; luồng: `FLOW.md` |
 | Nhà cửa một cảnh | tệp cùng tên địa danh trong `scenes/stage-N/` |

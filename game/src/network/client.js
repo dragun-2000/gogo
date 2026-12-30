@@ -491,8 +491,6 @@ export function khach(game) {
   game.xa = xa;
   const man = cacMan(game, noi, xa);
   noi.chaoHoi = () => ({...man.chaoHoi(canh), ve: maGiu()});
-  // tải lại trang để đổi bản đồ thì điện thoại thoát toàn màn hình; chạm lần đầu trong trận là mở lại
-  addEventListener('click', () => { if (dangDua && !document.fullscreenElement) game.ngang?.(); });
   xepGhe([...Array(SO_NGUOI).keys()]);
   if (!xa)
     window.TAI.giu(); // bản đồ đua: giữ màn tải tới khi mọi người tới đủ

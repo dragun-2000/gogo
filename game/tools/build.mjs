@@ -59,6 +59,7 @@ function dungMot() {
   trang = thay(trang, '/*KIEU*/', '\n' + doc('ui', 'style.css'));
   trang = thay(trang, '<!--MA-->', cacThe);
   trang = thay(trang, '<!--BAN-->', 'mot');
+  trang = thay(trang, '<!--APP-->', '');
   trang = thay(trang, '<!--TAI-->', the(goi(['ui', 'loading', 'index.js'])));
   fs.mkdirSync(path.dirname(ra), {recursive: true});
   fs.writeFileSync(ra, trang);
@@ -117,16 +118,31 @@ function dungMang() {
   trang = thay(trang, '/*KIEU*/', '\n' + doc('ui', 'style.css') + doc('network', 'lobby.css'));
   trang = thay(trang, '<!--MA-->', doc('network', 'lobby.html') + `<script defer src="${ma}" onerror="TAI.hong(Error('Không tải được mã game'))"></script>`);
   trang = thay(trang, '<!--BAN-->', 'mang');
+  trang = thay(trang, '<!--APP-->', khaiBaoApp(ghi));
   trang = thay(trang, '<!--TAI-->', the(`window.BANG=${JSON.stringify({data, hero, ...(xa && {xa}), ...(nhac.length && {nhac})})};` + goi('ui', 'loading', 'online.js')));
   // bản dựng cũ: chỉ dọn tệp đúng kiểu tên của mình
   for (const q of Object.values(xa || {}))
     dung_.add(path.basename(q[0]));
   for (const f of fs.readdirSync(kho))
-    if (!dung_.has(f) && /^[\w-]+-[0-9a-zA-Z]{8,10}\.(js|json|hero|webp|model|mp3|ogg|m4a)$/.test(f))
+    if (!dung_.has(f) && /^[\w-]+-[0-9a-zA-Z]{8,10}\.(js|json|hero|webp|png|webmanifest|model|mp3|ogg|m4a)$/.test(f))
       fs.unlinkSync(path.join(kho, f));
   fs.writeFileSync(ra, trang);
   const nang = [...dung_].reduce((s, f) => s + fs.statSync(path.join(kho, f)).size, 0);
   console.log(`Đã dựng ${ra}: ${(Buffer.byteLength(trang) / 1e3).toFixed(0)} KB và ${dung_.size} tệp (${(nang / 1e6).toFixed(2)} MB), ${Math.round(performance.now() - t)} ms`);
+}
+
+// Khai báo để điện thoại thêm game vào màn hình chính và mở ra như app, không có thanh địa chỉ.
+// `id` là tên của app đối với máy người chơi: đổi thì máy coi là app khác.
+function khaiBaoApp(ghi) {
+  const hinh = c => ghi('icon-' + c, 'png', fs.readFileSync(src('ui', 'app', `icon-${c}.png`)))[0], mau = '#1b110c';
+  const [bao] = ghi('app', 'webmanifest', JSON.stringify({
+    id: '/', name: 'Lạc Hồng', short_name: 'Lạc Hồng', lang: 'vi', start_url: '/', scope: '/',
+    display: 'fullscreen', orientation: 'any', background_color: mau, theme_color: mau,
+    icons: [192, 512].flatMap(c => ['any', 'maskable'].map(purpose => ({src: hinh(c), sizes: `${c}x${c}`, type: 'image/png', purpose})))
+  }));
+  // các thẻ sau dành cho iPhone; black-translucent cho hình tràn lên dưới thanh giờ
+  return `<link rel="manifest" href="${bao}"><link rel="icon" type="image/png" href="${hinh(192)}"><link rel="apple-touch-icon" href="${hinh(180)}"><meta name="theme-color" content="${mau}">`
+    + '<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Lạc Hồng"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">';
 }
 
 // Mảng số và ảnh trong tệp anh hùng là chữ base64; gửi qua mạng thì đóng thẳng thành nhị phân:

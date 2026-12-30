@@ -12,7 +12,7 @@ export function nhip(game) {
       game.dem -= dt;
       const b = Math.ceil(game.dem - .6);
       if (a != b)
-        keu(b > 0 ? 440 : 880, b > 0 ? .13 : .35, 'square', .05);
+        keu(b > 0 ? 440 : 880, b > 0 ? .13 : .35, 'triangle', .05);
       if (game.dem <= .6)
         game.pha = 'chay';
     }

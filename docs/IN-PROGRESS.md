@@ -2,6 +2,22 @@
 
 Ghi ngày 30/12/2026.
 
+## Chơi mượt trên điện thoại (30/12/2026, nhánh `nhe-dien-thoai`, chờ người dùng thử)
+
+- Người dùng yêu cầu nhánh riêng cho việc này; tách từ `develop` ở `cb809d0`. Chưa ghép về, chưa đưa lên web.
+- Đo trận 14 máy ở Phố trung tâm, giả lập điện thoại trên i3-12100 (card UHD 730), hình mỗi giây, bản cũ → mới: tầm trung (bộ xử lý chậm 3 lần) 16-23 → 44-48; yếu, 4 GB (chậm 6 lần) 8-12 → 18-20. Lần khựng dài nhất ở máy yếu 617 → 167 ms. PC như cũ.
+- Lượt vẽ mỗi hình 987 → khoảng 330, tam giác 1,26 → 0,56 triệu.
+- Đã làm: vải tính theo khoảng cách, tấm đất thưa ở xa, ẩn nhà quá xa, bảng tên không bắt xếp lại trang, hình chiêu dựng dồn lúc đếm ngược. Cách làm: `STRUCTURE.md`, mục Giữ cho mượt trên điện thoại.
+- Sáu bài kiểm tra đều đạt. **Chưa thử trên điện thoại thật.**
+- Còn lại: máy yếu chưa tới 30 hình mỗi giây (phần lớn thời gian nằm ở lệnh vẽ); bộ nhớ và thời gian vào xã gần như chưa đổi; tự chỉnh đồ họa vẫn giảm độ nét dù nghẽn ở bộ xử lý; trang xem bản đồ phẳng chưa làm.
+
+## Hiệu ứng gọn, phòng 8 người, âm thanh (30/12/2026, nhánh `nhe-dien-thoai`, chờ người dùng thử)
+
+- **Người dùng chốt:** tối đa 8 người chơi (trước là 14), không trùng nhân vật, ai chọn trước thì được, tướng đã có người chọn thì mờ đi. Hiểu là vẫn hai đội, 4 đấu 4.
+- Vào phòng mà tướng của mình đã có người giữ thì máy chủ cho tạm một tướng còn trống và báo. Ngoài phòng (đi trong xã) vẫn được trùng.
+- **Hiệu ứng chiêu:** bỏ trời sầm, cột sáng, quầng loé, sét chớp, bớt vòng và hạt. Hình chiêu đơn giản (dùng khi đông) bỏ que màu lớn và đĩa màu đặc, chỉ còn viền mảnh. Vùng trúng và luật không đổi. Lúc đông chiêu máy yếu nhẹ hơn khoảng 6%; được chủ yếu là dễ nhìn.
+- **Âm thanh:** iPhone gạt im lặng thì mất tiếng trang web, nay báo cho máy đây là tiếng chính. Thêm 18 tiếng tính bằng công thức: bước chân, đáp đất, trống và chiêng xuất phát, sáu chất chiêu, trúng, trói, ngã, về đích, gió khi bay, tiếng làng quê, nhạc trống hội. **Chưa nghe trên iPhone thật**; bài thử chỉ đo được có sóng âm ra loa.
+
 ## Trung tâm Thạch Quảng theo ảnh thật (30/12/2026, chờ người dùng xem)
 
 - Người dùng muốn khu bán kính 1 km quanh ngã tư đúng nhà và đường ngoài đời.

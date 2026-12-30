@@ -76,9 +76,12 @@ export function chonTuong(game) {
     if (!d || !san.dangMo || e.target.tagName == 'INPUT')
       return;
     e.preventDefault();
-    const n = ANH_HUNG.length, a = ANH_HUNG[(ANH_HUNG.indexOf(me.anh) + d + n) % n];
+    const n = ANH_HUNG.length, nut = a => $('anh').querySelector(`[data-nv="${a.id}"]`);
+    let i = ANH_HUNG.indexOf(me.anh);
+    do i = (i + d + n) % n; while (nut(ANH_HUNG[i]).disabled); // bỏ qua tướng người khác đã chọn
+    const a = ANH_HUNG[i];
     game.chonAnhHung(a.id);
-    $('anh').querySelector(`[data-nv="${a.id}"]`).focus();
+    nut(a).focus();
   });
 
   return {

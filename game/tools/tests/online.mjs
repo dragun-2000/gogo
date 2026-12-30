@@ -1,5 +1,5 @@
 // Thử chơi chung: mở máy chủ, cho nhiều người máy nối vào qua mạng thật rồi đua trọn một trận.
-//   node tools/tests/online.mjs [số người = 14] [trễ mạng một chiều, ms = 0] [rung thêm, ms = 0] [máy Đội Rồng = 0] [máy Đội Tiên = 0]
+//   node tools/tests/online.mjs [số người = 8] [trễ mạng một chiều, ms = 0] [rung thêm, ms = 0] [máy Đội Rồng = 0] [máy Đội Tiên = 0]
 // Hỏng nếu có người không vào được, trận không kết thúc, vị trí tính lại không khớp, hoặc máy chủ chạy không kịp.
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
@@ -79,11 +79,20 @@ try {
   if (SO === SO_NGUOI) {
     thua = new NguoiMay(99);
     await cho(300 + 3 * (TRE + RUNG));
-    if (!thua.day) loi.push('người thứ 15 không bị từ chối');
+    if (!thua.day) loi.push('người thừa không bị từ chối');
     thua.w.close();
   }
   const chu = L.find(p => p.id === p.p?.chu);
   if (!chu) throw Error('phòng không có chủ');
+  // không ai trùng anh hùng: người vào sau mà trùng thì được đổi, đòi lấy anh hùng của người khác thì bị từ chối
+  const trungAnh = () => { const A = chu.p.ghe.filter(Boolean).map(g => g.anh); return new Set(A).size !== A.length; };
+  if (trungAnh()) loi.push('hai người trùng anh hùng');
+  if (SO > 1) {
+    const k = L.find(p => p !== chu), cua = p => p.p.ghe.find(g => g?.id === p.id).anh, cu = cua(k);
+    k.gui({k: 'nv', ten: 'Người ' + k.i, anh: cua(chu)});
+    await cho(200 + 3 * (TRE + RUNG));
+    if (cua(k) !== cu || trungAnh()) loi.push('giành được anh hùng người khác đã chọn');
+  }
   if (SO > 1) { // người không phải chủ thì không đổi được gì, chưa ai sẵn sàng thì chưa chạy
     const k = L.find(p => p !== chu);
     k.gui({k: 'man', man: 3});
@@ -103,7 +112,8 @@ try {
   if (!het) loi.push('trận không kết thúc');
   else {
     const kq = L[0].kq;
-    if (kq.hang.length !== DUA || SO === SO_NGUOI && kq.diem[0] + kq.diem[1] !== 105 || kq.hang.filter(h => !h.nguoi).length !== MAY0 + MAY1) loi.push('kết quả sai: ' + JSON.stringify(kq.diem));
+    if (kq.hang.length !== DUA || SO === SO_NGUOI && kq.diem[0] + kq.diem[1] !== SO * (SO + 1) / 2 || kq.hang.filter(h => !h.nguoi).length !== MAY0 + MAY1) loi.push('kết quả sai: ' + JSON.stringify(kq.diem));
+    if (new Set(kq.hang.map(h => h.anh)).size !== DUA) loi.push('trong trận có hai người trùng anh hùng');
     if (L.some(p => JSON.stringify(p.kq) !== JSON.stringify(kq))) loi.push('mỗi người nhận một kết quả khác nhau');
     console.log(`Điểm ${kq.diem.join('–')}; về đích ${kq.hang.filter(h => h.xong).length}/${DUA}; nhất: ${kq.hang[0].ten} ${kq.hang[0].xong}s; dính bẫy trung bình ${(kq.hang.reduce((a, h) => a + h.dinh, 0) / DUA).toFixed(1)}`);
   }

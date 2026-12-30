@@ -30,8 +30,9 @@ export function chieuHinh(game) {
     cau: nhieu(new T.IcosahedronGeometry(.2, 2), sang({opacity: 1}), 12),
     duoi: nhieu(new T.ConeGeometry(.18, 1.5, 10, 1, true).rotateX(-Math.PI / 2).translate(0, 0, -.75), sang({opacity: .5}), 12),
     vong: nhieu(new T.RingGeometry(.84, 1, 44).rotateX(-Math.PI / 2), sang(satDat), 48),
+    vien: nhieu(new T.RingGeometry(.975, 1, 72).rotateX(-Math.PI / 2), sang({...satDat, opacity: .7}), 24), // vòng rộng: chỉ kẻ viền, kẻo thành mảng màu che đường
     khoa: nhieu(new T.TorusGeometry(.46, .045, 8, 32).rotateX(Math.PI / 2), sang({opacity: .95}), 24),
-    vet: nhieu(new T.PlaneGeometry(.1, .75), sang(), 220),
+    vet: nhieu(new T.PlaneGeometry(.045, .5), sang({opacity: .5}), 72),
     mu: nhieu(new T.PlaneGeometry(.07, 1.5).rotateX(-Math.PI / 2), sang({opacity: .7}), 60)
   };
   const mau = new T.Color();
@@ -78,7 +79,7 @@ export function chieuHinh(game) {
         c.lineTo(x, y);
       }
       c.strokeStyle = '#fff';
-      c.lineWidth = 5;
+      c.lineWidth = 2.5;
       c.stroke();
     }
   });
@@ -118,18 +119,18 @@ export function chieuHinh(game) {
     vong(e, x, c, du) {
       const p = P(e.r.m, e.r.t, .05), con = cl(x / e.k.bao, 0, 1);
       if (x < e.k.bao) {
-        dat('vong', p, 0, e.k.tam * (1 - con) + .5, c, con);
-        dat('vong', p, 0, e.k.tam, c, .6);
+        dat('vien', p, 0, e.k.tam * (1 - con) + .5, c, con);
+        dat('vien', p, 0, e.k.tam, c, .8);
         return;
       }
       if (du)
         return;
       const R = Math.min(e.k.tam, Math.max(.2, (x - e.k.bao) * e.k.lan));
-      for (let i = 0; i < 3; i++)
+      for (let i = 0; i < 2; i++)
         if (R - i * 1.1 > 0)
-          dat('vong', p, 0, R - i * 1.1, c, 1 - i * .25);
+          dat('vien', p, 0, R - i * 1.1, c, 1 - i * .25);
       // bụi nước bắn lên theo mép sóng, chỉ trong lòng đường
-      for (let i = 0; i < 6; i++) {
+      for (let i = 0; i < 2; i++) {
         const t = ra(-W, W), d = Math.sqrt(Math.max(0, R * R - (t - e.r.t) ** 2));
         hat(P(e.r.m + (i % 2 ? d : -d), t, .15), new T.Vector3(ra(-.4, .4), ra(1.5, 3), ra(-.4, .4)), .22, .05, .35, c, true);
       }
@@ -146,11 +147,11 @@ export function chieuHinh(game) {
         p.needsUpdate = true;
         d.visible = true;
         d.material.color.set(c);
-        d.material.opacity = roi ? .3 * tat : .16 + .2 * Math.abs(Math.sin(x * 14));
+        d.material.opacity = roi ? .2 * tat : .12 + .14 * Math.abs(Math.sin(x * 7));
       }
       if (du)
         return;
-      for (let i = 0; i < 70; i++) {
+      for (let i = 0; i < 24; i++) {
         // vị trí rải đều theo số thứ tự, nhịp rơi lệch nhau
         const u = (i * .618) % 1, v = (i * .414) % 1, k = (game.tDua * 1.5 + i * .37) % 1;
         const y = 5 * (1 - k);
@@ -167,7 +168,7 @@ export function chieuHinh(game) {
         d.rotation.y = huong(e.m);
         d.scale.set(e.k.bk * 1.15 * k, 1, e.k.dai * 1.1 * k);
         d.material.color.set(c);
-        d.material.opacity = tat;
+        d.material.opacity = tat * .6;
       }
       dat('vong', p, 0, e.k.bk * k, c, tat * (.6 + .3 * Math.sin(game.tg * 6)));
     }

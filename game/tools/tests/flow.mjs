@@ -80,6 +80,13 @@ try {
   await bam(q, 'xa-tran');
   await den(p, 'MANG.man.phong.ghe.filter(Boolean).length === 2', 15, 'Bình vào phòng');
   ok(await p.chay(`document.getElementById('pc').classList.contains('chu')`) && !await q.chay(`document.getElementById('pc').classList.contains('chu')`), 'An phải là chủ phòng, Bình thì không');
+  // cả hai vào với cùng một anh hùng: Bình được đổi sang người khác, tướng của An mờ đi và bấm không ăn
+  const tuong = t => t.chay(`localStorage.getItem('chaybay.nv')`), tuongAn = await tuong(p);
+  await den(q, `document.querySelector('#anh [data-nv="${tuongAn}"]').disabled`, 5, 'tướng của An phải bị khóa ở máy Bình');
+  ok(await tuong(q) !== tuongAn, 'hai người trùng anh hùng');
+  await q.chay(`document.querySelector('#anh [data-nv="${tuongAn}"]').click()`);
+  await q.chay(`document.querySelector('#anh [data-nv="hung-dao"]').click()`);
+  await den(p, `document.querySelector('#anh [data-nv="hung-dao"]').disabled && document.querySelectorAll('#anh :disabled').length === 1`, 5, 'An thấy tướng Bình vừa đổi bị khóa, tướng cũ mở lại');
   await p.chay(`document.querySelector('[data-man="3"]').click(); document.querySelector('[data-may="1,1"]').click()`);
   await den(q, 'MANG.man.phong.man === 3', 15, 'Bình thấy bản đồ mới');
   ok(await p.chay(`document.getElementById('pc-san').disabled`), 'Bình chưa sẵn sàng mà An bấm được Bắt đầu');

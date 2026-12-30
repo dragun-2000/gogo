@@ -228,11 +228,13 @@ export function khungHinh(game) {
       if (!q.lua)
         q.v.multiplyScalar(1 - dt * 1.5);
       const E = q.lua ? luaI : buiI;
+      if (q.lua && q.p.distanceToSquared(cam.position) < 12) // đốm sáng sát máy quay thì to và lóa mắt
+        continue;
       if (E.count >= E.instanceMatrix.count)
         continue;
       sc3.setScalar(lp(q.s, q.s2, k) * (q.lua ? 1 : 1));
       mt.compose(q.p, cam.quaternion, sc3);
-      cc.copy(q.c).multiplyScalar(q.lua ? 2.6 * (1 - k) : 1);
+      cc.copy(q.c).multiplyScalar(q.lua ? 1.4 * (1 - k) : 1);
       E.setColorAt(E.count, cc);
       if (!q.lua)
         sc3.multiplyScalar(1 - k * k);
@@ -269,8 +271,10 @@ export function khungHinh(game) {
     }
     veChieu();
     game.DGC?.cap(cam.position);
+    game.nhinXa?.(cam.position.x, cam.position.z);
     HET();
-    const gon = document.body.classList.contains('ta'); // điện thoại: chỉ ghi tên người ở gần
+    // đọc cỡ màn hình một lần trước khi ghi: đọc xen giữa các lần ghi thì mỗi cái tên bắt trình duyệt xếp lại cả trang
+    const gon = document.body.classList.contains('ta'), rong = innerWidth, dai = innerHeight; // điện thoại: chỉ ghi tên người ở gần
     nhan.forEach((e, i) => {
       const r = RC[i + 1];
       if (!r) {
@@ -285,12 +289,15 @@ export function khungHinh(game) {
         vt.project(cam);
         k = vt.z < 1 && Math.abs(vt.x) < 1.05;
       }
-      e.hidden = !k;
+      if (e.hidden == k)
+        e.hidden = !k;
       if (k) {
-        e.textContent = gon ? r.ten : r.st > 0 ? r.ten + ' ' + Math.ceil(r.st) : r.ra ? r.ra.c.ten : r.doi ? r.ten : r.ten + ' · ' + r.anh.ten;
+        const chu = gon ? r.ten : r.st > 0 ? r.ten + ' ' + Math.ceil(r.st) : r.ra ? r.ra.c.ten : r.doi ? r.ten : r.ten + ' · ' + r.anh.ten;
+        if (e.textContent != chu)
+          e.textContent = chu;
         e.classList.toggle('ra', !!r.ra && r.st <= 0);
         e.classList.toggle('bi', r.st > 0);
-        e.style.transform = `translate(-50%,-100%) translate(${(vt.x * .5 + .5) * innerWidth}px,${(-vt.y * .5 + .5) * innerHeight}px)`;
+        e.style.transform = `translate(-50%,-100%) translate(${((vt.x * .5 + .5) * rong).toFixed(1)}px,${((-vt.y * .5 + .5) * dai).toFixed(1)}px)`;
       }
     });
   };

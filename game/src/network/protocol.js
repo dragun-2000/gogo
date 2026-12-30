@@ -1,8 +1,8 @@
 // Thứ máy chủ và máy người chơi phải hiểu giống nhau. Đổi ở đây thì cả hai bên cùng đổi.
 import {KHO} from '../data/tracks.js';
 
-export const PHIEN_BAN = 6; // tăng khi đổi cách gửi dữ liệu, để trang cũ biết mà tải lại
-export const SO_NGUOI = 14; // số ghế của phòng; mỗi trận chỉ có người thật và số máy đã chọn
+export const PHIEN_BAN = 7; // tăng khi đổi cách gửi dữ liệu, để trang cũ biết mà tải lại
+export const SO_NGUOI = 8; // số ghế của phòng, bằng số anh hùng vì mỗi anh hùng chỉ một người dùng; mỗi trận chỉ có người thật và số máy đã chọn
 export const MAN_XA = 1; // xã để đi lại dùng chung cảnh với đường "Phố trung tâm Thạch Quảng"
 export const MAN_PHONG = [1, 2, 0, 3, 4]; // các bản đồ chủ phòng chọn được (số thứ tự trong data/tracks.js); hai đường cả chặng dài quá nên không có
 export const DT = .02; // một nhịp của trận: 50 nhịp mỗi giây

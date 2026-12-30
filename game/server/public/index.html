@@ -163,6 +163,10 @@ body[data-p=menu] .choi{display:none!important}
 #anh [aria-pressed=true]::after{box-shadow:inset 0 0 0 3px #ffe6a6}
 #anh [aria-pressed=false] img{filter:saturate(.8) brightness(.86)}
 #anh button:hover img{filter:none}
+#anh button:disabled{cursor:not-allowed;opacity:1;border-color:#4a4038}
+#anh button:disabled img{filter:grayscale(1) brightness(.42)!important;transform:none!important}
+#anh button:disabled b{color:#a89f94}
+#anh button:disabled::after{box-shadow:none;content:attr(data-cua);display:grid;place-items:center;padding:0 3px 18%;font-size:12px;font-weight:700;line-height:1.15;text-align:center;overflow-wrap:anywhere;color:#ffdf9c;text-shadow:0 1px 3px #000}
 #mtc{display:grid;gap:8px;font-size:15px;line-height:1.4;color:var(--mo)}
 .ta #mtc{font-size:inherit}
 #mtc div{display:grid;grid-template-columns:44px auto 1fr;gap:0 10px;align-items:center}
@@ -439,7 +443,7 @@ body[data-p=xa]>canvas:active{cursor:grabbing}
 .cm{display:flex;gap:4px;align-items:center;font-size:15px;color:var(--mo)}
 #pc .cm button{width:44px;padding:0;font-size:22px;line-height:1}
 .cm b{min-width:1.5em;text-align:center;font-size:19px;color:#fff;font-variant-numeric:tabular-nums}
-#pc ol{list-style:none;margin:0;padding:0;flex:1;min-height:0;display:grid;grid-template-rows:repeat(7,minmax(0,72px));gap:6px;font-size:16px}
+#pc ol{list-style:none;margin:0;padding:0;flex:1;min-height:0;display:grid;grid-template-rows:repeat(4,minmax(0,84px));gap:6px;font-size:16px}
 #pc li{min-width:0;min-height:0;display:flex;gap:10px;align-items:center;padding:0 10px 0 0;border-radius:4px;overflow:hidden;background:linear-gradient(90deg,color-mix(in srgb,var(--m) 34%,var(--go)),rgba(27,17,12,.82) 75%);white-space:nowrap}
 #pc li img{height:100%;aspect-ratio:1;object-fit:cover;object-position:50% 0;flex:none}
 #pc li div{min-width:0;flex:1;line-height:1.25}
@@ -493,7 +497,7 @@ body[data-p=xa]>canvas:active{cursor:grabbing}
 #pc-bao{flex:1;text-align:right;font-size:17px;padding:0 8px}
 #pc #pc-san{min-width:250px;min-height:60px;font-size:25px}
 #pc #pc-doi{min-height:60px;padding:4px 20px}
-#pc:not(.chu) :is(.cm button,#pc-0may,#pc-14){display:none}
+#pc:not(.chu) :is(.cm button,#pc-0may,#pc-du){display:none}
 
 @media(min-width:1800px) and (min-height:900px){
   #pc{zoom:1.2}
@@ -513,7 +517,7 @@ body[data-p=xa]>canvas:active{cursor:grabbing}
   #pc:not(.chu) .cm span{display:inline}
   #pc .cm button{width:44px;min-height:40px}
   .cm b{font-size:16px}
-  #pc ol{gap:2px;grid-template-rows:repeat(7,minmax(0,40px))}
+  #pc ol{gap:2px;grid-template-rows:repeat(4,minmax(0,52px))}
   #pc li{gap:7px;padding-right:5px}
   #pc li div>span{display:none}
   #pc li b,#pc li.may b,#pc li.trong b{font-size:13px}
@@ -686,10 +690,10 @@ body[data-p=xa]>canvas:active{cursor:grabbing}
 </main>
 <section class="pc-doi" style="--m:#ff9d2e"><header><h3>Đội Tiên</h3><div class="cm"><span>Máy</span><button data-may="1,-1" aria-label="Bớt một máy ở Đội Tiên">−</button><b id="pc-m1">0</b><button data-may="1,1" aria-label="Thêm một máy vào Đội Tiên">+</button></div></header><ol id="pc-d1"></ol></section>
 </div>
-<footer id="pc-day"><div class="hang"><button id="pc-0may">Bỏ hết máy</button><button id="pc-14">Thêm đủ 14</button></div><b id="pc-bao" role="status"></b><button id="pc-doi">Đổi đội</button><button id="pc-san" class="chinh2">Sẵn sàng</button></footer>
+<footer id="pc-day"><div class="hang"><button id="pc-0may">Bỏ hết máy</button><button id="pc-du">Thêm đủ 8</button></div><b id="pc-bao" role="status"></b><button id="pc-doi">Đổi đội</button><button id="pc-san" class="chinh2">Sẵn sàng</button></footer>
 </div>
 <div id="pc-kq" class="mh nen" hidden><div class="hopn"><h2 id="pc-kqt"></h2><p id="pc-kqd"></p><table><tbody id="pc-kqb"></tbody></table><div class="day2"><button id="pc-xa">Về xã</button><button id="pc-dong" class="chinh2">Về phòng</button></div></div></div>
 <button id="tr-roi">Rời trận</button>
 <div id="nhac" role="status" hidden></div>
-<script defer src="/t/main-17e2a0ba70.js" onerror="TAI.hong(Error('Không tải được mã game'))"></script>
+<script defer src="/t/main-fc28d1e9a1.js" onerror="TAI.hong(Error('Không tải được mã game'))"></script>
 </html>

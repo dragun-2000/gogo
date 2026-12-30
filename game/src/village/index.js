@@ -33,6 +33,11 @@ export function xa(game, {noi, khiCong}) {
   const {$, me, cl, lp, P, huong, D, gy, rN, scene, cam, sky, sun, DP, R, INS, HET, TRUOC, nhan, ganAnhHung, dang, poseHero, cX, cD, VJ, GG} = game;
   const DU = [...game.RC], tuong = chonTuong(game);
   const vung = game.vung ? vungXa(game.vung, {scene, DP, D, gy, HET, R, ghep: game.ghep, thacMay: game.thacMay}) : null, VV = vung?.V;
+  game.nhinXa = vung && ((x, z, cao) => {
+    const d = vung.nhinXa(x, z, cao);
+    if (game.DGC)
+      game.DGC.xaDat = d;
+  });
   // có vùng rộng thì đi được cả tuyến đường trong vùng, không thì chỉ đoạn quanh ngã tư
   const {a, b} = MAN[MAN_XA], mTai = y => { let k = 0; while (k < D.L.length - 1 && D.L[k][1] < y) k++; return (k - D.S) * 4; };
   const dau = VV ? mTai(D.Y0 + 60) : a - 30, cuoi = VV ? mTai(D.Y0 + D.ny * D.CS - 60) : b + 60;
@@ -692,6 +697,7 @@ export function xa(game, {noi, khiCong}) {
       game.DGC.cap(cam.position);
       game.DGC.he = he;
     }
+    game.nhinXa?.(di ? vt.x : cao.x, di ? vt.z : cao.z, di ? vt.bay || 0 : cao.cao);
     if (daNap)
       HET();
     else { // khung đầu vẽ hết một lượt để lưới chép sang card đồ họa rồi nhả bộ nhớ trang; đi tới đâu cũng khỏi khựng

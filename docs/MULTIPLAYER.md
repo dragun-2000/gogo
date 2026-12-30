@@ -1,6 +1,6 @@
 # Chơi chung: bản thử một phòng
 
-Một phòng tối đa 14 người, hai đội mỗi đội tối đa 7, chạy đường "Phố trung tâm Thạch Quảng" (900 m, rộng 7,4 m). Mặc định không có máy; ai trong phòng cũng thêm, bớt máy cho từng đội được. Chưa có tài khoản, xếp hạng, nhiều phòng.
+Một phòng tối đa 8 người, hai đội mỗi đội tối đa 4, mỗi anh hùng chỉ một người dùng (ai chọn trước thì được, máy cũng không trùng), chạy đường "Phố trung tâm Thạch Quảng" (900 m, rộng 7,4 m). Mặc định không có máy; ai trong phòng cũng thêm, bớt máy cho từng đội được. Chưa có tài khoản, xếp hạng, nhiều phòng.
 
 ## Chạy
 
@@ -14,7 +14,7 @@ Bấm đúp `game/play-online.bat`, hoặc trong thư mục `game` gõ `npm run 
 ## Luật
 
 - Cả game chỉ có một phòng. Chủ phòng chọn bản đồ, số máy và bấm Bắt đầu khi những người khác đã sẵn sàng. Quyền trong phòng: xem `FLOW.md`.
-- Trận chỉ có người thật và số máy đã chọn (nút − và + ở mỗi đội). Đội đủ 7 mà có người vào thêm thì máy nhường chỗ. Phòng vắng hết người thì số máy về 0.
+- Trận chỉ có người thật và số máy đã chọn (nút − và + ở mỗi đội). Đội đủ 4 mà có người vào thêm thì máy nhường chỗ. Phòng vắng hết người thì số máy về 0.
 - Người về bét được 1 điểm, hơn mỗi người thêm 1 điểm. Hai đội lệch số người thì so điểm trung bình. Bằng điểm thì đội có người về nhất thắng. Chỉ có một đội thì không tính điểm đội.
 - Chiêu không trúng đồng đội. Bẫy của đường và quân phục kích thì trúng mọi người.
 - Có người về đích rồi thì những người còn lại có 45 giây.
@@ -47,8 +47,8 @@ Khi sửa:
 - Đổi dạng dữ liệu gửi đi: tăng `PHIEN_BAN` trong `protocol.js`.
 - Trong luật, việc chỉ dành cho một người (thông báo, tiếng) phải bọc trong `rieng(r, ...)`; hỏi "có phải đối thủ" thì dùng `doiThu(r, q)`, đừng dùng `q != r`.
 - Kiểm tra trên điện thoại giả lập: `npm run test:mobile` (khoảng nửa phút). Trận ít người có máy: `node tools/tests/online.mjs 3 0 0 2 0` (3 người, 2 máy Đội Rồng, 0 máy Đội Tiên).
-- Người chạy nhận theo số ghế (`r.ghe`), đừng dùng vị trí trong `RC`: `RC` chỉ có những người có mặt trong trận. Đủ 14 người nằm ở `DU`.
-- Kiểm tra: `npm run test:online` (khoảng 2,5 phút). Thử mạng chậm: `node tools/tests/online.mjs 14 80 40`.
+- Người chạy nhận theo số ghế (`r.ghe`), đừng dùng vị trí trong `RC`: `RC` chỉ có những người có mặt trong trận. Đủ 8 người nằm ở `DU`.
+- Kiểm tra: `npm run test:online` (khoảng 2,5 phút). Thử mạng chậm: `node tools/tests/online.mjs 8 80 40`.
 
 ## Đo ngày 28/12/2026 (i3-12100, card UHD 730)
 
@@ -65,4 +65,4 @@ Khi sửa:
 - Chưa chạy trên điện thoại thật, chưa qua Internet thật.
 - Bộ nhớ đã giảm từ 1.040 xuống 120 MB (đỉnh lúc nạp từ 1.100 xuống khoảng 380 MB), chưa kể khoảng 200 MB ảnh và lưới trên card đồ họa. Chưa thử điện thoại yếu thật.
 - Cần https (đặt máy chủ sau Caddy hoặc Nginx), nhiều phòng, giới hạn số lần nối theo địa chỉ.
-- Máy vẫn mạnh đều một mức; chưa cân lại độ khó cho 14 người.
+- Máy vẫn mạnh đều một mức; chưa cân lại độ khó cho 8 người.

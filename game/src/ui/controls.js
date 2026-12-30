@@ -1,15 +1,10 @@
 // Bàn phím, nút cảm ứng, tạm dừng, toàn màn hình
 export function dieuKhien(game) {
-  const {$, phim, nhay, me, tung, nutC} = game;
+  const {$, phim, nhay, me, tung, nutC, mo} = game;
 
   // ---- điều khiển
-  const mo = () => {
-    if (!game.ac)
-      try { game.ac = new(window.AudioContext || window.webkitAudioContext)(); } catch {}
-    game.ac?.resume?.();
-  };
   // iPhone chỉ cho phát tiếng sau khi nhấc tay, và tắt tiếng mỗi lần rời trang
-  for (const n of ['touchend', 'click'])
+  for (const n of ['touchend', 'click', 'keydown'])
     addEventListener(n, () => { if (game.ac?.state != 'running') mo(); }, true);
   const tam = v => {
     if (game.khach || game.pha != 'chay' && game.pha != 'dem')
@@ -202,5 +197,5 @@ export function dieuKhien(game) {
       document.addEventListener(n, () => L.forEach(b => b.textContent = dangF() ? 'Thu nhỏ lại' : 'Toàn màn hình'));
   }
 
-  Object.assign(game, {mo, tam, veMenu, ngang});
+  Object.assign(game, {tam, veMenu, ngang});
 }

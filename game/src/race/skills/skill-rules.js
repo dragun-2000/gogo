@@ -26,7 +26,7 @@ export function chieuLuat(game) {
     setHero(r.o, a.id);
   };
 
-  // Mỗi anh hùng xuất hiện ít lần nhất có thể
+  // Máy lấy những anh hùng chưa có người thật dùng, không trùng nhau (chỉ trùng khi số người chạy nhiều hơn số anh hùng)
   const chiaAnhHung = () => {
     game.DON_CHIEU = [];
     let kho = [];
@@ -35,7 +35,7 @@ export function chieuLuat(game) {
       if (r.nguoi)
         continue;
       if (!kho.length)
-        kho = ANH_HUNG.filter(a => a != me.anh || ANH_HUNG.length < 6 && r.i > 1);
+        kho = ANH_HUNG.filter(a => a != me.anh && !RC.some(q => q.nguoi && q.anh == a));
       ganAnhHung(r, kho.splice(Math.random() * kho.length | 0, 1)[0]);
     }
   };

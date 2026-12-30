@@ -32,7 +32,7 @@ export const PHA = {
 };
 const TRANG = [1, 1, 1];
 
-// Hạt luôn quay mặt về máy quay. e.dat((i, o) => ...) đặt o.x,y,z, s cỡ, k tỉ lệ ngang/dọc, r góc, a độ rõ, c màu
+// Hạt luôn quay mặt về máy quay, sát máy quay thì mờ đi kẻo thành đốm to lóa mắt. e.dat((i, o) => ...) đặt o.x,y,z, s cỡ, k tỉ lệ ngang/dọc, r góc, a độ rõ, c màu
 export const hat = (n, map, {cong = .35, sau = 0} = {}) => {
   const g = new T.InstancedBufferGeometry(), b = new T.PlaneGeometry(1, 1);
   g.index = b.index;
@@ -45,7 +45,7 @@ export const hat = (n, map, {cong = .35, sau = 0} = {}) => {
   });
   const m = new T.ShaderMaterial({
     ...PHA, side: T.DoubleSide, uniforms: {m: {value: map}, cong: {value: cong}}, // k âm là lật hình, nên phải vẽ cả hai mặt
-    vertexShader: 'attribute vec4 A,B;attribute vec2 C;varying vec2 u;varying vec4 c;void main(){u=uv;c=B;float a=cos(C.x),b=sin(C.x);vec2 p=position.xy*A.w*vec2(C.y,1.);p=vec2(a*p.x-b*p.y,b*p.x+a*p.y);vec4 q=modelViewMatrix*vec4(A.xyz,1.);q.xy+=p;gl_Position=projectionMatrix*q;}',
+    vertexShader: 'attribute vec4 A,B;attribute vec2 C;varying vec2 u;varying vec4 c;void main(){u=uv;c=B;float a=cos(C.x),b=sin(C.x);vec2 p=position.xy*A.w*vec2(C.y,1.);p=vec2(a*p.x-b*p.y,b*p.x+a*p.y);vec4 q=modelViewMatrix*vec4(A.xyz,1.);c.a*=smoothstep(1.2,4.,-q.z);q.xy+=p;gl_Position=projectionMatrix*q;}',
     fragmentShader: 'uniform sampler2D m;uniform float cong;varying vec2 u;varying vec4 c;void main(){vec4 t=texture2D(m,u);float A=t.a*c.a;if(A<.004)discard;gl_FragColor=vec4(t.rgb*c.rgb,1.);' + RA + '}'
   });
   const e = new T.Mesh(g, m), o = {};

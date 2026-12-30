@@ -7,6 +7,7 @@ Xã dựng theo địa giới hiện nay (sau sáp nhập, gồm Thạch Lâm v�
 | Khu | Dựng bằng gì | Mức |
 |---|---|---|
 | Phố trung tâm và dọc đường Hồ Chí Minh (dải rộng 960 m) | cảnh 1, `scenes/stage-1/` | dựng tay từng nhà mặt đường ở phố trung tâm (bảng `data/street-fronts.js`) và Thạch Lâm; hàng quán, cột điện, vỉa hè |
+| Ngõ phía tây ngã tư trung tâm, 100 m đầu | `scenes/stage-1/west-lane.js` | dựng tay: đầu ngõ theo ảnh 7/2024, 8/2025; trong ngõ theo ảnh 9/2017 và vệ tinh 2026 |
 | Ngã tư vào trường mầm non | cảnh 3, ghép bằng `scenes/stage-1/kindergarten-road.js` | dựng tay theo ảnh |
 | Thác Mây | cảnh 2, ghép bằng `scenes/stage-1/may-waterfall.js` | dựng tay theo ảnh |
 | Bến xe, cây xăng Dũng Thủy, Điện Máy Xanh, nhà mái vòm | `scenes/stage-1/real-places.js` | dựng tay theo ảnh đường phố 7/2024, 8/2025 và ảnh vệ tinh |

@@ -15,6 +15,7 @@ import {matDat} from './ground.js';
 import {phoThachQuang} from '../common/thach-quang-town.js';
 import {venDuong} from './roadside.js';
 import {trongSan, xepPho} from './street-fronts.js';
+import {chonNgoTay, dungNgoTay} from './west-lane.js';
 import {cayCo} from './plants.js';
 import {thachLamNen} from './thach-lam-ground.js';
 import {thachLamNha} from './thach-lam-houses.js';
@@ -33,6 +34,7 @@ function nhaTranhDuong(canh) {
   // khối nhà trên bản đồ nhường chỗ cho nhà văn hóa Thôn Phố dựng tay
   D.b = D.b.filter(b => Math.hypot(b.x + .3, b.y + 2476.7) > 1);
   xepPho(D);
+  chonNgoTay(canh);
   const duong = D.rd.map(r => ({p: r.q, r: CHINH.includes(r.c) ? 3.2 : r.c == 'unclassified' ? 2.2 : 1.6}));
   duong.push({p: D.L, r: 4.6});
   tranhDuong(D.b.filter(b => !b.lam && !b.them && !b.that), duong);
@@ -61,13 +63,14 @@ const CAC_PHAN = [
   dungDuongMamNon,
   dungThacMay,
   dungDiaDanh,
+  dungNgoTay,
   mocDuong,
 ];
 
-const VIEC = new Map([[khoiTao, 'Bật nắng, mở trời'], [diaHinh, 'Đắp đồi núi'], [matDat, 'Trải đất, kẻ vạch đường'], [phoThachQuang, 'Dựng phố Thạch Quảng'], [venDuong, 'Dựng nhà ven đường'], [cayCo, 'Trồng cây'], [thachLamNen, 'Dựng Thạch Lâm'], [dungDuongMamNon, 'Mở đường vào trường mầm non'], [dungThacMay, 'Thả nước Thác Mây'], [dungDiaDanh, 'Dựng bến xe, cây xăng, trụ sở'], [napSan, 'Dựng nhà ven đường'], [mocDuong, 'Cắm cột mốc, biển báo']]);
+const VIEC = new Map([[khoiTao, 'Bật nắng, mở trời'], [diaHinh, 'Đắp đồi núi'], [matDat, 'Trải đất, kẻ vạch đường'], [phoThachQuang, 'Dựng phố Thạch Quảng'], [venDuong, 'Dựng nhà ven đường'], [cayCo, 'Trồng cây'], [thachLamNen, 'Dựng Thạch Lâm'], [dungDuongMamNon, 'Mở đường vào trường mầm non'], [dungThacMay, 'Thả nước Thác Mây'], [dungDiaDanh, 'Dựng bến xe, cây xăng, trụ sở'], [dungNgoTay, 'Dựng ngõ phía tây ngã tư'], [napSan, 'Dựng nhà ven đường'], [mocDuong, 'Cắm cột mốc, biển báo']]);
 
 // Xã dựng sẵn (village/baked): chỉ cần địa hình, hàm đo đường và vật liệu; nhà cửa cây cối nạp từ tệp
-const DUNG_CANH = new Set([matDat, phoThachQuang, venDuong, cayCo, thachLamNen, thachLamNha, thachLamTruongQuan, thachLamCay, dungDuongMamNon, dungThacMay, dungDiaDanh]);
+const DUNG_CANH = new Set([matDat, phoThachQuang, venDuong, cayCo, thachLamNen, thachLamNha, thachLamTruongQuan, thachLamCay, dungDuongMamNon, dungThacMay, dungDiaDanh, dungNgoTay]);
 const PHAN_SAN = CAC_PHAN.filter(f => !DUNG_CANH.has(f)).flatMap(f => f == mocDuong ? [napSan, f] : [f]);
 
 // san: xã dựng sẵn do moSan trả về, không có thì tự dựng

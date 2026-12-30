@@ -2,6 +2,14 @@
 
 Ghi ngày 30/12/2026.
 
+## Nhánh thứ 4 của ngã tư: ngõ bê tông phía tây (30/12/2026, nhánh `nhanh-thu-4`, chờ người dùng xem)
+
+- Lúc đầu người dùng muốn 200 m, sau chốt **chỉ 100 m** tính từ ngã tư. Tách từ `develop` ở `cb809d0`; chưa ghép về, chưa đưa lên web.
+- Đã dựng: mặt ngõ bê tông, quán nhỏ mái tôn, nhà hai tầng có cổng mái ngói, tường gạch, trạm và cột phát sóng dây néo, nhà mái xanh có cổng sắt ở mét thứ 100, cột điện, chuối, mía, tre. Sửa hai nhà ở góc ngõ: thêm cửa sổ bên hông, nhà phía bắc xoay theo ngõ.
+- Tim ngõ trên bản đồ lệch chỗ thật tới gần 8 m, đã chỉnh theo vị trí ảnh đường phố, khớp vệ tinh.
+- Nguồn: đầu ngõ có ảnh 8/2025 và 7/2024; **trong ngõ Google chỉ có ảnh 9/2017**, nên dùng vệ tinh 2026 để biết nhà nào mới.
+- Ước đoán: mặt trước nhà mái xanh (màu theo nhà năm 2017), hai bên hông nhà hai tầng, hai nhà ngói phía sau, chiều cao cột phát sóng (chừng 55 m), chữ trên biển quán bị cây che nên để mảng màu.
+
 ## Trung tâm Thạch Quảng theo ảnh thật (30/12/2026, chờ người dùng xem)
 
 - Người dùng muốn khu bán kính 1 km quanh ngã tư đúng nhà và đường ngoài đời.

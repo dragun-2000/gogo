@@ -116,6 +116,15 @@ export function phoThachQuang(canh) {
     for (const x of[-6.2, 1.2]) {
       chau(g, x, 1.5, 1.3);
     }
+    const hong = new T.Group(); // hông phía bắc nhìn ra ngõ
+    hong.position.x = w / 2;
+    hong.rotation.y = Math.PI / 2;
+    g.add(hong);
+    for (const y of [5.4, 9.4])
+      for (const x of [2.2, 6, 9.8]) {
+        win(hong, 1.4, 2, x, y, .04, '#4a4644');
+        box(hong, 1.9, .14, .3, '#5b5b5d', x, y + 2.2, .12);
+      }
   }
 
   {
@@ -163,9 +172,27 @@ export function phoThachQuang(canh) {
   // ---- quán ăn phía bắc s 12..30
   {
     const g = grp(st(21, -10), WE), w = 17;
-    box(g, w, 3.9, 11, wall('#dfb23c'), 0, 0, -5.5);
-    box(g, 9, 3.2, 8, wall('#d9d2c0'), -3.6, 3.9, -6.5);
-    gable(g, 8.4, 9, 7.1, 2, 'grey', -3.9, -6.5, .5, '#a9a69c');
+    box(g, w, 3.9, 4.2, wall('#dfb23c'), 0, 0, -2.1);
+    box(g, 9, 3.9, 11, wall('#dfb23c'), 4, 0, -5.5);
+    { // nhà hai tầng trát xi măng phía sau: hông chạy dọc theo ngõ phía tây nên xoay lệch với mặt đường
+      const q = new T.Group(), r = 8.2, sau = 10.5, xm = wall('#a39f96');
+      q.position.set(-8.3, 0, -3.9);
+      q.rotation.y = -.31;
+      g.add(q);
+      box(q, r, 7, sau, xm, r / 2, 0, -sau / 2);
+      const m = new T.Group();
+      m.position.set(r / 2, 0, -sau / 2);
+      m.rotation.y = Math.PI / 2;
+      q.add(m);
+      gable(m, sau, r, 7, 1.9, 'tile', 0, 0, .45, '#d8a04a');
+      const h = new T.Group(); // hông nhìn ra ngõ
+      h.rotation.y = -Math.PI / 2;
+      q.add(h);
+      for (const x of [-2.2, -5.2, -8.6]) {
+        win(h, 1.1, 1.4, x, 4.5, .03, '#e8e6de');
+        box(h, 1.5, .1, .5, '#c9954a', x, 6.15, .25);
+      }
+    }
     box(g, 7.6, 2, 6, '#3f6a62', 4, 3.9, -6);
     box(g, w - .5, 3, .1, inn, 0, 0, .03);
     for (const x of[-8.2, -4.4, 0, 4.3, 8.2])

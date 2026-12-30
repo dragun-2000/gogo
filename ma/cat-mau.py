@@ -1,6 +1,6 @@
 # Cắt 8 nhân vật từ ảnh mẫu, phóng 3 lần
 from PIL import Image,ImageFilter
-D='thiet-ke/mau-8/';im=Image.open(D+'anh-mau.webp').convert('RGB')
+D='art-source/mau-8/';im=Image.open(D+'anh-mau.webp').convert('RGB')
 O={'lac-long-quan':(22,165,320,548),'trung-trac':(312,178,604,548),'son-tinh':(637,182,904,548),'thanh-giong':(938,190,1200,548),'au-co':(28,705,320,1082),'le-loi':(312,700,606,1082),'nguyen-hue':(612,700,914,1082),'hung-dao':(940,700,1202,1082)}
 S=Image.new('RGB',(2400,1640),'#222')
 for i,(k,b) in enumerate(O.items()):

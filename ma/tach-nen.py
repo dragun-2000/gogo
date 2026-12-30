@@ -1,7 +1,7 @@
 # Tách nền 8 nhân vật bằng ISNet có sẵn trong nhan-vat-3d
 import numpy as np,onnxruntime as ort,cv2
 from PIL import Image
-D='thiet-ke/mau-8/';so=ort.SessionOptions();so.intra_op_num_threads=4
+D='art-source/mau-8/';so=ort.SessionOptions();so.intra_op_num_threads=4
 s=ort.InferenceSession('nhan-vat-3d/cong_cu/models/u2net/isnet-general-use.onnx',so,providers=['CPUExecutionProvider']);n=s.get_inputs()[0].name
 T=['lac-long-quan','trung-trac','son-tinh','thanh-giong','au-co','le-loi','nguyen-hue','hung-dao']
 S=Image.new('RGB',(2400,1640),(205,205,205))

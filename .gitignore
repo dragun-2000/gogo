@@ -1,4 +1,4 @@
-# Tính lại được từ tệp gốc bằng công cụ trong .claude/skills/dung-hinh-3d
+# Tính lại được từ tệp gốc bằng công cụ trong .claude/skills/build-3d-models
 *-luoi.npz
 ben-*.npz
 *lung0.npz
@@ -14,7 +14,7 @@ linh-sung/tsg.py
 *.log
 *.blend1
 __pycache__/
-# Bản dùng chính thức nằm trong skill dung-hinh-3d/cong-cu, gọi qua chay.py
+# Bản dùng chính thức nằm trong skill build-3d-models/tools, gọi qua run.py
 linh-sung/*.sh
 linh-sung/canh.ps1
 linh-sung/dung-cho

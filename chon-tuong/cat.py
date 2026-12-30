@@ -1,6 +1,6 @@
 # cắt người khỏi khung tranh mẫu, toạ độ theo tranh trong cat/
 import cv2,numpy as np
-D='C:/gogo/thiet-ke/mau-8/'
+D='C:/gogo/art-source/mau-8/'
 LE=dict(zip('trung-trac son-tinh lac-long-quan thanh-giong au-co le-loi nguyen-hue hung-dao'.split(),[(112,65),(149,71),(103,45),(157,83),(112,54),(109,47),(97,47),(157,47)]))
 def cu(k):
     a=cv2.imread(D+k+'.png',-1)[...,3];c=cv2.imread(D+'cat/'+k+'.png');h,w=c.shape[:2];x,y=LE[k];return c,a[y:y+h,x:x+w].copy()

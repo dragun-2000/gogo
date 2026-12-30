@@ -2,7 +2,7 @@
 import sys,json,numpy as np
 from PIL import Image
 from scipy import ndimage as nd
-C=json.load(open('cau-hinh.json',encoding='utf8'));LE={}
+C=json.load(open('config.json',encoding='utf8'));LE={}
 W,H=768,1024
 for T in sys.argv[1:]:
     z=np.load(f'khoi/{T}-luoi.npz');P,N,U,F,I=z['Pk'],z['N'],z['U'],z['F'],z['img'].astype(float);R=z['R'];v=-R[0];ry=np.arctan2(-v[0],v[2])+.0;rx=.55

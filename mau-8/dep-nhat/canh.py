@@ -14,8 +14,8 @@ def mat(n,c=(1,1,1),me_=0,ro=.5,**kw):
     return m,m.node_tree,b
 # ---- thân
 m,t,b=mat('Than');N=t.nodes;Lk=t.links.new
-i1=N.new('ShaderNodeTexImage');i1.image=bpy.data.images.load('//'+'x') if 0 else bpy.data.images.load(bpy.path.abspath('C:/gogo/thiet-ke/mau-8/dep-nhat/tt/mau.png'))
-i2=N.new('ShaderNodeTexImage');i2.image=bpy.data.images.load('C:/gogo/thiet-ke/mau-8/dep-nhat/tt/chat.png');i2.image.colorspace_settings.name='Non-Color'
+i1=N.new('ShaderNodeTexImage');i1.image=bpy.data.images.load('//'+'x') if 0 else bpy.data.images.load(bpy.path.abspath('C:/gogo/art-source/mau-8/dep-nhat/tt/mau.png'))
+i2=N.new('ShaderNodeTexImage');i2.image=bpy.data.images.load('C:/gogo/art-source/mau-8/dep-nhat/tt/chat.png');i2.image.colorspace_settings.name='Non-Color'
 sp=N.new('ShaderNodeSeparateColor');Lk(i2.outputs[0],sp.inputs[0]);hs=N.new('ShaderNodeHueSaturation');hs.inputs['Saturation'].default_value=1.08;hs.inputs['Value'].default_value=1.0;Lk(i1.outputs[0],hs.inputs['Color']);Lk(hs.outputs[0],b.inputs['Base Color'])
 mm=N.new('ShaderNodeMath');mm.operation='MULTIPLY';mm.inputs[1].default_value=.75;Lk(sp.outputs[0],mm.inputs[0]);Lk(mm.outputs[0],b.inputs['Metallic']);Lk(sp.outputs[1],b.inputs['Roughness'])
 bp=N.new('ShaderNodeBump');bp.inputs['Strength'].default_value=.2;bp.inputs['Distance'].default_value=.004;Lk(sp.outputs[2],bp.inputs['Height']);Lk(bp.outputs[0],b.inputs['Normal'])
@@ -109,7 +109,7 @@ den((-1.7,-2.6,2.7),105,1.2,(1,.93,.85));den((2.4,-1.8,1.4),32,2,(.8,.88,1));den
 sc.render.engine='CYCLES';sc.cycles.samples=SM;sc.cycles.use_denoising=True;sc.cycles.adaptive_threshold=.03;sc.view_settings.view_transform='Standard';sc.view_settings.exposure=0;sc.render.film_transparent=True;sc.render.threads_mode='FIXED';sc.render.threads=8
 c=bpy.data.cameras.new('c');k=bpy.data.objects.new('c',c);sc.collection.objects.link(k);sc.camera=k
 G_={'truoc':(0,.86,2.12,.80),'cheo':(38,.86,2.12,.80),'ben':(90,.86,2.12,.80),'sau':(180,.86,2.12,.80),'cheosau':(215,.86,2.12,.80),'mat':(8,1.50,.50,1.0),'nua':(18,1.25,1.0,.8)}
-bpy.ops.wm.save_as_mainfile(filepath='C:/gogo/thiet-ke/mau-8/dep-nhat/trung-trac.blend',compress=True)
+bpy.ops.wm.save_as_mainfile(filepath='C:/gogo/art-source/mau-8/dep-nhat/trung-trac.blend',compress=True)
 for n in SHOT:
     g,z,cao,ti=G_[n];r=math.radians(g);kc=5.2;c.sensor_fit='VERTICAL';c.angle_y=2*math.atan(cao/2/kc);k.location=(kc*math.sin(r)+(hx if n=='mat' else 0),-kc*math.cos(r),z+.12);k.rotation_euler=(math.pi/2-math.atan(.12/kc),0,r);piv.rotation_euler=(0,0,r)
     sc.render.resolution_y=int(1800*RS);sc.render.resolution_x=int(1800*RS*ti);sc.render.filepath=f'{OUT}/{n}.png';bpy.ops.render.render(write_still=True)

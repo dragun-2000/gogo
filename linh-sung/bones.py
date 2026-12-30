@@ -1,6 +1,6 @@
 # bảng xương của từng con: [tên, cha, gốc, ngọn, bán kính, điều kiện]
 import json
-C=json.load(open('cau-hinh.json',encoding='utf8'))
+C=json.load(open('config.json',encoding='utf8'))
 def chan(ten,h,g,c,z,r=(.13,.07),cao=.95,em=.14,**k):
     s=1 if z>0 else -1;return [[ten+'1','than',[*h,z],[*g,z],r[0],{'z':s,'duoi':cao,'em':em,**k}],[ten+'2',ten+'1',[*g,z],[*c,z],r[1],{'z':s,'duoi':g[1]+.12,'em':.12,**k}]]
 def dat(t,X,**k):
@@ -31,4 +31,4 @@ def canh_(k,s):return [['c'+k+'1','than',[.42,1.22,.28*s],[.1,1.6,.55*s],.2,{'z'
 dat('rong',[['than','',[0,.95,0],[.01,.95,0],.3],['than_','than',[-.5,.95,0],[.5,.9,0],.32],['co','than',[.72,1.0,0],[.85,1.6,0],.24,{'x':[.5,9]}],['dau','co',[.9,1.75,.05],[1.45,1.75,.15],.3,{'x':[.72,9]}],
  ['d1','than',[-.75,.75,0],[-1.2,.45,0],.2,{'x':[-9,-.68]}],['d2','d1',[-1.25,.42,0],[-1.5,1.2,0],.2,{'x':[-9,-1.12]}],*canh_('p',1),*canh_('t',-1),
  *chan3('tp',[.4,.85,.32],[.12,.45,.58],[.42,.05,.76]),*chan3('tt',[.42,.85,-.28],[.4,.42,-.52],[.85,.05,-.4]),*chan3('sp',[-.42,.85,.24],[-.68,.42,.3],[-.55,.05,.42]),*chan3('st',[-.42,.8,-.28],[-.46,.42,-.5],[-.27,.05,-.76])])
-json.dump(C,open('cau-hinh.json','w'),ensure_ascii=False,indent=0)
+json.dump(C,open('config.json','w'),ensure_ascii=False,indent=0)

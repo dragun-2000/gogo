@@ -31,13 +31,19 @@ export function amThanh(game) {
   const keu = (f, d = .12, k = 'square', v = .05, f2 = f, tre = 0) => {
     if (game.cam_ || game.phatLai || !game.ac)
       return;
+    const ta = document.body.classList.contains('ta');
+    if (ta && f < 200) { // loa điện thoại không phát được tiếng trầm: nâng lên cho nghe thấy
+      f *= 2.4;
+      f2 *= 2.4;
+      k = 'triangle';
+    }
     const t = game.ac.currentTime + tre, o = game.ac.createOscillator(), g = game.ac.createGain();
     o.type = k;
     o.frequency.setValueAtTime(f, t);
     o.frequency.exponentialRampToValueAtTime(Math.max(30, f2), t + d);
-    g.gain.setValueAtTime(v * (document.body.classList.contains('ta') ? 1.8 : 1), t); // loa điện thoại nhỏ
+    g.gain.setValueAtTime(v * (ta ? 1.8 : 1), t); // loa điện thoại nhỏ
     g.gain.exponentialRampToValueAtTime(.0001, t + d);
-    o.connect(g).connect(game.ac.destination);
+    o.connect(g).connect(game.loa);
     o.start(t);
     o.stop(t + d);
   };
@@ -47,5 +53,57 @@ export function amThanh(game) {
       keu(f, d, k, v, f2, tre);
   };
 
-  Object.assign(game, {keu, hieu});
+  // Mở loa. Phải gọi đúng lúc người chơi vừa chạm, trình duyệt mới cho kêu.
+  // iPhone coi tiếng của trang web là tiếng phụ nên gạt nút im lặng bên hông là mất hết; báo cho máy biết đây là
+  // tiếng chính thì vẫn nghe được. Máy cũ chưa có audioSession thì phát kèm một tệp im lặng, tác dụng như nhau.
+  const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform == 'MacIntel' && navigator.maxTouchPoints > 1;
+  let im = null;
+  const loaChinh = () => {
+    try {
+      if (navigator.audioSession) {
+        navigator.audioSession.type = game.cam_ ? 'ambient' : 'playback';
+        return;
+      }
+    } catch {}
+    if (!IOS || game.cam_)
+      return im?.pause();
+    if (!im) {
+      const n = 4000, v = new DataView(new ArrayBuffer(44 + n)), chu = (p, s) => [...s].forEach((c, i) => v.setUint8(p + i, c.charCodeAt(0)));
+      chu(0, 'RIFF'); v.setUint32(4, 36 + n, true); chu(8, 'WAVEfmt ');
+      v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true);
+      chu(36, 'data'); v.setUint32(40, n, true);
+      for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
+      im = new Audio(URL.createObjectURL(new Blob([v], {type: 'audio/wav'})));
+      im.loop = true;
+      im.setAttribute('playsinline', '');
+    }
+    im.play().catch(() => {});
+  };
+  const mo = () => {
+    loaChinh();
+    if (!game.ac || game.ac.state == 'closed')
+      try {
+        const ac = new (window.AudioContext || window.webkitAudioContext)(), nen = ac.createDynamicsCompressor(), to = ac.createGain();
+        // ép bớt lúc nhiều tiếng chồng nhau rồi mới nâng chung, để loa nhỏ nghe rõ mà không rè
+        nen.threshold.value = -20;
+        nen.ratio.value = 5;
+        nen.attack.value = .004;
+        nen.release.value = .18;
+        to.gain.value = 1.5;
+        game.loa = ac.createGain();
+        game.loa.connect(nen).connect(to).connect(ac.destination);
+        game.ac = ac;
+      } catch {}
+    game.ac?.resume?.().catch?.(() => {});
+  };
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      im?.pause();
+      game.ac?.suspend?.();
+    } else if (game.ac)
+      mo();
+  });
+
+  Object.assign(game, {keu, hieu, mo, loaChinh});
 }

@@ -31,7 +31,7 @@ try {
   };
   await p.goi('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 5});
   await co(844, 390);
-  await p.vao(`http://localhost:${CONG}/`);
+  await p.vao(`http://localhost:${CONG}/#xa=1`);
   // đồng hồ giả của browser.mjs chạy theo giờ thật
   await p.chay(`{ let t = Date.now(); setInterval(() => { const n = Math.floor((Date.now() - t) * .06); t += n / .06; chayKhung(Math.min(n, document.body.dataset.p === 'xa' ? 6 : 30)); }, 5); } 0`);
   const thay = q => p.chay(`(() => { const o = document.querySelector('${q}').getBoundingClientRect(); return o.width > 0 && o.left >= 0 && o.top >= 0 && o.right <= innerWidth && o.bottom <= innerHeight; })()`);
@@ -60,6 +60,19 @@ try {
   await bam('#nv-xong');
   await den(`document.body.dataset.xa === 'di'`, 5, 'vào xã');
   for (const q of ['#xa-can', '#xa-nhay', '#xa-chieu button:nth-child(1)', '#xa-chieu button:nth-child(2)', '#xa-chieu button:nth-child(3)', '#xa-tran', '#xa-nho', '#xa-ten']) ok(await thay(q), 'trong xã không thấy hết ' + q);
+  // tiếng: chạm rồi thì loa phải mở, kho tiếng đủ, và có sóng âm thật chạy ra loa
+  const nghe = () => p.chay(`(async () => {
+    if (!TIENG.loa) return -1;
+    const a = TIENG.loa.context, n = window.doTieng ??= a.createAnalyser(), b = new Float32Array(n.fftSize);
+    TIENG.loa.connect(n);
+    let to = 0;
+    for (let i = 0; i < 25; i++) { await new Promise(r => setTimeout(r, 30)); n.getFloatTimeDomainData(b); for (const x of b) to = Math.max(to, Math.abs(x)); }
+    return a.state === 'running' ? +to.toFixed(4) : -2;
+  })()`);
+  await den('Object.keys(TIENG.kho).length === 18', 20, 'kho tiếng đủ 18 tiếng');
+  await cho(1500);
+  const toXa = await nghe();
+  ok(toXa > .01, 'trong xã không có tiếng: ' + toXa);
   const d0 = await p.chay('MANG.xa.vt.di');
   await cham('touchStart', [90, 296]);
   await cham('touchMove', [90, 236]);
@@ -81,7 +94,23 @@ try {
   for (const q of ['#xa-can', '#xa-nhay', '#xa-chieu button:nth-child(1)', '#xa-chieu button:nth-child(2)', '#xa-chieu button:nth-child(3)', '#xa-tran']) ok(await thay(q), 'cầm dọc trong xã không thấy hết ' + q);
   await anh('e-di-doc');
   await co(844, 390);
+  // bảng âm thanh: đổi loại nhạc, tắt riêng nhạc và tiếng nền
+  const am = () => p.chay(`[NHAC.kieu, NHAC.bai?.n ?? '', NHAC.nen].join('|')`);
+  await bam('#xa-am');
+  await den(`!document.getElementById('at').hidden && NHAC.kieu === 'nhe' && !!NHAC.bai`, 5, 'nhạc nhẹ khi tham quan');
+  await bam('[data-nhac="tet"]');
+  await den(`NHAC.kieu === 'tet' && !!NHAC.bai`, 5, 'nhạc Tết');
+  const bai1 = await am();
+  await bam('#at-doi button');
+  ok(await am() !== bai1, 'Đổi bài khác mà vẫn bài cũ');
+  await bam('[data-nhac="tat"]');
+  ok(await am() === 'tat||true', 'tắt nhạc phải còn tiếng nền: ' + await am());
+  await bam('[data-nen="0"]');
+  await den('NHAC.to < .01', 5, 'tắt tiếng nền');
+  await anh('e-am-thanh');
+  await bam('#at-dong');
   await bam('#xa-tran');
+  await bam('#cd-dua');
   await den(`MANG.man.phong && !document.getElementById('pc-san').disabled`, 5, 'vào phòng');
   const so = () => p.chay(`[0, 1].map(d => +document.getElementById('pc-m' + d).textContent).join()`);
   ok(await so() === '0,0', 'mặc định phải không có máy, đang là ' + await so());
@@ -92,8 +121,8 @@ try {
   const [rong, tran] = await p.chay(`[innerWidth, [...document.querySelectorAll('body *')].filter(e => e.getBoundingClientRect().right > 391).map(e => (e.id || e.className || e.tagName) + ' ' + Math.round(e.getBoundingClientRect().right)).slice(0, 8).join(', ')]`);
   ok(rong === 390, `trang bị tràn ngang, rộng ${rong}: ${tran}`);
   await co(844, 390);
-  await bam('#pc-14');
-  ok(await so() === '6,7', 'thêm đủ 14 ra ' + await so());
+  await bam('#pc-du');
+  ok(await so() === '3,4', 'thêm đủ 8 ra ' + await so());
   await bam('#pc-0may');
   await bam('[data-may="1,1"]');
   await bam('[data-may="1,1"]');
@@ -106,6 +135,15 @@ try {
   await den(`MANG.dangDua && G.pha === 'chay' && G.tDua > .5`, 15, 'vào trận');
   ok(await p.chay('G.RC.length') === 4, 'trận phải có 4 người');
   await anh('3-tran-ngang');
+  await cho(1200);
+  const toTran = await nghe();
+  ok(toTran > .05 && await p.chay(`'nhac' in TIENG.vong`), 'trong trận không có tiếng: ' + toTran);
+  await bam('#am');
+  await cho(900);
+  const toTat = await nghe();
+  ok(toTat < .002, 'tắt tiếng mà vẫn kêu: ' + toTat);
+  await bam('#am');
+  console.log(`Tiếng to nhất: xã ${toXa}, trận ${toTran}, lúc tắt ${toTat}`);
 
   // điện thoại không hiện chữ thông báo, thay vào đó mỗi loại tin một tiếng
   ok(await p.chay(`(() => { G.tran.bao('thử'); return document.getElementById('tb').children.length; })()`) === 0, 'vẫn hiện chữ thông báo');

@@ -1,6 +1,7 @@
 // Nhà ven đường, lan can, cột điện, cầu
 import * as T from 'three';
 import {hoaTiet} from '../common/textures.js';
+import {nenPho, nhaPho, sanPho} from './street-fronts.js';
 
 
 export function venDuong(canh) {
@@ -33,41 +34,6 @@ export function venDuong(canh) {
     const m = sgM[t] ??= M('#fff', {map: text(7, 1.3, b, [[t, .5, .53, .58, c]], {b: c, px: 512}), roughness: .55}), k = mat('#77736a');
     add(p, new T.BoxGeometry(w, w * 1.3 / 7, .14), [k, k, k, k, m, k], x, y + w * .65 / 7, z);
   };
-  // hai cửa hàng chép theo ảnh: tiệm xe máy (cách ngã tư 61 m) và tiệm đồ gỗ (91 m), phía tây đường
-  const rieng = {360: 'xe', 353: 'go'};
-  const matRieng = (q, b, kieu, aw) => {
-    const {w, d} = b, z = d / 2;
-    if (kieu == 'xe') {
-      box(q, w - .3, 3.1, .1, inn, 0, 0, z + .05);
-      for (let i = 0; i < 4; i++)
-        cyl(q, .08, 3.3, '#8e2a26', -w / 2 + .3 + i * (w - .6) / 3, 0, z + aw - .1);
-      box(q, w, .1, aw + .3, roofM('grey', w, 4), 0, 3.3, z + aw / 2);
-      const n = [
-        ['#c0282d', [['XE MÁY', .5, .34, .28, '#fff'], ['XE ĐIỆN CÁC LOẠI', .5, .72, .17, '#ffe27a']]],
-        ['#2a6fc0', [['TRẢ GÓP 0%', .5, .4, .26, '#fff'], ['THỦ TỤC NHANH', .5, .74, .15, '#dbe8f6']]],
-        ['#f0ecec', [['BẢO HÀNH', .5, .34, .24, '#b0262b'], ['SỬA CHỮA · THAY DẦU', .5, .72, .15, '#234f8a']]]
-      ];
-      n.forEach(([bg, r], i) => sign(q, w / 3 - .08, 2.5, bg, r, (i - 1) * w / 3, 3.45, z + aw + .1, {px: 512}));
-      for (let i = 0; i < 9; i++)
-        moto(q.localToWorld(new T.Vector3(-w / 2 + 1.6 + i * 1.05, .1, z + aw - 1.1)), q.parent.rotation.y + Math.PI / 2 + .25, ['#8f9aa6', '#2b3f66', '#a22d2d', '#33383d', '#6f8f86'][i % 5]);
-      sign(q, 1.3, 1.5, '#e9f0ea', [['VÒI', .5, .3, .3, '#c0282d'], ['XE', .5, .7, .3, '#c0282d']], w / 2 - .9, .9, z + aw + .2, {px: 256});
-      return;
-    }
-    const v = '#e3a91f';
-    box(q, w, 3.9, .12, v, 0, 0, z + .02);
-    box(q, w - 1.2, 3.1, .1, inn, 0, 0, z + .08);
-    for (let i = 0; i < 5; i++)
-      box(q, .38, 3.6, .38, v, -w / 2 + .2 + i * (w - .4) / 4, 0, z + aw - .2);
-    box(q, w + .2, .35, aw + .2, v, 0, 3.6, z + aw / 2);
-    sign(q, w, 2.1, '#c0202c', [['ĐỒ GỖ NỘI THẤT', .5, .4, .42, '#fff'], ['GIƯỜNG · TỦ · BÀN GHẾ', .5, .78, .18, '#ffe27a']], 0, 3.95, z + aw, {b: '#e3a91f'});
-    for (let i = 0; i < 5; i++) {
-      const x = -w / 2 + 2 + i * 2.7;
-      box(q, 1.5, .1, .7, '#7a4a2a', x, .45, z + aw - 1.2);
-      box(q, 1.5, .75, .09, '#6b3f23', x, .5, z + aw - 1.5);
-      for (const k of[-.68, .68])
-        box(q, .09, .45, .6, '#6b3f23', x + k, 0, z + aw - 1.2);
-    }
-  };
   const bam = (b, k) => Math.abs(Math.sin(b.x * 12.9898 + b.y * 78.233 + k * 37.7) * 43758.5453) % 1; // ngẫu nhiên riêng, không làm cây cối đổi chỗ
 
   const sgM = {};
@@ -96,6 +62,8 @@ export function venDuong(canh) {
   const heroZ = (x, y) => Math.hypot(x - PNx, y - PNy);
   const BO = new T.Group();
 
+  const dungNhaPho = nhaPho(canh);
+  sanPho(canh);
   let soNha = 0;
   for (const b of D.b) {
     if (++soNha % 40 == 0) {
@@ -106,10 +74,14 @@ export function venDuong(canh) {
       canh.sc = BO;
     else
       chunk(b.i);
-    const z0 = b.fr ? Math.max(gy(b.x, b.y), hr[b.i] - .1) : gy(b.x, b.y),
+    const z0 = b.that ? nenPho(canh, b, hr[b.i]) : b.fr ? Math.max(gy(b.x, b.y), hr[b.i] - .1) : gy(b.x, b.y),
       g = grp(W3(b.x, b.y, z0), b.fr ? b.a + (b.sd > 0 ? Math.PI : 0) : b.a),
-      {w, d, k} = b,
-      c = wc[rnd() * 7 | 0],
+      {w, d, k} = b;
+    if (b.that) {
+      dungNhaPho(g, b);
+      continue;
+    }
+    const c = wc[rnd() * 7 | 0],
       small = w * d < 30,
       tall = k == 'white' && w * d > 45,
       h = tall ? (b.fr ? rr(6.6, 10.4) : 6.6) : small ? 2.7 : rr(3.4, 4);
@@ -146,27 +118,20 @@ export function venDuong(canh) {
       for (let i = 0; i <= n; i++)
         box(q, .3, 3, .2, '#a39a86', -w / 2 + .15 + i * (w - .3) / n, 0, d / 2 + .08);
       const aw = Math.max(1.2, Math.min(3.4, b.r - d / 2 - 6.6));
-      const kr = b.sd < 0 && heroZ(b.x, b.y) < 110 && rieng[b.i];
-      if (kr) {
-        g.updateMatrixWorld(true);
-        matRieng(q, b, kr, Math.max(aw, 3));
-      }
-      if (rnd() < .8 && !kr) {
+      if (rnd() < .8) {
         add(q, new T.BoxGeometry(w, .09, aw), roofM(['red', 'grey', 'green', 'grey'][rnd() * 4 | 0], w, 4), 0, 3.05, d / 2 + aw / 2, {r: [.09, 0, 0]});
         for (const x of[-w / 2 + .2, w / 2 - .2])
           cyl(q, .045, 2.9, '#8a8d8f', x, 0, d / 2 + aw - .15);
       }
       box(q, w, .14, aw + .5, '#9b9486', 0, -.06, d / 2 + aw / 2);
       // tầng trên hoặc trên mái hiên: biển lớn, máy lạnh, chậu cây trước cửa
-      if (!kr && !b.n && w > 4 && bam(b, 1) < .62)
+      if (!b.n && w > 4 && bam(b, 1) < .62)
         bienLon(q, Math.min(w * .92, 8.5), lon[bam(b, 2) * lon.length | 0], 0, 3.3, d / 2 + aw * .75);
-      if (!kr && bam(b, 3) < .5)
+      if (bam(b, 3) < .5)
         for (const x of[-w / 2 + .5, w / 2 - .5]) {
           chau(q, x, d / 2 + aw - .2, 1 + bam(b, x) * .4);
         }
-      if (kr)
-        ;
-      else if (b.n)
+      if (b.n)
         board(
           q, Math.min(w, Math.max(4, Math.min(7, b.n.length * .34))), b.n,
           ['#b23a30', '#2a5d94', '#e9edea', '#cdb02c'][b.n.length % 4],

@@ -1,4 +1,4 @@
-// Một phòng chơi: 14 ghế, ghế 0–6 là Đội Rồng, 7–13 là Đội Tiên. Ghế trống để trống, trừ khi chủ phòng thêm máy.
+// Một phòng chơi: 8 ghế, ghế 0–3 là Đội Rồng, 4–7 là Đội Tiên. Mỗi anh hùng chỉ một người dùng, ai chọn trước thì được. Ghế trống để trống, trừ khi chủ phòng thêm máy.
 // Người chơi (`g`) do world.js tạo và giữ; phòng chỉ xếp họ vào ghế.
 import {ANH_HUNG} from '../src/data/heroes.js';
 import {DOI, DT, ganPhim, goiViTri, NGUOI, NHAY, MAN_PHONG, NHIP_GUI, SO_NGUOI, tinhDiem, VAT, doiCua} from '../src/network/protocol.js';
@@ -46,7 +46,7 @@ export class Phong {
       keu: (...a) => { if (this.nghe) this.nghe.tin.push(['k', ...a]); }
     });
     const {RC, EV} = this.game;
-    this.DU = [...RC]; // đủ 14 người theo số ghế; RC chỉ giữ những người có mặt trong trận
+    this.DU = [...RC]; // đủ 8 người theo số ghế; RC chỉ giữ những người có mặt trong trận
     RC.forEach((r, i) => Object.assign(r, {ghe: i, doi: doiCua(i) + 1, nguoi: false, phim: {}}));
     // sự kiện bất ngờ: báo cho cả phòng để hiện chữ, đánh trống, kéo sương
     for (const k in EV) {
@@ -71,6 +71,11 @@ export class Phong {
     const so = [0, 1].map(d => this.ghe.filter((q, k) => q && doiCua(k) === d).length), it = so[1] < so[0] ? 1 : 0;
     const i = this.gheTrong(it) ?? this.gheTrong(1 - it);
     if (i === undefined) return false;
+    if (this.aiGiu(g.anh, g)) { // anh hùng của mình đã có người dùng: tạm nhận một anh hùng còn trống, vào phòng rồi đổi
+      const ten = id => ANH_HUNG.find(a => a.id === id).ten, cu = g.anh;
+      g.anh = ANH_HUNG.find(a => !this.aiGiu(a.id, g)).id;
+      g.noi?.chu({k: 'loi', t: `${ten(cu)} đã có người chọn, bạn tạm nhận ${ten(g.anh)}. Bấm tướng còn sáng để đổi.`});
+    }
     this.ghe[i] = g;
     Object.assign(g, {phong: this, san: false, dangDua: false, tin: [], roi: 0});
     this.lamMoiPhim(g);
@@ -78,6 +83,8 @@ export class Phong {
     this.baoPhong();
     return true;
   }
+  // Người khác trong phòng đang giữ anh hùng này
+  aiGiu(anh, g) { return this.ghe.find(q => q && q !== g && q.anh === anh); }
   gheTrong(d) {
     const i = this.ghe.findIndex((g, k) => !g && doiCua(k) === d);
     return i < 0 ? undefined : i;

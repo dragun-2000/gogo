@@ -1,6 +1,7 @@
 // Kho hình chiêu: dựng khi cần, dùng xong cất lại cho lần sau. Chỉ vẽ vài chiêu gần nhất ở mức đầy đủ,
 // chiêu nào không tới lượt thì skill-visuals.js vẽ kiểu đơn giản.
 import * as T from 'three';
+import {SUC} from '../../../graphics/device.js';
 import {ANH_HUNG, KIEU, LOAI_CHIEU} from '../../../data/heroes.js';
 import {S} from './toolkit.js';
 import {HINH} from './index.js';
@@ -9,7 +10,7 @@ import {KHI, tranh, raChieu, lucTrung, dangDinh, dangChay} from './aura.js';
 export function khoChieu(game) {
   const {scene, P, W, huong, me, RC, R, cam, HET} = game;
   const GAN = 48; // xa hơn chừng này thì hình đơn giản là đủ
-  const TOI_DA = {nhe: 5, dep: 9};
+  const TOI_DA = {nhe: [5, 4, 3][SUC], dep: [7, 5, 3][SUC]}; // chiêu của mình và chiêu nhắm vào mình luôn được xếp trước
   const PHONG = {giu: 1.25, cham: 1.15}; // hình trên người đang dính phóng to cho dễ thấy từ xa
   const ranh = new Map(); // loại hình → những cái đang rảnh
   const dung = new Map(); // khóa của đòn hoặc người → hình đang dùng
@@ -101,40 +102,12 @@ export function khoChieu(game) {
     return L;
   };
 
-  // Trời sầm lại một nhịp khi mình ra chiêu hoặc sắp trúng chiêu, để ánh sáng của chiêu nổi lên giữa ban ngày.
-  // Vẽ sau cảnh và trước mọi hiệu ứng nên không làm tối chính hiệu ứng.
-  const mang = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({
-    transparent: true, depthTest: false, depthWrite: false, uniforms: {o: {value: 0}, c: {value: new T.Vector3()}},
-    vertexShader: 'varying vec2 u;void main(){u=position.xy;gl_Position=vec4(position.xy,0.,1.);}',
-    fragmentShader: 'varying vec2 u;uniform float o;uniform vec3 c;void main(){gl_FragColor=vec4(c*.25,o*(.62+.38*smoothstep(.2,1.3,length(u))));}'
-  }));
-  mang.frustumCulled = false;
-  mang.renderOrder = 2;
-  scene.add(mang);
-  const phuToi = () => {
-    let o = 0;
-    const them = (x, r, manh) => {
-      const k = manh * S(x, 0, .18) * (1 - S(x, .75, 1.35));
-      if (k > o) {
-        o = k;
-        mang.material.uniforms.c.value.set(...KHI[r.anh.id].sam);
-      }
-    };
-    if (game.pha == 'chay' || game.pha == 'xong') {
-      for (const e of soDon.keys())
-        if (e.r == me || e.q == me)
-          them(game.tDua - e.t0, e.r, .22);
-      if (me.nhanh > game.tDua)
-        them(LOAI_CHIEU.nhanh.giay - (me.nhanh - game.tDua), me, .12);
-    }
-    mang.visible = o > .01;
-    mang.material.uniforms.o.value = o;
-  };
-
   // Trả về tập khóa đã được vẽ đầy đủ
   const veRieng = () => {
     const da = new Set(), ds = [], t = game.tDua;
-    dungMotCai();
+    // đang đếm ngược thì làm dồn cho xong, để vào đua máy chậm không phải vừa chạy vừa dựng hình
+    const tu = performance.now();
+    do dungMotCai(); while (hang.length && game.pha == 'dem' && performance.now() - tu < 70);
     for (const r of RC)
       r.nangY = 0, r.dangC = '';
     if (game.pha != 'menu') {
@@ -194,7 +167,6 @@ export function khoChieu(game) {
         }
       }
     }
-    phuToi();
     ds.sort((a, b) => a.xa - b.xa);
     const ve = ds.slice(0, HET.nhe ? TOI_DA.nhe : TOI_DA.dep).filter(d => d.xa < GAN);
     const con = new Set(ve.map(d => d.khoa));

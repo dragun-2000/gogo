@@ -200,13 +200,25 @@ X.khoi = ({KQ, MAU, GO, scene, truoc, DS, INS}) => {
     return {...q, n: M.length, p: phan.length - 1};
   });
 
+  // khu đấu súng (shooter/ground.js): như trên, thêm đỉnh của vật cản thấp để biết đạn bay qua được không
+  let ban;
+  if (X.ban) {
+    const w = new Ghi(), {M, ...q} = X.ban, L = M.filter(Boolean), N = 1024, dinh = 90;
+    w.tho(Uint8Array.from(M, m => m ? 1 : 0));
+    for (const m of L) w.so(i => Math.round(m.san[i] * DAT), N, 32);
+    for (const m of L) w.byte(m.co, 32);
+    for (const m of L) w.byte(Uint8Array.from(m.dinh, v => Math.ceil(v * dinh)), 32);
+    phan.push({tep: 'khudau', b: w.xong()});
+    ban = {...q, n: M.length, p: phan.length - 1, dinh};
+  }
+
   if (X.da) X.da = ghiAnh(X.da);
   const lopM = MAU.map(b => webp(b, 512, 512, .8)), lopG = GO.map(b => webp(b, 512, 512, .86));
   const tron = v => v.toArray().map(q => Math.round(q * 1e4) / 1e4);
   const tron2 = v => Math.round(v);
   const dau = {
     mat: (p => [tron2(p.x), tron2(p.y), tron2(p.z)])(game.P(TAM, 0)), // quanh chỗ người chơi vào xã
-    vl, khoi, vat, cay, bang, dat, da: X.da,
+    vl, khoi, vat, cay, bang, dat, ban, da: X.da,
     anh: anh.map(({w, h}) => [w, h]), lop: [lopM.length, lopG.length],
     nha: game.D.b.filter(b => b.dungSau),
     coO: VUNG.co, cho: game.CHO.map(({p, n, ...q}) => ({...q, p: tron(p), n: tron(n)})), songH: c2.songH

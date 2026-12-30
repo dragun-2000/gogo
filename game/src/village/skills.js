@@ -19,7 +19,7 @@ const XA = 90; // người ở xa hơn thì không vẽ chiêu
 const TAT = .45; // vật cưỡi mờ đi khi xuống
 
 export function chieuXa(game, {nen}) {
-  const {layHinh, catHinh, tayChieu, keu, $} = game;
+  const {layHinh, catHinh, tayChieu, $} = game;
   const tt = new Map(); // người → {don: [], cuoi, het, anh}
   const cua = q => tt.get(q) || tt.set(q, {don: [], cuoi: null, anh: null}).get(q);
   const cao = (x, z, y) => nen.cao(x, z) ?? y;
@@ -163,7 +163,7 @@ export function chieuXa(game, {nen}) {
       nut[2].querySelector('b').textContent = dangCuoi ? 'Xuống' : 'Bay';
     }
   };
-  const tieng = i => i == 2 ? keu(420, .35, 'triangle', .08, 1100) : keu(760, .25, 'triangle', .07, 1100);
+  const tieng = (i, a = game.me.anh) => game.tiengChieu(a, a.chieu[i], .8, 0);
 
   return {tung, cuoi, veNguoi, quen, veNut, tieng, tayChieu, khiBam: f => { bamNut = f; }, boHet: () => { for (const q of [...tt.keys()]) quen(q); }};
 }

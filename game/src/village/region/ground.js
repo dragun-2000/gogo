@@ -119,7 +119,7 @@ export function dungDat(V, anh, {scene, DP, gy, nhe}) {
           }
         }
       if (K.length)
-        luoi(P, U, K, datM, Q);
+        luoi(P, U, K, datM, Q).userData.khoi = [I, J];
       // ô có sông: lưới mịn, lòng sông khoét sâu
       const p = new Mang(Float32Array), u = new Mang(Float32Array), c = new Mang(Uint32Array), q = new Mang(Float32Array), so = new Map();
       for (let j = J; j < J + BUOC_KHOI; j++)
@@ -142,7 +142,7 @@ export function dungDat(V, anh, {scene, DP, gy, nhe}) {
               c.push(dinh(s, t), dinh(s + 1, t), dinh(s, t + 1), dinh(s + 1, t), dinh(s + 1, t + 1), dinh(s, t + 1));
         }
       if (c.length)
-        luoi(p, u, c, datM, q);
+        luoi(p, u, c, datM, q).userData.khoi = [I, J];
     }
   // rèm đất che khe hở nơi giáp hành lang
   {
@@ -166,7 +166,7 @@ export function dungDat(V, anh, {scene, DP, gy, nhe}) {
       }
     }
     const m = DP.datM(new T.MeshStandardMaterial({map: t, roughness: 1, side: T.DoubleSide}), '0.');
-    luoi(P, U, K, m);
+    luoi(P, U, K, m).userData.luon = true;
   }
 
   // ---- nước
@@ -192,6 +192,7 @@ export function dungDat(V, anh, {scene, DP, gy, nhe}) {
   const go = anhNuoc('#808080', ['rgba(255,255,255,.2)', 'rgba(0,0,0,.2)', 'rgba(255,255,255,.12)', 'rgba(0,0,0,.14)'], true);
   const nuoc = (nen, L) => new T.MeshStandardMaterial({map: anhNuoc(nen, L), bumpMap: go, bumpScale: 1.1, roughness: .34, metalness: 0, envMapIntensity: .3, side: T.DoubleSide});
   const nuocM = nuoc('#3f6552', ['rgba(88,132,112,.35)', 'rgba(38,82,76,.4)', 'rgba(96,120,84,.3)', 'rgba(150,184,168,.12)']), suoiM = nuoc('#53694a', ['rgba(128,146,100,.35)', 'rgba(66,88,58,.4)', 'rgba(190,204,176,.16)', 'rgba(140,124,84,.3)']);
+  G.userData.datM = datM;
   G.userData.troi = t => { for (const m of [nuocM, suoiM]) m.map.offset.y = -t * .03 % 1; go.offset.y = -t * .045 % 1; };
   for (const goc of V.song) {
     // kéo dài hai đầu một chút: hai khúc sông gặp chéo nhau thì mặt nước không hở

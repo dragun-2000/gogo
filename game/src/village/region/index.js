@@ -2,6 +2,7 @@
 import {SUC} from '../../graphics/device.js';
 import {bam, docDuLieu} from './data.js';
 import {dungDat, veDat} from './ground.js';
+import {nhinXa} from './far-view.js';
 import {dungNha} from './houses.js';
 import {NOI_XA} from './places.js';
 import {venDuongXa} from './roadside.js';
@@ -117,6 +118,7 @@ export function vungXa(G, {scene, DP, D, gy, HET, R, ghep, thacMay}) {
     if (moi && (!cho.length || ++dem % 15 === 0)) { moi = false; HET.ep = 1; R.shadowMap.needsUpdate = true; }
   };
   o.nuoc = dat.userData.troi;
+  o.nhinXa = nhinXa(V, dat, nha.G, gy);
   o.tat = () => {
     for (const q of CAY.values()) boCay(q.L);
     for (const q of GAN.values()) xoaGan(q);

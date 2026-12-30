@@ -26,7 +26,7 @@ export function heroModel(game) {
   const {cl, VJ = 5.1} = game;
   const DATA = window.HEROES, BONES = DATA.motions.bones, N = BONES.length;
   const at = n => BONES.indexOf(n);
-  const {loadExtras, addExtras, dropExtras, holdProp, poseExtras} = heroExtras();
+  const {loadExtras, addExtras, dropExtras, holdProp, poseExtras} = heroExtras(game);
 
   const bytes = s => typeof s == 'string' ? Uint8Array.from(atob(s), c => c.charCodeAt(0)) : s;
   const arr = (C, s) => new C(bytes(s).buffer);

@@ -11,9 +11,12 @@ const MO = {chao: 'chao', nv: 'nv', xa: 'xa', khach: 'xa', phong: 'pc'}; // màn
 const NHIN = {chao: 'nen', nv: 'soi', xa: 'di', khach: 'cao', phong: 'di'}; // màn → cách nhìn xã
 
 // Mỗi lần mở trang chỉ dựng một cảnh. Đổi bản đồ là tải lại trang; máy chủ giữ chỗ trong lúc đó.
+const DUA = /[#&]dua=1/.test(location.hash); // vào phòng đua từ màn chọn chế độ, không qua xã (ui/loading/modes.js)
 export const taiCanh = (man, dua) => {
+  if (DUA && !dua)
+    return window.CHE_DO.ve(); // rời phòng thì về màn chọn chế độ
   window.TAI.den(man, dua);
-  location.hash = man == MAN_XA ? '' : 'm=' + man;
+  location.hash = DUA ? 'dua=1&m=' + man : man == MAN_XA ? 'xa=1' : 'm=' + man;
   roiDi();
   window.G?.tran?.R?.forceContextLoss(); // trả card đồ họa ngay, không thì máy yếu có thể không mở được cảnh sau
   location.reload();
@@ -200,7 +203,7 @@ export function cacMan(game, noi, xa) {
       datMay(d, P.may[d] + v);
   });
   $('pc-0may').onclick = () => [0, 1].forEach(d => datMay(d, 0));
-  $('pc-14').onclick = () => [0, 1].forEach(d => datMay(d, SO_NGUOI));
+  $('pc-du').onclick = () => [0, 1].forEach(d => datMay(d, SO_NGUOI));
   $('pc-doi').onclick = () => noi.gui({k: 'doi'});
   $('pc-roi').onclick = () => noi.gui({k: 'roi'});
   $('pc-dao').onclick = () => den('xa');
@@ -223,6 +226,15 @@ export function cacMan(game, noi, xa) {
     $('pc-man').append(b);
   }
 
+  // Anh hùng người khác trong phòng đã chọn thì mờ đi, không bấm được
+  const khoaTuong = () => {
+    for (const b of $('anh').querySelectorAll('[data-nv]')) {
+      const g = P?.ghe.find(g => g && g.id != idToi && g.anh == b.dataset.nv);
+      b.disabled = !!g;
+      g ? b.dataset.cua = g.ten : delete b.dataset.cua;
+      b.title = g ? `${g.ten} đã chọn` : '';
+    }
+  };
   const ve = () => {
     if (!P)
       return;
@@ -259,7 +271,7 @@ export function cacMan(game, noi, xa) {
         }
         u.append(e);
       });
-      // đủ bảy chỗ mỗi đội: người, máy, rồi chỗ trống
+      // đủ bốn chỗ mỗi đội: người, máy, rồi chỗ trống
       for (let i = u.children.length, may = P.may[d]; i < SO_NGUOI / 2; i++, may--) {
         const e = tao('li', null, may > 0 ? 'may' : 'trong');
         e.append(tao('i'), tao('b', may > 0 ? 'Máy' : 'Trống'));
@@ -270,7 +282,7 @@ export function cacMan(game, noi, xa) {
       document.querySelector(`[data-may="${d},1"]`).disabled = !cho || P.may[d] >= trong(d);
     });
     $('pc-0may').disabled = !cho || !may;
-    $('pc-14').disabled = !cho || so + may >= SO_NGUOI;
+    $('pc-du').disabled = !cho || so + may >= SO_NGUOI;
     $('pc-doi').disabled = !cho || !P.ghe.some((g, i) => !g && doiCua(i) != doiCua(gheToi()));
     const chua = N.filter(g => g.id != P.chu && !g.san && !g.mat);
     $('pc-san').textContent = chu ? 'Bắt đầu' : toi?.san ? 'Chờ thêm đã' : 'Sẵn sàng';
@@ -328,6 +340,9 @@ export function cacMan(game, noi, xa) {
       if (!x.phong) {
         const cu = P;
         P = null;
+        khoaTuong();
+        if (DUA)
+          return noi.gui({k: 'vaophong'});
         if (canh != MAN_XA)
           return taiCanh(MAN_XA); // cảnh đua chỉ dành cho người đang ở trong phòng
         if (cu && man == 'phong')
@@ -345,6 +360,9 @@ export function cacMan(game, noi, xa) {
     phongMoi(x, canh) {
       const moiVao = !P, toi = x.ghe.find(g => g?.id == idToi);
       P = x;
+      khoaTuong();
+      if (toi && man != 'nv' && toi.anh != anhHung().id)
+        game.chonAnhHung(toi.anh); // máy chủ quyết định ai được dùng anh hùng nào
       if (x.man != canh)
         window.KHO?.truocBanDo(MAN[x.man].c); // chủ phòng vừa chọn: lấy sẵn trong lúc chờ mọi người
       const dua = x.pha == 'dua' && toi?.dua;
@@ -368,6 +386,7 @@ export function cacMan(game, noi, xa) {
     roi(x) {
       window.TAI.tha();
       P = null;
+      khoaTuong();
       dongKq();
       if (x.vi)
         nhac(x.vi);

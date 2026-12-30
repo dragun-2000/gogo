@@ -23,6 +23,8 @@ Mỗi lần mở trang chỉ dựng một cảnh, ghi trong địa chỉ (`#c=1`
 | `ui/` | Khung trang, kiểu dáng, bảng thông tin, nút bấm, menu |
 | `ui/hero-select/` | Màn chọn tướng của bản web: `stage.js` là sân khấu 3D, `index.js` nối với bảng chọn, `backdrops/` là phông nền từng người |
 | `village/` | Bản web: đi lại trong xã, bản đồ nhỏ, bản đồ lớn. `village/region/` dựng phần xã nằm ngoài dải dọc đường Hồ Chí Minh. Xem `MAP.md` |
+| `village/music/` | Nhạc và tiếng nền lúc tham quan |
+| `shooter/` | Chế độ đấu súng. Xem `SHOOTER.md` |
 | `network/` | Chơi chung: dữ liệu gửi qua mạng, phòng chờ. Máy chủ nằm ở `game/server/`. Xem `MULTIPLAYER.md` |
 | `data/` | Bảy đường chạy, ba mức khó, dữ liệu bản đồ |
 | `models/heroes/` | Tám nhân vật 3D và bộ động tác chung, đã đóng gói |
@@ -39,10 +41,13 @@ Mỗi lần mở trang chỉ dựng một cảnh, ghi trong địa chỉ (`#c=1`
 | Luật chiêu, cách máy ra chiêu và tránh vùng chiêu | `race/skills/skill-rules.js` (người và máy dùng chung) |
 | Dấu báo chiêu và hình chiêu đơn giản (khi ở xa) | `race/skills/skill-visuals.js` |
 | Hình riêng của từng chiêu | `race/skills/effects/`, mỗi anh hùng một tệp; quy ước ghi ở `index.js` |
-| Lớp hình kiểu tu tiên của mọi chiêu (trận pháp, linh thú, cột sáng, sét, sóng), màu từng anh hùng | `race/skills/effects/aura.js`, bảng `KHI`; tranh linh thú: `effects/spirits/` (nền đen, chỗ sáng là chỗ hiện) |
+| Lớp hình kiểu tu tiên của mọi chiêu (trận pháp, linh thú, sóng), màu từng anh hùng | `race/skills/effects/aura.js`, bảng `KHI`; tranh linh thú: `effects/spirits/` (nền đen, chỗ sáng là chỗ hiện) |
 | Vật cưỡi bay khi tăng tốc, độ cao bay | `race/skills/effects/mounts.js` (từng con); nạp tệp hình và dáng phi: `effects/mount-models.js` |
 | Vùng trúng của chiêu | `KIEU` trong `data/heroes.js` |
-| Trời sầm lại khi ra chiêu | `phuToi` trong `race/skills/effects/pool.js` |
+| Tiếng của khung cảnh: bước chân, chiêu, trống, nhạc trận, tiếng làng quê; to nhỏ, nghe được bao xa | `race/core/soundscape.js` |
+| Cách tạo ra từng tiếng (tính bằng công thức, không có tệp âm thanh) | `race/core/sound-bank.js` |
+| Tiếng báo hiệu cho riêng mình (bị nhắm, lách, trúng), mở loa trên iPhone | `race/core/audio.js` |
+| Số chỗ trong phòng; luật mỗi anh hùng một người | `SO_NGUOI` trong `network/protocol.js`; `aiGiu` trong `server/room.js`, `khoaTuong` trong `network/lobby.js` |
 | Số hình chiêu vẽ đầy đủ cùng lúc | `race/skills/effects/pool.js` |
 | Biểu tượng chiêu | `ui/icons/` (mã ghép: `thiet-ke/chon-tuong/icon.py`) |
 | Nút chiêu, thẻ chọn anh hùng và danh sách chiêu (dùng chung cho menu, màn chọn tướng, phòng chờ) | `race/skills/skill-buttons.js`; kiểu dáng: `#anh`, `#mtc` trong `ui/style.css`; chân dung: `ui/portraits/` |
@@ -52,8 +57,10 @@ Mỗi lần mở trang chỉ dựng một cảnh, ghi trong địa chỉ (`#c=1`
 | Hình và động tác nhân vật | `race/hero/hero-model.js`; dáng riêng (dính bẫy, cưỡi ngựa, lướt rồng): `race/hero/runner-rig.js`. Cách dựng: `HEROES-3D.md` |
 | Mặt đường nhựa, lề đất, tường, mái | `graphics/building-materials.js`; màu tán cây: `graphics/foliage.js` |
 | Thác Mây (cảnh 2) | bậc đá: `scenes/stage-2/terrain.js`; nước, đá: `waterfall.js`; cây quanh thác: `waterfall-plants.js`; quán: `huts-shops.js`; sông: `ground.js` |
-| Khu ngã tư Thạch Quảng (cảnh 1 và 3) | `scenes/common/thach-quang-town.js`; hai cửa hàng riêng và biển lớn: `scenes/stage-1/roadside.js` |
+| Khu ngã tư Thạch Quảng (cảnh 1 và 3) | `scenes/common/thach-quang-town.js`; nhà văn hóa Thôn Phố: `scenes/common/culture-house.js` |
 | Quán xe đạp điện Trịnh Tình (góc đông nam ngã tư): biển hiệu, xe bày, đồ nghề | `scenes/common/trinh-tinh-shop.js`; tấm biển trên bản đồ: `bien` trong `village/region/places.js` |
+| Dãy phố thật hai bên đường ở trung tâm (cảnh 1): nhà, biển hiệu, cây, sân | bảng `data/street-fronts.js`, phần dựng `scenes/stage-1/street-fronts.js`; nhà ngoài bảng do `stage-1/roadside.js` tự sinh |
+| Ngõ bê tông phía tây ngã tư, 100 m đầu (cảnh 1) | `scenes/stage-1/west-lane.js`; tim ngõ: mục có `betong` trong `data/stage-1.json` |
 | Ngã ba Trường Tiểu học: cổng, sân, dãy lớp, cửa hàng quanh ngã ba | `scenes/stage-3/primary-school.js`; ranh giới khu, tim ngõ rẽ: `primary-school-area.js` |
 | Cầu Quảng Công phía bắc ngã tư | `scenes/common/quang-cong-bridge.js`; lòng suối: `scenes/stage-1/terrain.js`, `ground.js` |
 | Món nhỏ bị bỏ khi ở xa đường | `graphics/distance-culling.js`. Trong xã tính cả đường vào trường mầm non (`themTuyen` trong `race/core/start.js`) |
@@ -68,6 +75,8 @@ Mỗi lần mở trang chỉ dựng một cảnh, ghi trong địa chỉ (`#c=1`
 | Mức nhẹ bộ nhớ cho điện thoại, máy yếu | `graphics/device.js` |
 | Độ chói của hình chiêu | `RA` trong `race/skills/effects/toolkit.js` |
 | Xã: đất, đường, nhà, cây, cột điện ngoài trung tâm | `village/region/ground.js`, `houses.js`, `index.js`, `roadside.js` |
+| Đất, nhà ngoài hành lang được vẽ tới bao xa; tấm đất thưa ở chân trời | `village/region/far-view.js` |
+| Tóc, váy, áo choàng: mấy người được tính đủ, xa bao nhiêu thì dùng bản nhẹ | các số `SO`, `XA`, `BU`, `LAP` đầu `race/hero/hero-extras.js` |
 | Màu, chữ, khung chung của giao diện (nền sơn tối, vàng đồng, đỏ son) | các biến `--vang`, `--kem`, `--go`, `--son`, `--tua` ở đầu `ui/style.css`; màn nào cũng lấy từ đây |
 | Chiêu khi đi lại trong xã (không hồi chiêu), tốc độ bay | `village/skills.js` |
 | Tên địa danh, nơi tới nhanh trên bản đồ | `village/region/places.js` |
@@ -75,6 +84,8 @@ Mỗi lần mở trang chỉ dựng một cảnh, ghi trong địa chỉ (`#c=1`
 | Thác Mây trong xã | `scenes/stage-1/may-waterfall.js` (ghép cảnh 2 vào cảnh 1); đổi gốc toạ độ: `scenes/common/graft.js` |
 | Bến xe, cây xăng Dũng Thủy, Điện Máy Xanh, nhà mái vòm, sân bóng, uỷ ban Thạch Lâm trong xã | `scenes/stage-1/real-places.js` |
 | Sông, suối trong xã: lòng sông, mặt nước, bờ cát, cây ven bờ | `village/region/data.js` (`tamSong`), `ground.js`, `index.js` (`oBo`) |
+| Màn chọn chế độ | `ui/loading/modes.js` |
+| Bài nhạc, nhạc cụ, bảng âm thanh trong xã | `village/music/songs.js`, `index.js` |
 | Màn chào, tạo nhân vật, phòng | `network/lobby.*`; luồng: `FLOW.md` |
 | Nhà cửa một cảnh | tệp cùng tên địa danh trong `scenes/stage-N/` |
 
@@ -118,6 +129,15 @@ Chiêu và mô hình cũ (Nga Mi, tám môn phái). Game không dùng, lệnh d�
 - `HET.bienDich()` (`graphics/post-processing.js`) cho card đồ họa chuẩn bị mọi vật liệu cùng lúc khi màn tải còn hiện. Đổi kiểu đổ bóng, thêm đèn, đổi chế độ màu sau bước này sẽ làm khung hình đầu đứng vài giây.
 - Hàm được gọi hàng trăm nghìn lần khi dựng cảnh (`Nr` trong `scenes/common/route.js`, `zp` ở Thác Mây, `ganSong` trong `village/region/data.js`, `traiRa` trong `mesh-tools.js`) đã viết lại để tính nhanh, kết quả giống từng số. Sửa chúng thì phải giữ đúng kết quả cũ.
 
+## Giữ cho mượt trên điện thoại
+
+Điện thoại nghẽn ở bộ xử lý chứ không phải ở độ nét, nên bớt việc mỗi khung hình trước rồi mới nghĩ tới giảm hình.
+
+- **Vải** chỉ tính đủ cho vài người gần máy quay nhất (`poseSheet`); người khác uốn theo công thức (`bayNhe`).
+- **Đất và nhà ở xa** gộp thành một tấm thưa hoặc ẩn đi. Thêm nhóm lưới mới trải khắp xã thì cho nó qua `far-view.js`, đừng để vẽ cả xã lúc đang đua.
+- **Đừng đọc cỡ trang (`innerWidth`, `getBoundingClientRect`) xen giữa các lần đổi kiểu dáng**: mỗi lần đọc là trình duyệt xếp lại cả trang.
+- Hình chiêu dựng sẵn dồn vào lúc đếm ngược (`dungMotCai` trong `effects/pool.js`).
+
 ## Giữ bộ nhớ thấp
 
 - **`SUC` trong `graphics/device.js`** là mức cắt giảm: 0 máy tính, 1 điện thoại và máy từ 4 GB bộ nhớ, 2 (siêu nhẹ) cho điện thoại từ 4 GB trở xuống hoặc khi lần tải trước bị trình duyệt tắt giữa chừng. Mức 2 bỏ vân nổi và món nhỏ chỉ thấy trong 85 m (xe máy, bàn ghế, biển nhỏ). Sập ba lần liền thì trang dừng và báo người chơi, không tự tải mãi.
@@ -151,8 +171,10 @@ Chiêu và mô hình cũ (Nga Mi, tám môn phái). Game không dùng, lệnh d�
 
 - `build.mjs`: dựng game. Thêm `--de-doc` để mã không bị nén khi dò lỗi.
 - `bake-village.mjs`: dựng sẵn xã cho bản web, bảng kê ở `map/village-baked.json`.
+- `tests/view.mjs`: chụp trong game từ đúng chỗ đứng của một ảnh đường phố để so với ảnh thật.
 - `tests/memory.mjs`: đo bộ nhớ từng cảnh, báo hỏng nếu phình.
 - `tests/tracks.mjs` (cả 7 đường), `skills.mjs` (từng chiêu), `balance.mjs` (độ khó): chạy ẩn Edge hoặc Chrome.
+- `tests/shooter.mjs`: màn chọn chế độ, đấu súng, ống ngắm, nút điện thoại.
 - `tests/flow.mjs`: luồng vào xã, vào phòng, đua, về xã.
 - `map/`: tải và đóng gói dữ liệu bản đồ của xã, xem `MAP.md`.
 - `map/fill-corridor.mjs`: thêm khối nhà và ngõ còn thiếu dọc đường Hồ Chí Minh vào `data/stage-1.json`, theo hình nhà thật. Chạy lại được nhiều lần: phần thêm lần trước (`them: 1`) được thay mới. Xong thì chạy `npm run export-cover`.

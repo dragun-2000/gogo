@@ -55,8 +55,10 @@ export class TheGioi {
     const goc = sachTen(ten) || 'Khách', co = new Set([...this.ng.values()].filter(q => q !== g).map(q => q.ten));
     let t = goc;
     for (let i = 2; co.has(t); i++) t = goc.slice(0, 13 - String(i).length).trim() + ' ' + i;
-    Object.assign(g, {khach: false, ten: t, anh: sachAnh(anh)});
+    const a = sachAnh(anh), giu = g.phong?.aiGiu(a, g); // trong phòng, anh hùng đã có người chọn thì giữ anh hùng cũ
+    Object.assign(g, {khach: false, ten: t, anh: giu ? g.anh : a});
     this.doiXa = this.doiCho = true;
+    return giu;
   }
 
   // ---- lệnh
@@ -64,8 +66,9 @@ export class TheGioi {
     if (x.k === 'ping') return g.noi.chu({k: 'pong', t: +x.t || 0});
     if (x.k === 'nv') {
       if (g.dangDua) return;
-      this.dangKy(g, x);
+      const giu = this.dangKy(g, x);
       g.noi.chu({k: 'ten', ten: g.ten});
+      if (giu) g.noi.chu({k: 'loi', t: `Tướng này ${giu.ten} đã chọn trước, bạn chọn tướng khác nhé.`});
       g.phong?.baoPhong();
       return;
     }

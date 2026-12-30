@@ -1,4 +1,4 @@
-// Lớp hình kiểu tu tiên phủ lên mọi chiêu: trận pháp xoay, linh tượng, cột sáng, sét, sóng xung kích, tụ linh khí.
+// Lớp hình kiểu tu tiên phủ lên mọi chiêu: trận pháp xoay, linh tượng, sóng xung kích, tụ linh khí.
 // Mỗi anh hùng chỉ khai màu, tranh linh tượng và chất (lửa, nước, đá, sét...) ở bảng KHI; hình thì dùng chung.
 import * as T from 'three';
 import {SUC} from '../../../graphics/device.js';
@@ -29,16 +29,16 @@ export const tranh = k => daNap[k] ??= (() => {
   return t;
 })();
 
-// a: màu chính, b: màu sáng, sam: màu phủ tối, chat: cách hạt bay
+// a: màu chính, b: màu sáng, chat: cách hạt bay
 export const KHI = {
-  'trung-trac': {a: M('#ff1c10', 1.15), b: M('#ff8a35', 1.3), sam: [.16, .01, .01], anh: 'phuong', chat: 'lua'},
-  'son-tinh': {a: M('#3fae12', 1.05), b: M('#a8ee4a', 1.2), sam: [.03, .07, .02], anh: 'nui', chat: 'da'},
-  'lac-long-quan': {a: M('#0a7cff', 1.15), b: M('#45d2ff', 1.25), sam: [.01, .05, .14], anh: 'rong', chat: 'nuoc', set: 1},
-  'thanh-giong': {a: M('#ff7a08', 1.15), b: M('#ffc63a', 1.3), sam: [.12, .05, 0], anh: 'ngua', chat: 'lua'},
-  'au-co': {a: M('#12c8a4', 1), b: M('#8ff5dc', 1.15), sam: [.01, .08, .08], anh: 'hac', chat: 'gio'},
-  'le-loi': {a: M('#2348ff', 1.25), b: M('#6fa4ff', 1.35), sam: [.01, .02, .15], anh: 'kiem', chat: 'kiem', set: 1, giu: 'rua'},
-  'nguyen-hue': {a: M('#ff3a04', 1.2), b: M('#ff9a24', 1.35), sam: [.15, .03, 0], anh: 'ho', chat: 'lua'},
-  'hung-dao': {a: M('#ff9c0a', 1.1), b: M('#ffd865', 1.25), sam: [.1, .06, 0], anh: 'rong', chat: 'gio', set: 1}
+  'trung-trac': {a: M('#ff1c10', 1.15), b: M('#ff8a35', 1.3), anh: 'phuong', chat: 'lua'},
+  'son-tinh': {a: M('#3fae12', 1.05), b: M('#a8ee4a', 1.2), anh: 'nui', chat: 'da'},
+  'lac-long-quan': {a: M('#0a7cff', 1.15), b: M('#45d2ff', 1.25), anh: 'rong', chat: 'nuoc'},
+  'thanh-giong': {a: M('#ff7a08', 1.15), b: M('#ffc63a', 1.3), anh: 'ngua', chat: 'lua'},
+  'au-co': {a: M('#12c8a4', 1), b: M('#8ff5dc', 1.15), anh: 'hac', chat: 'gio'},
+  'le-loi': {a: M('#2348ff', 1.25), b: M('#6fa4ff', 1.35), anh: 'kiem', chat: 'kiem', giu: 'rua'},
+  'nguyen-hue': {a: M('#ff3a04', 1.2), b: M('#ff9a24', 1.35), anh: 'ho', chat: 'lua'},
+  'hung-dao': {a: M('#ff9c0a', 1.1), b: M('#ffd865', 1.25), anh: 'rong', chat: 'gio'}
 };
 
 // Nhiễu mịn cho khói, lửa, cột sáng: nướng sẵn ba lớp vào một ảnh 256² rồi tra, thay vì tính lại từng điểm ảnh.
@@ -135,7 +135,7 @@ float A=clamp(net*1.25+mem*.9+nen,0.,1.)*o;vec3 c=mix(a,b*1.2,clamp(net*.85+mem*
   return e;
 };
 
-// Cột sáng bốc lên trời
+// Cột sáng bốc lên trời: chỉ dùng ở sân khấu chọn tướng, trong trận thì chói và che đường
 const ongG = new T.CylinderGeometry(1, 1, 1, 40, 1, true).translate(0, .5, 0);
 export const cot = (q, r, cao) => {
   const e = new T.Mesh(ongG, bo({...mau(q), cong: {value: .75}}, `varying float f;void main(){float n=ff(vec2(u.x*14.,u.y*2.6-t*3.2)),s=ff(vec2(u.x*40.,u.y*.8-t*5.));
@@ -185,22 +185,6 @@ float v=smoothstep(R-.34*(1.1-k),R,d)*(1.-smoothstep(R,R+.025,d));float A=(v*(.3
   return e;
 };
 
-// Sét: ba tầng gãy khúc chồng nhau và một nhánh rẽ, đổi dáng 7 lần mỗi giây (nhanh hơn thì nhấp nháy nhức mắt). noi(điểm đầu, điểm cuối, rõ, giây)
-export const set = (q, w = .05) => {
-  const n = 28, loi = dai(n, M('#dfeaff', 1), w, .7), quang = dai(n, q.a, w * 5, .6), nhanh = dai(n, q.b, w * .7, .9), G = nhom(quang, loi, nhanh), so = Math.round(R(w * 100, 3) * 99);
-  const gay = (u, nut, k) => { const x = u * nut, i = Math.floor(x), f = x - i; return L(R(i + so, k), R(i + 1 + so, k), f) - .5; };
-  G.noi = (A, B, o, x) => {
-    const nh = Math.floor(x * 7), d = A.distanceTo(B), lech = (u, k) => (gay(u, 4, k) * .3 + gay(u, 9, k + 1) * .14 + gay(u, 26, k + 2) * .05) * d * Math.sin(Math.PI * Math.min(.94, u * .9 + .06)) ** .6;
-    const f = u => [V(L(A.x, B.x, u) + lech(u, nh), L(A.y, B.y, u), L(A.z, B.z, u) + lech(u, nh + 50)), .5 + .5 * (1 - u)];
-    const re = u => { const p = f(.35 + u * .3)[0]; p.z += u * u * d * .22 * (nh % 2 ? 1 : -1); p.y -= u * d * .08; return [p, 1 - u * .8]; };
-    const a = o * (.75 + .25 * R(nh, 5)), ngang = V(0, 0, 1);
-    quang.dat(f, ngang, a * .25, x);
-    loi.dat(f, ngang, a, x);
-    nhanh.dat(re, ngang, a * .8, x);
-  };
-  return G;
-};
-
 // Hạt theo chất của từng anh hùng, bốc quanh một vòng bán kính r
 export const linhKhi = (q, n, r, cao) => {
   const lua = q.chat == 'lua', h = hat(it(n), lua ? VT.lua() : q.chat == 'da' ? VT.da() : VT.toa(), {cong: q.chat == 'da' ? .1 : .75});
@@ -217,30 +201,21 @@ export const linhKhi = (q, n, r, cao) => {
   return h;
 };
 
-// Quầng loé tâm điểm: vầng mềm lớn và tia ngang như ống kính bắt sáng
-const loe = (q, co) => {
-  const h = hat(3, VT.toa(), {cong: .85});
-  h.ve = (a, y = 1) => h.dat((i, o) => { o.y = y; o.s = co * [1, .42, .12][i]; o.k = [1, 1, 14][i]; o.a = a * [.3, .45, .3][i]; o.c = i ? q.b : q.a; });
-  return h;
-};
-
 // ==== bốn lúc của một chiêu
+// Mỗi lúc chỉ một hình chính, một dấu dưới đất và ít hạt. Đừng chồng thêm cột sáng, quầng loé, sét chớp:
+// đông người cùng ra chiêu thì lóa mắt, che đường chạy và làm điện thoại giật.
 
 // Lúc ra chiêu, quanh người ra chiêu: linh khí hút vào, trận pháp hiện dưới chân, linh tượng dựng lên phía trước trên cao
 export const raChieu = (q, loai) => {
   const giu = loai == 'giu', nhanh = loai == 'nhanh', ten = giu && q.giu || q.anh;
-  const d = tran(q, nhanh ? 2 : 2.6), l = linh(ten, 6.6, {q, cong: .25}), c = cot(q, 1.15, 5.5), s = song(q, 4.5), f = loe(q, 3.4), h = hat(it(46), VT.toa(), {cong: .6}), G = nhom(d, l, c, s, f, h);
+  const d = tran(q, nhanh ? 2 : 2.6), l = linh(ten, 6.6, {q, cong: .25}), h = hat(it(24), VT.toa(), {cong: .4}), G = nhom(d, l, h);
   const HET = 1.35;
   G.userData.ve = x => {
-    const tat = 1 - S(x, HET - .4, HET);
-    d.ve(S(x, 0, .1) * tat, x * 1.3, K(x / .3));
+    d.ve(S(x, 0, .1) * (1 - S(x, HET - .4, HET)) * .8, x * 1.3, K(x / .3));
     // đứng xa phía trước và trên cao để không che đường chạy
     l.position.set(10, 5.1 + .4 * S(x, 0, .5), 0);
     l.scale.setScalar(.8 + .25 * nay(x, .05, .45) + .25 * S(x, HET - .5, HET));
     l.ve((nhanh ? .8 : 1) * (1 - S(x, HET - .45, HET)), x, S(x, .02, .4), 0);
-    c.ve(bat(x, .05, .3, .55, 1.05) * .28, x, 1 - .3 * S(x, .5, 1), S(x, .05, .4));
-    s.ve(x - (nhanh ? .05 : .42));
-    f.ve(bat(x, .3, .48, .52, .8) * (nhanh ? .5 : .75), 1.3);
     h.dat((i, o) => { // hút vào lòng bàn tay
       const u = K(x / .5 * RR(i, 1, .8, 1.4) - R(i, 2) * .35), a = R(i, 3) * TAU + u * 4, r = RR(i, 4, 1.4, 3) * (1 - u) ** 1.3;
       o.x = Math.cos(a) * r;
@@ -254,12 +229,12 @@ export const raChieu = (q, loai) => {
   return G;
 };
 
-// Lúc trúng, tại mục tiêu hoặc giữa vùng: trận pháp bằng đúng cỡ vùng trúng, cột sáng, nổ, sét
+// Lúc trúng, tại mục tiêu hoặc giữa vùng: trận pháp bằng đúng cỡ vùng trúng, một vòng sóng, vệt bay tới mục tiêu
 export const lucTrung = (q, c, k) => {
-  const nhe = c.kieu != 'duoi', r = {duoi: k.nhom * .62, vong: k.tam * .5, mua: 3.4, bay: k.dai}[c.kieu];
-  const d = tran(q, r), s = song(q, r * 1.5), o1 = cot(q, nhe ? 2.4 : 1.5, 8), n = linh('no', 5, {q, cong: .8, tron: 1}), h = linhKhi(q, 44, r * .8, 3), f = loe(q, 5);
-  const phi = c.kieu == 'duoi' ? [dai(22, q.a, .5, .75), dai(22, q.b, .16, .9)] : [], dau = loe(q, 2.4), cat_ = q.chat == 'kiem' && c.loai == 'cham' ? [0, 1, 2].map(() => linh('chem', 3.4, {q, cong: .7, tron: 1})) : [];
-  const T0 = q.set ? [0, 1].map(i => set(q, .045 + i * .008)) : [], ch = q.chat == 'kiem' ? muaKiem(q, 10, r * .75) : null, G = nhom(d, s, o1, n, h, f, ...T0, ...(ch ? [ch] : []), ...phi, dau, ...cat_);
+  const duoi = c.kieu == 'duoi', r = {duoi: k.nhom * .62, vong: k.tam * .5, mua: 3.4, bay: k.dai}[c.kieu], kiem = q.chat == 'kiem';
+  const d = tran(q, r), s = song(q, r * 1.5), h = linhKhi(q, 22, r * .8, 3), n = duoi ? linh('no', 5, {q, cong: .4, tron: 1}) : null;
+  const vet = duoi ? dai(22, q.a, .4, .5) : null, cat_ = kiem && c.loai == 'cham' ? [0, 1].map(() => linh('chem', 3.4, {q, cong: .5, tron: 1})) : [];
+  const ch = kiem ? muaKiem(q, 6, r * .75) : null, G = nhom(...[d, s, h, n, vet, ch, ...cat_].filter(Boolean));
   if (c.kieu == 'bay' || c.kieu == 'mua') d.scale.set(c.kieu == 'mua' ? k.dai / 2 / r * 1.02 : 1, 1, c.kieu == 'bay' ? k.bk / r : 1);
   G.userData.ve = (x, e, v) => {
     const no0 = e.no ?? e.k.bao, het = e.het ?? e.no + .35, y = x - no0, tat = 1 - S(x, het - .3, het + .25), song_ = c.kieu == 'vong';
@@ -269,32 +244,22 @@ export const lucTrung = (q, c, k) => {
       d.material.uniforms.o.value *= .6;
     }
     s.ve(y);
-    // sóng quanh mình thì cột sáng chỉ nhấp lên, không chắn tầm nhìn
-    o1.ve((song_ ? .2 : .5) * bat(y, -.05, .12, .3, .8), x, 1 + .5 * S(y, 0, .6), S(y, -.05, .12));
-    n.position.y = 1.2;
-    n.scale.setScalar(.5 + 1.1 * S(y, -.02, .28));
-    n.ve(song_ ? 0 : bat(y, -.03, .08, .14, .45) * .65, x, 1, x * .6);
-    f.ve(bat(y, -.05, .02, .06, .35) * (song_ ? .5 : .9));
-    h.ve(x, tat * S(y, -.1, .1) * .9);
-    T0.forEach((t, i) => {
-      const a = i * 2.1 + Math.floor(x * 6) * 1.3, z = song_ ? 0 : 1;
-      // sóng quanh mình thì sét đánh ở phía trước, không đánh sát máy quay
-      const tx = z ? Math.cos(a) * r * .4 : 5 + i * 3.5, tz = Math.sin(a) * (z ? Math.min(r, 3) * .5 : 2.4);
-      t.noi(V(tx + 1, 9, tz * 1.6), V(tx, .1, tz), bat(y, -.06, 0, z ? .25 : .35, z ? .45 : .6), x + i);
-    });
+    h.ve(x, tat * S(y, -.1, .1) * .8);
+    if (n) {
+      n.position.y = 1.2;
+      n.scale.setScalar(.5 + .8 * S(y, -.02, .28));
+      n.ve(bat(y, -.03, .08, .14, .45) * .5, x, 1, x * .6);
+    }
     ch?.ve(y + .32, tat);
-    if (phi.length) {
-      const u = K((x - k.bao * .85) / (no0 - k.bao * .85)), A = v.A, P = w => V(L(A.x, 0, w), L(A.y, 1, w) + .5 * Math.sin(w * Math.PI), L(A.z, 0, w) + .35 * Math.sin(w * 9 + x * 8) * Math.sin(w * Math.PI)), hien = u > 0 ? 1 - S(y, 0, .25) : 0;
-      phi.forEach((d, i) => d.dat(w => [P(K(u - (1 - w) * .75)), .15 + .85 * w], i ? undefined : V(0, .7, .7), hien, x));
-      dau.position.copy(P(u));
-      dau.ve(u > 0 && u < 1 ? .95 : 0, 0);
+    if (vet) {
+      const u = K((x - k.bao * .85) / (no0 - k.bao * .85)), A = v.A, P = w => V(L(A.x, 0, w), L(A.y, 1, w) + .5 * Math.sin(w * Math.PI), L(A.z, 0, w) + .35 * Math.sin(w * 9 + x * 8) * Math.sin(w * Math.PI));
+      vet.dat(w => [P(K(u - (1 - w) * .75)), .15 + .85 * w], undefined, u > 0 ? 1 - S(y, 0, .25) : 0, x);
       cat_.forEach((g, i) => {
         const w = K(u * 1.25 - i * .12);
         g.position.copy(P(w)).setY(1.1 + i * .25);
-        g.ve(w > 0 && w < 1 ? .95 : 0, x, 1, [-.5, .5, 1.5][i]);
+        g.ve(w > 0 && w < 1 ? .9 : 0, x, 1, [-.5, .5][i]);
       });
-    } else
-      dau.ve(0);
+    }
   };
   return G;
 };
@@ -311,37 +276,25 @@ const muaKiem = (q, n, r) => {
   return G;
 };
 
-// Trên người đang dính. Giữ chân: lồng cột sáng và trận pháp khép; làm chậm: xoáy linh khí kéo ghì dưới chân
+// Trên người đang dính. Giữ chân: trận pháp khóa dưới chân; làm chậm: xoáy linh khí kéo ghì
 export const dangDinh = (q, loai) => {
-  const giu = loai == 'giu', D = (giu ? [2.1, 1.2] : [1.9]).map(r => tran(q, r)), v = nam('khoi', giu ? 4.6 : 4.2, q), c = cot(q, giu ? 1.3 : 1.15, giu ? 5 : 3), h = linhKhi(q, giu ? 30 : 26, giu ? 1.35 : 1.15, giu ? 2.8 : 2.2), f = loe(q, 3.5), s = song(q, 3.2);
-  const T0 = q.set && giu ? [0, 1].map(i => set(q, .035)) : [], G = nhom(...D, v, c, h, f, s, ...T0), Y = [.05, 2.3];
+  const giu = loai == 'giu', d = giu ? tran(q, 2.1) : nam('khoi', 4.2, q), h = linhKhi(q, 16, giu ? 1.35 : 1.15, giu ? 2.8 : 2.2), G = nhom(d, h);
   G.userData.ve = (x, k) => {
-    D.forEach((d, i) => {
-      // ấn chú rơi từ trên cao xuống rồi giữ nguyên tầng
-      d.position.y = i ? L(5, Y[i], S(x, 0, .22)) + .05 * Math.sin(x * 4 + i) : Y[0];
-      d.rotation.set(i ? .1 * Math.sin(x * 2 + i) : 0, 0, i ? .1 * Math.cos(x * 2 + i) : 0);
-      d.ve(k * (i ? .85 : 1), (i % 2 ? -1.6 : 1) * x, K(x / .2));
-    });
-    v.ve(k * .6 * S(x, 0, .2), -x * (giu ? 3 : 2));
-    c.ve(k * .38 * (.85 + .15 * Math.sin(x * 9)), x, 1, S(x, 0, .18));
+    giu ? d.ve(k, x, K(x / .2)) : d.ve(k * .7 * S(x, 0, .2), -x * 2);
     h.ve(x, k);
-    f.ve((1 - S(x, 0, .3)) * .7);
-    s.ve(x);
-    T0.forEach((t, i) => { const a = x * 5 + i * Math.PI; t.noi(V(Math.cos(a) * 1.2, 2.7, Math.sin(a) * 1.2), V(Math.cos(a + 1.6) * 1.2, .1, Math.sin(a + 1.6) * 1.2), k * .8, x + i); });
   };
   return G;
 };
 
-// Đang tăng tốc: vệt linh khí dài sau lưng, trận pháp trôi theo chân, vành gió trước mặt
+// Đang tăng tốc: hai vệt linh khí dài sau lưng, trận pháp trôi theo chân
 export const dangChay = q => {
-  const D = [0, 1, 2, 3].map(i => dai(20, i % 2 ? q.b : q.a, [.2, .1][i % 2], .7)), d = tran(q, 1.25), h = hat(it(44), VT.toa(), {cong: .6}), s = song(q, 3.6), G = nhom(d, ...D, h, s);
+  const D = [0, 1].map(i => dai(20, i ? q.b : q.a, [.2, .12][i], .5)), d = tran(q, 1.25), h = hat(it(22), VT.toa(), {cong: .4}), G = nhom(d, ...D, h);
   G.userData.ve = (x, k) => {
-    d.ve(k * .75, x * 2.2, K(x / .2));
-    s.ve(x);
+    d.ve(k * .6, x * 2.2, K(x / .2));
     D.forEach((e, i) => e.dat(u => {
-      const w = 1 - u, g = i / 4 * TAU + x * 5 + w * 3, r = .55 + w * .25;
+      const w = 1 - u, g = i / 2 * TAU + x * 5 + w * 3, r = .55 + w * .25;
       return [V(.3 - w * 5.2, .95 + Math.sin(g) * r * .85, Math.cos(g) * r), (.3 + .9 * u) * Math.min(1, w * 2.5)]; // đầu dải vuốt nhọn, kẻo thành mảng vuông
-    }, undefined, k * .8, x));
+    }, undefined, k * .75, x));
     h.dat((i, o) => {
       const u = (x * RR(i, 1, 1.4, 2.6) + R(i, 2)) % 1, a = R(i, 3) * TAU, r = RR(i, 4, .4, 1.15);
       o.x = 1.2 - u * 6;

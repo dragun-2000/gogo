@@ -28,7 +28,7 @@ export function khach(game) {
   let vat = {};
   let roi = []; // RC theo số ghế
   let coMat = []; // các ghế có mặt trong trận, đúng thứ tự trong gói vị trí
-  const DU = [...RC]; // đủ 14 hình nhân vật; RC chỉ giữ những người có mặt trong trận
+  const DU = [...RC]; // đủ 8 hình nhân vật; RC chỉ giữ những người có mặt trong trận
   const lech = RC.map(() => ({m: 0, t: 0, h: 0}));
 
   document.body.classList.add('mang');
@@ -307,7 +307,7 @@ export function khach(game) {
       if (cu > .6 || game.pha == 'dem') {
         const a = Math.ceil(cu - .6), c = Math.ceil(game.dem - .6);
         if (a != c)
-          keu(c > 0 ? 440 : 880, c > 0 ? .13 : .35, 'square', .05);
+          keu(c > 0 ? 440 : 880, c > 0 ? .13 : .35, 'triangle', .05);
       }
       const b = doc();
       phimDa.push([n, b]);
@@ -486,7 +486,8 @@ export function khach(game) {
     }
   });
   let idToi = 0;
-  const xa = canh == MAN_XA ? dungXa(game, {noi, khiCong: () => man.vaoPhong()}) : null;
+  const DUA = /[#&]dua=1/.test(location.hash); // vào thẳng phòng đua, trang này không dựng xã để đi lại
+  const xa = canh == MAN_XA && !DUA ? dungXa(game, {noi, khiCong: () => man.vaoPhong()}) : null;
   game.xa = xa;
   const man = cacMan(game, noi, xa);
   noi.chaoHoi = () => ({...man.chaoHoi(canh), ve: maGiu()});

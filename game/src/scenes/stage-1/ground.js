@@ -223,7 +223,7 @@ export function matDat(canh) {
         for (const k of[-1, -.33, .33, 1]) {
           const x = q[0] + n[0] * k * w / 2, y = q[1] + n[1] * k * w / 2;
           v.push(x, (hd ? -60 : 0) + gy(x, y) + (rq && rq.d < 7 ? .1 : .14), -y);
-          u.push(k * w / 12, s / 6);
+          u.push(k * w / 12 + (r.betong ? .2 : 0), s / 6); // né mạch bê tông chạy dọc giữa đường
         }
         if (i && !far && !hd) {
           const b = i * 4;
@@ -233,7 +233,7 @@ export function matDat(canh) {
         SR.push(q);
       });
       if (id.length)
-        geo(v, u, id, main.includes(r.c) ? aM : M('#cfc6b4', {normalMap: DP.datL.normalMap, map: dirt, side: T.DoubleSide}));
+        geo(v, u, id, main.includes(r.c) ? aM : r.betong ? M('#cfc4ae', {map: DP.btong.map, roughness: .95, side: T.DoubleSide}) : M('#cfc6b4', {normalMap: DP.datL.normalMap, map: dirt, side: T.DoubleSide}));
     }
   }
 

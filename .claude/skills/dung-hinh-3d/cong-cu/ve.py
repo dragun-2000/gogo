@@ -49,6 +49,7 @@ def main():
             kw = dict(width=W, height=H, num_inference_steps=steps) if len(S[n]) < 3 else dict(image=Image.open(S[n][2]).convert("RGB").resize((W, H)), strength=S[n][3], num_inference_steps=int(round(steps / S[n][3])))
             lat = (p if len(S[n]) < 3 else q)(prompt_embeds=e.float(), negative_prompt_embeds=ne.float(), pooled_prompt_embeds=po.float(), negative_pooled_prompt_embeds=npo.float(), guidance_scale=2.0, **kw,
                     generator=torch.Generator().manual_seed(seed), callback_on_step_end=cb, output_type="latent").images
+            p.vae.float()             # the img2img pipeline puts it back to half precision
             im = p.image_processor.postprocess(p.vae.decode(lat.float() / p.vae.config.scaling_factor, return_dict=False)[0], output_type="pil")[0]
         im.save(f); print("DONE", f, round(time.time() - t), "s", flush=True)
 main()

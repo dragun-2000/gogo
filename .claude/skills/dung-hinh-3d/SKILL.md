@@ -43,7 +43,8 @@ python3.12 .claude/skills/video-to-3d-character/scripts/run.py setup
 ```
 Hỏi người dùng trước khi tải. Xong thì chạy `chay.py kiem-tra`, rồi `npm run build` và `npm run test` trong `game/`. Đừng chép `game/node_modules` sang hệ điều hành khác.
 
-**Đã thử tới đâu trên Ubuntu:** phần khởi chạy, canh bộ nhớ, thử lại, tìm đường dẫn chạy đúng trên Ubuntu 22.04. Việc cài đủ thư viện rồi vẽ và dựng khối trên Ubuntu CHƯA thử. Lần đầu làm phải kiểm tra từng bước và sửa mục này.
+**Đã thử tới đâu trên Ubuntu:** cài đủ thư viện và vẽ tranh (cả vẽ lại từ tranh có sẵn) đã chạy được trên Ubuntu 24.04, i7-6700T, 31 GB RAM: tranh 1024x1024 mất 7 đến 8 phút. Dựng khối bằng TripoSG trên Ubuntu CHƯA thử.
+- Máy thiếu `python3.12-venv` mà không có quyền sudo: `python3.12 -m venv --without-pip DIR` rồi `python3.12 -m pip --python DIR/bin/python install -U pip`.
 - Kết quả vẽ có thể khác đôi chút giữa các máy dù cùng số `--seed`.
 - Có card NVIDIA: các tệp ở đây đang ép chạy CPU. Muốn dùng card phải cài torch bản CUDA và sửa `ve.py`, `khoi.py`, `nhe.py`; khi đó có thể cân nhắc mô hình mạnh hơn (Hunyuan3D, TRELLIS), đọc giấy phép trước.
 - Biến môi trường: `V3D_HOME` nơi cài công cụ, `CAN_GB` bộ nhớ trống tối thiểu mới chạy (4.5), `SAN_GB` ngưỡng tự dừng (0.6), `LUONG` số luồng CPU, `NOI_GOI` nơi ghi tệp .linh, `GAME` thư mục game khi soi, `TAM` nơi để ảnh soi.
@@ -89,6 +90,8 @@ Mã trong game: `game/src/race/skills/effects/mount-models.js` (nạp .linh, dá
 ## Nhân vật
 
 Quy trình và bài học ở `docs/HEROES-3D.md`. Công cụ nằm ở `cong-cu-nhan-vat/` (bản mang theo của `thiet-ke/mau-8/dung-3d/cong-cu/`). Đường dẫn nằm hết trong `moi-truong.sh`; đặt biến `S` là thư mục làm việc. Bản này mới kiểm tra cú pháp sau khi bỏ đường dẫn cứng, chưa chạy lại trọn quy trình: thử với một nhân vật trước. Ubuntu gọi thẳng bằng bash; Windows dùng Git Bash.
+
+**Sửa màu mặt, mũ mà giữ nguyên khối:** `thiet-ke/mau-8/dep-nhat/dau.py` (đã làm với Trưng Trắc). Vẽ lại đầu cắt từ tranh gốc ở cỡ 512 rồi 1024 (strength 0.42), dán theo góc máy cũ, chụp khối ở hai góc chéo, vẽ lại (0.45), dán tiếp, rồi chấm vệt nhỏ bằng `dau/sua.json`. Vẽ thẳng từ ảnh nhoè ở 1024 thì mắt vẫn nhoè, phải qua lượt 512. Người khác Trưng Trắc thì dùng `cong-cu-nhan-vat/lam-dep.py` (`mo`, `nhin`, `dan`, `sua`, `goi`; cách dùng ở đầu tệp, thứ tự lệnh ở cuối `docs/HERO-BEAUTY-PLAN.md`). Vùng vẽ phải trùm cả cằm và cổ, không thì đường nối cắt ngang miệng; tranh thường tối hơn thân, chỉnh bằng `ID/sang.txt`.
 
 ## Quy tắc với người dùng
 - Cho xem ảnh cũ và mới cạnh nhau, chờ đồng ý rồi mới đưa lên web.

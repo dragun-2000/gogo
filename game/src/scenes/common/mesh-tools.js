@@ -154,7 +154,7 @@ export function luoi(canh) {
   const xaDuong = doXaDuong((m, t) => {
     const p = Pt(D.S + m / 4, t, .06);
     return {x: p[0], z: -p[1]};
-  }, doanDung(canh.chg, canh.vung ? null : canh.chiMan), canh.loi?.flatMap(([x, y]) => [x, -y])); // trong xã đi được khắp nơi nên giữ chi tiết suốt tuyến
+  }, doanDung(canh.chg, canh.vung && !Array.isArray(canh.chiMan) ? null : canh.chiMan), canh.loi?.flatMap(([x, y]) => [x, -y])); // trong xã đi được khắp nơi nên giữ chi tiết suốt tuyến
   const DO = new Map(); // nhóm đang dựng dở → phần đã gộp sẵn
 
   // Tách nhóm G thành từng mảng theo vật liệu, xếp tiếp vào `by`

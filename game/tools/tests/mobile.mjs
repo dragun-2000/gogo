@@ -31,7 +31,7 @@ try {
   };
   await p.goi('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 5});
   await co(844, 390);
-  await p.vao(`http://localhost:${CONG}/`);
+  await p.vao(`http://localhost:${CONG}/#xa=1`);
   // đồng hồ giả của browser.mjs chạy theo giờ thật
   await p.chay(`{ let t = Date.now(); setInterval(() => { const n = Math.floor((Date.now() - t) * .06); t += n / .06; chayKhung(Math.min(n, document.body.dataset.p === 'xa' ? 6 : 30)); }, 5); } 0`);
   const thay = q => p.chay(`(() => { const o = document.querySelector('${q}').getBoundingClientRect(); return o.width > 0 && o.left >= 0 && o.top >= 0 && o.right <= innerWidth && o.bottom <= innerHeight; })()`);
@@ -81,7 +81,23 @@ try {
   for (const q of ['#xa-can', '#xa-nhay', '#xa-chieu button:nth-child(1)', '#xa-chieu button:nth-child(2)', '#xa-chieu button:nth-child(3)', '#xa-tran']) ok(await thay(q), 'cầm dọc trong xã không thấy hết ' + q);
   await anh('e-di-doc');
   await co(844, 390);
+  // bảng âm thanh: đổi loại nhạc, tắt riêng nhạc và tiếng nền
+  const am = () => p.chay(`[NHAC.kieu, NHAC.bai?.n ?? '', NHAC.nen].join('|')`);
+  await bam('#xa-am');
+  await den(`!document.getElementById('at').hidden && NHAC.kieu === 'nhe' && !!NHAC.bai`, 5, 'nhạc nhẹ khi tham quan');
+  await bam('[data-nhac="tet"]');
+  await den(`NHAC.kieu === 'tet' && !!NHAC.bai`, 5, 'nhạc Tết');
+  const bai1 = await am();
+  await bam('#at-doi button');
+  ok(await am() !== bai1, 'Đổi bài khác mà vẫn bài cũ');
+  await bam('[data-nhac="tat"]');
+  ok(await am() === 'tat||true', 'tắt nhạc phải còn tiếng nền: ' + await am());
+  await bam('[data-nen="0"]');
+  await den('NHAC.to < .01', 5, 'tắt tiếng nền');
+  await anh('e-am-thanh');
+  await bam('#at-dong');
   await bam('#xa-tran');
+  await bam('#cd-dua');
   await den(`MANG.man.phong && !document.getElementById('pc-san').disabled`, 5, 'vào phòng');
   const so = () => p.chay(`[0, 1].map(d => +document.getElementById('pc-m' + d).textContent).join()`);
   ok(await so() === '0,0', 'mặc định phải không có máy, đang là ' + await so());

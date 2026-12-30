@@ -10,6 +10,7 @@
     "watch": "node tools/build.mjs --theo-doi",
     "play-online": "node tools/build.mjs --mang && node server/index.mjs",
     "test": "node tools/tests/tracks.mjs && node tools/tests/skills.mjs",
+    "test:shooter": "node tools/tests/shooter.mjs",
     "test:online": "node tools/tests/online.mjs",
     "test:flow": "node tools/tests/flow.mjs",
     "test:mobile": "node tools/tests/mobile.mjs",

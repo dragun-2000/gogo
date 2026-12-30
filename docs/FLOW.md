@@ -1,5 +1,17 @@
 # Luồng tham gia của người chơi (bản web)
 
+Mở web là màn chọn chế độ, chưa tải bản đồ. Chọn gì thì máy chỉ tải phần đó; cả ba dùng chung một bản đồ xã. Mã: `src/ui/loading/modes.js`.
+
+| Chế độ | Địa chỉ | Tải khoảng (máy tính) |
+|---|---|---|
+| Tham quan | `#xa=1` | 15 MB, đi tới đâu tải thêm tới đó |
+| Đấu súng | `#m=1&ban=1` | 9,5 MB, chỉ khu phố đấu. Xem `SHOOTER.md` |
+| Chạy đua | `#dua=1&m=N` | 10 đến 13 MB ở phố trung tâm; vào thẳng phòng, không dựng xã |
+
+Trong xã vẫn có nút "Tham gia chiến trường" (hỏi Đấu súng hay Chạy đua) và nút "Đổi chế độ". Đua đi từ trong xã thì xong về lại xã; đua từ màn chọn thì xong về màn chọn.
+
+Phần dưới là luồng của Tham quan và phòng đua.
+
 Nguyên tắc: **vào là thấy xã ngay, muốn đua mới phải chọn.** Mỗi màn chỉ hỏi một việc. Người mới không phải đọc luật trước khi được đi lại.
 
 ```
@@ -19,6 +31,10 @@ Mở web ─► Màn chào (nhìn xã từ trên cao)
                      ▼                                          │
                 Đếm ngược ─► Đua ─► Kết quả ─► về phòng ────────┘
 ```
+
+## Âm thanh khi tham quan
+
+Nút loa mở bảng: nhạc Nhẹ nhàng, Nhạc Tết hoặc Tắt nhạc; tiếng chim gió bật tắt riêng; và tắt mọi tiếng. Lựa chọn được nhớ trên máy. Mã: `src/village/music/`; các bài ở `songs.js` do dự án tự soạn, tính ra tại chỗ nên không phải tải. Có tệp nhạc được phép dùng thì bỏ vào `game/src/music` (mp3, ogg, m4a, tên tệp là tên bài) rồi dựng lại: bài đó vào danh sách Nhạc Tết. Không bỏ bài có bản quyền khi chưa được phép.
 
 ## Chiêu khi đi lại trong xã
 

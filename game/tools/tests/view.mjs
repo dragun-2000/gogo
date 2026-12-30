@@ -20,7 +20,7 @@ if (mc)
 const b = await mo(1024, 768);
 try {
   const p = await b.tab();
-  await p.vao(mang ? `http://localhost:${CONG}/` : pathToFileURL(path.join(GOC, 'game.html')).href + '#c=1');
+  await p.vao(mang ? `http://localhost:${CONG}/#xa=1` : pathToFileURL(path.join(GOC, 'game.html')).href + '#c=1');
   for (let i = 0; i < (mang ? 40 : 1); i++) { // bản chơi chung nạp dần từng khu
     await p.chay('chayKhung(6); 0');
     if (mang)

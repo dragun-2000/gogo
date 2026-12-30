@@ -34,6 +34,7 @@ Chạy trong thư mục `game`:
 | `npm run test:online` | Cho 14 người máy đua một trận qua mạng (khoảng 2,5 phút) |
 | `npm run test:mobile` | Thử chơi chung trên điện thoại giả lập: thêm bớt máy, xoay ngang, cần điều khiển (khoảng nửa phút) |
 | `npm run test:flow` | Thử luồng vào xã, tạo nhân vật, vào phòng, đua, về xã |
+| `npm run test:shooter` | Thử màn chọn chế độ và đấu súng (khoảng nửa phút) |
 | `npm run test:memory` | Đo bộ nhớ từng cảnh, báo hỏng nếu phình lại |
 | `npm run balance` | Đo độ khó Dễ, Vừa, Khó |
 

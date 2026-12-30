@@ -8,7 +8,7 @@ const BAC = .55; // bước lên được bậc cao chừng này
 const NGUOI_CAO = 1.7, QUAY_CAO = 4.5, MAI_CAO = 15;
 const CHAN = 1, KHUAT = 2, CHE = 4; // CHE: trên đầu có mái
 
-export function banDoNen({truoc, scene, P, gy, cay}, {a, b, rong, duong = true, buoc = 16, cau}) {
+export function banDoNen({truoc, scene, P, gy, cay}, {a, b, rong, duong = true, buoc = 16, cau, dinh = false}) {
   // các mảnh phủ quanh đường, tra bằng bảng cho nhanh vì phải tra hàng triệu lần
   const TM = TO * O, cac = new Map();
   let i0 = 1e9, i1 = -1e9, j0 = 1e9, j1 = -1e9;
@@ -50,6 +50,8 @@ export function banDoNen({truoc, scene, P, gy, cay}, {a, b, rong, duong = true, 
         chuan[j * TO + i] = c > -1e8 ? c : (g[k] * (1 - p) + g[k + 1] * p) * (1 - q) + (g[k + NG] * (1 - p) + g[k + NG + 1] * p) * q;
       }
     M[(J - j0) * NI + I - i0] = {san: new Float32Array(TO * TO).fill(-1e9), co: new Uint8Array(TO * TO), chuan, duong: new Uint8Array(TO * TO)};
+    if (dinh) // đỉnh của vật cản thấp, để biết đạn có bay qua được không (shooter/)
+      M[(J - j0) * NI + I - i0].dinh = new Float32Array(TO * TO);
   }
   for (let m = a - 10; m <= b + 10 && duong; m += .35)
     for (let t = -4.9; t <= 4.9; t += .35) {
@@ -188,6 +190,8 @@ export function banDoNen({truoc, scene, P, gy, cay}, {a, b, rong, duong = true, 
   // Lượt 2: vật cản
   const can = (q, k, y) => {
     const h = y - q.san[k];
+    if (q.dinh && h > q.dinh[k] && h < 2.6)
+      q.dinh[k] = h;
     if (h > BAC + .05 && h < NGUOI_CAO)
       q.co[k] |= CHAN | KHUAT;
     else if (h >= NGUOI_CAO && h < MAI_CAO)
@@ -203,7 +207,8 @@ export function banDoNen({truoc, scene, P, gy, cay}, {a, b, rong, duong = true, 
         q.co[o(i, j)] |= CHAN;
     }
 
-  window.XUAT?.nen.push({M, NI, CX, CZ, cx0, cz0}); // tools/bake-village.mjs
+  if (window.XUAT) // tools/bake-village.mjs
+    dinh ? window.XUAT.ban = {M, NI, CX, CZ, cx0, cz0} : window.XUAT.nen.push({M, NI, CX, CZ, cx0, cz0});
   return tra({M, NI, CX, CZ, cx0, cz0});
 }
 
@@ -227,6 +232,10 @@ export function tra({M, NI, CX, CZ, cx0, cz0}) {
       if (p == null || q == null || r == null || s == null)
         return p ?? q ?? r ?? s;
       return (p * (1 - u) + q * u) * (1 - v) + (r * (1 - u) + s * u) * v;
+    },
+    dinh(x, z) {
+      const i = Math.floor(x / O) - cx0, j = Math.floor(z / O) - cz0, q = manh(i, j);
+      return q ? q.dinh[o(i, j)] : 9;
     },
     chan: (x, z) => !!(co(x, z) & CHAN), // ngoài vùng: co = -1 nên cũng là bị chặn
     che: (x, z) => !!(co(x, z) & CHE),

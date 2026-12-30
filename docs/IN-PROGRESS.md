@@ -2,6 +2,10 @@
 
 Ghi ngày 29/12/2026.
 
+**Làm đẹp tám nhân vật (mặt và mũ đã xong cả tám, chờ duyệt ảnh; còn vết rách Âu Cơ, Lê Lợi):** `HERO-BEAUTY-PLAN.md`.
+
+**Kế hoạch đăng nhập bằng Facebook, chờ người dùng duyệt:** `FACEBOOK-LOGIN-PLAN.md`.
+
 ## Linh sủng mới cho chiêu tăng tốc (29/12/2026, xong)
 
 Trưng Trắc: phượng lửa. Sơn Tinh: voi chín ngà (trước là đỉnh núi bay). Lạc Long Quân: rồng nước. Thánh Gióng: ngựa sắt. Âu Cơ: hạc ngọc. Lê Lợi: đứng trên Rùa Vàng, bốn gươm hộ hai bên (trước là đứng trên gươm). Nguyễn Huệ: hổ lửa. Hưng Đạo: rồng lửa có cánh.
@@ -105,3 +109,11 @@ Bản đầu (TripoSR) bị người dùng loại ngày 28/12/2026 vì khối qu
 - Dựng theo ảnh thật ở Km 513+379, mét 34 tới 68 phía bắc ngã tư: `game/src/scenes/common/quang-cong-bridge.js`. Lòng suối đào trong `scenes/stage-1/terrain.js` và `ground.js`.
 - Cảnh 3 (đường vào trường mầm non) chỉ có lan can và biển, không đào suối.
 - Bài thử `flow.mjs` đang hỏng ở "vào trận" cả khi bỏ cầu ra; phần chiêu trong xã đang sửa dở lúc đó.
+
+## Quán xe đạp điện Trịnh Tình (29/12/2026, chờ người dùng duyệt)
+
+- Người dùng gửi vị trí trên Google Earth (20,27973° B, 105,52166° Đ). Tên và chữ trên biển đọc ở ảnh tháng 5/2022; ảnh 8/2025 biển đã cũ, bị cây che.
+- Hai cây to trước quán dời ra sau để thấy biển. Biển ghi số 0943 019 380 theo yêu cầu của người dùng; số thứ hai trên biển thật không đưa vào.
+- Hiện trên bản đồ lớn (tấm biển nhỏ, nút tới nhanh), bản đồ góc và Toàn cảnh. Chưa đưa lên web.
+- `npm run export-cover` đang hỏng: nó mở trang bằng `file://`, còn bản web chia gói cần máy chủ. Mở qua máy chủ thì trang vẫn báo `G is not defined`, chưa tìm ra vì sao. Vì vậy chưa đo lại chỗ nấp sau khi thêm quán; bài thử chơi chung vẫn đạt với số đo cũ.
+- Sáu bài thử đều đạt, chạy bằng Node 20 với `NODE_OPTIONS=--experimental-websocket` (dự án cần Node 22).

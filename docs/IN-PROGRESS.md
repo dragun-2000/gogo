@@ -8,7 +8,7 @@ Ghi ngày 30/12/2026.
 - Tiếng nền làng quê chỉ còn một bên phát (`race/core/soundscape.js`); bảng Âm thanh (`village/music`) bật tắt nó qua `game.imNen`. Nhạc đi qua `game.loa`.
 - Bỏ xe máy đứng giữa cầu Quảng Công theo lời người dùng.
 - Mở trên máy: cổng 8110 bản gộp, 8111 ngõ, 8112 mượt điện thoại, 8113 đấu súng (`CONG=8110 node game/server/index.mjs` trong từng thư mục ở `.claude/worktrees`: `tong`, `nhanh-thu-4`, `nt-muot`, `nt-dau-sung`).
-- Chưa ghép về `develop`, chưa đưa lên web. Thư mục `nhan-vat-ban-sung/` (44 MB, nguồn hình đấu súng) chưa vào git.
+- **Đã đưa lên web** 18:02 ngày 30/12/2026 (bản `1bda653`) theo lời người dùng; nhánh phát hành là `dev/release/v1.0.0`, đã ghép vào `chuan-bi-render`. Chưa ghép về `develop`. Các dòng "chưa đưa lên web" ở ba mục dưới ghi trước lần này. Thư mục `nhan-vat-ban-sung/` (44 MB, nguồn hình đấu súng) chưa vào git.
 
 ## Nhánh thứ 4 của ngã tư: ngõ bê tông phía tây (30/12/2026, nhánh `nhanh-thu-4`, chờ người dùng xem)
 
@@ -61,7 +61,7 @@ Trưng Trắc: phượng lửa. Sơn Tinh: voi chín ngà (trước là đỉnh 
 
 ## Việc chờ người dùng quyết
 
-- Đưa lên web: ngày 29/12/2026 đã deploy bản `194a769` (giảm lượng tải, siêu nhẹ cho điện thoại 4 GB, sửa nút Rời trận) theo lời người dùng. Lần deploy sau vẫn phải hỏi trước.
+- Đưa lên web: ngày 30/12/2026 đã deploy bản `1bda653` (v1.0.0); trước đó ngày 29/12/2026 bản `194a769` (giảm lượng tải, siêu nhẹ cho điện thoại 4 GB, sửa nút Rời trận) theo lời người dùng. Lần deploy sau vẫn phải hỏi trước.
 - Tên Lạc Hồng: tìm trên mạng hai lượt không thấy game nào trùng tên. Đây không phải tra cứu nhãn hiệu; muốn chắc thì tra ở Cục Sở hữu trí tuệ (ipvietnam.gov.vn).
 
 ## Hình nhân vật: cả tám đã vào game bằng cách mới

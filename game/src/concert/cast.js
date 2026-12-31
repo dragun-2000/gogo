@@ -11,15 +11,17 @@ export const Y = SAN.cao - .05, SO_MUA = [8, 6, 6][SUC];
 const CAU = [0, -9.4], TRON = [0, .1];
 
 // Đổi sắc áo mà giữ nguyên da, tóc: xoay màu quanh trục xám
-export function doiAo(m, goc) {
+// toc: khán giả được dựng rõ khi lại gần thì đổi cả độ sáng áo và màu tóc cho khớp với hình nhỏ của họ
+export function doiAo(m, goc, toc) {
   const c = m.clone(), cu = m.onBeforeCompile, u = {value: goc}, khoa = m.customProgramCacheKey();
   c.onBeforeCompile = (s, r) => {
     cu(s, r);
     s.uniforms.uAo = u;
+    if (toc) { s.uniforms.uToc = toc; s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\nif(vLoai<.5)diffuseColor.rgb*=uToc.w;else if(vLoai>1.5&&vLoai<2.5)diffuseColor.rgb*=uToc.rgb;').replace('#include <common>', '#include <common>\nuniform vec4 uToc;'); }
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uAo;')
       .replace('#include <map_fragment>', '#include <map_fragment>\nif(vLoai<.5){vec3 q=diffuseColor.rgb,x=vec3(.57735);float a=cos(uAo),b=sin(uAo);diffuseColor.rgb=max(vec3(0.),q*a+cross(x,q)*b+x*dot(x,q)*(1.-a));}');
   };
-  c.customProgramCacheKey = () => khoa + 'ao';
+  c.customProgramCacheKey = () => khoa + 'ao' + !!toc;
   c.ao = u;
   return c;
 }

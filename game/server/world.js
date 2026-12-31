@@ -116,7 +116,10 @@ export class TheGioi {
     this.phong.canh();
     this.tet.canh();
     for (const g of this.ng.values()) if (!g.noi && !g.phong && nay - g.roi > QUEN) this.ng.delete(g.ve);
-    if (this.doiXa) this.gui(this.dsXa(), g => g.canh === MAN_XA && !g.dangDua);
+    if (this.doiXa) {
+      this.gui(this.dsXa(), g => g.canh === MAN_XA && !g.dangDua);
+      this.doiCho = true; // chỗ đứng gửi trước tên thì máy kia bỏ qua, nên gửi lại: người đứng yên một chỗ vẫn hiện ra
+    }
     this.doiXa = false;
   }
 }

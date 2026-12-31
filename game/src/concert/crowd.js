@@ -3,7 +3,9 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {exposure, PARS} from '../race/hero/hero-shading.js';
-import {ghiDang, KHUNG} from './dancer.js';
+import {ghiDang, KHUNG, NgheSi, XEM} from './dancer.js';
+import {SUC} from '../graphics/device.js';
+import {doiAo} from './cast.js';
 import tep from '../models/concert/crowd.model';
 
 const {sin, cos, PI, abs, max} = Math;
@@ -11,20 +13,25 @@ let hat = 4321;
 const rn = (a = 0, b = 1) => a + (hat = hat * 16807 % 2147483647) / 2147483647 * (b - a);
 const KEO = 1.17; // cùng tỉ lệ với nem-con/fighter.js
 
-const DOC = `attribute vec4 cho,rieng,sac;uniform sampler2D dang;uniform vec2 toi;uniform float p,xuong;uniform float luc;
+export const NE = 10; // đám đông né được mấy chỗ một lúc: người chơi, đoàn lân (x, z, bán kính)
+const DOC = `#define NE ${NE}
+attribute vec4 cho,rieng,sac;uniform sampler2D dang;uniform vec3 toi[NE];uniform vec4 vui;uniform vec3 may;uniform float p,xuong;uniform float luc;
 mat4 kh(float j,float f){vec4 a=texelFetch(dang,ivec2(int(j*3.),int(f)),0),b=texelFetch(dang,ivec2(int(j*3.)+1,int(f)),0),c=texelFetch(dang,ivec2(int(j*3.)+2,int(f)),0);return mat4(a.x,b.x,c.x,0.,a.y,b.y,c.y,0.,a.z,b.z,c.z,0.,a.w,b.w,c.w,1.);}
-float kieu(){float k=rieng.x;return luc>.8?(k<.45?2.:k<.8?3.:4.):luc>.45?(k<.5?1.:k<.8?3.:4.):(k<.75?1.:k<.88?0.:4.);}
+float kieu(){float k=rieng.x;if(length(cho.xz-vui.xy)<vui.z*(.6+.4*rieng.w))return vui.w;return luc>.8?(k<.45?2.:k<.8?3.:4.):luc>.45?(k<.5?1.:k<.8?3.:4.):(k<.75?1.:k<.88?0.:4.);}
 vec2 khung(){float f=fract((p+rieng.y)/4.)*${KHUNG}.;return vec2(kieu()*${KHUNG}.+floor(f),kieu()*${KHUNG}.+mod(floor(f)+1.,${KHUNG}.));}
-mat4 dat(){float a=rieng.z,c=cos(a),s=sin(a),k=cho.w;vec2 d=cho.xz-toi;float l=length(d);d*=max(0.,1.3-l)/max(l,.05);return mat4(c*k,0.,-s*k,0.,0.,k,0.,0.,s*k,0.,c*k,0.,cho.x+d.x,cho.y,cho.z+d.y,1.);}
+// ai đứng chắn giữa máy quay và người chơi thì thu lại
+float khuat(){if(may.y<-900.||toi[0].z<=0.)return 1.;vec2 a=may.xz,b=toi[0].xy-a;float l=length(b),t=dot(cho.xz-a,b)/(l*l);return t>1.-.75/l||t<0.?1.:smoothstep(.45,.75,distance(cho.xz,a+b*t));}
+mat4 dat(){float a=rieng.z,c=cos(a),s=sin(a),k=cho.w*smoothstep(1.4,2.,distance(vec3(cho.x,cho.y+1.1,cho.z),may))*khuat();vec2 d=vec2(0.);for(int i=0;i<NE;i++){vec2 e=cho.xz-toi[i].xy;float l=length(e);d+=e*max(0.,toi[i].z-l)/max(l,.05);}return mat4(c*k,0.,-s*k,0.,0.,k,0.,0.,s*k,0.,c*k,0.,cho.x+d.x,cho.y,cho.z+d.y,1.);}
 `;
 const RA = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n';
 
 export async function dungKhanGia(cha, kho, cho, {gan = true, tham = {}} = {}) {
   const b = await (await fetch(tep)).arrayBuffer(), n = new DataView(b).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), goc = 4 + n;
-  const U = {p: {value: 0}, luc: {value: 0}, a: {value: new T.Color()}, b: {value: new T.Color()}, c: {value: new T.Color()}, anh: {value: 1}, toi: {value: new T.Vector2(0, -999)}, heroExposure: exposure, ...tham};
+  const U = {p: {value: 0}, luc: {value: 0}, a: {value: new T.Color()}, b: {value: new T.Color()}, c: {value: new T.Color()}, anh: {value: 1}, toi: {value: Array.from({length: NE}, () => new T.Vector3(0, -999, 0))}, vui: {value: new T.Vector4(0, -999, 0, 2)}, may: {value: new T.Vector3(0, -999, 0)}, heroExposure: exposure, ...tham};
   const ten = Object.keys(h.nguoi), L = ten.map(() => []);
   cho.forEach(q => L[rn(0, ten.length) | 0].push(q));
   let so = 0;
+  const ro = []; // người đứng sát người chơi: thay thân bằng hình đầy đủ, đồ cầm tay giữ nguyên
   ten.forEach((t, k) => {
     const o = h.nguoi[t], d = kho[t], N = L[k].length, lay = (C, x) => new C(b.slice(goc + o[x][0], goc + o[x][0] + o[x][1])), dang = ghiDang(d), UU = {...U, dang: {value: dang}, xuong: {value: d.heads.length}, map: {value: d.m.map}};
     const A = new Float32Array(N * 4), B = new Float32Array(N * 4), C = new Float32Array(N * 4);
@@ -50,6 +57,7 @@ vec3 sk=mix(mix(b,c,.5+.5*sin(p*.8+W.x*.3)),vec3(1.,.78,.5),.5);
 vec3 r=k*(vec3(.12,.12,.20)+sk*mat*g*.95+vec3(1.,.55,.22)*tr*.16*anh)+k*mix(a,mix(b,c,step(.5,fract(s.y*7.))),smoothstep(.35,.65,.5+.5*sin(W.x*.35+W.z*.28-p*1.5708)))*(.10+.35*smoothstep(.9,1.9,W.y))*(.4+.6*tr)*.8+sk*vien*g*(.35+.4*k)*(.8+.4*luc);
 gl_FragColor=vec4(r,1.);${RA}}`});
     const e = new T.Mesh(g, m); e.frustumCulled = false; cha.add(e);
+    ro.push({A, B, C, a: rieng.cho, cu: A.slice(), slot: Array.from({length: [6, 2, 0][SUC]}, () => { const toc = {value: new T.Vector4(1, 1, 1, 1)}, h = new NgheSi(d, doiAo(d.m, 0, toc)); h.m = h.mesh.material; h.toc = toc.value; h.ai = -1; h.root.visible = false; cha.add(h.root); return h; })});
     // đồ cầm tay và đồ đội đầu, cùng đọc bảng dáng
     const mon = (geo, xuong, loc, fs, them = '') => { const ai = L[k].map((_, i) => i).filter(i => loc(B[i * 4 + 3], C[i * 4 + 3])), q = new T.InstancedBufferGeometry(); q.setAttribute('position', geo.attributes.position); q.setAttribute('normal', geo.attributes.normal); if (geo.attributes.color) q.setAttribute('color', geo.attributes.color); if (geo.index) q.setIndex(geo.index); for (const z in rieng) q.setAttribute(z, new T.InstancedBufferAttribute(Float32Array.from({length: ai.length * 4}, (_, i) => rieng[z].array[ai[i >> 2] * 4 + i % 4]), 4)); q.instanceCount = ai.length;
       const w = new T.Mesh(q, new T.ShaderMaterial({uniforms: UU, side: T.DoubleSide, defines: geo.attributes.color ? {MAU: 1} : {}, vertexShader: `${DOC}varying vec3 n,W,o,cc;varying vec4 s;varying float r;
@@ -78,15 +86,60 @@ mat4 D=dat()*kh(${xuong}.,khung().x);vec4 q=D*vec4(position,1.);W=q.xyz;n=mat3(D
     mon(sung, 3, (r, s) => s >= .16 && s < .24, 'gl_FragColor=vec4(mix(vec3(1.,.42,.08),vec3(1.,.62,.2),step(.5,fract(s.y*3.)))*.75,1.);');
     so += N;
   });
-  return {so, U, ve(o) { U.p.value = o.doan ? o.p : o.s * 1.6; U.luc.value = o.luc; ['a', 'b', 'c'].forEach((k, i) => U[k].value.set(o.bai.mau[i])); }};
+  // chọn lại ai ở trước mặt và gần máy quay thì dựng rõ; (x, z): máy quay, (nx, nz): hướng nhìn
+  const doiRo = (x, z, nx, nz) => {
+    for (const q of ro) {
+      if (!q.slot.length) return;
+      const gan = [];
+      for (let i = 0; i < q.cu.length / 4; i++) { const u = q.cu[i * 4] - x, w = q.cu[i * 4 + 2] - z, l = Math.hypot(u, w); if (l < 11 && l > 1.5 && u * nx + w * nz > l * .5) gan.push([l - (q.slot.some(h => h.ai == i) ? .7 : 0), i]); }
+      for (const h of q.slot) if (h.ai >= 0) h.thua(Math.hypot(q.cu[h.ai * 4] - x, q.cu[h.ai * 4 + 2] - z) > 4.5);
+      const giu = new Set(gan.sort((a, b) => a[0] - b[0]).slice(0, q.slot.length).map(e => e[1]));
+      let doi = false;
+      for (const h of q.slot) if (h.ai >= 0 && !giu.has(h.ai)) { q.A[h.ai * 4 + 3] = q.cu[h.ai * 4 + 3]; h.ai = -1; h.root.visible = false; doi = true; }
+      for (const i of giu) if (!q.slot.some(h => h.ai == i)) {
+        const h = q.slot.find(h => h.ai < 0), t = q.C[i * 4 + 1] < .55;
+        h.ai = i; h.moi = true; h.root.visible = true; q.A[i * 4 + 3] = 0; doi = true;
+        h.m.ao.value = q.C[i * 4]; h.toc.set(t ? .3 : 1.05, t ? .26 : .85, t ? .28 : .7, q.C[i * 4 + 2]);
+        h.root.scale.setScalar(q.cu[i * 4 + 3]); h.root.rotation.y = q.B[i * 4 + 2];
+      }
+      if (doi) q.a.needsUpdate = true;
+    }
+  };
+  let hen = 0;
+  const veRo = (p, luc, dt) => {
+    for (const q of ro) for (const h of q.slot) {
+      if (h.ai < 0) continue;
+      const i = h.ai * 4, x = q.cu[i], z = q.cu[i + 2], k = q.B[i], v = U.vui.value;
+      let kieu = luc > .8 ? k < .45 ? 2 : k < .8 ? 3 : 4 : luc > .45 ? k < .5 ? 1 : k < .8 ? 3 : 4 : k < .75 ? 1 : k < .88 ? 0 : 4, a = 0, b = 0;
+      if (Math.hypot(x - v.x, z - v.y) < v.z * (.6 + .4 * q.B[i + 3])) kieu = v.w;
+      for (const e of U.toi.value) { const u = x - e.x, w = z - e.y, l = Math.hypot(u, w), n = max(0, e.z - l) / max(l, .05); a += u * n; b += w * n; }
+      h.root.position.set(x + a, q.cu[i + 1], z + b);
+      h.mua(XEM[kieu], ((p + q.B[i + 1]) % 4 + 4) % 4, 0, h.moi ? 1 : dt, {muot: .05});
+      h.moi = false;
+      h.root.visible = !chanMay(U, x + a, z + b);
+    }
+  };
+  // toi: máy quay và hướng nhìn trong khung sân khấu, null nếu không đi bộ
+  return {so, U, gan(toi, dt) { if ((hen -= dt) < 0) { hen = .3; toi ? doiRo(...toi) : doiRo(0, -999, 0, 1); } if (toi) veRo(U.p.value, U.luc.value, dt); }, ve(o) { U.p.value = o.doan ? o.p : o.s * 1.6; U.luc.value = o.luc; ['a', 'b', 'c'].forEach((k, i) => U[k].value.set(o.bai.mau[i])); }};
 }
 
-// Chỗ đứng: kín mặt đường, chừa sân khấu, đường băng, bàn âm thanh. trong(x, z) trả về false thì bỏ
+export const LOI = 1.35, NGANG = 13.4; // nửa bề ngang lối đi giữa, chỗ lối đi ngang
+export const TRONG_HOI = [[-2.5, 5.6], [2.5, 5.6]]; // hai trống hội cho khách đánh
+// đứng sát máy quay hay chắn giữa máy quay và người chơi thì ẩn; dùng cả cho bà con đi trên phố
+export const chanMay = (U, x, z) => {
+  const m = U.may.value, t = U.toi.value[0];
+  if (m.y < -900) return false;
+  if (Math.hypot(x - m.x, z - m.z) < 1.6) return true;
+  if (!(t.z > 0)) return false;
+  const a = t.x - m.x, b = t.y - m.z, l = Math.hypot(a, b), k = ((x - m.x) * a + (z - m.z) * b) / (l * l);
+  return k > 0 && k < 1 - .75 / l && Math.hypot(x - m.x - a * k, z - m.z - b * k) < .6;
+};
+// Chỗ đứng: kín mặt đường, chừa sân khấu, đường băng, bàn âm thanh và lối đi. trong(x, z) trả về false thì bỏ
 export function choDung({x0 = -7, x1 = 6.6, z0 = 3.9, z1 = 36, buoc = .98, trong = () => true, cao = () => 0} = {}) {
   const L = [];
   for (let z = z0, i = 0; z < z1; z += buoc * .92, i++) for (let x = x0 + (i % 2) * buoc / 2; x < x1; x += buoc) {
     const a = x + rn(-.16, .16), b = z + rn(-.16, .16);
-    if (Math.hypot(a, b) < 4.1 || abs(a) < 2.9 && b > 22.8 && b < 27.4 || !trong(a, b)) continue;
+    if (Math.hypot(a, b) < 4.1 || abs(a) < LOI || abs(a) < 3.9 && b > 22.2 && b < 28 || abs(b - NGANG) < .9 || TRONG_HOI.some(q => Math.hypot(a - q[0], b - q[1]) < 1.6) || !trong(a, b)) continue;
     L.push([a, cao(a, b), b]);
   }
   for (const s of [-1, 1]) for (let z = -5.6; z < z0; z += buoc) for (let x = 2.9; x < 7; x += buoc) { const a = s * x + rn(-.14, .14), b = z + rn(-.14, .14); if (Math.hypot(a, b) > 4.1 && trong(a, b)) L.push([a, cao(a, b), b]); }

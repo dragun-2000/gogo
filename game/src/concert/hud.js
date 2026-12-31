@@ -2,7 +2,7 @@
 // Vẽ lại theo từng khung chỉ những chỗ đổi: chữ hát, thanh tiết mục, máy đang phát.
 import {TEN_MAY} from './camera.js';
 import {BAI} from './songs.js';
-import {CUA, KHUNG, QUE} from './style.js';
+import {CUA, KHUNG, MAU_TEN, QUE} from './style.js';
 import a1 from './thumbs/1.webp';
 import a2 from './thumbs/2.webp';
 import a3 from './thumbs/3.webp';
@@ -14,7 +14,7 @@ import a8 from './thumbs/8.webp';
 import a9 from './thumbs/9.webp';
 import anhCua from '../ui/maps/tet.webp';
 
-const ANH = [a1, a2, a3, a4, a5, a6, a7, a8, a9], MAU_TEN = ['#ff9ac0', '#8fd4ff', '#ffd77a', '#9be8a8', '#ffb08a', '#d9b3ff'];
+const ANH = [a1, a2, a3, a4, a5, a6, a7, a8, a9];
 const LOI_MAU = ['Chúc mừng năm mới!', 'Chúc cả phố mình bình an', 'Năm mới vạn sự như ý', 'Hay quá!'];
 
 export function manXem(game, o, {coMang, nhac, bat}) {
@@ -84,15 +84,17 @@ export function manXem(game, o, {coMang, nhac, bat}) {
     e.addEventListener('pointerdown', () => { yen = 0; });
     e.addEventListener('focusin', () => { yen = 0; });
     // phím bấm ở đây không được lọt xuống nhân vật đứng trong xã
-    addEventListener('keydown', ev => {
+    const phim = ev => {
       if (!man) return;
-      ev.stopPropagation();
       yen = 0;
       if (ev.code == 'Escape') return man == 'cua' ? h.dong() : e.classList.contains('tam') ? moTam(false) : o.ra();
       if (man != 'xem' || /^(INPUT|TEXTAREA)$/.test(ev.target.tagName) || ev.ctrlKey || ev.metaKey || ev.altKey) return;
       if (/^Digit\d$/.test(ev.code)) return chonMay(+ev.code[5] - 1);
       if (ev.code == 'Space' && ev.target.tagName != 'BUTTON') { ev.preventDefault(); vay = 3; }
-    }, true);
+    };
+    // trong xã thì village/controls.js đưa phím tới (index.js), bản một tệp thì tự nghe
+    h.phim = ev => { phim(ev); return !!man; };
+    if (!game.xa) addEventListener('keydown', ev => { if (man) ev.stopPropagation(); phim(ev); }, true);
     addEventListener('keyup', ev => { if (man) ev.stopPropagation(); }, true);
   };
 
@@ -180,7 +182,7 @@ export function manXem(game, o, {coMang, nhac, bat}) {
       if (x.xem != null) { chu('.tt-xem span', `${x.xem} người đang xem`); chu('.tt-xem2', `${x.xem} người đang xem`); $('.tt-xem').hidden = $('.tt-xem2').hidden = !x.xem; }
       if (x.moi) { $('.tt-chuc ul').textContent = ''; x.moi.forEach(q => themLoi(...q)); }
       if (x.loi) themLoi(...x.loi);
-      if (x.d && man == 'xem') x.d.forEach((n, i) => { for (let k = 0; k < Math.min(n, 5); k++) setTimeout(bay, k * 140, i); if (n) HIEU(i); });
+      if (x.d && man == 'xem') x.d.slice(0, 4).forEach((n, i) => { for (let k = 0; k < Math.min(n, 5); k++) setTimeout(bay, k * 140, i); if (n) HIEU(i); });
       if (x.cham) h.bao('Bạn gửi hơi nhanh, chờ vài giây nhé.');
     },
     ve(d, dt) {

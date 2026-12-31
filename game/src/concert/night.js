@@ -3,7 +3,7 @@
 import * as T from 'three';
 import {exposure, setExposure} from '../race/hero/hero-shading.js';
 
-const DEM = {huong: new T.Vector3(.3, .6, .55).normalize(), nang: new T.Color('#a9c4ff'), manh: .42, suong: new T.Color('#0c1430'), gan: 26, xa: 800, phoi: .95, mt: .07, troi: .22, phang: .34};
+const DEM = {huong: new T.Vector3(.3, .6, .55).normalize(), nang: new T.Color('#a9c4ff'), manh: .42, suong: new T.Color('#0c1430'), gan: 26, xa: 800, phoi: .95, mt: .10, troi: .36, phang: .34};
 
 // Bầu trời (graphics/sky-light.js) thêm phần đêm lúc khởi động: K = 0 thì màu y như cũ. Không sửa thẳng tệp kia vì
 // xã dựng sẵn (npm run bake) tính theo nội dung thư mục graphics.
@@ -38,6 +38,8 @@ export function ngayDem(game) {
   };
   return {
     get k() { return k; },
+    // pháo hoa nổ thì cả phố hửng lên một nhịp. v: 0 đến 1
+    chop(v) { if (N && k == 1) for (const [e, i] of N.troi) e.intensity = i * (DEM.troi + .5 * v); },
     dat(v) {
       if (v == k) return;
       if (!N) chep();

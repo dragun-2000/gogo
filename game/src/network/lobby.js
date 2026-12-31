@@ -32,6 +32,17 @@ export function cacMan(game, noi, xa) {
   };
   let phongXa = null;
   const daCo = () => nho.get('dk') == 1; // đã tạo nhân vật
+  // khách chưa tạo nhân vật vẫn xuống phố đi lại được: mượn một anh hùng và cái tên tạm, chỉ trong lần mở trang này
+  let tam = '';
+  const coNguoi = () => daCo() || !!tam, tenDung = () => daCo() ? nho.get('ten') : tam;
+  const muonNguoi = () => {
+    if (coNguoi())
+      return;
+    tam = 'Khách ' + (100 + Math.random() * 900 | 0);
+    game.chonAnhHung(ANH_HUNG[Math.random() * ANH_HUNG.length | 0].id);
+    guiNv();
+    xa?.guiLai();
+  };
   const anhHung = () => ANH_HUNG.find(a => a.id == nho.get('nv')) || ANH_HUNG[0];
   let man = '', idToi = 0, P = null, truocNv = 'chao', anhCu = '', henNhac = 0;
   $('pc-choi').append(document.querySelector('#menu .pt'), document.querySelector('#menu .kb'), ...document.querySelectorAll('#menu .tch'));
@@ -99,6 +110,7 @@ export function cacMan(game, noi, xa) {
       return;
     }
     const lanDau = !daCo();
+    tam = '';
     nho.set('ten', t);
     nho.set('dk', 1);
     document.activeElement?.blur?.();
@@ -107,7 +119,7 @@ export function cacMan(game, noi, xa) {
     den('xa');
     nhac(lanDau ? `Chào mừng ${t} đến Xã Thạch Quảng!` : 'Đã lưu nhân vật.');
   };
-  const guiNv = () => noi.gui({k: 'nv', ten: nho.get('ten'), anh: anhHung().id});
+  const guiNv = () => noi.gui({k: 'nv', ten: tenDung(), anh: anhHung().id});
   $('anh').addEventListener('click', e => {
     if (e.target.closest('[data-nv]') && daCo() && man != 'nv')
       guiNv();
@@ -141,17 +153,16 @@ export function cacMan(game, noi, xa) {
   const veXa = () => {
     if (!xa)
       return;
-    const co = daCo(), a = anhHung(), n = xa.dong || 0;
+    const co = coNguoi(), a = anhHung(), n = xa.dong || 0;
     $('xa-ten').hidden = !co;
-    $('xa-ten').querySelector('b').textContent = nho.get('ten') || '';
+    $('xa-ten').querySelector('b').textContent = tenDung() || '';
     $('xa-ten').querySelector('small').textContent = a.ten;
     $('xa-ten').querySelector('img').src = CHAN_DUNG[a.id];
-    $('xa-dong').textContent = (co ? '' : 'Khách tham quan · ') + (noi.dangNoi ? `Xã Thạch Quảng · ${n} người` : 'chưa nối được máy chủ');
-    $('xa-tran').textContent = !co ? 'Tạo nhân vật để vào xã' : P ? 'Mở lại phòng chờ' : 'Tham gia chiến trường';
+    $('xa-dong').textContent = (daCo() || tam ? '' : 'Khách tham quan · ') + (noi.dangNoi ? `Xã Thạch Quảng · ${n} người` : 'chưa nối được máy chủ');
+    $('xa-tran').textContent = !daCo() ? 'Tạo nhân vật' : P ? 'Mở lại phòng chờ' : 'Tham gia chiến trường';
     $('xa-pc').textContent = !co || !phongXa?.so ? '' : phongXa.pha == 'cho' ? `${phongXa.so} người trong phòng` : `Đang đua, ${phongXa.so} người trong phòng`;
     $('xa-pc').hidden = !$('xa-pc').textContent;
-    $('xa-cao').hidden = !co;
-    $('xa-cao').querySelector('span').textContent = man == 'khach' ? 'Về nhân vật' : 'Toàn cảnh';
+    $('xa-cao').querySelector('span').textContent = man == 'khach' ? co ? 'Về nhân vật' : 'Xuống đi dạo' : 'Từ trên cao';
     const ta = document.body.classList.contains('ta');
     $('xa-phim').textContent = man == 'khach' ? ta ? 'Kéo để di chuyển, hai ngón để phóng to và xoay' : 'Kéo chuột để di chuyển, lăn để phóng to, chuột phải để xoay'
       : 'W A S D để đi, Shift chạy nhanh, Space nhảy. Phím 1, 2 ra chiêu, 3 bay, đang bay bấm Space để lên cao';
@@ -160,6 +171,7 @@ export function cacMan(game, noi, xa) {
   $('xa-ten').onclick = () => moNv(man);
   $('xa-cao').onclick = () => {
     $('xa-cao').blur();
+    muonNguoi();
     den(man == 'khach' ? 'xa' : 'khach');
   };
   $('xa-tran').onclick = () => {
@@ -328,10 +340,14 @@ export function cacMan(game, noi, xa) {
 
   veAm();
   return {
-    den, vaoPhong, moTrang() { den(daCo() ? 'xa' : 'chao'); },
+    den, vaoPhong, moTrang() {
+      if (/[#&]tet=1/.test(location.hash))
+        muonNguoi(); // từ ô Đêm hội Tết: đứng ngay giữa phố, khỏi qua màn chào
+      den(coNguoi() ? 'xa' : 'chao');
+    },
     get man() { return man; },
     get phong() { return P; },
-    chaoHoi: canh => ({ten: nho.get('ten'), anh: anhHung().id, khach: !daCo(), canh}),
+    chaoHoi: canh => ({ten: tenDung(), anh: anhHung().id, khach: !coNguoi(), canh}),
     chao(x, canh) {
       if (x.pb != PHIEN_BAN) {
         noi.thoi();

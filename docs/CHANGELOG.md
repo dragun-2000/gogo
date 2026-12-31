@@ -2,6 +2,21 @@
 
 Việc đã làm, số đo và lý do chọn, mới ở trên. Mỗi mục ghi theo lúc nó được viết: các dòng "chờ duyệt", "chưa đưa lên web" có thể đã cũ. Việc còn dở hiện nay: `IN-PROGRESS.md`.
 
+## Đêm hội Tết: phố sáng hơn, pháo hoa lớn hơn, tên địa danh nhỏ lại (31/12/2026)
+
+- Người dùng chê đèn đường ít (muốn gấp 5), nhà tối, pháo hoa chưa đã mắt; tên địa danh to đè hết nhà khi nhìn từ trên cao. Chưa đưa lên web.
+- Cột đèn 27 lên 160. Thêm hơn 1.200 ô cửa sáng trên tường thật. Pháo hoa to hơn, thêm năm kiểu, có vệt bay lên, bắn cả hai bên phố và sau lưng khán giả.
+- Tên địa danh khi nhìn từ trên cao: một chấm và chữ 11 px (trước 15 px, có khung), tự né nhau, hết chỗ thì chỉ còn chấm. Tên hiện lúc đi tới nơi cũng nhỏ lại.
+- Độ mượt đứng trước sân khấu lúc giao thừa, Intel UHD 730, 1280×720: 107 xuống 78 ms một hình, nhờ sàn gương thôi soi đám đông và hiệu ứng lóa tính ở nửa cỡ. **Vẫn chậm**, ban ngày ở đây chỉ chừng 22 ms.
+- `npm run test` kẹt ở cảnh 1 khi mở ba thẻ cùng lúc; bản đã lên web cũng kẹt y vậy. Chạy riêng cảnh 1 thì đường 1 và 2 về đích đúng số nhịp như bản cũ.
+
+## Đêm hội Tết: đi hội ngay trong xã (31/12/2026)
+
+- Người dùng báo bản trước sai ý: phải đi lại, tương tác và xem diễn ngay trên bản đồ thật, không phải một màn xem riêng. Màn xem theo góc máy giữ lại làm phần thêm. Chưa đưa lên web.
+- Vào là đứng giữa đám đông trước sân khấu; đi bộ hoặc nhìn từ trên cao; lên được sân khấu; sáu động tác hưởng ứng, lời chúc trên đầu, bà con đi dạo, Ông Địa, đôi lân, trống hội, lì xì. Xem `CONCERT.md`.
+- Lỗi đã gặp: `ui/controls.js` chặn mọi phím nên phím của đêm hội không ăn; người vào xã rồi đứng yên thì máy khác không thấy (chỗ đứng gửi trước tên), đã sửa ở `server/world.js`.
+- Bộ nhớ khi đi hội 217 MB (đi xã ban ngày 165 MB). Bài thử `concert.mjs` chia hai phần chạy cùng lúc, thêm phần đi hội; `memory.mjs` thêm cảnh đêm hội.
+
 ## Đêm hội Tết 2027 ở Ngã Ba, ngày đêm theo giờ Việt Nam (31/12/2026)
 
 - **Đã đưa lên web** 20:23 ngày 31/12/2026 (bản `0578faa`) theo lời người dùng. Đủ 438 tệp, tự lên đêm đúng giờ, vào màn xem và có nhạc, không lỗi.

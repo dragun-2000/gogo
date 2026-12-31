@@ -451,7 +451,7 @@ export function khach(game) {
         maGiu(x.ve);
         xa?.guiLai();
         man.chao(x, canh);
-        game.tet?.noiLai();
+        game.tet?.noiLai(x.id);
       } else if (x.k == 'tran') {
         if (x.man == canh)
           vaoTran(x);

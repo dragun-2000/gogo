@@ -16,6 +16,7 @@ export function veXa(game, {gocGan, chieu, nguoi, DU, datLai, giau, V, o, tuong,
     dang(r.o, r);
     if (r.ra)
       chieu.tayChieu(r.o, r);
+    game.tet?.dang?.(q.goc || q, r); // đang hưởng ứng ở đêm hội Tết: vỗ tay, nhảy múa (concert/hands.js)
     poseHero(r.o, r);
     r.o.bong.position.set(q.x, q.y + .03, q.z);
     r.o.bong.scale.setScalar(1 / (1 + (r.h + (q.bay || 0) * .2) * .8) * (1 + .45 * (r.o.hero?.idle || 0)));
@@ -199,14 +200,31 @@ export function veXa(game, {gocGan, chieu, nguoi, DU, datLai, giau, V, o, tuong,
         e.style.setProperty('--m', q.anh.mau);
         e.style.transform = `translate(-50%,-100%) translate(${(vn.x * .5 + .5) * innerWidth}px,${(-vn.y * .5 + .5) * innerHeight}px)`;
       }
-    // tên địa danh khi nhìn từ trên cao
-    moc.forEach(({e, p}) => {
-      vn.copy(p).project(cam);
-      const co = o.kieu == 'cao' && p.distanceTo(cam.position) < mocXa && vn.z < 1 && Math.abs(vn.x) < .95 && Math.abs(vn.y) < .9;
-      e.hidden = !co;
+    // tên địa danh khi nhìn từ trên cao: một chấm đúng chỗ, tên nhỏ cạnh chấm. Nơi gần xếp trước; tên nào không còn chỗ trống thì chỉ còn chấm
+    const daDat = [], p2 = p => p.distanceTo(cam.position);
+    for (const q of moc) {
+      vn.copy(q.p).project(cam);
+      q.xa = p2(q.p);
+      const co = o.kieu == 'cao' && q.xa < mocXa && vn.z < 1 && Math.abs(vn.x) < .95 && Math.abs(vn.y) < .9;
+      q.e.hidden = !co;
       if (co)
-        e.style.transform = `translate(-50%,-100%) translate(${(vn.x * .5 + .5) * innerWidth}px,${(-vn.y * .5 + .5) * innerHeight}px)`;
-    });
+        q.x = (vn.x * .5 + .5) * innerWidth, q.y = (-vn.y * .5 + .5) * innerHeight, daDat.push(q);
+    }
+    daDat.sort((a, b) => (b.uu || 0) - (a.uu || 0) || a.xa - b.xa);
+    const O = daDat.map(q => [q.x - 4, q.y - 4, q.x + 4, q.y + 4, q]);
+    for (const q of daDat) {
+      q.rong ||= q.e.firstChild.offsetWidth;
+      const w = q.rong, h = 17, KIEU = [[-w / 2, -h - 5], [7, -h / 2], [-w - 7, -h / 2], [-w / 2, 6]];
+      // giữ phía cũ nếu còn chỗ, để tên không nhảy qua lại khi kéo bản đồ
+      const k = [q.phia ?? 0, 0, 1, 2, 3].find(k => { const x = q.x + KIEU[k][0], y = q.y + KIEU[k][1]; return !O.some(o => o[4] !== q && x < o[2] + 3 && x + w > o[0] - 3 && y < o[3] + 2 && y + h > o[1] - 2); });
+      q.phia = k;
+      q.e.style.transform = `translate(${q.x}px,${q.y}px)`;
+      q.e.classList.toggle('kin', k == null);
+      if (k == null) continue;
+      const [x, y] = KIEU[k];
+      q.e.firstChild.style.transform = `translate(${x}px,${y}px)`;
+      O.push([q.x + x, q.y + y, q.x + x + w, q.y + y + h, q]);
+    }
     if (o.kieu == 'di' && ++demNho % 6 == 0)
       veNho(vt, L, [cong], noi);
   };

@@ -96,7 +96,7 @@ export function nhacHoi(game) {
         else if (moc && o.doan && o.luc > .85) keu(reoHo, .55, 0, 1.05);
         moc = m;
       }
-      for (const q of phao) if (q.t > 0 && q.t < .3 && !q.keu) { const k = q.x.toFixed(2) + q.y.toFixed(2); if (!nghe.has(k)) { nghe.add(k); if (nghe.size > 40) nghe.delete(nghe.values().next().value); keu(no, q.kieu == 'so' ? .8 : .28 + .2 * random(), .12 + .15 * random(), .8 + .5 * random()); } }
+      for (const q of phao) if (q.t > 0 && q.t < .3 && !q.im) { const k = q.x.toFixed(2) + q.y.toFixed(2); if (!nghe.has(k)) { nghe.add(k); if (nghe.size > 40) nghe.delete(nghe.values().next().value); keu(no, q.kieu == 'so' ? .8 : .28 + .2 * random(), .12 + .15 * random(), .8 + .5 * random()); } }
     },
     vo() { if (ac && voTay) keu(voTay, .3, 0, 1.05 + random() * .1); },
     tat() { ngung(); if (ra) ra.gain.setTargetAtTime(0, ac.currentTime, .1); moc = ''; },

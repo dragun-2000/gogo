@@ -49,19 +49,19 @@ export function tenNoi(game, {VV, vt, cong, nen}) {
   const moc = [...NOI, [cong.m, cong.t, 'Cổng chiến trường', 1]].map(([m, t, chu, c]) => {
     const e = document.createElement('div');
     e.className = 'moc' + (c ? ' cong' : '');
-    e.textContent = chu;
+    e.append(Object.assign(document.createElement('span'), {textContent: chu}));
     e.hidden = true;
     $('xa-moc').append(e);
     const p = P(m, t);
     p.y += c ? 5 : 9;
-    return {e, p};
+    return {e, p, uu: c || m == TAM ? 1 : 0};
   });
   for (const q of VV?.noi || []) {
     if (!q.gan && NOI.some(([m, t]) => { const p = P(m, t); return Math.hypot(p.x - q.x, p.z + q.y) < 90; }))
       continue; // đã có tên ở chỗ đó
     const e = document.createElement('div');
     e.className = 'moc';
-    e.textContent = q.n;
+    e.append(Object.assign(document.createElement('span'), {textContent: q.n}));
     e.hidden = true;
     $('xa-moc').append(e);
     moc.push({e, p: new T.Vector3(q.x, (nen.cao(q.x, -q.y) ?? 40) + 9, -q.y)});

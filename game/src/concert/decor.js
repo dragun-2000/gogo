@@ -5,7 +5,7 @@ import {exposure, PARS} from '../race/hero/hero-shading.js';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {Gom, SERIF, tranh} from './kit.js';
 
-const {sin, cos, PI, abs, max, min} = Math, TAU = PI * 2;
+const {atan2, sin, cos, PI, abs, max, min} = Math, TAU = PI * 2;
 let hat = 77;
 export const rn = (a = 0, b = 1) => a + (hat = hat * 16807 % 2147483647) / 2147483647 * (b - a);
 
@@ -95,7 +95,7 @@ export function deMui(m) {
 
 // ---- Lân: đầu to mắt chớp, thân vải nhiều đốt chạy theo đầu
 export function conLan(c1 = '#d9231c', c2 = '#ffc531', c3 = '#fff4df') {
-  const g = new T.Group(), dau = new T.Group(), ham = new T.Group(), mi = [], dot = [], chan = [];
+  const g = new T.Group(), dau = new T.Group(), ham = new T.Group(), mi = [], chan = [];
   g.add(dau);
   dau.add(nan(k => {
     k.cau(.52, c1, 0, .12, 0, {s: [1.08, .9, .92], n: 26});
@@ -121,11 +121,21 @@ export function conLan(c1 = '#d9231c', c2 = '#ffc531', c3 = '#fff4df') {
   ham.position.set(0, -.14, .08);
   ham.add(nan(k => { k.cau(.36, c1, 0, -.06, .12, {s: [1.05, .42, 1], n: 18}); k.cau(.27, '#7a0f16', 0, -.005, .16, {s: [1, .35, 1], n: 14}); k.cau(.15, '#ff7f8c', 0, .03, .24, {s: [1, .3, 1.2], n: 10}); for (let i = 0; i < 11; i++) { const a = PI * i / 10; k.cau(.065, i % 2 ? c2 : c3, cos(a) * .37, -.12, .12 + sin(a) * .36, {n: 7}); } }));
   dau.add(ham);
-  for (let i = 0; i < 7; i++) {
-    const r = .4 - i * .018 + (i == 6 ? -.08 : 0), e = nan(k => { k.cau(r, i % 2 ? c2 : c1, 0, 0, 0, {s: [1, .82, .8], n: 18}); for (let j = 0; j < 9; j++) { const a = PI * (1.02 + .96 * j / 8); k.cau(.07, j % 2 ? c3 : c2, cos(a) * r * .98, sin(a) * r * .55 - .08, 0, {n: 7}); } for (let j = 0; j < 3; j++) k.cau(.07, c3, 0, r * .82, (j - 1) * .1, {n: 7}); if (i == 6) for (let j = 0; j < 5; j++) k.cau(.1 - j * .01, j % 2 ? c2 : c3, 0, .1 + j * .1, -.3 - j * .06, {n: 8}); });
-    g.add(e);
-    dot.push(e);
+  // thân: một tấm vải phủ từ gáy tới đuôi, vẽ lại theo vệt đường đầu đã đi; hai mép và sống lưng viền lông
+  const V_ = 26, U_ = 15, vai = new T.BufferGeometry(), P = new Float32Array(V_ * U_ * 3), C = new Float32Array(V_ * U_ * 3), I = [], c = new T.Color(), A = new T.Color(c1), B = new T.Color(c2), G = new T.Color(c3);
+  for (let i = 0; i < V_; i++) for (let j = 0; j < U_; j++) {
+    const v = j / (U_ - 1) * 2 - 1, vay = (i + (abs(v) * 6 | 0) % 2 * .5) % 2 < 1; // hàng vảy so le
+    c.copy(abs(v) > .93 ? B : abs(v) > .78 ? G : i % 6 < 1 || abs(v) < .08 ? B : A).multiplyScalar(abs(v) < .78 && vay ? .82 : 1).toArray(C, (i * U_ + j) * 3);
+    if (i && j) { const k = i * U_ + j; I.push(k, k - 1, k - U_, k - 1, k - U_ - 1, k - U_); }
   }
+  vai.setAttribute('position', new T.BufferAttribute(P, 3).setUsage(T.DynamicDrawUsage));
+  vai.setAttribute('color', new T.BufferAttribute(C, 3));
+  vai.setIndex(I);
+  const than = new T.Mesh(vai, DC({side: T.DoubleSide}));
+  than.frustumCulled = false;
+  const long = new T.InstancedMesh(new T.SphereGeometry(.052, 7, 5), DC({vertexColors: false, color: c3}), V_ * 3 + 6), mL = new T.Matrix4();
+  long.frustumCulled = false;
+  g.add(than, long);
   for (let i = 0; i < 4; i++) { const e = nan(k => { k.tru(.105, .42, c2, 0, -.42, 0, {r1: .13}); for (let j = 0; j < 7; j++) k.cau(.05, c3, cos(j / 7 * TAU) * .11, -.36, sin(j / 7 * TAU) * .11, {n: 6}); k.cau(.12, '#c91f18', 0, -.44, .05, {s: [.85, .55, 1.25], n: 12}); }); g.add(e); chan.push(e); }
   const L = Array.from({length: 90}, () => [0, 0, 0]);
   // x, z, h: chỗ và hướng của đầu; p: phách; luc
@@ -140,8 +150,25 @@ export function conLan(c1 = '#d9231c', c2 = '#ffc531', c3 = '#fff4df') {
     const [a, , c] = L[0], d = Math.hypot(x - a, z - c);
     if (d > 6 || !dt) for (let i = 0; i < L.length; i++) L[i] = [x - sin(h) * i * .06, 0, z - cos(h) * i * .06];
     else for (let n = Math.min(60, Math.floor(d / .06)), i = 1; i <= n; i++) { L.pop(); L.unshift([a + (x - a) * i / n, 0, c + (z - c) * i / n]); }
-    dot.forEach((e, i) => { const k = 6 + i * 5.4 | 0, q = L[k], t = L[Math.max(0, k - 4)]; e.position.set(q[0], y + .68 + .10 * abs(sin(p * PI - i * .5)) + len * max(0, 1 - i * .28), q[2]); e.rotation.set(-len * .4, Math.atan2(t[0] - q[0], t[2] - q[2]) + .12 * sin(p * PI - i), .12 * sin(p * PI - i * .7)); });
-    chan.forEach((e, i) => { const D = dot[i < 2 ? 0 : 5], s = i % 2 ? 1 : -1, b = max(0, sin(p * TAU + (i % 3 ? PI : 0))); e.position.set(D.position.x + cos(D.rotation.y) * s * .2, y + .46 + b * .14 + (i < 2 ? len * .9 : 0), D.position.z - sin(D.rotation.y) * s * .2); e.rotation.set(-b * .5, D.rotation.y, 0); });
+    // thân
+    let n = 0, dem = 0;
+    const long_ = (a_, b_, c_, s) => { mL.makeScale(s, s, s).setPosition(a_, b_, c_); long.setMatrixAt(dem++, mL); };
+    const giua = i => { const q = L[min(89, 3 + i * 2.35 | 0)], t = L[max(0, (3 + i * 2.35 | 0) - 5)]; return [q[0], q[2], atan2(t[0] - q[0], t[2] - q[2])]; };
+    for (let i = 0; i < V_; i++) {
+      const [qx, qz, hq] = giua(i), u = i / (V_ - 1), lac = .07 * sin(p * PI - i * .32), cx = cos(hq), sx = -sin(hq);
+      const rong = .40 * (1 - .25 * u) * (i ? 1 : .9), lung = y + 1.0 - .16 * u + .07 * abs(sin(p * PI - i * .22)) + len * max(0, 1 - u * 1.9) - (u > .93 ? .1 : 0), mep = y + .40 + .05 * sin(p * TAU + i) + len * .6 * max(0, 1 - u * 1.9);
+      for (let j = 0; j < U_; j++) {
+        const v = j / (U_ - 1) * 2 - 1, a_ = v * 1.75, ngang = sin(max(-1.57, min(1.57, a_))) * rong * (1 + .12 * max(0, abs(v) - .7)) + lac, cao = abs(v) < .55 ? cos(a_) : cos(.9625) * (1 - (abs(v) - .55) / .45), h_ = mep + (lung - mep) * (.42 * (1 - max(0, (abs(v) - .55) / .45)) + .58 * (abs(v) < .55 ? (cao - cos(.9625)) / (1 - cos(.9625)) : 0));
+        P[n++] = qx + cx * ngang; P[n++] = h_; P[n++] = qz + sx * ngang;
+        if (j == 0 || j == U_ - 1) long_(P[n - 3], h_, P[n - 1], 1);
+        if (j == U_ >> 1) long_(P[n - 3], h_ + .03, P[n - 1], 1.15 + .25 * (i % 2));
+      }
+    }
+    for (let i = 0; i < 6; i++) { const [qx, qz, hq] = giua(V_ - 1), k = i * .075; long_(qx - sin(hq) * k + .1 * sin(p * TAU + i * .5) * i * .2, y + .8 + k * 1.1, qz - cos(hq) * k, 1.9 - i * .18); } // đuôi vểnh
+    vai.attributes.position.needsUpdate = true;
+    vai.computeVertexNormals();
+    long.instanceMatrix.needsUpdate = true;
+    chan.forEach((e, i) => { const [qx, qz, hq] = giua(i < 2 ? 3 : 20), s = i % 2 ? 1 : -1, b = max(0, sin(p * TAU + (i % 3 ? PI : 0))); e.position.set(qx + cos(hq) * s * .2, y + .46 + b * .14 + (i < 2 ? len * .9 : 0), qz - sin(hq) * s * .2); e.rotation.set(-b * .5, hq, 0); });
   };
   return {g, mua};
 }

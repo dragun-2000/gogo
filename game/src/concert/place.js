@@ -3,10 +3,11 @@
 // Khung sân khấu: gốc ở tâm giao lộ, z về phía khán giả (đường lên phía bắc), y lên.
 import * as T from 'three';
 import {CUNG, NGA_TU} from '../shooter/roads.js';
+import {TRONG_HOI} from './crowd.js';
 import {SAN} from './stage.js';
 
 const {abs, hypot} = Math;
-const RONG = [5.6, 4.2, 3], CACH = 16, XA_DEN = 125; // cột đèn cách tim đường, cách nhau, xa nhất (mét)
+const RONG = [5.6, 4.2, 3], CACH = 8, XA_DEN = 170; // cột đèn cách tim đường, cách nhau dọc mỗi bên đường, xa nhất (mét)
 export const DAY = [[16.5, -7.4, 7.2, 10.4], [30, -7.4, 7.2, 9], [40, -7.4, 7.2, 8.4], [52, -7.4, 7.2, 8]]; // dây đèn lồng ngang phố
 
 export function choSanKhau(game) {
@@ -23,17 +24,22 @@ export function choSanKhau(game) {
   const W = (x, y, z) => new T.Vector3(x, y, z).applyMatrix4(cha.matrixWorld), L = (x, y, z) => new T.Vector3(x, y, z).applyMatrix4(nghich);
   const cao = (x, z) => { const w = W(x, 0, z); return D.h[gan(w.x, -w.z)] - D.h[i0]; };
 
-  // ---- cột đèn: dọc các tuyến đường quanh Ngã Ba, so le hai bên
-  const duong = [D.L.slice(i0 - 40, i0 + 41).map(q => L(q[0], 0, -q[1])), ...CUNG.filter(c => c.q[0][0] == X0).map(c => c.q.map(q => L(q[0], 0, -q[1])))], den = [];
+  // ---- cột đèn: hai bên các tuyến đường quanh Ngã Ba. Cứ bốn cột thì một cột lớn, so le hai bên; còn lại là cột sen thấp (nho)
+  const trongNha = (x, z) => { const w = W(x, 0, z); return D.b.some(b => { const u = w.x - b.x, v = -w.z - b.y; if (u * u + v * v > 900) return false; const c = Math.cos(b.a), s = Math.sin(b.a); return abs(u * c + v * s) < b.w / 2 + .3 && abs(v * c - u * s) < b.d / 2 + .3; }); };
+  const duong = [D.L.slice(Math.max(0, i0 - 60), i0 + 61).map(q => L(q[0], 0, -q[1])), ...CUNG.filter(c => c.q[0][0] == X0).map(c => c.q.map(q => L(q[0], 0, -q[1])))], den = [];
   duong.forEach((q, k) => {
     let d = 0, moc = k ? 14 : 0, n = 0;
     for (let i = 1; i < q.length; i++) {
       const u = q[i].clone().sub(q[i - 1]).setY(0), l = u.length();
       u.normalize();
       for (; moc <= d + l; moc += CACH) {
-        const p = q[i - 1].clone().addScaledVector(u, moc - d), ben = n++ % 2 ? 1 : -1, x = p.x - u.z * ben * RONG[k], z = p.z + u.x * ben * RONG[k];
-        if (hypot(p.x, p.z) < XA_DEN && !(abs(x) < 10.5 && z > -22 && z < 4))
-          den.push({k, ben, x, z, ax: u.z * ben, az: -u.x * ben});
+        const p = q[i - 1].clone().addScaledVector(u, moc - d);
+        for (const ben of [1, -1]) {
+          const x = p.x - u.z * ben * RONG[k], z = p.z + u.x * ben * RONG[k];
+          if (hypot(p.x, p.z) < XA_DEN && !(abs(x) < 10.5 && z > -22 && z < 4) && !trongNha(x, z))
+            den.push({k, ben, x, z, ax: u.z * ben, az: -u.x * ben, nho: n % 4 != ben + 1});
+        }
+        n++;
       }
       d += l;
     }
@@ -42,16 +48,21 @@ export function choSanKhau(game) {
   // ---- khối sân khấu, bàn âm thanh: người đi bộ không xuyên qua
   const chan = (X, Z) => {
     const p = L(X, 0, Z), x = abs(p.x), z = p.z;
-    return x < 9.3 && z < -7.8 && z > -20.6 || x < SAN.bang + .3 && z > -8.3 && z < -1.5 || hypot(x, z) < SAN.tron + .3 || x < 2.4 && z > 23.2 && z < 27;
+    return x < 9.3 && z < SAN.z1 && z > -20.6 && !(x < SAN.x - .5 && z > SAN.z0 + 3.9) || x < 2.4 && z > 23.2 && z < 27 || TRONG_HOI.some(q => hypot(p.x - q[0], z - q[1]) < .62);
+  };
+  // mặt sàn diễn, đường băng, sàn tròn: nhảy lên đứng được. Trả về độ cao, không ở trên sàn thì null
+  const san = (X, Z) => {
+    const p = L(X, 0, Z), x = abs(p.x), z = p.z;
+    return x < SAN.x && z < SAN.z1 && z > SAN.z0 || x < SAN.bang && z >= SAN.z1 && z < -1.5 || hypot(x, z) < SAN.tron ? cha.position.y + SAN.cao - .03 : null;
   };
 
   // ---- cắt: chỉ những vật liệu có lưới chạm khối sân khấu, để khỏi phải biên dịch lại cả xã
-  const HOP = new T.Box3(new T.Vector3(-10.6, .35, -22), new T.Vector3(10.6, 40, 4)), hop = new T.Box3(), cau = new T.Sphere(), tamHop = HOP.getCenter(new T.Vector3()).applyMatrix4(cha.matrixWorld), rHop = HOP.getSize(new T.Vector3()).length() / 2;
+  const HOP = new T.Box3(new T.Vector3(-10.6, .07, -22), new T.Vector3(10.6, 40, 4)), hop = new T.Box3(), cau = new T.Sphere(), tamHop = HOP.getCenter(new T.Vector3()).applyMatrix4(cha.matrixWorld), rHop = HOP.getSize(new T.Vector3()).length() / 2;
   // dây điện thì cắt dài hơn, hết đoạn phố khán giả đứng, để không vắt ngang màn LED
   const HOP_DAY = HOP.clone(), Z_DAY = 40;
   HOP_DAY.max.z = Z_DAY;
   const mp = [[1, 0, 0, 10.6, 0], [-1, 0, 0, -10.6, 0], [0, 0, 1, 0, 4], [0, 0, -1, 0, -22]].map(([x, y, z, px, pz]) => new T.Plane().setFromNormalAndCoplanarPoint(W(x, y, z).sub(W(0, 0, 0)).normalize(), W(px, 0, pz)));
-  mp.push(new T.Plane().setFromNormalAndCoplanarPoint(new T.Vector3(0, -1, 0), W(0, .35, 0)));
+  mp.push(new T.Plane().setFromNormalAndCoplanarPoint(new T.Vector3(0, -1, 0), W(0, .07, 0)));
   const mpDay = mp.map((q, i) => i == 2 ? q.clone().setFromNormalAndCoplanarPoint(q.normal, W(0, 0, Z_DAY)) : q);
   const daCat = new Map(); // vật liệu → đã cắt lúc nào cũng được, giữ để trả lại
   const M = new T.Matrix4(), M2 = new T.Matrix4();
@@ -88,5 +99,5 @@ export function choSanKhau(game) {
     return n;
   };
   const thoiCat = () => { for (const m of daCat.keys()) Object.assign(m, {clippingPlanes: null, clipIntersection: false, needsUpdate: true}); daCat.clear(); };
-  return {cha, W, L, cao, den, duong, chan, cat, thoiCat, tam: W(0, 0, 0), get soCat() { return daCat.size; }};
+  return {cha, W, L, cao, den, duong, chan, san, cat, thoiCat, tam: W(0, 0, 0), get soCat() { return daCat.size; }};
 }

@@ -3,9 +3,10 @@ const I = {
   mat: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z', loa: 'M4 9v6h4l5 4V5L8 9H4ZM16.500 8.500a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12', to: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5', dong: 'M6 6l12 12M18 6L6 18',
   tay: 'M7 12V6.500a1.500 1.500 0 0 1 3 0V11M10 10V4.500a1.500 1.500 0 0 1 3 0V11M13 10.500V6a1.500 1.500 0 0 1 3 0v6M16 9.500a1.500 1.500 0 0 1 3 0V14a7 7 0 0 1-7 7 7 7 0 0 1-6-3.400L3.600 13.500a1.500 1.500 0 0 1 2.600-1.500L7 13',
   tim: 'M12 20S4 15 4 9.200A4.200 4.200 0 0 1 12 7a4.200 4.200 0 0 1 8 2.200C20 15 12 20 12 20Z', giay: 'M4 20l5-12 7 7-12 5ZM14 4v3M19 6l-2 2M20 12h-3', den: 'M8 4h8l2 12H6L8 4ZM9 16v2h6v-2M12 18v3', anh: 'M4 8h4l2-3h4l2 3h4v11H4V8ZM12 10a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7Z',
-  gui: 'M4 12l16-8-6 16-3-6-7-2Z', may: 'M3 7h12v10H3V7ZM15 11l6-3v8l-6-3', que: 'M9 21l1-7h4l1 7H9ZM10 14V5a2 2 0 0 1 4 0v9', chat: 'M4 5h16v11H10l-5 4v-4H4V5Z', choi: 'M8 5l11 7-11 7V5Z'
+  gui: 'M4 12l16-8-6 16-3-6-7-2Z', may: 'M3 7h12v10H3V7ZM15 11l6-3v8l-6-3', que: 'M9 21l1-7h4l1 7H9ZM10 14V5a2 2 0 0 1 4 0v9', chat: 'M4 5h16v11H10l-5 4v-4H4V5Z', choi: 'M8 5l11 7-11 7V5Z', mua: 'M13 3.500a1.800 1.800 0 1 0 0 3.600 1.800 1.800 0 0 0 0-3.600ZM5 5l4 4.500 3.500.500M12.500 10l4.500-1 2.500-4M12.500 10v5l-4 2.500L7 21M12.500 15l4 2 .500 4'
 };
-const ic = (k, c = 24) => `<svg aria-hidden="true" width="${c}" height="${c}" viewBox="0 0 24 24"><path d="${I[k]}"/></svg>`;
+export const MAU_TEN = ['#ff9ac0', '#8fd4ff', '#ffd77a', '#9be8a8', '#ffb08a', '#d9b3ff'];
+export const ic = (k, c = 24) => `<svg aria-hidden="true" width="${c}" height="${c}" viewBox="0 0 24 24"><path d="${I[k]}"/></svg>`;
 const SAO = Array.from({length: 28}, (_, i) => { const a = i / 14 * Math.PI, r = i % 2 ? 5 : 13; return `${i ? 'L' : 'M'}${(24 + Math.sin(a) * r).toFixed(1)} ${(24 - Math.cos(a) * r).toFixed(1)}`; }).join('') + 'Z';
 const TRONG = `<svg class="tt-trong" aria-hidden="true" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22.5" style="fill:#7d1512;stroke-width:2"/><circle cx="24" cy="24" r="18"/><circle cx="24" cy="24" r="15.5"/><circle cx="24" cy="24" r="20.2" style="stroke-dasharray:1 2.17;stroke-width:2.2"/><path d="${SAO}" style="fill:#e9c477;stroke:none"/></svg>`;
 export const QUE = [['#ff4f93', 'hồng'], ['#ffd34d', 'vàng'], ['#ff4a2e', 'đỏ'], ['#4ac8ff', 'xanh dương'], ['#5fe07a', 'xanh lá']];

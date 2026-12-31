@@ -14,7 +14,7 @@ vec3 g=gl_FragColor.rgb;float l=dot(g,vec3(.3,.59,.11));g=mix(vec3(l),g,1.10);g=
 }`}));
   return {b, ve(scene, cam) {
     R.getDrawingBufferSize(s);
-    if (rt.width != s.x || rt.height != s.y) { rt.setSize(s.x, s.y); b.setSize(s.x, s.y); }
+    if (rt.width != s.x || rt.height != s.y) { rt.setSize(s.x, s.y); b.setSize(s.x >> 1, s.y >> 1); }
     R.setRenderTarget(rt); R.clear(); R.render(scene, cam);
     b.render(R, null, rt, 0, false);
     R.setRenderTarget(null);

@@ -27,7 +27,7 @@ gl_FragColor=vec4(k,1.);
 }`;
   let e;
   if (soi) {
-    e = new Reflector(g, {textureWidth: 1024, textureHeight: 576, clipBias: .002, shader: {name: 'san', uniforms: {color: {value: null}, tDiffuse: {value: null}, textureMatrix: {value: null}, ...Object.fromEntries(['p', 'sang', 't', 'a', 'b', 'c', 'nen', 'D'].map(k => [k, {value: null}]))}, vertexShader: vs, fragmentShader: fs}});
+    e = new Reflector(g, {textureWidth: 896, textureHeight: 504, clipBias: .002, multisample: 0, shader: {name: 'san', uniforms: {color: {value: null}, tDiffuse: {value: null}, textureMatrix: {value: null}, ...Object.fromEntries(['p', 'sang', 't', 'a', 'b', 'c', 'nen', 'D'].map(k => [k, {value: null}]))}, vertexShader: vs, fragmentShader: fs}});
     for (const k of ['p', 'sang', 't', 'a', 'b', 'c', 'nen', 'D']) e.material.uniforms[k] = U[k];
   } else e = new T.Mesh(g, new T.ShaderMaterial({uniforms: U, vertexShader: vs, fragmentShader: fs}));
   e.rotation.x = -Math.PI / 2;

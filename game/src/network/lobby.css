@@ -73,10 +73,13 @@ body[data-p=xa]>canvas:active{cursor:grabbing}
 .ta #xa-chieu button:nth-child(3){--x:-.04;--y:-1}
 .ta #xa-chieu b{font-size:12px;bottom:-9px}
 [data-xa=cao] #xa-nho{display:none}
-#xa-noi{position:fixed;left:50%;top:calc(17vh + var(--at));transform:translate(-50%,-8px);padding:6px 60px;border-radius:4px;background:linear-gradient(90deg,transparent,var(--dem) 18% 82%,transparent);color:var(--vang);font:700 26px/1.3 var(--tua);pointer-events:none;opacity:0;transition:opacity .4s,transform .4s;white-space:nowrap}
+#xa-noi{position:fixed;left:50%;top:calc(17vh + var(--at));transform:translate(-50%,-8px);padding:3px 40px;border-radius:4px;background:linear-gradient(90deg,transparent,var(--dem) 18% 82%,transparent);color:var(--vang);font:700 18px/1.3 var(--tua);pointer-events:none;opacity:0;transition:opacity .4s,transform .4s;white-space:nowrap}
 [data-xa=di] #xa-noi.hien{opacity:1;transform:translate(-50%,0)}
-.moc{position:fixed;left:0;top:0;pointer-events:none;color:#fff;font-weight:700;font-size:15px;padding:3px 10px;border-radius:6px;background:var(--dem);white-space:nowrap}
-.moc.cong{background:var(--son)}
+.moc{position:fixed;left:0;top:0;pointer-events:none}
+.moc::before{content:"";position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:var(--vang);box-shadow:0 0 0 1.5px rgba(20,10,12,.75)}
+.moc span{position:absolute;left:0;top:0;color:#fff;font-weight:600;font-size:11px;line-height:17px;padding:0 5px;border-radius:4px;background:rgba(20,12,16,.5);white-space:nowrap}
+.moc.kin span{visibility:hidden}
+.moc.cong::before,.moc.cong span{background:var(--son)}
 #nhac{position:fixed;left:50%;top:calc(14px + var(--at));transform:translateX(-50%);z-index:8;padding:9px 18px;border:1px solid var(--vien);border-radius:4px;background:var(--go);color:var(--kem);font-size:16px;font-weight:600;max-width:calc(100vw - 24px);text-align:center;box-shadow:0 3px 14px rgba(0,0,0,.4)}
 
 /* bản đồ lớn của xã */
@@ -304,7 +307,7 @@ body[data-p=xa]>canvas:active{cursor:grabbing}
   #xa-nho{width:96px;height:96px}
   .ta #xa-phim{display:none}
   #xa #xa-tran{font-size:17px;min-height:48px;padding:6px 20px}
-  #xa-noi{top:calc(66px + var(--at));font-size:19px;padding:4px 44px}
+  #xa-noi{top:calc(66px + var(--at));font-size:15px;padding:3px 32px}
   #xa-phai span{display:none}
   #xa-ten img{width:36px;height:36px}
 }

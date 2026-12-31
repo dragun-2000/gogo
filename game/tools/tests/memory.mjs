@@ -12,8 +12,9 @@ const CONG = 13000 + process.pid % 1000;
 const mc = spawn(process.execPath, [path.join(GOC, 'server', 'index.mjs')], {env: {...process.env, PORT: CONG}, stdio: ['ignore', 'pipe', 'inherit']});
 await new Promise((r, hong) => { mc.stdout.once('data', r); mc.once('exit', () => hong(Error('máy chủ không mở được'))); });
 process.on('exit', () => mc.kill());
-const CAC = [ // tên, trang, phần sau #, mức cho phép (MB)
+const CAC = [ // tên, trang, phần sau #, mức cho phép (MB), chờ tới khi nào mới đo
   ['Tham quan', `http://localhost:${CONG}/`, '#xa=1', 220],
+  ['Đêm hội Tết', `http://localhost:${CONG}/`, '#xa=1&tet=1', 235, 'G.tran.tet.pho && G.tran.tet.show.nhom.visible'], // đi hội trong xã: thêm sân khấu, khán giả, nhạc
   ['Đấu súng', `http://localhost:${CONG}/`, '#m=1&ban=1', 130],
   ['Ném còn', `http://localhost:${CONG}/`, '#m=1&ban=1&con=1', 130],
   ['Cảnh 1', mot, '#c=1', 280],
@@ -21,12 +22,13 @@ const CAC = [ // tên, trang, phần sau #, mức cho phép (MB)
   ['Cảnh 3', mot, '#c=3', 130],
 ];
 let hong = 0;
-const do_ = async ([ten, tep, h, muc]) => {
+const do_ = async ([ten, tep, h, muc, cho]) => {
   const b = await mo(960, 540);
   try {
     const p = await b.tab();
     await p.vao((tep.startsWith('http') ? tep : pathToFileURL(tep).href) + h);
     await p.chay('chayKhung(6)');
+    for (let i = 0; cho && i < 150 && !await p.chay(`chayKhung(1); !!(${cho})`); i++) await new Promise(r => setTimeout(r, 300));
     await p.goi('HeapProfiler.enable');
     // lưới gốc đã thả thì trình duyệt mất vài giây mới dọn hết: đo lại tới khi hết giảm
     let mb = 1e9;

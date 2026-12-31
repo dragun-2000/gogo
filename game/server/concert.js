@@ -1,11 +1,11 @@
 // Đêm hội Tết: ai đang xem, lời chúc, tiếng hưởng ứng. Chương trình tự chạy theo giờ chung nên máy chủ không phải điều khiển gì.
 import {sachLoi} from './names.js';
 
-const GIU = 12, CACH_LOI = 3, TIM_MOI_GIAY = 6; // giữ mấy lời gần nhất, hai lời cách nhau mấy giây, tối đa mấy lượt hưởng ứng
+const GIU = 12, CACH_LOI = 3, TIM_MOI_GIAY = 6, SO_VIEC = 6; // giữ mấy lời gần nhất, hai lời cách nhau mấy giây, tối đa mấy lượt hưởng ứng, mấy kiểu (concert/hands.js LAM; bốn kiểu đầu có đếm)
 
 export class DemHoi {
   constructor({gio, gioThat = Date.now}) {
-    Object.assign(this, {gio, gioThat, ng: new Set(), loi: [], dem: [0, 0, 0, 0], doi: false});
+    Object.assign(this, {gio, gioThat, ng: new Set(), loi: [], dem: [0, 0, 0, 0], ai: [], doi: false});
   }
   gui(x) { const s = JSON.stringify({k: 'tet', ...x}); for (const g of this.ng) g.noi?.chu(s); }
   // trả về true nếu là lệnh của đêm hội
@@ -26,14 +26,17 @@ export class DemHoi {
       if (!t) return true;
       if (nay - (g.tetLoi ?? -99) < CACH_LOI) { g.noi.chu({k: 'tet', cham: 1}); return true; }
       g.tetLoi = nay;
-      const q = [g.ten, t];
+      const q = [g.ten, t, g.id];
       this.loi.push(q);
       if (this.loi.length > GIU) this.loi.shift();
       this.gui({loi: q});
-    } else if (Number.isInteger(x.i) && x.i >= 0 && x.i < 4) {
+    } else if (Number.isInteger(x.i) && x.i >= 0 && x.i < SO_VIEC) {
       const giay = Math.floor(nay);
       if (g.tetGiay !== giay) { g.tetGiay = giay; g.tetSo = 0; }
-      if (++g.tetSo <= TIM_MOI_GIAY) this.dem[x.i]++;
+      if (++g.tetSo <= TIM_MOI_GIAY) {
+        if (x.i < 4) this.dem[x.i]++;
+        if (this.ai.length < 40) this.ai.push([g.id, x.i]);
+      }
     }
     return true;
   }
@@ -43,8 +46,10 @@ export class DemHoi {
     const x = {};
     if (this.doi) x.xem = this.ng.size;
     if (this.dem.some(Boolean)) x.d = this.dem;
-    if (x.d || x.xem != null) this.gui(x);
+    if (this.ai.length) x.ai = this.ai; // ai làm gì: người đứng gần thấy nhân vật đó vỗ tay, nhảy múa
+    if (x.d || x.ai || x.xem != null) this.gui(x);
     this.doi = false;
     this.dem = [0, 0, 0, 0];
+    this.ai = [];
   }
 }

@@ -10,6 +10,8 @@ export function dieuKhien(game, {o, raChieu, cao, VV, quay, gocGan, dau, cuoi}) 
   const batPhim = () => o.dung && !o.khoa && !o.xemBanDo && (o.kieu == 'di' || o.kieu == 'cao') && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
   const PH = {KeyW: 'w', ArrowUp: 'w', KeyS: 's', ArrowDown: 's', KeyA: 'a', ArrowLeft: 'a', KeyD: 'd', ArrowRight: 'd', ShiftLeft: 'nhanh', ShiftRight: 'nhanh', KeyQ: 'q', KeyE: 'e'};
   addEventListener('keydown', e => {
+    if (game.tet?.phim?.(e))
+      return; // đêm hội Tết nhận phím này; phải hỏi ở đây vì ui/controls.js chặn mọi phím sau đó
     if (!batPhim() || e.ctrlKey || e.metaKey || e.altKey)
       return;
     if (PH[e.code]) {

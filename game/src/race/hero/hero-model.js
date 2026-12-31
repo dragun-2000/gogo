@@ -108,6 +108,7 @@ export function heroModel(game) {
     const m = model(id), root = new T.Group();
     const bones = m.heads.map((h, i) => {
       const b = new T.Bone(), p = m.parent[i];
+      b.name = BONES[i];
       b.position.copy(h);
       if (p >= 0)
         b.position.sub(m.heads[p]);

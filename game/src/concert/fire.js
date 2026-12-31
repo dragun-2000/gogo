@@ -1,9 +1,11 @@
 // Pháo hoa trên trời, phun hoa lửa mép sàn, giấy vàng rơi. Mọi hạt do card đồ họa tự tính từ giờ nổ, bộ xử lý chỉ phát lệnh.
 import * as T from 'three';
 import {SUC} from '../graphics/device.js';
-import {SERIF} from './kit.js';
+import {Loa, SERIF} from './kit.js';
 
-const {sin, cos, PI, sqrt} = Math, TAU = PI * 2, DUOI = SUC ? 8 : 20;
+const ROI = {lieu: 1.5, so: .12, co: 1.5, quat: 1.7}, DEP = {lieu: 1.6, so: .04, mai: .2, tim: .2, co: 1.3, quat: 1, sao: .3, no: .45}, TRANG = new T.Color('#ffffff'); // độ rơi, độ dài đuôi của từng kiểu
+
+const {sin, cos, PI, sqrt} = Math, TAU = PI * 2, DUOI = [16, 9, 6][SUC];
 let hat = 99;
 const rn = (a = 0, b = 1) => a + (hat = hat * 16807 % 2147483647) / 2147483647 * (b - a);
 
@@ -13,11 +15,21 @@ const chuHat = (s, buoc = 4) => { // chữ thành các hạt
   const d = x.getImageData(0, 0, 300, 110).data, L = []; for (let j = 0; j < 110; j += buoc) for (let i = 0; i < 300; i += buoc) if (d[(j * 300 + i) * 4 + 3] > 130) L.push([(i - 150) / 120, (55 - j) / 120, 0]); return L;
 };
 const KIEU = {
-  cuc: () => cauDeu(300), lieu: () => cauDeu(130), sen: () => { const L = []; for (const [n, r, c] of [[8, 1, .15], [8, .72, .5], [6, .42, .8]]) for (let i = 0; i < n; i++) for (let j = -5; j <= 5; j++) { const a = (i + (r < .9 ? .5 : 0)) / n * TAU + j / 5 * .34, k = r * (1 - .26 * (j / 5) ** 2); L.push([cos(a) * k, c * k * .8 - .1 + .1 * (1 - (j / 5) ** 2), sin(a) * k]); } return L; },
+  cuc: () => cauDeu(SUC ? 260 : 420), lieu: () => cauDeu(180), sen: () => { const L = []; for (const [n, r, c] of [[8, 1, .15], [8, .72, .5], [6, .42, .8]]) for (let i = 0; i < n; i++) for (let j = -5; j <= 5; j++) { const a = (i + (r < .9 ? .5 : 0)) / n * TAU + j / 5 * .34, k = r * (1 - .26 * (j / 5) ** 2); L.push([cos(a) * k, c * k * .8 - .1 + .1 * (1 - (j / 5) ** 2), sin(a) * k]); } return L; },
   mai: () => { const L = []; for (const k of [1, .55]) for (let i = 0; i < 90; i++) { const a = i / 90 * TAU, r = k * (.62 + .38 * Math.abs(cos(a * 2.5))); L.push([sin(a) * r, cos(a) * r, 0]); } return L; },
   tim: () => { const L = []; for (const k of [1, .7]) for (let i = 0; i < 70; i++) { const a = i / 70 * TAU; L.push([k * sin(a) ** 3, k * (.81 * cos(a) - .31 * cos(2 * a) - .125 * cos(3 * a) - .06 * cos(4 * a)), 0]); } return L; },
   vong: () => [...Array.from({length: 90}, (_, i) => { const a = i / 90 * TAU; return [cos(a), .28 * sin(a), sin(a) * .9]; }), ...cauDeu(90).map(q => q.map(k => k * .5))],
-  so: () => chuHat('2027')
+  so: () => chuHat('2027'),
+  // hai lớp hai màu: ruột một màu, vỏ một màu
+  doi: () => [...cauDeu(230), ...cauDeu(110).map(q => q.map(k => k * .5))],
+  // cọ: chín cành to, đuôi dài
+  co: () => { const L = []; for (let i = 0; i < 9; i++) { const a = i / 9 * TAU, u = .25 + .5 * (i % 3) / 2; for (let j = 0; j < 16; j++) { const k = .55 + .45 * j / 15; L.push([cos(a) * k * .9 + rn(-.03, .03), u * k + rn(-.03, .03), sin(a) * k * .9 + rn(-.03, .03)]); } } return L; },
+  // nở lần hai: mỗi hạt tách thành năm
+  no: () => cauDeu(52).flatMap(q => Array.from({length: 5}, () => [...q])),
+  // sao nháy bạc
+  sao: () => cauDeu(SUC ? 260 : 420),
+  // quạt bắn chéo từ sau sân khấu lên
+  quat: () => { const L = []; for (let i = 0; i < 11; i++) { const a = (i - 5) / 5 * .95; for (let j = 0; j < 14; j++) { const k = .5 + .5 * j / 13; L.push([sin(a) * k + rn(-.02, .02), cos(a) * k, rn(-.03, .03)]); } } return L; }
 };
 const hinh = {};
 const luoi = k => hinh[k] ??= (() => {
@@ -26,29 +38,51 @@ const luoi = k => hinh[k] ??= (() => {
   g.setAttribute('position', new T.Float32BufferAttribute(A, 3)); g.setAttribute('duoi', new T.Float32BufferAttribute(B, 2));
   return g;
 })();
-const VS = `uniform float t,cao,R,roi,dai,dep,gon;uniform vec3 c1,c2;attribute vec2 duoi;varying vec3 m;
-void main(){float a=t-duoi.x*dep*(.25+.5*min(t,1.)),s=max(a,0.);vec3 q=position*R*(1.-exp(-s*2.6))*1.03;q.y-=roi*s*s*mix(.6+.4*duoi.y,1.,gon);q+=vec3(sin(duoi.y*50.+s*3.),0.,cos(duoi.y*70.+s*2.))*s*.12*(1.-gon);
-float l=min(clamp(1.-t/dai,0.,1.),mix(1.,.16,gon)),lap=mix(1.,.35+.65*step(.45,fract(duoi.y*17.+t*9.)),smoothstep(.45,.8,t/dai));m=mix(c1,c2,smoothstep(.0,.75,t/dai+duoi.y*.25));m=mix(m,vec3(1.,.96,.85),exp(-t*7.)+.55*step(duoi.x,.01));m*=pow(1.-duoi.x,2.)*pow(l,.8)*lap*step(0.,a)*2.7*mix(.10,1.,smoothstep(.05,.55,t));m*=m/(m+vec3(.25))*1.15*(1.+1.6*gon);
-vec4 e=modelViewMatrix*vec4(q,1.);gl_Position=projectionMatrix*e;gl_PointSize=clamp(cao*projectionMatrix[1][1]*(.62-.36*duoi.x)*(R/13.)*(1.+.9*gon)/-e.z,1.6,30.);}`;
+const VS = `uniform float t,cao,R,roi,dai,dep,gon,doi,tach,nhay;uniform vec3 c1,c2;attribute vec2 duoi;varying vec3 m;
+void main(){float a=t-duoi.x*dep*(.25+.5*min(t,1.)),s=max(a,0.);vec3 q=position*R*(1.-exp(-s*2.6))*1.03;q+=tach*R*.42*(1.-exp(-3.2*max(s-.75,0.)))*normalize(vec3(cos(duoi.y*628.),sin(duoi.y*411.),cos(duoi.y*977.)));q.y-=roi*s*s*mix(.6+.4*duoi.y,1.,gon);q+=vec3(sin(duoi.y*50.+s*3.),0.,cos(duoi.y*70.+s*2.))*s*.12*(1.-gon);
+float l=min(clamp(1.-t/dai,0.,1.),mix(1.,.16,gon)),lap=mix(1.,.35+.65*step(.45,fract(duoi.y*17.+t*9.)),smoothstep(.45,.8,t/dai));float ru=doi*step(length(position),.62);m=mix(mix(c1,c2,ru),mix(c2,c1,ru),smoothstep(.0,.75,t/dai+duoi.y*.25)*(1.-.85*doi));m=mix(m,vec3(1.,.96,.85),exp(-t*7.)+.55*step(duoi.x,.01));m*=pow(1.-duoi.x,2.)*pow(l,.8)*lap*mix(1.,2.6*step(.62,fract(duoi.y*31.+t*(5.+6.*duoi.y))),nhay*smoothstep(.35,.7,t))*step(0.,a)*2.7*mix(.10,1.,smoothstep(.05,.55,t));m*=m/(m+vec3(.25))*1.15*(1.+1.6*gon);
+vec4 e=modelViewMatrix*vec4(q,1.);m*=smoothstep(14.,38.,-e.z);gl_Position=projectionMatrix*e;gl_PointSize=clamp(cao*projectionMatrix[1][1]*(.62-.36*duoi.x)*(.55+R/26.)*1.25*(1.+.7*gon)/-e.z,1.8,${SUC ? '16.' : '26.'});}`;
 const FS = 'varying vec3 m;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;gl_FragColor=vec4(m*(pow(1.-d,2.)*.9+smoothstep(.42,.1,d)),1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}';
 export const caoDich = R => (R.getRenderTarget()?.height ?? R.domElement.height) / 2;
 
-export function dungPhaoHoa(cha, so = 18) {
+export function dungPhaoHoa(cha, so = [46, 26, 14][SUC]) {
   const kho = Array.from({length: so}, () => {
-    const m = new T.ShaderMaterial({transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: {t: {value: 0}, cao: {value: 500}, R: {value: 12}, roi: {value: 1}, dai: {value: 3}, dep: {value: .5}, gon: {value: 0}, c1: {value: new T.Color()}, c2: {value: new T.Color()}}, vertexShader: VS, fragmentShader: FS}), e = new T.Points(new T.BufferGeometry(), m);
+    const m = new T.ShaderMaterial({transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: {t: {value: 0}, cao: {value: 500}, R: {value: 12}, roi: {value: 1}, dai: {value: 3}, dep: {value: .5}, gon: {value: 0}, doi: {value: 0}, tach: {value: 0}, nhay: {value: 0}, c1: {value: new T.Color()}, c2: {value: new T.Color()}}, vertexShader: VS, fragmentShader: FS}), e = new T.Points(new T.BufferGeometry(), m);
     e.frustumCulled = false; e.visible = false; e.renderOrder = 4; e.onBeforeRender = R => { m.uniforms.cao.value = caoDich(R); };
     cha.add(e);
     return e;
   });
+  // viên pháo đang bay lên (t âm) kéo đuôi lửa, và chớp sáng lúc vừa nổ
+  const BAY = 1.15, HAT = SUC ? 10 : 22, len = new Loa(cha, so * (HAT + 2)), mau = new T.Color();
+  const dong = L => {
+    len.bat();
+    for (const q of L) {
+      if (q.t < 0 && q.t > -BAY && q.kieu != 'quat' && q.kieu != 'so') {
+        for (let j = 0; j < HAT; j++) {
+          const u = (q.t + BAY - j * .03) / BAY;
+          if (u < 0) break;
+          const e = 1 - (1 - u) ** 2, y0 = -2;
+          len.cham(q.x + (1 - e) * (q.x > 0 ? -3 : 3) + sin(j * 7 + q.x) * .05 * j * .3, y0 + (q.y - y0) * e, q.z, .85 * (1 - j / HAT) + .16, j ? '#ff9a3a' : '#fff2cf', (1 - j / HAT) ** 1.5 * (j ? .8 : 1.6));
+        }
+      } else if (q.t >= 0 && q.t < .42 && q.kieu != 'quat') {
+        const f = (1 - q.t / .42) ** 2;
+        len.cham(q.x, q.y, q.z, q.r * 1.7, mau.set(q.c1).lerp(TRANG, .15), .2 * f);
+        len.cham(q.x, q.y, q.z, q.r * .28, '#fff3d8', 1.1 * f);
+      }
+    }
+    len.xong();
+  };
   // L: [{kieu, x, y, z, r, c1, c2, t}], t: giây kể từ lúc nổ
   return {ve(L) {
+    dong(L);
+    L = L.filter(q => q.t > 0);
     kho.forEach((e, i) => {
       const q = L[i], u = e.material.uniforms;
       e.visible = !!q && q.t > 0 && q.t < (q.dai || 3);
       if (!e.visible) return;
       e.geometry = luoi(q.kieu);
       e.position.set(q.x, q.y, q.z); e.rotation.set(0, q.xoay || 0, 0);
-      u.t.value = q.t; u.R.value = q.r; u.roi.value = q.kieu == 'lieu' ? 1.5 : q.kieu == 'so' ? .12 : .55; u.dai.value = q.dai || 3; u.gon.value = q.kieu == 'so' ? 1 : 0; u.dep.value = q.kieu == 'lieu' ? 1.5 : q.kieu == 'so' ? .04 : q.kieu == 'mai' || q.kieu == 'tim' ? .2 : .75;
+      u.t.value = q.t; u.R.value = q.r; u.roi.value = ROI[q.kieu] ?? .55; u.doi.value = q.kieu == 'doi' ? 1 : 0; u.tach.value = q.kieu == 'no' ? 1 : 0; u.nhay.value = q.kieu == 'sao' ? 1 : 0; u.dai.value = q.dai || 3; u.gon.value = q.kieu == 'so' ? 1 : 0; u.dep.value = DEP[q.kieu] ?? .75;
       u.c1.value.set(q.c1); u.c2.value.set(q.c2);
     });
   }};

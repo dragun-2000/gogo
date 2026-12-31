@@ -4,6 +4,7 @@ Việc đã làm, số đo và lý do chọn, mới ở trên. Mỗi mục ghi t
 
 ## Đêm hội Tết: phố sáng hơn, pháo hoa lớn hơn, tên địa danh nhỏ lại (31/12/2026)
 
+- **Đã đưa lên web** khoảng 22:37 ngày 31/12/2026 (bản `d4a37ee`) theo lời người dùng, cùng phần đi hội ở mục dưới. Đủ tệp, vào đêm hội được, không lỗi.
 - Người dùng chê đèn đường ít (muốn gấp 5), nhà tối, pháo hoa chưa đã mắt; tên địa danh to đè hết nhà khi nhìn từ trên cao. Chưa đưa lên web.
 - Cột đèn 27 lên 160. Thêm hơn 1.200 ô cửa sáng trên tường thật. Pháo hoa to hơn, thêm năm kiểu, có vệt bay lên, bắn cả hai bên phố và sau lưng khán giả.
 - Tên địa danh khi nhìn từ trên cao: một chấm và chữ 11 px (trước 15 px, có khung), tự né nhau, hết chỗ thì chỉ còn chấm. Tên hiện lúc đi tới nơi cũng nhỏ lại.

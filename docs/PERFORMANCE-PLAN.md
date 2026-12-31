@@ -1,6 +1,6 @@
 # Phương án giảm lag
 
-Viết 31/12/2026. Chờ người dùng duyệt, chưa sửa gì.
+Viết 31/12/2026. Người dùng đã duyệt đợt 1 và 2; chưa sửa gì. Cách làm chi tiết hai đợt này: `HANDOFF.md`.
 
 ## Số đo hiện nay
 
@@ -46,7 +46,7 @@ Tắt thử từng món ở chỗ đứng trước sân khấu (gốc 70 ms; cá
 Mỗi đợt: đo trước và sau, chạy đủ bài thử, gửi ảnh cũ và mới, người dùng duyệt mới lên web.
 
 1. **Máy yếu tự nhẹ đi.** Sửa hai lỗi trên. Đêm hội có ba mức; hụt hình thì tắt dần sàn gương, lóa, bớt khán giả, bớt pháo hoa. Thêm nút chọn "Đẹp / Mượt". Đích: 30 hình/giây trở lên trên máy đo này.
-2. **Vẽ lại đêm hội cho nhẹ, giữ hình.** Khán giả xa dùng ảnh chụp sẵn thay lưới 3D, chỉ hàng gần là 3D. Gộp các khối đứng yên của sân khấu. Sàn gương vẽ cách hình. Đích: dưới 0,8 triệu tam giác, dưới 250 lệnh vẽ.
+2. **Vẽ lại đêm hội cho nhẹ, giữ hình.** Khán giả và bà con ở xa dùng lưới thưa, bỏ người sau lưng máy quay. Sàn gương vẽ cách hình. Đèn phố ở xa ít múi hơn. Đích: dưới 1,8 triệu tam giác kể cả xã (riêng xã đã 1 triệu, để đợt 3).
 3. **Xã nhẹ hơn, cả ngày lẫn đêm.** Nhà và cây xa dùng bản đơn giản, bỏ thứ bị che khuất. Đích: ban ngày 60 hình/giây, đêm hội trên 45.
 4. **Nhiều người cùng vào.** Chỉ gửi vị trí những người ở gần, gói tin nhỏ lại, người đứng yên thì không gửi. Người ở xa vẽ bằng hình đơn giản để vẫn thấy đông. Nâng giới hạn lên 200, quá nữa thì chia khu. Thử tải bằng người giả lập. Có thể cần gói Render trả tiền, đo xong mới biết.
 5. **Dọn mã.** Mỗi thứ vẽ có một chỗ khai báo mức nặng nhẹ; thêm bài thử tự báo hỏng khi số tam giác hay lệnh vẽ vượt mức.

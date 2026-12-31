@@ -22,6 +22,10 @@ Sân khấu đứng giữa giao lộ, năm tiết mục nối nhau không nghỉ
 - Ô cửa sáng: `windows.json` ghi chỗ gắn trên tường thật, do `node tools/concert/find-windows.mjs` dò ra. Thêm, bớt, dời nhà khu trung tâm thì dựng game rồi chạy lại lệnh này. Kiểu cửa, màu đèn ở `homes.js`; tệp này cũng bật sáng gian hàng mặt phố và trả lại đúng số cũ khi trời sáng.
 - Pháo hoa: lịch bắn ở `lichPhao` trong `show.js` (cách nhau mấy giây, bắn chỗ nào), hình từng kiểu ở `KIEU` trong `fire.js`. Máy yếu bắn thưa hơn.
 
+## Đo độ nặng
+
+`node tools/concert/measure.mjs toc | dem | tat | anh | tai`, cách dùng ở đầu tệp.
+
 ## Màn xem theo góc máy (phần thêm)
 - Nút máy quay ở cuối hàng nút hưởng ứng; bản một tệp thì có nút ở menu. Chín góc máy, hoặc để đạo diễn tự chọn theo nhạc. Phím 1 đến 9 chọn máy, 0 trả cho đạo diễn, Space vẫy que sáng, Esc về lại chỗ đang đứng.
 

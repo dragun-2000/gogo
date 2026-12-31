@@ -2,6 +2,7 @@
 import * as T from 'three';
 import {hoaTiet} from '../common/textures.js';
 import {nenPho, nhaPho, sanPho} from './street-fronts.js';
+import {streetDetails} from './house-details.js';
 import {DOAN_NAM, LAN_NAM} from '../../data/south-street.js';
 
 
@@ -385,6 +386,9 @@ export function venDuong(canh) {
         cyl(g, .7, 13, '#99948a', 0, -15.6, z, {n: 14});
     }
   }
+
+  canh.CH = CH;
+  streetDetails(canh);
 
   // ===== gộp từng đoạn =====
   for (const g of CH.values())

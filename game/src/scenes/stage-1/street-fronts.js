@@ -1,6 +1,8 @@
 // Dựng dãy phố thật ở trung tâm Thạch Quảng theo bảng data/street-fronts.js (mặt tiền, biển hiệu, đồ trước cửa).
 // xepPho chạy trước khi đo đất: thay nhà sinh tự động bằng nhà trong bảng. nhaPho do roadside.js gọi cho từng nhà.
 import * as T from 'three';
+import {tradeOf} from '../../graphics/shop-interiors.js';
+import {houseDetails} from './house-details.js';
 import * as TT from '../../data/street-fronts.js';
 import {CAY_NAM, DOAN_NAM, PHO_NAM, PHO_SAU_NAM, SAN_NAM, TRONG_NAM} from '../../data/south-street.js';
 
@@ -181,13 +183,14 @@ export function nenPho({gy}, b, cao) {
 
 // Trả về hàm dựng một nhà trong bảng vào nhóm g (gốc ở tâm nhà, +z nhìn ra đường)
 export function nhaPho(canh) {
-  const {M, C, DP, add, box, cyl, wall, roofM, gable, win, inn, shM, glass, dark, tx, moto, umb, flag, chau, car} = canh;
+  const {M, C, DP, add, box, cyl, wall, roofM, gable, win, shM, glass, dark, tx, moto, umb, flag, chau, car} = canh;
   // ba ảnh thay vì một: điện thoại thu nhỏ từng ảnh, dồn hết vào một tấm thì chữ nhoè
   const tam = e => (e.s[0] ?? e.s) > -390 ? 0 : (e.s[0] ?? e.s) > -575 ? 1 : 2, IN = [0, 1, 2].map(i => inBien(canh, [...PHO, ...PHO_SAU].filter(e => (e.s === undefined ? 0 : tam(e)) == i)));
+  let nghe = 'home'; // trong nhà bày gì
   const nho = {}, HANG = ['#b83b35', '#d8a92f', '#2f6d9a', '#e0d9c8', '#2f7d57', '#8a5a3a'];
   const cuon = c => nho['c' + c] ??= M(c, {map: shM.map, normalMap: shM.normalMap, roughness: .55, metalness: .2});
   const ton = c => nho['t' + c] ??= M(c, {map: C.white.map || C.white, roughness: .6, metalness: .15});
-  const toi = M('#191817'), khungS = '#b9bdbe', nhom = '#cdd2d4';
+  const chiTiet = houseDetails(canh), khungS = '#b9bdbe', nhom = '#cdd2d4';
 
   const mai = (g, w, d, h, kieu, tg, x = 0) => {
     const quay = kieu.startsWith('hoi'), k = quay ? kieu.split(':')[1] : kieu;
@@ -211,23 +214,23 @@ export function nhaPho(canh) {
   const gian = (g, loai, mau, w, x, z, h) => {
     const r = w - .16, c = Math.min(h - .35, 3);
     if (loai == 'mo')
-      box(g, r, c, .08, inn, x, 0, z + .03);
+      box(g, r, c, .08, DP.phong[nghe == 'home' ? 'grocery' : nghe], x, 0, z + .03);
     else if (loai == 'toi')
-      box(g, r, c, .08, toi, x, 0, z + .03);
+      box(g, r, c, .08, DP.phong[nghe], x, 0, z + .03);
     else if (loai == 'cuon') {
       box(g, r, c - .1, .08, mau ? cuon(mau) : shM, x, 0, z + .03);
       box(g, r, .24, .24, khungS, x, c - .1, z + .08);
     } else if (loai == 'ton')
       box(g, w, h - .1, .06, ton(mau), x, 0, z + .04);
     else if (loai == 'xep') {
-      box(g, r, c, .05, toi, x, 0, z + .01);
+      box(g, r, c, .05, DP.phong[nghe], x, 0, z + .01);
       const n = Math.max(4, Math.round(r / .24));
       for (let i = 0; i <= n; i++)
         box(g, .07, c - .1, .06, mau || '#8f9a93', x - r / 2 + i * r / n, 0, z + .08, {c: false});
       for (const y of [.5, 1.3, 2.1])
         box(g, r, .07, .05, mau || '#8f9a93', x, y, z + .1, {c: false});
     } else if (loai == 'kinh') {
-      box(g, r, c, .06, glass, x, .06, z + .03);
+      box(g, r, c, .06, DP.phong[(nghe == 'home' ? 'hall' : nghe) + 'Glass'], x, .06, z + .03);
       const n = Math.max(2, Math.round(r / 1.1));
       for (let i = 0; i <= n; i++)
         box(g, .06, c, .08, nhom, x - r / 2 + i * r / n, .06, z + .06, {c: false});
@@ -342,6 +345,7 @@ export function nhaPho(canh) {
     const e = b.that, dan = IN[e.s === undefined ? 0 : tam(e)], {w, d} = b, z = d / 2, h = e.h, tuong = wall(e.tg), hien = e.hien || [0], [nho_, kieuH, cotH, caoH = 3.05, nenH] = hien;
     const giua = e.s?.length ? (e.s[0] + e.s[1]) / 2 : 0, X = s => (s - giua) * -b.sd, Z = t => z + e.t - t;
     const tang = e.tren == 'kinh' ? 1 : e.tren || 0, H = h + tang * 3.3;
+    nghe = tradeOf(e);
     box(g, w, 4, d, '#8d877b', 0, -4, 0);
     box(g, w, H, d, tuong, 0, 0, 0);
     box(g, w + .04, .3, d + .04, '#8c857a', 0, 0, 0);
@@ -407,6 +411,7 @@ export function nhaPho(canh) {
       else
         box(g, w, 1.03, 1.2, '#9c9588', 0, -1, z + nho_ + .8);
     }
+    chiTiet(g, b, nghe, {H, tang, nho: nho_, caoH, tuongMau: tuong});
     g.updateMatrixWorld(true);
     const q = {ry: g.rotation.y}, noi = (s, t) => g.localToWorld(new T.Vector3(X(s), .06, Z(t)));
     for (const k of e.bien || [])

@@ -185,7 +185,7 @@ export function cuaHang(canh, {datN, nha, chuNoi, kinh, dat, san, be, cuaCuon, c
         box(g, .04, 3.1, .1, '#dfe4e4', x + k, 4.75, z + .08);
       box(g, .05, .8, .1, '#d0a63c', x + .7, 5.8, z + .14);
     }
-    box(g, w / 2 - .8, 3.6, .08, inn, -w / 4, 0, z + .04);
+    box(g, w / 2 - .8, 3.6, .08, canh.DP.phong.grocery, -w / 4, 0, z + .04);
     cuaCuon(g, w / 2 - .8, 3.6, w / 4, z + .08);
     box(g, w, .7, .3, gio, 0, 8.6, z - .1);
     for (let i = 0; i < 3; i++) // chồng gạch đỏ
@@ -201,7 +201,7 @@ export function cuaHang(canh, {datN, nha, chuNoi, kinh, dat, san, be, cuaCuon, c
     for (let i = 0; i < 6; i++)
       cyl(g, .05, 3.15, '#8f9598', -w / 2 + .3 + i * (w - .6) / 5, 0, z + 3.3, {n: 8});
     for (const x of [-7, -.6, 6]) {
-      box(g, 4.6, 2.8, .08, inn, x, 0, z + .04);
+      box(g, 4.6, 2.8, .08, canh.DP.phong.clothes, x, 0, z + .04);
       for (let k = 0; k < 3; k++) // bao xi măng, sơn, ống
         for (let j = 0; j < 4 - k; j++)
           box(g, .85, .34, .6, ['#b08a72', '#a9a39a', '#8f6f63'][(k + j) % 3], x - 1.4 + j * .92 + k * .45, k * .35, z + .9);

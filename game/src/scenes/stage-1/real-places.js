@@ -1,6 +1,8 @@
 // Các địa danh trong xã dựng tay theo ảnh đường phố (7/2024, 8/2025) và ảnh vệ tinh (6/2026, 9/2025) của Google.
 // Chỉ có trong bản đồ xã (canh.vung). Toạ độ mét như data/stage-1.json; mặt trước mỗi nhà nhìn về hướng (fx, fy).
 import * as T from 'three';
+import {NOI_XA} from '../../village/region/places.js';
+import {vehicles} from '../common/vehicles.js';
 import {cuaHang} from './market-shops.js';
 import {benXe} from './bus-station.js';
 import {KHU, NHA_KHU, coQuan} from './public-places.js';
@@ -47,7 +49,7 @@ const NHA = [ // x, y, fx, fy, rộng, sâu: khối chắn người đi và hìn
 ];
 
 // chỗ người chơi hay đứng ngắm: cách đường xe quá xa nên phải kể ra đây, không thì cột, cửa, hoa ở đó bị lược bớt cho nhẹ
-export const LOI_DIA_DANH = [[300, -2622], [316, -2606], [330, -2612], [345, -2636], [352, -2648], [300, -2602], [80, 2491], [101, 2505], [120, 2508], ...LOI_NT];
+export const LOI_DIA_DANH = [[300, -2622], [316, -2606], [330, -2612], [345, -2636], [352, -2648], [300, -2602], [80, 2491], [101, 2505], [120, 2508], ...LOI_NT, ...NOI_XA.filter(q => q.dung && q.y < -1700).flatMap(({dung: [x, y, u, v]}) => [[x, y], [x + u * 25, y + v * 25]])];
 
 export function chonDiaDanh(canh) {
   if (!canh.vung)
@@ -192,39 +194,11 @@ export function dungDiaDanh(canh) {
       cyl(g, .045, cao + h, '#9ea2a3', s * (w / 2 - .08), 0, -.1, {n: 6});
   };
   // xe tải thùng khung sắt
-  const xeTai = (x, y, fx, fy, c, thung = '#7a5a3c', phu) => {
-    const g = dat(x, y, fx, fy), s = M(c, {roughness: .35, metalness: .1}), den = '#1d2022';
-    box(g, 2.35, 1.9, 1.9, s, 0, .95, 2.9);
-    box(g, 2.2, .75, 1.5, s, 0, 2.8, 2.75);
-    box(g, 2.05, .95, .06, M('#141b20', {roughness: .1}), 0, 1.85, 3.86);
-    box(g, 2.42, .8, .9, M('#141b20', {roughness: .1}), 0, 1.9, 2.9);
-    box(g, 1.7, .5, .06, den, 0, 1.15, 3.87);
-    box(g, 2.4, .35, .2, '#c9cccd', 0, .6, 3.85);
-    for (const e of [-.95, .95])
-      box(g, .35, .25, .08, '#f0eee2', e, .95, 3.92);
-    box(g, 1.1, .3, 8, den, 0, .75, -.2);
-    box(g, 2.4, .2, 5.8, thung, 0, 1.1, -1.3);
-    if (phu)
-      box(g, 2.4, 1.5, 5.8, phu, 0, 1.3, -1.3);
-    else
-      for (const e of [-1, 1]) {
-        for (let i = 0; i < 6; i++)
-          box(g, .06, .07, 5.8, thung, e * 1.17, 1.5 + i * .32, -1.3);
-        for (let i = 0; i < 8; i++)
-          box(g, .07, 2, .07, '#5d4630', e * 1.17, 1.3, -4.15 + i * .815);
-        for (let i = 0; i < 6; i++)
-          box(g, 2.35, .06, .07, thung, 0, 1.5 + i * .32, e < 0 ? -4.17 : 1.57);
-      }
-    for (const z of [2.7, -2.2, -3.4])
-      for (const e of [-1, 1])
-        add(g, new T.CylinderGeometry(.5, .5, .32, 18), den, e * 1.02, .5, z, {r: [0, 0, Math.PI / 2]}),
-        add(g, new T.CylinderGeometry(.24, .24, .34, 12), '#a9adaf', e * 1.02, .5, z, {r: [0, 0, Math.PI / 2]});
-    return g;
-  };
+  const xe = vehicles(canh), xeTai = (x, y, fx, fy, c, thung, phu) => xe.truck(dat(x, y, fx, fy), c, thung, phu);
 
   cuaHang(canh, {datN, nha, chuNoi, kinh, dat, san, be, cuaCuon, cay});
-  benXe(canh, {datN, nha, chuNoi, san, be, cay, xeTai, bienDung, dat});
-  coQuan(canh, {datN, nha, chuNoi, san, be, cay, dat, bienDung});
+  benXe(canh, {datN, nha, chuNoi, san, be, cay, xe, xeTai, bienDung, dat});
+  coQuan(canh, {datN, nha, chuNoi, san, be, cay, dat, bienDung, xe});
   truSoXa(canh, {datN, nha, san, cay, dat, be});
   nhaTho(canh, {datN, nha, san, be, cay, dat});
   uyBanThachLam(canh, {datN, nha, san, be, cay, dat, bienDung, G});

@@ -1,14 +1,14 @@
 // Cây xăng Dũng Thủy, bến xe khách Thạch Quảng, sân bóng cạnh bến
 import * as T from 'three';
 
-export function benXe(canh, {datN, nha, chuNoi, san, be, cay, xeTai, bienDung, dat}) {
+export function benXe(canh, {datN, nha, chuNoi, san, be, cay, xe, xeTai, bienDung, dat}) {
   const {box, wall, inn, win, sign, cyl, add, moto, gable, M, gy, rr, W3, grp, palm, tx} = canh;
   { // ===== Xăng dầu Dũng Thủy
     const g = datN('xang'), [, , , , w, d] = nha.xang, z = d / 2, xanh = '#2559a8', camDo = '#e2532f';
     // nhà bán hàng phía sau
     box(g, w, 4.3, d, wall('#e9ece8'), 0, 0, 0);
     for (const x of [-5.8, -1.6, 2.6]) {
-      box(g, 2.9, 2.8, .08, inn, x, 0, z + .04);
+      box(g, 2.9, 2.8, .08, canh.DP.phong.hall, x, 0, z + .04);
       box(g, 3.1, .14, .16, '#9bb7cf', x, 2.8, z + .06);
     }
     win(g, 1.7, 1.4, 6.6, 1.2, z + .02, '#4d7ba8');
@@ -65,7 +65,7 @@ export function benXe(canh, {datN, nha, chuNoi, san, be, cay, xeTai, bienDung, d
     box(g, w, 2.5, .35, '#c9c6d2', 0, 5.3, z - .1);
     sign(g, w - .2, 2.3, '#c6c4d0', [['BẾN XE KHÁCH THẠCH QUẢNG', .5, .54, .6, '#cf2230', '#efe6ea']], 0, 5.4, z + .12, {mw: .95});
     box(g, w + .3, .16, 1.1, '#d8d2c4', 0, 5.15, z + .4);
-    box(g, 2.8, 3.1, .1, inn, 0, 0, z + .04);
+    box(g, 2.8, 3.1, .1, canh.DP.phong.hall, 0, 0, z + .04);
     for (const s of [-1, 1]) {
       box(g, .14, 3.1, .16, '#5d6a74', s * 1.4, 0, z + .08);
       for (const x of [4.2, 8.4]) {
@@ -93,6 +93,14 @@ export function benXe(canh, {datN, nha, chuNoi, san, be, cay, xeTai, bienDung, d
             box(e, 1.5, 1.2, .08, '#3f6ea0', x, 1.05, -dd / 2 - .03);
         }
     }
+    { // vạch ô đỗ xe khách, mái chờ có ghế trước nhà bến
+      for (let i = 0; i < 7; i++) box(dat(80.4 + i * .62, -2803.8 - i * 4.7, -.99, .13), .14, .02, 11, '#e9e4d2', 0, .09, 0, {c: false});
+      const q = dat(88, -2829.6, -.99, .13);
+      add(q, new T.BoxGeometry(7, .08, 2.8), canh.roofM('green', 8, 4), 0, 2.75, 0, {r: [.08, 0, 0]});
+      for (const x of [-3.2, 0, 3.2]) cyl(q, .06, 2.7, '#8d9294', x, 0, -.9, {n: 8});
+      for (const x of [-2.2, 1]) for (let i = 0; i < 4; i++) { box(q, .46, .05, .44, '#2f6a9a', x + i * .52, .44, -.4); box(q, .46, .44, .05, '#2f6a9a', x + i * .52, .5, -.62); box(q, .05, .44, .4, '#8d9294', x + i * .52, 0, -.4); }
+      for (const x of [-3.6, 3.7]) canh.chau(q, x, .6, 1);
+    }
     // cầu lên xe
     for (const [x, y] of [[78.6, -2833.6], [80, -2839.2]]) {
       const e = dat(x, y, .95, .31);
@@ -101,18 +109,10 @@ export function benXe(canh, {datN, nha, chuNoi, san, be, cay, xeTai, bienDung, d
     }
     san([[-10.5, -2794], [125, -2797], [122, -2845], [-17, -2831]], be, .08, 3.5);
     san([[-17, -2831], [122, -2845], [108, -2856], [38, -2860]], be, .075, 3.5);
-    [['#2c69b4', 72.4, -2816], ['#dba02d', 71.4, -2811.6], ['#d9a63c', 70.4, -2807.2], ['#d9dcda', 69.3, -2802.8], ['#dba02d', 68.2, -2798.6]].forEach(([c, x, y]) => xeTai(x, y, -.98, .2, c));
-    for (const [y, c, m] of [[-2811, '#e9e6dc', '#c23a34'], [-2824, '#d9b43a', '#2f6b4a']]) { // xe khách đỗ phía sau
-      const e = dat(120, y, .1, 1), s = M(c, {roughness: .35, metalness: .1}), den = '#1d2022';
-      box(e, 2.45, 2.75, 9.6, s, 0, .55, 0);
-      box(e, 2.5, 1, 8.8, M('#141b20', {roughness: .1}), 0, 1.75, .1);
-      box(e, 2.2, 1.35, .06, M('#141b20', {roughness: .1}), 0, 1.45, 4.81);
-      box(e, 2.5, .3, 9.65, m, 0, 1.2, 0);
-      box(e, 2, .25, 6, '#d5d8d6', 0, 3.3, -.4);
-      for (const zz of [-3, 3])
-        for (const s2 of [-1, 1])
-          add(e, new T.CylinderGeometry(.48, .48, .3, 18), den, s2 * 1.12, .48, zz, {r: [0, 0, Math.PI / 2]});
-    }
+    [['#2c69b4', 56, -2801.6], ['#d9a63c', 55.2, -2797.4]].forEach(([c, x, y], i) => xeTai(x, y, -.98, .2, c, undefined, i ? '#3f6f5a' : undefined));
+    // xe khách: hai chiếc đỗ phía sau, ba chiếc chờ khách trước nhà bến
+    for (const [x, y, fx, fy, c, m] of [[120, -2811, .1, 1, '#e9e6dc', '#c23a34'], [120, -2824, .1, 1, '#d9b43a', '#2f6b4a'], [79.5, -2806.6, -.99, .13, '#f0efe8', '#1f5fa8'], [80.3, -2811.6, -.99, .13, '#f0efe8', '#c8232c'], [82.4, -2826.6, -.99, .13, '#e8b13a', '#b3202a']])
+      xe.coach(dat(x, y, fx, fy), c, m);
     for (const [x, y, h, r] of [[37.2, -2811.9, 8, 4.4], [66, -2829.9, 9, 4.2], [58.3, -2834.7, 9.5, 5], [69.4, -2790.5, 8.5, 4.4], [77.1, -2791.5, 8.5, 4], [86.5, -2793.4, 8, 3.8], [96, -2794, 8, 3.8], [108, -2794.6, 8, 3.8], [119, -2795.6, 8, 3.8], [128.5, -2797, 9, 4.6], [125.6, -2814, 8, 4.4]])
       cay('A', x, y, h, r);
     bienDung(-13.4, -2839.4, -.95, .3, 2.6, 2.4, 3.6, '#e3b93a', [['BẾN XE KHÁCH', .5, .3, .2, '#b3202a'], ['THẠCH QUẢNG', .5, .56, .2, '#b3202a'], ['ĐÓN TRẢ KHÁCH · GỬI HÀNG', .5, .82, .1, '#1f4f8a']]);

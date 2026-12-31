@@ -38,11 +38,11 @@ export function thachLamNha(canh) {
     const g = grp(Q(-24, 51), BAC), w = 13, d = 22;
     than(g, w, 3.5, d, '#b9b5a8');
     box(g, w + .6, .25, d + .6, '#a09b8e', 0, 3.7, 0);
-    box(g, 4.4, 2.7, .1, inn, -.4, .2, d / 2 + .03);
+    box(g, 4.4, 2.7, .1, canh.DP.phong.home, -.4, .2, d / 2 + .03);
     box(g, 2.6, 2.6, .1, '#4d625c', 3.3, .2, d / 2 + .04);
     for (let i = 0; i < 9; i++)
       box(g, .04, 2.6, .05, '#33433f', 2.1 + i * .3, .2, d / 2 + .1);
-    box(g, 1.6, 2.4, .1, inn, -4.6, .2, d / 2 + .03);
+    box(g, 1.6, 2.4, .1, canh.DP.phong.home, -4.6, .2, d / 2 + .03);
     for (const z of[d / 2, 2])
       for (let i = 0; i < 24; i++)
         add(g, new T.CylinderGeometry(.06, .1, .6, 6), '#d8c88f', -w / 2 + .4 + i * .53, 4.3, z - .1);
@@ -332,7 +332,7 @@ export function thachLamNha(canh) {
   // các nhà phía bắc ngõ, gần trường
   {
     const g = hs(-137.5, 91, 11, 12, 3.3, dirY(-.8, -.6), 'red', '#a39d90', {tron: 1});
-    box(g, 2.6, 2.3, .1, inn, 2.6, .2, 6.04);
+    box(g, 2.6, 2.3, .1, canh.DP.phong.home, 2.6, .2, 6.04);
     cyl(g, .04, 1.2, '#888', 4, 3.4, 5);
     add(g, new T.SphereGeometry(.6, 12, 6, 0, 6.3, 0, 1.1), M('#cfd1d0', {side: T.DoubleSide}), 4, 4.9, 5, {r: [1.9, 0, 0]});
     hs(-127, 99, 24, 9, 3.4, dirY(.87, -.5), 'grey', '#b7b4a9', {tron: 1});

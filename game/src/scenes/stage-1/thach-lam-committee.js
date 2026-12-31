@@ -33,7 +33,7 @@ export function uyBanThachLam(canh, {datN, nha, san, be, cay, dat, bienDung, G})
     dayPhong('ubP', 2, '#ecdcae');
     const g = dayPhong('ubnd', 2, '#ecdcae'), z = nha.ubnd[5] / 2;
     box(g, 7, 8.2, .5, wall('#e8d49a'), 0, 0, z + .1); // sảnh giữa
-    box(g, 3, 3, .2, inn, 0, 0, z + .3);
+    box(g, 3, 3, .2, canh.DP.phong.hall, 0, 0, z + .3);
     box(g, 6, .3, 3, '#d9d2c0', 0, 3.4, z + 1.6);
     for (const s of [-1, 1])
       cyl(g, .22, 3.4, '#efe6cc', s * 2.6, 0, z + 2.8, {n: 14});

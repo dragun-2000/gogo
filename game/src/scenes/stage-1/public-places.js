@@ -29,7 +29,7 @@ export const NHA_KHU = [
   {k: 'bvDay', q: [214.4, -2023.6, .999, .04, 30, 5.4]}
 ];
 
-export function coQuan(canh, {datN, nha, chuNoi, san, be, cay, dat, bienDung}) {
+export function coQuan(canh, {datN, nha, chuNoi, san, be, cay, dat, bienDung, xe}) {
   const {M, box, wall, win, roofM, gable, hip, cyl, add, sign, flag, W3, gy, C, chau, umb, stool, palm, moto, banTai, shM, tx, inn} = canh;
   const v = (x, y) => W3(x, y, gy(x, y) + .1);
   const lech = i => (Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1) - .5;
@@ -51,7 +51,7 @@ export function coQuan(canh, {datN, nha, chuNoi, san, be, cay, dat, bienDung}) {
         box(g, W - .7, 2.7, .08, shM, x, .05, z + .03);
         box(g, W - .5, .25, .22, '#b9bcbc', x, 2.75, z + .08);
       } else if (kieu == 'mo')
-        box(g, W - .7, 2.7, .08, inn, x, .05, z + .03);
+        box(g, W - .7, 2.7, .08, canh.DP.phong.hall, x, .05, z + .03);
       else if (kieu == 'so')
         win(g, 1.6, 1.4, x, 1, z + .02, NAU);
       else {
@@ -108,13 +108,13 @@ export function coQuan(canh, {datN, nha, chuNoi, san, be, cay, dat, bienDung}) {
           box(g, .3, 5, .35, '#cfc5ac', e * (w / 2 + .05), 0, y - d / 14);
           for (let j = -1; j <= 1; j++)
             box(g, .06, .7, .8, '#3c3a37', e * (w / 2 + .02), 3.9, y + j * 1.1, {c: false});
-          box(g, .08, 2.6, 2.6, i % 2 ? shM : inn, e * (w / 2 + .03), .05, y);
+          box(g, .08, 2.6, 2.6, i % 2 ? shM : canh.DP.phong.grocery, e * (w / 2 + .03), .05, y);
           if (e < 0 || i > 1) // bạt che trước các gian
             add(g, new T.BoxGeometry(2.8, .04, 3.6), M(['#2f5f9e', '#3f6fa8', '#8a3a36', '#4a7f9e'][(i + (e > 0)) % 4], {side: T.DoubleSide, roughness: .8}), e * (w / 2 + 1.4), 2.75, y, {r: [0, 0, -e * .16]});
         }
       for (const x of [-6, 6])
         box(g, 3, 3, .08, shM, x, .05, z + .04);
-      box(g, 4, 3.4, .08, inn, 0, .05, z + .04);
+      box(g, 4, 3.4, .08, canh.DP.phong.hall, 0, .05, z + .04);
       chuNoi(g, 8, .8, 'CHỢ THẠCH QUẢNG', 0, 4, z + .1, '#8f2a24', '#e8dcc6');
     }
     dayNha('choTruoc', {tg: '#d8cbb0', mai: 'red', h: 3.4, gian: ['mo', 'cuon', 'mo', 'cuon'], hien: [2.2, 2.9, 'red', '#8d9294']});
@@ -222,7 +222,7 @@ export function coQuan(canh, {datN, nha, chuNoi, san, be, cay, dat, bienDung}) {
       const b = dat(x, y, 0, -1);
       box(b, w + 2.6, .62, d + 2.6, '#c3beb2', 0, -.4, 0);
       box(b, w, .74, d, '#b4604a', 0, -.4, 0);
-      box(b, w - .4, .78, d - .4, '#6f9a45', 0, -.4, 0);
+      box(b, w - .4, .78, d - .4, M('#fff', {map: canh.rep(canh.DP.co1.map, w / 3, d / 3), roughness: 1}), 0, -.4, 0);
       for (let i = 0; i < 6; i++)
         chau(b, -w / 2 + 1 + i * (w - 2) / 5, i % 2 ? d / 2 - .9 : .9 - d / 2, .8);
       for (let i = 0; i < 12; i++) // viền hoa thấp quanh bồn cỏ
@@ -308,6 +308,7 @@ export function coQuan(canh, {datN, nha, chuNoi, san, be, cay, dat, bienDung}) {
     luong(a, -5.4, d / 2 + 3.6, 7, 1, ['#f4c430', '#e2324a', '#f4c430'], {bo: '#9c4a3c'});
     luong(b, 0, db / 2 + 3.4, 9, 1, ['#e7e2ef', '#c43a8a', '#e7e2ef'], {bo: '#9c4a3c'});
     flag(v(236, -2072.4), 6);
+    xe.ambulance(dat(215.4, -2072, -.98, -.12));
     for (const [x, y, m] of [[219, -2071.6, '#22262a'], [220.2, -2071.5, '#7a1f24'], [221.4, -2071.4, '#3a3f46']])
       moto(v(x, y), 1.5, m);
     for (const x of [224.4, 232.4, 238.6, 247])

@@ -158,7 +158,7 @@ export function phoThachQuang(canh) {
     for (const x of[-2, 2])
       box(g, .3, 3.7, .3, wall('#d8c595'), x, 0, 1.4);
     box(g, w, 3.5, .2, wall('#b9b29f'), 0, 0, -4.6);
-    box(g, 6.6, 3.2, .1, inn, 2.8, 0, -1);
+    box(g, 6.6, 3.2, .1, DP.phong.supply, 2.8, 0, -1);
     box(g, w, .1, 6, gachM, 0, 0, -1.5);
     sign(
       g, 8.2, 1.6, '#4a2419',
@@ -195,7 +195,7 @@ export function phoThachQuang(canh) {
       }
     }
     box(g, 7.6, 2, 6, '#3f6a62', 4, 3.9, -6);
-    box(g, w - .5, 3, .1, inn, 0, 0, .03);
+    box(g, w - .5, 3, .1, DP.phong.eatery, 0, 0, .03);
     for (const x of[-8.2, -4.4, 0, 4.3, 8.2])
       box(g, .35, 3.2, .3, '#dba528', x, 0, .1);
     box(g, 3.2, 2.9, .1, '#d9a82e', -6.3, 0, .12);
@@ -241,7 +241,7 @@ export function phoThachQuang(canh) {
   {
     const g = grp(xy(7.9, -3.8), Math.atan2(-.93, -.37)), w = 7.4;
     box(g, w, 3.6, 8, wall('#cfd4d2'), 0, 0, -4);
-    box(g, 4.6, 2.9, .1, inn, .35, 0, .02);
+    box(g, 4.6, 2.9, .1, DP.phong.grocery, .35, 0, .02);
     gable(g, w, 8, 3.6, 1.4, 'tile', 0, -4);
     add(g, new T.BoxGeometry(w + 1, .1, 3.2), roofM('grey', w, 3), 0, 3.15, 1.3, {r: [.06, 0, 0]});
     for (const x of[-4, 4])
@@ -301,7 +301,7 @@ export function phoThachQuang(canh) {
     const g = grp(xy((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), ry), w = L;
     box(g, w, 3.7, 10, wall('#d3b04a'), 0, 0, -5);
     box(g, w - 3, 3.6, 8, wall('#d9cfb4'), .6, 3.7, -6);
-    box(g, w - 2, 2.9, .1, inn, 0, 0, .03);
+    box(g, w - 2, 2.9, .1, DP.phong.eatery, 0, 0, .03);
     for (const x of[-8.8, -3, 3, 8.8])
       box(g, .5, 3.6, .4, '#d9ab2c', x, 0, .1);
     for (const x of[-4.3, 3.6]) {
@@ -354,7 +354,7 @@ export function phoThachQuang(canh) {
       for (const s of[-1, 1]) // cánh cửa chớp xanh
         box(k, .62, 1.8, .07, '#3b6ea5', -5.2 + i * 3.5 + s * 1.24, 3.9, -.4);
     }
-    box(k, 12, 2.8, .1, inn, 0, 0, -.45);
+    box(k, 12, 2.8, .1, DP.phong.eatery, 0, 0, -.45);
     sign(k, 8, 1, '#1d1c1b', [['TRÀ SỮA · CAFE', .5, .5, .5, '#e8e6df']], 0, 3, -.2);
     const u = grp(xy(24, 22.6), ry);
     box(u, 8, 6.6, 8, wall('#d5d8d8'), 0, 0, 0);

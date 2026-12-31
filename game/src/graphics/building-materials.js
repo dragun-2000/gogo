@@ -1,5 +1,6 @@
 // Vật liệu nhà và đường: tường, mái, nhựa, bê tông, cửa
 import * as T from 'three';
+import {shopInteriors} from './shop-interiors.js';
 
 export const NHA = DP => {
   const {tp, fbm, vn, ra, r0, sm, mix, NT} = DP;
@@ -131,6 +132,7 @@ float da=exp(-up*2.1)*smoothstep(.22,.66,e.r+.2*(b.g-.5))*al*${chan.toFixed(2)};
       s.vertexShader = 'varying vec3 vWP;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvWP=position;');
       s.fragmentShader = 'uniform sampler2D gN;varying vec3 vWP;\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
 {vec4 a=texture2D(gN,vWP.xz/43.),b=texture2D(gN,vWP.xz/6.1),c=texture2D(gN,vWP.xz/1.3);float t=abs(vMapUv.x*6.);diffuseColor.rgb*=.90+.2*a.r;diffuseColor.rgb*=1.-.07*exp(-pow((abs(t-1.9)-.72)/.3,2.));
+vec4 h=texture2D(gN,vWP.xz/17.+.31);float cr=1.-smoothstep(0.,.022,abs(b.g-.5));diffuseColor.rgb*=1.-.3*cr*smoothstep(.52,.62,h.r);diffuseColor.rgb*=1.-.13*smoothstep(.60,.615,h.b);diffuseColor.rgb*=1.-.16*exp(-t*t*14.)*h.g;
 float e=smoothstep(3.35,4.05,t+(b.r-.5)*1.3+(c.a-.5)*.5);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.235,.195,.145)*(.75+.5*c.r),e*.8);}`);
     };
     m.customProgramCacheKey = () => 'duong';
@@ -161,9 +163,9 @@ float e=smoothstep(3.35,4.05,t+(b.r-.5)*1.3+(c.a-.5)*.5);diffuseColor.rgb=mix(di
   const datL = tp(
     512,
     (u, v) => {
-      const a = fbm(u, v, 6, 6), b = fbm(u, v, 60, 3), s = sm(.74, .84, vn(u, v, 110)) * .6, k = .84 + .28 * b;
-      const w = sm(.5, .68, fbm(u + .4, v + .1, 3, 5)) * .2; // chỗ còn ẩm sẫm hơn
-      return [((136 + 32 * a) * k + s * 34) * (1 - w), ((119 + 30 * a) * k + s * 34) * (1 - w), ((96 + 26 * a) * k + s * 34) * (1 - w), b * .6 + s];
+      const a = fbm(u, v, 5, 6), b = fbm(u, v, 128, 2), p = vn(u, v, 170), s = sm(.8, .9, p) * .75 - sm(.2, .1, p) * .5, k = .86 + .22 * b; // đất nện lẫn sỏi nhỏ
+      const w = sm(.5, .7, fbm(u + .4, v + .1, 3, 5)) * .16; // chỗ còn ẩm sẫm hơn
+      return [((136 + 32 * a) * k + s * 34) * (1 - w), ((119 + 30 * a) * k + s * 34) * (1 - w), ((96 + 26 * a) * k + s * 34) * (1 - w), b * .35 + s * .8];
     },
     .45
   ),
@@ -173,9 +175,10 @@ float e=smoothstep(3.35,4.05,t+(b.r-.5)*1.3+(c.a-.5)*.5);diffuseColor.rgb=mix(di
         const a = fbm(u, v, 5, 6),
           b = vn(u, v, 200),
           s = sm(.58, .76, fbm(u + .3, v, 4, 5)),
-          k = (.82 + .3 * a) * (.88 + .22 * b),
-          j = (v < .006 || u < .006) ? .62 : 1;
-        return [mix(186, 150, s) * k * j, mix(178, 142, s) * k * j, mix(160, 122, s) * k * j, b * .5 + (j < 1 ? -1 : 0)];
+          k = (.88 + .2 * a) * (.9 + .19 * b),
+          j = (v < .006 || u < .006) ? .66 : 1,
+          cr = 1 - .3 * (1 - sm(0, .005, Math.abs(fbm(u + .15, v + .4, 3, 6) - .5))) * sm(.52, .62, vn(u + .6, v + .1, 4)); // nứt chân chim
+        return [mix(184, 168, s) * k * j * cr, mix(177, 160, s) * k * j * cr, mix(162, 143, s) * k * j * cr, b * .5 + (j < 1 ? -1 : 0) - (cr < .9 ? .6 : 0)];
       },
       .5
     );
@@ -216,166 +219,10 @@ float e=smoothstep(3.35,4.05,t+(b.r-.5)*1.3+(c.a-.5)*.5);diffuseColor.rgb=mix(di
   }),
     kinh = new T.MeshStandardMaterial({map: kinhT, roughness: .07, metalness: .12, envMapIntensity: 1.5});
 
-  const quay = cv(1024, 512, (c, w, h) => {
-    const P = [[w * .2, h * .16], [w * .8, h * .16], [w * .8, h * .7], [w * .2, h * .7]],
-      f = (q, k) => {
-        c.fillStyle = k;
-        c.beginPath();
-        q.forEach(p => c.lineTo(...p));
-        c.fill();
-      };
-    let g = c.createLinearGradient(0, h * .7, 0, h);
-    g.addColorStop(0, '#3f3a33');
-    g.addColorStop(1, '#8b8273');
-    f([P[3], P[2], [w, h], [0, h]], g);
-    f([[0, 0], [w, 0], P[1], P[0]], '#2b2823');
-    g = c.createLinearGradient(0, 0, w * .2, 0);
-    g.addColorStop(0, '#6f675a');
-    g.addColorStop(1, '#37322b');
-    f([[0, 0], P[0], P[3], [0, h]], g);
-    g = c.createLinearGradient(w, 0, w * .8, 0);
-    g.addColorStop(0, '#6f675a');
-    g.addColorStop(1, '#37322b');
-    f([[w, 0], P[1], P[2], [w, h]], g);
-    f(P, '#4a443a');
-    const mau = ['#8e3b2c', '#b58a35', '#4a6b46', '#36597a', '#a9a294', '#7a4a63', '#c4bfae', '#56707a', '#b26a35'];
-    for (let r = 0; r < 4; r++) {
-      const y = h * (.24 + r * .115);
-      c.fillStyle = '#6a5b45';
-      c.fillRect(w * .215, y + h * .085, w * .57, 4);
-      for (let x = w * .22; x < w * .775; ) {
-        const b = ra(9, 24), t = h * ra(.035, .078);
-        c.fillStyle = mau[r0() * 9 | 0];
-        c.globalAlpha = .78;
-        c.fillRect(x, y + h * .085 - t, b - 2, t);
-        c.fillStyle = '#fff';
-        c.globalAlpha = .18;
-        c.fillRect(x + 2, y + h * .085 - t * .7, b - 6, t * .25);
-        x += b;
-      }
-    }
-    c.globalAlpha = 1;
-    for (const s of[0, 1])
-      for (let r = 0; r < 4; r++)
-        for (let i = 0; i < 9; i++) {
-          const u = (i + .5) / 9,
-            x0 = s ? w - u * w * .2 : u * w * .2,
-            k = mix(1, .6, u),
-            y = mix(h * (.12 + r * .21), h * (.24 + r * .115), u) + h * .1 * k,
-            b = w * .02 * k,
-            t = h * .12 * k * ra(.6, 1);
-          c.fillStyle = mau[r0() * 9 | 0];
-          c.globalAlpha = .72;
-          c.fillRect(x0 - b / 2, y - t, b, t);
-        }
-    c.globalAlpha = 1;
-    for (let i = 0; i < 7; i++) {
-      const x = w * ra(.08, .88), t = h * ra(.1, .2), b = w * ra(.05, .11);
-      c.fillStyle = mau[r0() * 9 | 0];
-      c.globalAlpha = .85;
-      c.fillRect(x, h * .95 - t, b, t);
-      c.fillStyle = 'rgba(255,255,255,.16)';
-      c.fillRect(x, h * .95 - t, b, 5);
-    }
-    c.globalAlpha = 1;
-    c.fillStyle = '#f3f6ee';
-    c.fillRect(w * .4, h * .1, w * .2, 6);
-    g = c.createRadialGradient(w / 2, h * .12, 4, w / 2, h * .2, w * .4);
-    g.addColorStop(0, 'rgba(240,240,215,.34)');
-    g.addColorStop(1, 'rgba(240,240,215,0)');
-    c.fillStyle = g;
-    c.fillRect(0, 0, w, h);
-    g = c.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, 'rgba(0,0,0,.62)');
-    g.addColorStop(.3, 'rgba(0,0,0,.3)');
-    g.addColorStop(1, 'rgba(0,0,0,0)');
-    c.fillStyle = g;
-    c.fillRect(0, 0, w, h);
-  }),
-    inn = new T.MeshStandardMaterial({map: quay, roughness: .9, emissiveMap: quay, emissive: '#ffffff', emissiveIntensity: .16});
-
-  const phong = k => {
-    const t = cv(1024, 512, (c, w, h) => {
-      const x0 = w * .24,
-        x1 = w * .76,
-        y0 = h * .18,
-        y1 = h * .68,
-        f = (q, m) => {
-          c.fillStyle = m;
-          c.beginPath();
-          q.forEach(p => c.lineTo(...p));
-          c.fill();
-        },
-        G = (a, b, x, y, X, Y) => {
-          const g = c.createLinearGradient(x, y, X, Y);
-          g.addColorStop(0, a);
-          g.addColorStop(1, b);
-          return g;
-        },
-        m = k ? ['#8d9c8c', '#5c6a5e', '#6d7a6d'] : ['#b0a386', '#6f654f', '#8a7e64'];
-      f([[0, 0], [w, 0], [x1, y0], [x0, y0]], '#3a362f');
-      f([[0, 0], [x0, y0], [x0, y1], [0, h]], G(m[0], m[1], 0, 0, x0, 0));
-      f([[w, 0], [x1, y0], [x1, y1], [w, h]], G(m[0], m[1], w, 0, x1, 0));
-      f([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], m[2]);
-      f([[x0, y1], [x1, y1], [w, h], [0, h]], G('#4d463b', '#a39782', 0, y1, 0, h));
-      c.strokeStyle = 'rgba(40,34,26,.35)';
-      for (let i = -9; i < 20; i++) {
-        c.beginPath();
-        c.moveTo(mix(x0, x1, i / 11), y1);
-        c.lineTo(w * (i / 11 * 1.0), h);
-        c.stroke();
-      }
-      for (const v of[.12, .32, .62]) {
-        c.beginPath();
-        c.moveTo(0, mix(y1, h, v));
-        c.lineTo(w, mix(y1, h, v));
-        c.stroke();
-      }
-      c.fillStyle = k ? '#3c4a55' : '#4a2f1e';
-      c.fillRect(w * .56, h * .34, w * .09, h * .34);
-      c.fillStyle = '#8f2f28';
-      c.fillRect(w * .33, h * .27, w * .09, h * .12);
-      c.fillStyle = '#d9c57a';
-      c.fillRect(w * .345, h * .29, w * .06, h * .08);
-      const ban = (x, y, s) => {
-        c.fillStyle = 'rgba(0,0,0,.35)';
-        c.beginPath();
-        c.ellipse(x, y + 58 * s, 95 * s, 14 * s, 0, 0, 7);
-        c.fill();
-        c.fillStyle = k ? '#b9bcbc' : '#7a5233';
-        c.fillRect(x - 70 * s, y, 140 * s, 10 * s);
-        c.fillStyle = '#4a4a48';
-        for (const d of[-62, 54])
-          c.fillRect(x + d * s, y + 8 * s, 8 * s, 52 * s);
-        for (const d of[-110, -92, 88, 106]) {
-          c.fillStyle = k ? '#a5322c' : '#33557e';
-          c.fillRect(x + d * s - 12 * s, y + 24 * s, 26 * s, 7 * s);
-          c.fillRect(x + d * s - 9 * s, y + 30 * s, 5 * s, 28 * s);
-          c.fillRect(x + d * s + 6 * s, y + 30 * s, 5 * s, 28 * s);
-        }
-        c.fillStyle = '#e7e3d6';
-        c.fillRect(x - 12 * s, y - 13 * s, 9 * s, 13 * s);
-        c.fillStyle = '#b0432f';
-        c.fillRect(x + 4 * s, y - 18 * s, 6 * s, 18 * s);
-      };
-      ban(w * .38, h * .62, .6);
-      ban(w * .62, h * .64, .6);
-      ban(w * .25, h * .76, 1.05);
-      ban(w * .74, h * .78, 1.1);
-      c.fillStyle = '#f4f6ef';
-      c.fillRect(w * .43, h * .11, w * .14, 5);
-      let g = c.createRadialGradient(w / 2, h * .14, 4, w / 2, h * .25, w * .42);
-      g.addColorStop(0, 'rgba(245,244,220,.3)');
-      g.addColorStop(1, 'rgba(245,244,220,0)');
-      c.fillStyle = g;
-      c.fillRect(0, 0, w, h);
-      c.fillStyle = G('rgba(0,0,0,.66)', 'rgba(0,0,0,.12)', 0, 0, 0, h);
-      c.fillRect(0, 0, w, h);
-    });
-    return new T.MeshStandardMaterial({map: t, roughness: .9, emissiveMap: t, emissive: '#fff', emissiveIntensity: .14});
-  },
-    ph = [phong(0), phong(1)],
-    innV = [inn, ph[0], ph[1], inn, ph[0]];
+  // lòng cửa hàng. innV: các kiểu xoay vòng cho gian bày hàng; kinhV: cho cửa kính
+  const phong = shopInteriors(cv, r0), inn = phong.grocery,
+    innV = [phong.grocery, phong.clothes, phong.eatery, phong.electric, phong.supply, phong.salon, phong.grocery, phong.workshop],
+    kinhV = [phong.hallGlass];
 
   const cuaT = cv(256, 256, (c, w, h) => {
     c.fillStyle = '#5a3822';
@@ -403,5 +250,5 @@ float e=smoothstep(3.35,4.05,t+(b.r-.5)*1.3+(c.a-.5)*.5);diffuseColor.rgb=mix(di
     cua = new T.MeshStandardMaterial({map: cuaT, roughness: .6}),
     inox = new T.MeshStandardMaterial({color: '#c4c9cc', roughness: .24, metalness: .95, envMapIntensity: 1.25});
 
-  return {innV, innN: 0, tuong, bui0, ngoi, maiM, cuon, nhua, duong, buiD, datL, btong, kinh, inn, cua, inox};
+  return {phong, innV, innN: 0, kinhV, tuong, bui0, ngoi, maiM, cuon, nhua, duong, buiD, datL, btong, kinh, inn, cua, inox};
 };

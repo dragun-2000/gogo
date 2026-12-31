@@ -448,7 +448,7 @@ export function nhaTho(canh, {datN, nha, san, be, cay, dat}) {
       for (let i = 0; i < n; i++) {
         const x = -w / 2 + (i + .5) * w / n, y = f * 3.4;
         if (!f && o.cuon)
-          box(g, w / n - .6, 2.7, .08, i % 2 ? inn : shM, x, .05, z + .03);
+          box(g, w / n - .6, 2.7, .08, i % 2 ? canh.DP.phong.hall : shM, x, .05, z + .03);
         else if (i == n >> 1)
           box(g, 1.3, 2.4, .1, '#6a4a33', x, y + .05, z + .03);
         else
@@ -508,7 +508,7 @@ export function nhaTho(canh, {datN, nha, san, be, cay, dat}) {
     box(p, a, 3, b, wall('#dcd8cc'), 0, 0, 0);
     add(p, new T.BoxGeometry(a + .6, .1, b + 1), tonDen(a, b, '#5d6470'), 0, 3.35, 0, {r: [.07, 0, 0]});
     for (let i = 0; i < 3; i++)
-      box(p, 2.6, 2.5, .08, i % 2 ? inn : shM, -a / 2 + 1.8 + i * 3, .05, b / 2 + .03);
+      box(p, 2.6, 2.5, .08, i % 2 ? canh.DP.phong.hall : shM, -a / 2 + 1.8 + i * 3, .05, b / 2 + .03);
     const q = datN('ntKho');
     box(q, 4.8, 2.5, 4.2, tonDen(4, 4, '#7f9aa0'), 0, 0, 0);
     add(q, new T.BoxGeometry(5.2, .08, 4.8), tonDen(5, 4, '#6f9096'), 0, 2.7, 0, {r: [.07, 0, 0]});

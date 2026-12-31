@@ -190,7 +190,7 @@ export function dungNgoTay(canh) {
     box(g, w, 3.1, d, wall('#d9d7cf'), 0, 0, 0);
     gable(g, w, d, 3.1, 1, 'red', 0, 0, .3, '#d9d7cf');
     for (const x of [-1.35, 1.35]) {
-      box(g, 1.9, 2.3, .05, inn, x, 0, z + .01);
+      box(g, 1.9, 2.3, .05, canh.DP.phong.home, x, 0, z + .01);
       for (let i = 0; i <= 12; i++)
         box(g, .06, 2.25, .06, xanh, x - .95 + i * 1.9 / 12, 0, z + .07, {c: false});
       for (const y of [.4, 1.2, 2.2])

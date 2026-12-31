@@ -112,7 +112,7 @@ export function khoiTao(canh) {
     p.add(e);
     return e;
   };
-  const box = (p, w, h, d, m, x, y, z, o) => (DP.innV && m === DP.inn && (m = DP.innV[DP.innN++ % 5]), 0) || add(p, new T.BoxGeometry(w, h, d), m, x, y + h / 2, z, o);
+  const box = (p, w, h, d, m, x, y, z, o) => (DP.innV && m === DP.inn ? (m = DP.innV[DP.innN++ % DP.innV.length]) : m === glass && w > 1.2 && h > 1.2 && (m = DP.kinhV[0]), 0) || add(p, new T.BoxGeometry(w, h, d), m, x, y + h / 2, z, o);
   const cyl = (p, r, h, m, x, y, z, o = {}) => add(p, new T.CylinderGeometry(o.r1 ?? r, r, h, o.n || 10), m, x, y + h / 2, z, o);
   const grp = (v, ry) => {
     const g = new T.Group();
@@ -374,7 +374,7 @@ export function khoiTao(canh) {
   scene.add(new T.HemisphereLight(0, 0, 0));
   const sun = DP.sun;
   Object.assign(canh, {
-    INS, R, scene, cam, DP, HET, TRG, A, st, xy, WE, EA, mat, add, box, cyl, grp, asph, dirt, tile,
+    INS, R, scene, cam, DP, bonN, HET, TRG, A, st, xy, WE, EA, mat, add, box, cyl, grp, asph, dirt, tile,
     rep, C, roofM, glass, dark, inn, shM, wall, text, sign, win, gable, trang, nguoi, sky, sun
   });
 }

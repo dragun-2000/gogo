@@ -84,7 +84,7 @@ export function quanTrinhTinh(canh) {
   box(g, w, 3.4, .16, vang, 0, 0, -sau);
   for (const x of [-w / 2 + .08, -1.2, w / 2 - .08])
     box(g, .16, 3.4, sau, vang, x, 0, -sau / 2);
-  box(g, 4.1, 2.8, .1, inn, -3.35, .14, -sau + .12);
+  box(g, 4.1, 2.8, .1, DP.phong.workshop, -3.35, .14, -sau + .12);
   add(g, new T.BoxGeometry(w + .5, .1, sau + .4), roofM('grey', w, 4), 0, 3.5, -sau / 2, {r: [.04, 0, 0]});
   for (const x of [-w / 2 + .1, -1.2, w / 2 - .1])
     box(g, .3, 3.2, .3, XANH, x, 0, 0);

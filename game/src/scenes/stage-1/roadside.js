@@ -2,6 +2,7 @@
 import * as T from 'three';
 import {hoaTiet} from '../common/textures.js';
 import {nenPho, nhaPho, sanPho} from './street-fronts.js';
+import {DOAN_NAM, LAN_NAM} from '../../data/south-street.js';
 
 
 export function venDuong(canh) {
@@ -236,6 +237,8 @@ export function venDuong(canh) {
     [D.BR[0][0] - 14, D.BR[0][0], 0], [D.BR[0][1], D.BR[0][1] + 14, 0], [D.BR[1][0] - 16, D.BR[1][0], 0],
     [D.BR[1][1], D.BR[1][1] + 10, 0]
   ];
+  // đoạn dốc phía nam đã xem ảnh từng chỗ: chỉ có hộ lan đúng những đoạn ghi trong bảng
+  const trongKhoang = (L, i, s) => L.some(([p, a, b]) => p == s && (i - D.ih) * 4 >= a && (i - D.ih) * 4 <= b);
   const inR = (i, s) => rng.some(r => i >= r[0] && i <= r[1] && (!r[2] || r[2] == s));
   const drop = (i, s) => {
     const p = Pt(i, s * 24);
@@ -247,7 +250,7 @@ export function venDuong(canh) {
       continue;
     chunk(i);
     for (const s of[-1, 1])
-      if ((inR(i, s) || drop(i, s)) && free(i, s * 5)) {
+      if (trongKhoang(DOAN_NAM, i, s) ? trongKhoang(LAN_NAM, i, s) : (inR(i, s) || drop(i, s)) && free(i, s * 5)) {
         const a = V(i, s * 5), r = hd(i);
         const g = grp(a, r);
         for (const x of[-2, 0])

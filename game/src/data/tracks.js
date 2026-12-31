@@ -1,7 +1,7 @@
 // Bảy đường chạy và ba mức khó
 export const MAN = [
-  {c: 3, a: 10, b: 594, n: 'Ngã tư → Trường Mầm non', d: 'Phố nhỏ, tường vàng, bãi mía'},
-  {c: 1, a: 500, b: 1400, n: 'Phố trung tâm Thạch Quảng', d: 'Đường Hồ Chí Minh, qua ngã tư'},
+  {c: 3, a: 10, b: 594, n: 'Ngã Ba → Trường Mầm non', d: 'Phố nhỏ, tường vàng, bãi mía'},
+  {c: 1, a: 500, b: 1400, n: 'Phố trung tâm Thạch Quảng', d: 'Đường Hồ Chí Minh, qua Ngã Ba'},
   {c: 1, a: 6350, b: 7236, n: 'Vào Thạch Lâm', d: 'Trạm y tế, cầu Sông Ngang'},
   {c: 2, a: 1050, b: 1950, n: 'Đường ven sông', d: 'Đường bê tông sát sông'},
   {c: 2, a: 8350, b: 9205, n: 'Về đích Thác Mây', d: 'Xóm nhà sàn đến chân thác'},

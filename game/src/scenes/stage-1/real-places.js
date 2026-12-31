@@ -3,6 +3,7 @@
 import * as T from 'three';
 import {cuaHang} from './market-shops.js';
 import {benXe} from './bus-station.js';
+import {KHU, NHA_KHU, coQuan} from './public-places.js';
 import {uyBanThachLam} from './thach-lam-committee.js';
 
 const huong = (fx, fy) => Math.atan2(fx, -fy);
@@ -20,7 +21,8 @@ const TRONG = [
   [[52, -2211.5], [78, -2211], [78, -2234], [52, -2234]], // Điện Máy Xanh
   [[-46, -2622], [-28, -2618], [5, -2612], [4, -2690], [-40, -2690], [-46, -2645]], // cây xăng
   [[-12, -2796], [8, -2700], [60, -2744], [152, -2738], [138, -2800], [124, -2850], [60, -2862], [40, -2860], [-15, -2832]], // bến xe, sân bóng
-  [[79, 2534], [120, 2537], [148, 2525], [143, 2487], [79, 2486]] // UBND Thạch Lâm
+  [[79, 2534], [120, 2537], [148, 2525], [143, 2487], [79, 2486]], // UBND Thạch Lâm
+  ...KHU.map(o => o.Q)
 ];
 const NHA = [ // x, y, fx, fy, rộng, sâu: khối chắn người đi và hình trên bản đồ
   {k: 'dmx', q: [59.8, -2222.5, .995, -.07, 20.2, 13.3]},
@@ -34,7 +36,8 @@ const NHA = [ // x, y, fx, fy, rộng, sâu: khối chắn người đi và hìn
   {k: 'ubnd', q: [102.4, 2519.6, .186, -.98, 34, 8.6]},
   {k: 'ubT', q: [88.6, 2524.2, .186, -.98, 8.4, 15]},
   {k: 'ubP', q: [116.2, 2527.6, .186, -.98, 8.4, 17]},
-  {k: 'nvh', q: [133.5, 2507.9, -.97, -.2, 26, 20]}
+  {k: 'nvh', q: [133.5, 2507.9, -.97, -.2, 26, 20]},
+  ...NHA_KHU
 ];
 
 export function chonDiaDanh(canh) {
@@ -63,7 +66,7 @@ function sanPhang(canh) {
     return Z[i - 1] + (Z[i] - Z[i - 1]) * t - .1;
   };
   const ub = TRONG[4], zU = ub.reduce((t, p) => t + gy(...p), 0) / ub.length;
-  const O = [{Q: TRONG[2], z: (x, y) => zDuong(y), le: 14}, {Q: TRONG[3], z: (x, y) => zDuong(y), le: 26}, {Q: ub, z: () => zU, le: 16}].map(o => {
+  const O = [{Q: TRONG[2], z: (x, y) => zDuong(y), le: 14}, {Q: TRONG[3], z: (x, y) => zDuong(y), le: 26}, {Q: ub, z: () => zU, le: 16}, ...KHU.map(({Q, le}) => { const z = Q.reduce((t, p) => t + gy(...p), 0) / Q.length; return {Q, z: () => z, le}; })].map(o => {
     const X = o.Q.map(p => p[0]), V = o.Q.map(p => p[1]);
     return {...o, x0: Math.min(...X) - o.le, x1: Math.max(...X) + o.le, y0: Math.min(...V) - o.le, y1: Math.max(...V) + o.le};
   });
@@ -207,5 +210,6 @@ export function dungDiaDanh(canh) {
 
   cuaHang(canh, {datN, nha, chuNoi, kinh, dat, san, be, cuaCuon, cay});
   benXe(canh, {datN, nha, chuNoi, san, be, cay, xeTai, bienDung, dat});
+  coQuan(canh, {datN, nha, chuNoi, san, be, cay, dat, bienDung});
   uyBanThachLam(canh, {datN, nha, san, be, cay, dat, bienDung, G});
 }

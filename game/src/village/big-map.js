@@ -36,8 +36,17 @@ export function banDoLon({$, anh, noi, oDau, toi, khiMo}) {
       if (x < -40 || y < -20 || x > W + 40 || y > H + 20)
         return;
       c.font = `${dam ? 700 : 600} ${dam ? 15 : 14}px "Segoe UI",Arial,sans-serif`;
-      const w = c.measureText(q.n).width, a = x + 9 + w > W - 6 ? x - 9 - w : x + 9, h = [a - 3, y - 10, a + w + 3, y + 10];
-      const vuong = o.some(p => p[0] < h[2] && p[2] > h[0] && p[1] < h[3] && p[3] > h[1]);
+      const w = c.measureText(q.n).width;
+      let a, h, b, vuong = true;
+      const ben = x + 9 + w > W - 6 ? [false] : x - 9 - w < 6 ? [true] : [true, false];
+      for (const [phai, lech] of [0, 15, -15].flatMap(l => ben.map(p => [p, l]))) { // bên phải chấm vướng tên khác thì thử bên trái, rồi hạ xuống, đẩy lên
+        b = y + lech;
+        a = phai ? x + 9 : x - 9 - w;
+        h = [a - 3, b - 9, a + w + 3, b + 9];
+        vuong = o.some(p => p[0] < h[2] && p[2] > h[0] && p[1] < h[3] && p[3] > h[1]);
+        if (!vuong)
+          break;
+      }
       c.beginPath();
       c.arc(x, y, dam ? 6 : 4.5, 0, 7);
       c.fillStyle = dam ? '#b3312b' : '#1f5f43';
@@ -51,22 +60,15 @@ export function banDoLon({$, anh, noi, oDau, toi, khiMo}) {
       c.lineWidth = 4;
       c.strokeStyle = 'rgba(255,255,255,.92)';
       c.lineJoin = 'round';
-      c.strokeText(q.n, a, y);
+      c.strokeText(q.n, a, b);
       c.fillStyle = '#1d2a30';
-      c.fillText(q.n, a, y);
+      c.fillText(q.n, a, b);
     };
-    khungBien = [];
-    for (const q of noi)
-      if (q.bien)
-        veBien(q, o);
-    if (chon && !chon.bien)
+    if (chon)
       ghi(chon, true);
     for (const q of noi)
-      if (q != chon && !q.bien && (q.chinh || m.k > .55))
+      if (q != chon && (q.chinh || m.k > .55))
         ghi(q);
-    for (const q of noi) // vẽ sau cùng để không bị chấm của nơi bên cạnh đè lên chữ
-      if (q.bien)
-        veBien(q);
     const t = oDau();
     if (t) {
       const [x, y] = S(t.x, t.y);
@@ -88,43 +90,6 @@ export function banDoLon({$, anh, noi, oDau, toi, khiMo}) {
     }
   };
   let hen = 0;
-  // nơi có biển hiệu riêng: vẽ thành tấm biển cắm trên bản đồ, ghi lại khung để chạm vào biển cũng chọn được
-  let khungBien = [];
-  const veBien = (q, o) => { // có o: chỉ giữ chỗ để tên khác tránh ra; không có o: vẽ
-    const [x, y] = S(q.x, q.y), dam = q == chon;
-    if (x < -60 || y < -10 || x > W + 60 || y > H + 60)
-      return;
-    const f1 = '800 13px "Segoe UI",Arial,sans-serif', f2 = '800 11px "Segoe UI",Arial,sans-serif';
-    c.font = f1;
-    let w = c.measureText(q.bien[0]).width;
-    c.font = f2;
-    w = Math.max(w, c.measureText(q.bien[1]).width) + 16;
-    const h = 34, t = y - 24 - h, a = x - w / 2;
-    if (o) {
-      o.push([a - 3, t - 3, a + w + 3, t + h + 3]);
-      return;
-    }
-    c.fillStyle = dam ? '#b3312b' : '#2f86c8';
-    c.beginPath();
-    c.moveTo(x - 6, t + h);
-    c.lineTo(x + 6, t + h);
-    c.lineTo(x, y);
-    c.fill();
-    c.beginPath();
-    c.roundRect(a - 3, t - 3, w + 6, h + 6, 5);
-    c.fill();
-    c.fillStyle = '#fff';
-    c.fillRect(a, t, w, h);
-    c.textAlign = 'center';
-    c.font = f1;
-    c.fillStyle = '#0d6f5b';
-    c.fillText(q.bien[0], x, t + 11);
-    c.font = f2;
-    c.fillStyle = '#c93f20';
-    c.fillText(q.bien[1], x, t + 25);
-    c.textAlign = 'left';
-    khungBien.push([a - 3, t - 3, a + w + 3, y - 4, q]);
-  };
   const veSau = () => { hen ||= requestAnimationFrame(() => { hen = 0; ve(); }); };
 
   const datChon = q => {
@@ -201,8 +166,8 @@ export function banDoLon({$, anh, noi, oDau, toi, khiMo}) {
     if (!tay.delete(v.pointerId) || xaNhat > 9 || tay.size)
       return;
     const r = e.getBoundingClientRect(), px = v.clientX - r.left, py = v.clientY - r.top;
-    let gan = khungBien.find(k => px > k[0] && px < k[2] && py > k[1] && py < k[3])?.[4] || null, d = 26;
-    for (const q of gan ? [] : noi) {
+    let gan = null, d = 26;
+    for (const q of noi) {
       const [x, y] = S(q.x, q.y), l = Math.hypot(x - px, y - py);
       if (l < d && (q.chinh || m.k > .55)) {
         d = l;

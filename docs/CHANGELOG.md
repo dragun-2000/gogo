@@ -2,6 +2,15 @@
 
 Việc đã làm, số đo và lý do chọn, mới ở trên. Mỗi mục ghi theo lúc nó được viết: các dòng "chờ duyệt", "chưa đưa lên web" có thể đã cũ. Việc còn dở hiện nay: `IN-PROGRESS.md`.
 
+## Dốc phía nam Ngã Ba, chợ, trạm y tế, bệnh viện, phòng khám (31/12/2026)
+
+- "Ngã tư" đổi thành **Ngã Ba** ở mọi chữ người chơi thấy, theo tên dân địa phương gọi. Trong chú thích mã và tài liệu cũ vẫn còn chữ "ngã tư", là cùng một chỗ.
+- Nhà trên dốc bị kê trên bệ cao 2 tới 3 m: số đo độ cao từ vệ tinh nhô thành gò hai bên đường, còn ngoài đời nền nhà gần ngang mặt đường. Nay đất đoạn 385 tới 905 m phía nam đi theo mặt đường tới sau lưng nhà mới thoải ra (`datDoc` trong `stage-1/terrain.js`).
+- Dựng lại hai bên đường từ nhà hàng Sơn Xinh tới bến xe: 47 mục nhà mặt đường, 13 nhà lùi phía sau, cây, sân, hàng rào, hộ lan. Trong đó có Sơn Xinh, Lý Linh, Phố Đêm, giặt là Năm Hoa. Nguồn để nhìn: ảnh đường phố 8/2025 và 7/2024, ảnh người dùng gửi. Vài biển bị cây che nên chữ là đoán, ghi `doan` trong bảng.
+- Dựng tay Chợ Thạch Quảng (cổng và lối vào theo ảnh khách chụp 3 và 4/2025), Trạm y tế xã (cổng sát đường 8/2025, nhà chính 1/2024), Phòng khám 115 Hà Nội (7/2024 và 7/2025). **Bệnh viện Thạch Quảng chưa có ảnh chụp gần nào trên Google**: vị trí, khối nhà, màu mái theo vệ tinh, mặt trước và biển là đoán.
+- Bản đồ có thêm chín nơi. Người dùng không muốn tấm biển trắng vì che bản đồ, nên mọi nơi, cả Trịnh Tình, đều là chấm và tên (bản đồ lớn, bản đồ góc, nhìn từ trên cao). Tên vướng nhau thì ghi sang trái hoặc lệch lên xuống, vẫn vướng thì chỉ còn chấm, phóng to mới hiện.
+- Đã đo lại chỗ nấp cho máy chủ (bản đồ 1 từ 133 lên 163 chỗ). `export-cover-spots.mjs` nay mở trang qua máy chủ, vì mở thẳng từ tệp thì không tải được cảnh.
+
 ## Lời nhắc cho iPhone, cảnh không phủ hết màn hình, video hướng dẫn (31/12/2026)
 
 - iOS mới giấu nút thêm vào màn hình chính sau "Xem thêm" (View More) trong bảng Chia sẻ, người dùng không tìm ra. Lời nhắc trong game nay ghi đủ bước này.

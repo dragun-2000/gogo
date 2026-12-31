@@ -18,7 +18,7 @@ const TEP = .3; // phần thanh dành cho việc tải dữ liệu, còn lại l
 const MEO = {
   ban: [
     'Mỗi trận chỉ có một mạng. Đội nào chết hết trước thì thua.',
-    'Vòng bo thu dần về ngã tư. Đứng ngoài thì mất máu, càng về sau càng nhanh.',
+    'Vòng bo thu dần về Ngã Ba. Đứng ngoài thì mất máu, càng về sau càng nhanh.',
     'Người lái không bắn được, người ngồi cùng xe thì bắn được.',
     'Thùng tiếp tế cho giáp và bom. Thùng thả dù thì được gấp đôi.',
     'Đứng sau rào chắn hay ô tô: đạn không xuyên qua được.',
@@ -61,12 +61,12 @@ const ve = (i, dua) => {
   $('tai-anh').style.backgroundImage = `url("${ANH[i] || ANH[q.c == 2 ? 4 : 2]}")`;
   $('tai-loai').textContent = dua ? 'Ra chiến trường' : 'Đang vào';
   $('tai-ten').textContent = dua ? q.n : 'Xã Thạch Quảng';
-  $('tai-ta').textContent = dua ? q.d : 'Ngã tư, chợ, núi và Thác Mây, đi đâu cũng được';
+  $('tai-ta').textContent = dua ? q.d : 'Ngã Ba, chợ, núi và Thác Mây, đi đâu cũng được';
   const L = MEO[BAN ? 'ban' : dua ? 'dua' : 'xa'], dau = Math.floor(Date.now() / 1000) % L.length;
   if (BAN) {
     $('tai-loai').textContent = 'Cảnh sát và Trộm';
     $('tai-ten').textContent = 'Truy Kích';
-    $('tai-ta').textContent = 'Ngã tư sinh tử';
+    $('tai-ta').textContent = 'Ngã Ba sinh tử';
   }
   $('tai-meo').textContent = '';
   L.forEach((_, k) => {

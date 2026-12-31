@@ -1,12 +1,17 @@
 // Dựng dãy phố thật ở trung tâm Thạch Quảng theo bảng data/street-fronts.js (mặt tiền, biển hiệu, đồ trước cửa).
 // xepPho chạy trước khi đo đất: thay nhà sinh tự động bằng nhà trong bảng. nhaPho do roadside.js gọi cho từng nhà.
 import * as T from 'three';
-import {CAY_PHO, DAT_TRONG, DOAN_PHO, PHO, PHO_SAU, SAN_PHO} from '../../data/street-fronts.js';
+import * as TT from '../../data/street-fronts.js';
+import {CAY_NAM, DOAN_NAM, PHO_NAM, PHO_SAU_NAM, SAN_NAM, TRONG_NAM} from '../../data/south-street.js';
+
+// dãy phố trung tâm nối với đoạn dốc phía nam
+const PHO = [...TT.PHO, ...PHO_NAM], PHO_SAU = [...TT.PHO_SAU, ...PHO_SAU_NAM], CAY_PHO = [...TT.CAY_PHO, ...CAY_NAM], DOAN_PHO = [...TT.DOAN_PHO, ...DOAN_NAM], DAT_TRONG = [...TT.DAT_TRONG, ...TRONG_NAM];
+let SAN_PHO = TT.SAN_PHO; // xepPho thêm các sân viết theo mét dọc đường
 
 // (x, y) → [mét dọc đường từ ngã tư, mét lệch tim đường (đông là dương), chỉ số điểm đường, hướng đường]
 function doDuong(D, x, y) {
   let m = 1e9, r = null;
-  for (let i = Math.max(1, D.ih - 130); i < D.ih + 130; i++) {
+  for (let i = Math.max(1, D.ih - 235); i < D.ih + 180; i++) {
     const [a, b] = D.L[i], [c, d] = D.L[i + 1], u = c - a, v = d - b, l = Math.hypot(u, v), k = Math.max(0, Math.min(1, ((x - a) * u + (y - b) * v) / l / l));
     const e = Math.hypot(a + u * k - x, b + v * k - y);
     if (e < m) {
@@ -16,19 +21,25 @@ function doDuong(D, x, y) {
   }
   return r;
 }
-const choPho = (D, s, t) => {
+export const choPho = (D, s, t) => {
   const f = D.ih + s / 4, i = Math.floor(f), k = f - i, [a, b] = D.L[i], [c, d] = D.L[i + 1], u = c - a, v = d - b, l = Math.hypot(u, v);
   return {x: a + u * k + t * v / l, y: b + v * k - t * u / l, a: Math.atan2(v, u), i: Math.round(f)};
 };
 
 export function xepPho(D) {
   const moi = [];
+  SAN_PHO = [...TT.SAN_PHO, ...SAN_NAM.flatMap(([a, b, c, d]) => { // chia khúc 6 m cho sân ôm đúng khúc cong
+    const n = Math.ceil((b - a) / 6), goc = (s, t) => { const q = choPho(D, s, t); return [q.x, q.y]; };
+    return Array.from({length: n}, (_, i) => { const u = a + (b - a) * i / n, v = a + (b - a) * (i + 1) / n; return [goc(u, c), goc(v, c), goc(v, d), goc(u, d)]; });
+  })];
   for (const e of PHO) {
     const w = e.s[1] - e.s[0], t = e.t + e.d / 2, c = choPho(D, (e.s[0] + e.s[1]) / 2, e.p * t);
     moi.push({...c, w, d: e.d, k: 'grey', r: t, sd: e.p, fr: 1, that: e});
   }
   for (const e of PHO_SAU) {
     const c = e.x === undefined ? choPho(D, e.s, e.p * (e.t + e.d / 2)) : {x: e.x, y: e.y, a: e.a * Math.PI / 180, i: doDuong(D, e.x, e.y)[2]};
+    if (e.mat) // quay mặt trước ra đường
+      c.a += Math.PI;
     moi.push({...c, w: e.w, d: e.d, k: 'grey', r: Math.abs(doDuong(D, c.x, c.y)[1]), sd: e.p, fr: 0, that: e});
   }
   const trong = (b, n, le) => { // tâm nhà b nằm trong hình nhà n nới thêm le mét
@@ -38,7 +49,7 @@ export function xepPho(D) {
   D.b = D.b.filter(b => {
     if (b.that)
       return false;
-    if (b.lam || Math.abs(b.y - D.PN[1]) > 480 || Math.abs(b.x - D.PN[0]) > 260)
+    if (b.lam || b.y - D.PN[1] > 690 || b.y - D.PN[1] < -925 || Math.abs(b.x - D.PN[0]) > 260)
       return true;
     const [s, t] = doDuong(D, b.x, b.y), p = t < 0 ? -1 : 1;
     if (b.fr && DOAN_PHO.some(q => q[0] == p && s > q[1] && s < q[2]) || DAT_TRONG.some(q => q[0] == p && s > q[1] && s < q[2] && Math.abs(t) < q[3]))
@@ -48,7 +59,7 @@ export function xepPho(D) {
 }
 
 // chỉ số điểm đường nằm trong đoạn phố đã có cây và nhà theo ảnh
-export const trongPho = (D, i) => i > D.ih - 58 && i < D.ih + 82;
+export const trongPho = (D, i) => i > D.ih - 58 && i < D.ih + 82 || DOAN_NAM.some(q => i > D.ih + q[1] / 4 && i < D.ih + q[2] / 4);
 
 // chỗ là sân bê tông: không cỏ, không cây tự mọc
 export const trongSan = (x, y) => SAN_PHO.some(Q => {
@@ -69,10 +80,10 @@ export function cayPho(canh, trong) {
   }
 }
 
-// Mọi biển hiệu nằm chung một ảnh để không tốn thêm lượt vẽ. Trả về hàm dán một tấm biển.
-function inBien(canh) {
+// Biển hiệu của một dãy nhà nằm chung một ảnh để không tốn thêm lượt vẽ. Trả về hàm dán một tấm biển.
+function inBien(canh, nha) {
   const {tx, M, add, mat} = canh, RONG = 2048, MET = 62, viec = [];
-  for (const e of [...PHO, ...PHO_SAU]) {
+  for (const e of nha) {
     for (const b of e.bien || [])
       viec.push({k: b, w: b.s[1] - b.s[0], h: b.h, n: b.n, v: b.v, c: b.c, o: b.o, soc: b.soc});
     for (const b of e.dung || [])
@@ -119,9 +130,9 @@ function inBien(canh) {
         c.fillStyle = o[i + 2];
         c.fillRect(x + o[i] * W, y, (o[i + 1] - o[i]) * W, H);
       }
-      for (const [t, u, k, co, mau, vien] of chu) {
+      for (const [t, u, k, co, mau, vien, rong] of chu) { // rong: bề ngang tối đa của dòng chữ, phần của tấm biển
         let z = co * H;
-        const cho = 2 * Math.min(u, 1 - u) * W * .95, font = () => c.font = `800 ${z}px "Segoe UI",Arial`;
+        const cho = (rong || 2 * Math.min(u, 1 - u) * .95) * W, font = () => c.font = `800 ${z}px "Segoe UI",Arial`;
         font();
         const r = c.measureText(t).width;
         if (r > cho) {
@@ -171,7 +182,9 @@ export function nenPho({gy}, b, cao) {
 // Trả về hàm dựng một nhà trong bảng vào nhóm g (gốc ở tâm nhà, +z nhìn ra đường)
 export function nhaPho(canh) {
   const {M, C, DP, add, box, cyl, wall, roofM, gable, win, inn, shM, glass, dark, tx, moto, umb, flag, chau, car} = canh;
-  const dan = inBien(canh), nho = {}, HANG = ['#b83b35', '#d8a92f', '#2f6d9a', '#e0d9c8', '#2f7d57', '#8a5a3a'];
+  // ba ảnh thay vì một: điện thoại thu nhỏ từng ảnh, dồn hết vào một tấm thì chữ nhoè
+  const tam = e => (e.s[0] ?? e.s) > -390 ? 0 : (e.s[0] ?? e.s) > -575 ? 1 : 2, IN = [0, 1, 2].map(i => inBien(canh, [...PHO, ...PHO_SAU].filter(e => (e.s === undefined ? 0 : tam(e)) == i)));
+  const nho = {}, HANG = ['#b83b35', '#d8a92f', '#2f6d9a', '#e0d9c8', '#2f7d57', '#8a5a3a'];
   const cuon = c => nho['c' + c] ??= M(c, {map: shM.map, normalMap: shM.normalMap, roughness: .55, metalness: .2});
   const ton = c => nho['t' + c] ??= M(c, {map: C.white.map || C.white, roughness: .6, metalness: .15});
   const toi = M('#191817'), khungS = '#b9bdbe', nhom = '#cdd2d4';
@@ -275,6 +288,34 @@ export function nhaPho(canh) {
     oto: (g, v, m, x, z, q) => { const o = car(m); o.position.copy(v); o.rotation.y = q.ry + Math.PI / 2; canh.sc.add(o); },
   };
 
+  // tấm bê tông dốc nối nền nhà với sân, mép ngoài nằm đúng trên mặt đất nghiêng
+  const themM = M('#a39c8f', {side: T.DoubleSide, roughness: .95});
+  const themDoc = (g, w, z0) => {
+    g.updateMatrixWorld(true);
+    const n = Math.ceil(w / 1.5), v = [], id = [], q = new T.Vector3();
+    for (let i = 0; i <= n; i++) {
+      const x = -w / 2 + i * w / n;
+      g.localToWorld(q.set(x, 0, z0 + 1.7));
+      const y = Math.min(.05, canh.gy(q.x, -q.z) + .21 - g.position.y);
+      v.push(x, .05, z0, x, y, z0 + 1.7, x, -1, z0 + 1.7);
+      if (i) {
+        const k = i * 3;
+        id.push(k - 3, k - 2, k, k, k - 2, k + 1, k - 2, k - 1, k + 1, k + 1, k - 1, k + 2);
+      }
+    }
+    for (const x of [-w / 2, w / 2]) { // bịt hai đầu
+      const k = v.length / 3, j = x < 0 ? 0 : n * 9;
+      v.push(x, .05, z0, x, v[j + 4], z0 + 1.7, x, -1, z0 + 1.7, x, -1, z0);
+      id.push(k, k + 1, k + 2, k, k + 2, k + 3);
+    }
+    const o = new T.BufferGeometry();
+    o.setAttribute('position', new T.Float32BufferAttribute(v, 3));
+    o.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array(v.length / 3 * 2), 2));
+    o.setIndex(id);
+    o.computeVertexNormals();
+    add(g, o, themM);
+  };
+
   // chữ rời uốn cong trên nóc (nhà nghỉ Ngọc Xuân)
   const vongChu = (g, w, y, z, [t, m]) => add(g, new T.PlaneGeometry(w, w * .3), M('#fff', {
     alphaTest: .4, side: T.DoubleSide, roughness: .5,
@@ -298,7 +339,7 @@ export function nhaPho(canh) {
   }), 0, y + w * .15, z);
 
   return (g, b) => {
-    const e = b.that, {w, d} = b, z = d / 2, h = e.h, tuong = wall(e.tg), hien = e.hien || [0], [nho_, kieuH, cotH, caoH = 3.05, nenH] = hien;
+    const e = b.that, dan = IN[e.s === undefined ? 0 : tam(e)], {w, d} = b, z = d / 2, h = e.h, tuong = wall(e.tg), hien = e.hien || [0], [nho_, kieuH, cotH, caoH = 3.05, nenH] = hien;
     const giua = e.s?.length ? (e.s[0] + e.s[1]) / 2 : 0, X = s => (s - giua) * -b.sd, Z = t => z + e.t - t;
     const tang = e.tren == 'kinh' ? 1 : e.tren || 0, H = h + tang * 3.3;
     box(g, w, 4, d, '#8d877b', 0, -4, 0);
@@ -361,17 +402,20 @@ export function nhaPho(canh) {
     }
     if (b.fr) {
       box(g, w, 1.07, nho_ + .5, nenH || '#a69f92', 0, -1, z + nho_ / 2);
-      box(g, w, 1.03, 1.2, '#9c9588', 0, -1, z + nho_ + .8);
+      if (e.s?.[0] < -390) // nhà trên đoạn dốc: thềm đổ xuôi theo mặt đất
+        themDoc(g, w, z + nho_ + .25);
+      else
+        box(g, w, 1.03, 1.2, '#9c9588', 0, -1, z + nho_ + .8);
     }
     g.updateMatrixWorld(true);
     const q = {ry: g.rotation.y}, noi = (s, t) => g.localToWorld(new T.Vector3(X(s), .06, Z(t)));
     for (const k of e.bien || [])
       dan(g, k, k.s[1] - k.s[0], k.h, X((k.s[0] + k.s[1]) / 2), k.y, z + (k.z ?? Math.max(.14, nho_ * .86)));
     for (const k of e.dung || []) {
-      const [s, t, W, cao, chan] = k, x = X(s), zz = Z(t);
-      dan(g, k, W, cao, x, chan, zz, Math.sin(s * 3) * .25);
+      const [s, t, W, cao, chan, , , ry = Math.sin(s * 3) * .25] = k, x = X(s), zz = Z(t), c = Math.cos(ry), n = Math.sin(ry);
+      dan(g, k, W, cao, x, chan, zz, ry);
       for (const r of [-1, 1])
-        cyl(g, .035, chan + cao, '#8f9394', x + r * (W / 2 - .05), 0, zz - .07, {n: 6});
+        cyl(g, .035, chan + cao, '#8f9394', x + r * (W / 2 - .05) * c - .07 * n, 0, zz - r * (W / 2 - .05) * n - .07 * c, {n: 6});
     }
     if (e.vong)
       vongChu(g, w * 1.02, h + 1.9, z + .1, e.vong);

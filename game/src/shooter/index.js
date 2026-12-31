@@ -159,7 +159,7 @@ export async function vaoBanSung(dungCanh, san) {
       case 'dem':
         bang.dem(e.n);
         am.keu(e.n ? 'dem' : 'gianh', .8);
-        if (!e.n) bang.bao('Tiến về ngã tư. Bạn chỉ có một mạng');
+        if (!e.n) bang.bao('Tiến về Ngã Ba. Bạn chỉ có một mạng');
         break;
       case 'ban': {
         const p = nongSung(e.r), d = v1.set(e.den.x, e.den.y, e.den.z);

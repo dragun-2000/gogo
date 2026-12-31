@@ -22,6 +22,7 @@ Ghi ngày 30/12/2026. Chỉ giữ việc còn mở. Việc đã xong, số đo v
 - Thử trên điện thoại thật: độ mượt, âm thanh trên iPhone, đấu súng, mạng chậm. Người dùng mới xác nhận điện thoại của mình vào được game (bản `84f63dd`).
 - Chơi trọn màn hình (`ui/loading/app-mode.js`): chưa thử trên Android và iPhone thật, nhất là chỗ tai thỏ và thanh giờ khi mở từ biểu tượng.
 - Đấu súng qua mạng.
+- Dốc phía nam, chợ, trạm y tế, bệnh viện, phòng khám 115: đã dựng ngày 31/12/2026, chưa đưa lên web. Bệnh viện cần ảnh thật mặt trước.
 - Các đường đua ngoài phố trung tâm vẫn tự dựng cảnh riêng.
 - Điện thoại yếu chưa tới 30 hình mỗi giây; tự chỉnh đồ họa vẫn giảm độ nét dù nghẽn ở bộ xử lý.
 - Hình: vết rách của Âu Cơ, Lê Lợi; ngón tay và nét mặt không cử động.

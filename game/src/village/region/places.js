@@ -1,10 +1,19 @@
 // Tên các nơi trong xã, đọc trên Google Earth và OpenStreetMap (tháng 12/2026).
 // x về đông, y về bắc (mét, gốc như data/stage-1.json). chinh: hiện sẵn trên bản đồ lớn và trong hàng nút tới nhanh.
 // dung: [x, y, hướng đông, hướng bắc] chỗ đứng khi tới thẳng từ bản đồ, nhìn vào mặt trước (nhà dựng ở scenes/stage-1/real-places.js).
-// bien: [dòng trên, dòng dưới] nơi có biển hiệu riêng, hiện thành tấm biển trên bản đồ; gan: đi vào vòng bao nhiêu mét thì hiện tên (mặc định 70).
+// gan: đi vào vòng bao nhiêu mét thì hiện tên (mặc định 70).
 export const NOI_XA = [
-  {n: 'Ngã tư Thạch Quảng', x: 47, y: -2453, chinh: 1},
-  {n: 'Xe đạp điện Trịnh Tình', x: 55, y: -2468, chinh: 1, gan: 16, bien: ['TRỊNH TÌNH', 'XE ĐẠP ĐIỆN'], dung: [39.8, -2464.1, .985, -.175]}, // scenes/common/trinh-tinh-shop.js
+  {n: 'Ngã Ba Thạch Quảng', x: 47, y: -2453, chinh: 1},
+  {n: 'Xe đạp điện Trịnh Tình', x: 55, y: -2468, chinh: 1, gan: 16, dung: [39.8, -2464.1, .985, -.175]}, // scenes/common/trinh-tinh-shop.js
+  {n: 'Nhà hàng Sơn Xinh', x: -46, y: -3314, chinh: 1, gan: 24, dung: [-27.3, -3306.3, -.922, -.388]}, // bốn quán dọc đường Hồ Chí Minh: data/south-street.js
+  {n: 'Nhà hàng Lý Linh', x: -40, y: -3057, chinh: 1, gan: 24, dung: [-59.4, -3054.4, .99, -.138]},
+  {n: 'Nhà hàng Phố Đêm', x: -65, y: -3003.4, chinh: 1, gan: 22, dung: [-49.9, -3005.3, -.991, .132]},
+  {n: 'Giặt là Năm Hoa', x: -34, y: -2973, chinh: 1, gan: 20, dung: [-47.8, -2970.7, .986, -.165]},
+  {n: 'Nhà văn hóa Thôn Phố', x: 27, y: -2478, chinh: 1, gan: 24, dung: [38, -2480.6, -.99, -.12]}, // scenes/common/culture-house.js
+  {n: 'Chợ Thạch Quảng', x: 188, y: -2224, chinh: 1, gan: 40, dung: [177.4, -2200.5, .4, -.915]}, // ba nơi này: scenes/stage-1/public-places.js
+  {n: 'Bệnh viện Thạch Quảng', x: 232, y: -2050, chinh: 1, gan: 40, dung: [236.4, -2075, -.4, .917]},
+  {n: 'Trạm y tế Thạch Quảng', x: 186, y: -1938, chinh: 1, gan: 40, dung: [166, -1938.4, 1, 0]},
+  {n: 'Phòng khám 115 Hà Nội', x: 64, y: -1801, chinh: 1, gan: 24, dung: [77.4, -1799.4, -1, .02]},
   {n: 'Trường Mầm non Thạch Quảng', x: 495, y: -2829, chinh: 1}, // theo cảnh 3, dựng từ ảnh thật tháng 7/2024
   {n: 'Bến xe khách Thạch Quảng', x: 62, y: -2822, chinh: 1, dung: [46, -2826, 1, .13]},
   {n: 'Công an xã Thạch Quảng', x: 330, y: -2584},

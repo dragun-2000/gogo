@@ -5,8 +5,8 @@ import {RONG} from './walkable.js';
 
 // Tên hiện khi tới nơi và khi nhìn từ trên cao: [mét dọc đường, lệch ngang, tên]
 const NOI = [
-  [520, 0, 'Đầu phố Thạch Quảng'], [800, 0, 'Bến xe khách Thạch Quảng'], [1000, 0, 'Đường Hồ Chí Minh'],
-  [TAM, 0, 'Ngã tư trung tâm'], [1259, 0, 'Cầu Quảng Công'], [1330, 0, 'Phố trung tâm'], [1420, 0, 'Phố bắc']
+  [520, 0, 'Đầu phố Thạch Quảng'], [1000, 0, 'Đường Hồ Chí Minh'],
+  [TAM, 0, 'Ngã Ba Thạch Quảng'], [1259, 0, 'Cầu Quảng Công'], [1330, 0, 'Phố trung tâm'], [1420, 0, 'Phố bắc']
 ];
 
 export function tenNoi(game, {VV, vt, cong, nen}) {
@@ -46,7 +46,6 @@ export function tenNoi(game, {VV, vt, cong, nen}) {
   };
   const quenNoi = () => { noiCu = null; };
 
-  const bienNho = (VV?.noi || []).filter(q => q.bien);
   const moc = [...NOI, [cong.m, cong.t, 'Cổng chiến trường', 1]].map(([m, t, chu, c]) => {
     const e = document.createElement('div');
     e.className = 'moc' + (c ? ' cong' : '');
@@ -58,17 +57,14 @@ export function tenNoi(game, {VV, vt, cong, nen}) {
     return {e, p};
   });
   for (const q of VV?.noi || []) {
-    if (!q.bien && NOI.some(([m, t]) => { const p = P(m, t); return Math.hypot(p.x - q.x, p.z + q.y) < 90; }))
+    if (!q.gan && NOI.some(([m, t]) => { const p = P(m, t); return Math.hypot(p.x - q.x, p.z + q.y) < 90; }))
       continue; // đã có tên ở chỗ đó
     const e = document.createElement('div');
-    e.className = q.bien ? 'moc bien' : 'moc';
-    if (q.bien)
-      e.append(...q.bien.map(t => Object.assign(document.createElement('b'), {textContent: t})));
-    else
-      e.textContent = q.n;
+    e.className = 'moc';
+    e.textContent = q.n;
     e.hidden = true;
     $('xa-moc').append(e);
     moc.push({e, p: new T.Vector3(q.x, (nen.cao(q.x, -q.y) ?? 40) + 9, -q.y)});
   }
-  return {hienNoi, baoNoi, moc, bienNho, quenNoi};
+  return {hienNoi, baoNoi, moc, quenNoi};
 }

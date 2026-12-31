@@ -77,9 +77,6 @@ body[data-p=xa]>canvas:active{cursor:grabbing}
 [data-xa=di] #xa-noi.hien{opacity:1;transform:translate(-50%,0)}
 .moc{position:fixed;left:0;top:0;pointer-events:none;color:#fff;font-weight:700;font-size:15px;padding:3px 10px;border-radius:6px;background:var(--dem);white-space:nowrap}
 .moc.cong{background:var(--son)}
-.moc.bien{padding:3px 12px 4px;background:#fff;border:3px solid #2f86c8;border-radius:5px;text-align:center;line-height:1.15;box-shadow:0 2px 8px rgba(0,0,0,.35)}
-.moc.bien b{display:block;font-weight:800;color:#0d6f5b}
-.moc.bien b+b{font-size:12px;color:#c93f20}
 #nhac{position:fixed;left:50%;top:calc(14px + var(--at));transform:translateX(-50%);z-index:8;padding:9px 18px;border:1px solid var(--vien);border-radius:4px;background:var(--go);color:var(--kem);font-size:16px;font-weight:600;max-width:calc(100vw - 24px);text-align:center;box-shadow:0 3px 14px rgba(0,0,0,.4)}
 
 /* bản đồ lớn của xã */

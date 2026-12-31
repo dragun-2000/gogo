@@ -109,7 +109,7 @@ export function xa(game, {noi, khiCong}) {
   chieu.khiBam(raChieu);
 
   const {phim, can, dk, dichCao, thaHet} = dieuKhien(game, {o, raChieu, cao, VV, quay, gocGan, dau, cuoi});
-  const {hienNoi, baoNoi, moc, bienNho, quenNoi} = tenNoi(game, {VV, vt, cong, nen});
+  const {hienNoi, baoNoi, moc, quenNoi} = tenNoi(game, {VV, vt, cong, nen});
   const {buocDi} = nhipDi(game, {phim, can, o, quay, vt, gocGan, dk, vuong, trong, hienNoi, nen, chieu, chieuCua, cong, khiCong, baoNoi});
   let guiLuc = 0, guiCu = '';
   const guiCho = () => {
@@ -143,7 +143,7 @@ export function xa(game, {noi, khiCong}) {
       cao.yaw += dt * .05;
   };
 
-  const {SUONG} = veXa(game, {gocGan, chieu, nguoi, DU, datLai, giau, V, o, tuong, vt, cao, nen, chieuCua, vung, mat, quay, cong, moc, veNho, bienNho});
+  const {SUONG} = veXa(game, {gocGan, chieu, nguoi, DU, datLai, giau, V, o, tuong, vt, cao, nen, chieuCua, vung, mat, quay, cong, moc, veNho, noi: VV?.noi});
   // ---- bản đồ lớn: đi bộ thì đứng ở đường gần chỗ chọn, đang ngắm từ trên cao thì bay tới
   $('xa-bd').hidden = !VV;
   const lon = VV && banDoLon({

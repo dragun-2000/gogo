@@ -39,6 +39,10 @@ export function diaHinh(canh) {
   for (let i = 0; i < N; i++)
     urb[i] = Math.min(1, urb[i]);
 
+  // Đoạn dốc từ nhà hàng Sơn Xinh xuống bến xe: ngoài đời nền nhà hai bên san gần ngang mặt đường, còn số đo độ cao từ vệ tinh lại nhô thành gò,
+  // làm nhà kê lơ lửng trên bệ cao. Ở đây đất đi theo cao độ mặt đường tới sau lưng dãy nhà rồi mới thoải dần ra đất tự nhiên.
+  const datDoc = f => ss(-930, -900, (f - D.ih) * 4) * ss(-365, -395, (f - D.ih) * 4);
+
   const Hn = (x, y) => {
     let h = dem(x, y);
     for (const r of RV) {
@@ -67,8 +71,9 @@ export function diaHinh(canh) {
       if (c > .05 && q.d < 46)
         h = Math.max(h, q.h + c * (q.t > 0 ? 13 : 6.5) * ss(8, 15, q.d) * (1 - .35 * ss(24, 46, q.d)) + Math.sin(x * .7 + y * .45) * .7 * c * ss(9, 14, q.d));
       const D0 = h - q.h,
-        e0 = lerp(9 + 7 * urb[Math.round(q.f)], 44, wB),
-        e1 = e0 + Math.max(6, Math.min(62, Math.abs(D0) * (D0 > 0 ? .95 : 1.9)));
+        wD = datDoc(q.f),
+        e0 = lerp(9 + 7 * urb[Math.round(q.f)], 44, Math.max(wB, wD)),
+        e1 = Math.min(wD > 0 ? 89 : 1e9, e0 + Math.max(6 + 30 * wD, Math.min(62, Math.abs(D0) * (D0 > 0 ? .95 : 1.9))));
       h = lerp(q.h - .12, h, c > .05 && D0 > 3 ? ss(7.5, 12, q.d) : ss(e0, e1, q.d));
     }
     const z = Math.hypot(x - PNx, y - PNy);

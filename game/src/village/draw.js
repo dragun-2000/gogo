@@ -1,7 +1,7 @@
 // Vẽ xã mỗi hình: người quanh mình, máy quay, bóng, bảng tên
 import {TOC_BAY} from './skills.js';
 
-export function veXa(game, {gocGan, chieu, nguoi, DU, datLai, giau, V, o, tuong, vt, cao, nen, chieuCua, vung, mat, quay, cong, moc, veNho, bienNho}) {
+export function veXa(game, {gocGan, chieu, nguoi, DU, datLai, giau, V, o, tuong, vt, cao, nen, chieuCua, vung, mat, quay, cong, moc, veNho, noi}) {
   const {cam, dang, poseHero, scene, ganAnhHung, me, gy, sky, sun, DP, R, INS, HET, nhan} = game;
   // ---- vẽ
   const datNguoi = (r, q, dt) => {
@@ -208,7 +208,7 @@ export function veXa(game, {gocGan, chieu, nguoi, DU, datLai, giau, V, o, tuong,
         e.style.transform = `translate(-50%,-100%) translate(${(vn.x * .5 + .5) * innerWidth}px,${(-vn.y * .5 + .5) * innerHeight}px)`;
     });
     if (o.kieu == 'di' && ++demNho % 6 == 0)
-      veNho(vt, L, [cong], bienNho);
+      veNho(vt, L, [cong], noi);
   };
   return {SUONG};
 }

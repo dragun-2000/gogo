@@ -5,7 +5,7 @@ export function mocDuong(canh) {
   const km = m => Math.round(D.S + m / 4);
 
   const PO = [
-    [D.S, 'Ngã tư', 'Ngã tư trung tâm Thạch Quảng'], [km(62), 'Phố nhỏ', 'Đoạn phố đầu đường'],
+    [D.S, 'Ngã Ba', 'Ngã Ba Thạch Quảng'], [km(62), 'Phố nhỏ', 'Đoạn phố đầu đường'],
     [km(168), 'Trường tiểu học', 'Ngã ba Trường Tiểu học Thạch Quảng'],
     [km(232), 'Tường vàng', 'Đoạn tường vàng, hàng cây'],
     [km(292), 'Cổng trụ đỏ', 'Cổng trụ đỏ có băng rôn'], [km(395), 'Tường trắng', 'Đoạn tường trắng dài'],

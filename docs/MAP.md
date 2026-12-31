@@ -7,6 +7,9 @@ Xã dựng theo địa giới hiện nay (sau sáp nhập, gồm Thạch Lâm v�
 | Khu | Dựng bằng gì | Mức |
 |---|---|---|
 | Phố trung tâm và dọc đường Hồ Chí Minh (dải rộng 960 m) | cảnh 1, `scenes/stage-1/` | dựng tay từng nhà mặt đường ở phố trung tâm (bảng `data/street-fronts.js`) và Thạch Lâm; hàng quán, cột điện, vỉa hè |
+| Hai bên đường từ nhà hàng Sơn Xinh tới bến xe (870 tới 400 m phía nam) | `data/south-street.js`, `scenes/stage-1/south-street.js` | dựng tay từng nhà theo ảnh đường phố 7/2024, 8/2025 |
+| Chợ, trạm y tế xã Thạch Quảng | `scenes/stage-1/public-places.js` | dựng tay: cổng và nhà chính theo ảnh khách chụp 2024, 2025; nhà phụ theo vệ tinh 2026 |
+| Bệnh viện Thạch Quảng | `scenes/stage-1/public-places.js` | khối nhà, mái theo vệ tinh 2026; mặt trước là ước đoán vì Google không có ảnh |
 | Ngõ phía tây ngã tư trung tâm, 100 m đầu | `scenes/stage-1/west-lane.js` | dựng tay: đầu ngõ theo ảnh 7/2024, 8/2025; trong ngõ theo ảnh 9/2017 và vệ tinh 2026 |
 | Ngã tư vào trường mầm non | cảnh 3, ghép bằng `scenes/stage-1/kindergarten-road.js` | dựng tay theo ảnh |
 | Quán xe đạp điện Trịnh Tình ở ngã tư | `scenes/common/trinh-tinh-shop.js` | mặt tiền và biển theo ảnh đường phố 5/2022; đồ nghề, xe bày là thêm vào |

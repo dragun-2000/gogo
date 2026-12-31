@@ -40,8 +40,8 @@ export function banDoNho(e, {D, a, b, V}) {
   }
   const c = e.getContext('2d'), n = e.width, ti = 1.25; // phóng thêm khi vẽ
   // toi {x, z, huong}; nguoi [{x, z}]; moc [{x, z, chu}]
-  // bien: nơi có biển hiệu riêng, chỉ hiện khi ở trong khung
-  return (toi, nguoi, moc, bien = []) => {
+  // noi: địa danh, chấm và tên, chỉ hiện khi ở trong khung
+  return (toi, nguoi, moc, noi = []) => {
     c.save();
     c.clearRect(0, 0, n, n);
     c.beginPath();
@@ -105,25 +105,31 @@ export function banDoNho(e, {D, a, b, V}) {
       c.strokeStyle = '#14201a';
       c.stroke();
     };
-    for (const q of bien) {
-      const x = X(q.x), y = Y(q.y);
-      if (Math.hypot(x - X(toi.x), y - Y(-toi.z)) > n / 2 / ti)
+    const o = []; // tên đã ghi, tránh đè nhau
+    c.font = `700 ${15 / ti}px "Segoe UI",Arial,sans-serif`;
+    c.textBaseline = 'middle';
+    c.textAlign = 'left';
+    c.lineJoin = 'round';
+    for (const q of noi) {
+      const x = X(q.x), y = Y(q.y), dx = x - X(toi.x);
+      if (Math.hypot(dx, y - Y(-toi.z)) > n / 2 / ti)
         continue;
-      c.font = `800 ${12 / ti}px "Segoe UI",Arial,sans-serif`;
-      c.textAlign = 'center';
-      c.textBaseline = 'middle';
-      const w = c.measureText(q.bien[0]).width + 8 / ti, h = 17 / ti, d = 7 / ti; // tấm biển nằm trên chân ghim
-      c.fillStyle = '#2f86c8';
       c.beginPath();
-      c.moveTo(x - 4 / ti, y - d);
-      c.lineTo(x + 4 / ti, y - d);
-      c.lineTo(x, y);
+      c.arc(x, y, 5 / ti, 0, 7);
+      c.fillStyle = '#1f5f43';
       c.fill();
-      c.fillRect(x - w / 2 - 2 / ti, y - d - h - 2 / ti, w + 4 / ti, h + 3 / ti);
-      c.fillStyle = '#fff';
-      c.fillRect(x - w / 2, y - d - h, w, h - 1 / ti);
-      c.fillStyle = '#0d6f5b';
-      c.fillText(q.bien[0], x, y - d - h / 2);
+      c.lineWidth = 1.5 / ti;
+      c.strokeStyle = '#fff';
+      c.stroke();
+      const w = c.measureText(q.n).width, a = dx > 0 ? x - w - 8 / ti : x + 8 / ti, g = 9 / ti; // ghi về phía còn rộng chỗ
+      if (o.some(p => p[0] < a + w && p[1] > a && Math.abs(p[2] - y) < 2 * g))
+        continue;
+      o.push([a, a + w, y]);
+      c.lineWidth = 4 / ti;
+      c.strokeStyle = 'rgba(255,255,255,.9)';
+      c.strokeText(q.n, a, y);
+      c.fillStyle = '#1d2a30';
+      c.fillText(q.n, a, y);
     }
     for (const q of nguoi)
       cham(q, 5, '#5cc4ff');

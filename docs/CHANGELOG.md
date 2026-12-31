@@ -4,6 +4,8 @@ Việc đã làm, số đo và lý do chọn, mới ở trên. Mỗi mục ghi t
 
 ## Đêm hội Tết 2027 ở Ngã Ba, ngày đêm theo giờ Việt Nam (31/12/2026)
 
+- **Đã đưa lên web** 20:23 ngày 31/12/2026 (bản `0578faa`) theo lời người dùng. Đủ 438 tệp, tự lên đêm đúng giờ, vào màn xem và có nhạc, không lỗi.
+- Bài thử ném còn báo hỏng ở ngưỡng "hơn 3 lượt hạ" (trận mẫu có đúng 3); bản trước đêm hội cũng ra y hệt, chưa sửa.
 - Sân khấu giữa giao lộ với năm tiết mục, khán giả, pháo hoa, đèn đường dọc phố; màn xem có chín góc máy, chữ hát chạy theo nhạc, lời chúc và hưởng ứng chung cho mọi người đang xem. Xem `CONCERT.md`.
 - Xã tự tối lúc 18 giờ, tự sáng lúc 6 giờ theo giờ Việt Nam; có nút đổi tay. Các màn thi đấu vẫn ban ngày. Ban ngày giữ đúng từng số ánh sáng như trước.
 - Nhạc: ban đầu người dùng muốn nghe duyệt trước, sau đổi ý cho ghép tạm và chỉnh sau, chọn kiểu remix. Đã phối lại năm bài theo nhịp sàn nhảy pha trống hội.

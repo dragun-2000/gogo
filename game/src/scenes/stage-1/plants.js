@@ -1,7 +1,7 @@
 // Cây, cỏ ven đường
 import {hoaTiet} from '../common/textures.js';
 import * as T from 'three';
-import {cayPho, trongPho} from './street-fronts.js';
+import {cayPho, trongPho} from './street-plan.js';
 
 
 export function cayCo(canh) {

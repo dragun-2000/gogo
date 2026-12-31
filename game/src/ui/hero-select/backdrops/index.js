@@ -1,11 +1,11 @@
-import trungTrac from './trung-trac.webp';
-import sonTinh from './son-tinh.webp';
-import lacLongQuan from './lac-long-quan.webp';
-import thanhGiong from './thanh-giong.webp';
-import auCo from './au-co.webp';
-import leLoi from './le-loi.webp';
-import nguyenHue from './nguyen-hue.webp';
-import hungDao from './hung-dao.webp';
+import trungTrac from './wren.webp';
+import sonTinh from './cliff.webp';
+import lacLongQuan from './reef.webp';
+import thanhGiong from './anvil.webp';
+import auCo from './opal.webp';
+import leLoi from './ward.webp';
+import nguyenHue from './rory.webp';
+import hungDao from './thorn.webp';
 
 // Phông nền màn chọn tướng
 export const PHONG = {

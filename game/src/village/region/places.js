@@ -4,14 +4,14 @@
 // gan: đi vào vòng bao nhiêu mét thì hiện tên (mặc định 70).
 export const NOI_XA = [
   {n: 'Ngã Ba Thạch Quảng', x: 47, y: -2453, chinh: 1},
-  {n: 'Xe đạp điện Trịnh Tình', x: 55, y: -2468, chinh: 1, gan: 16, dung: [39.8, -2464.1, .985, -.175]}, // scenes/common/trinh-tinh-shop.js
+  {n: 'Xe đạp điện Trịnh Tình', x: 55, y: -2468, chinh: 1, gan: 16, dung: [39.8, -2464.1, .985, -.175]}, // scenes/common/bike-shop.js
   {n: 'Nhà hàng Sơn Xinh', x: -46, y: -3314, chinh: 1, gan: 24, dung: [-27.3, -3306.3, -.922, -.388]}, // bốn quán dọc đường Hồ Chí Minh: data/south-street.js
   {n: 'Nhà hàng Lý Linh', x: -40, y: -3057, chinh: 1, gan: 24, dung: [-59.4, -3054.4, .99, -.138]},
   {n: 'Nhà hàng Phố Đêm', x: -65, y: -3003.4, chinh: 1, gan: 22, dung: [-49.9, -3005.3, -.991, .132]},
   {n: 'Giặt là Năm Hoa', x: -34, y: -2973, chinh: 1, gan: 20, dung: [-47.8, -2970.7, .986, -.165]},
   {n: 'Nhà văn hóa Thôn Phố', x: 27, y: -2478, chinh: 1, gan: 24, dung: [38, -2480.6, -.99, -.12]}, // scenes/common/culture-house.js
   {n: 'Chợ Thạch Quảng', x: 188, y: -2224, chinh: 1, gan: 40, dung: [177.4, -2200.5, .4, -.915]}, // ba nơi này: scenes/stage-1/public-places.js
-  {n: 'Tiệm nail Trang Hyn', x: 226.5, y: -2492.7, chinh: 1, gan: 16, dung: [229.2, -2499.6, -.37, .93]}, // đầu ngõ vào nhà thờ: scenes/common/trang-hyn-shop.js
+  {n: 'Tiệm nail Trang Hyn', x: 226.5, y: -2492.7, chinh: 1, gan: 16, dung: [229.2, -2499.6, -.37, .93]}, // đầu ngõ vào nhà thờ: scenes/common/nail-shop.js
   {n: 'Nhà thờ Giáo điểm Thạch Quảng', x: 208, y: -2422, chinh: 1, gan: 40, dung: [209.4, -2447.4, -.055, .998]}, // giáo phận Thanh Hóa, thôn Quảng Tân: scenes/stage-1/church.js
   {n: 'Bệnh viện Thạch Quảng', x: 232, y: -2050, chinh: 1, gan: 40, dung: [236.4, -2075, -.4, .917]},
   {n: 'Trạm y tế Thạch Quảng', x: 186, y: -1938, chinh: 1, gan: 40, dung: [166, -1938.4, 1, 0]},
@@ -32,7 +32,7 @@ export const NOI_XA = [
   {n: 'Khu sinh thái Thạch Lâm', x: -75, y: 3313, chinh: 1},
   {n: 'Đền Vực Cả, Giếng Rồng', x: 564, y: 3325, chinh: 1},
   {n: 'Trường THCS Thạch Lâm', x: -430, y: 3400},
-  {n: 'Vườn Hoa Doanh Thu', x: -3150, y: 5170, chinh: 1, gan: 45, dung: [-3154.8, 5178.4, .12, -.99]}, // tắm suối mùa hè, thôn Nội Thành: scenes/stage-1/doanh-thu-garden.js
+  {n: 'Vườn Hoa Doanh Thu', x: -3150, y: 5170, chinh: 1, gan: 45, dung: [-3154.8, 5178.4, .12, -.99]}, // tắm suối mùa hè, thôn Nội Thành: scenes/stage-1/flower-garden.js
   {n: 'Thôn Khanh', x: 807, y: 6957},
   {n: 'Thác Mây', x: -7665, y: 6990, chinh: 1}
 ];

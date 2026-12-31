@@ -2,7 +2,7 @@
 // Đọc theo ảnh đường phố 7/2024 và ảnh vệ tinh 6/2026.
 import * as T from 'three';
 import {DAY, SAN, VT, trongDa} from './primary-school-area.js';
-import {tiemTrangHyn} from '../common/trang-hyn-shop.js';
+import {tiemTrangHyn} from '../common/nail-shop.js';
 
 export function truongTieuHoc(canh) {
   const {CH, HV, M, DP, tx, W3, gy, grp, box, add, cyl, wall, roofM, gable, hip, win, sign, trang, shM, inn, flag, palm, chau, moto, geo, con, bui, rN, rr, rnd, TRG, scene, caNha, C, Pt} = canh;

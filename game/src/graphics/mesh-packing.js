@@ -1,5 +1,9 @@
 import {doXaDuong, hang, thanhPhan, XA} from './distance-culling.js';
 import {GAN_HON, SUC} from './device.js';
+import {gopMau, matMang} from './packed-materials.js';
+import {quanLyKhoi, thaAnhRieng} from './block-visibility.js';
+
+export {gopMau, matMang};
 
 const NHO = 2; // từ hạng này trở xuống là món nhỏ (dưới 4 mét)
 
@@ -23,26 +27,6 @@ function soDinh(X, ...L) {
           return false;
     return true;
   };
-}
-
-// Vật liệu của mọi món có ảnh nhỏ: mỗi đỉnh mang số lớp ảnh, độ nhám và độ gồ của nó
-export function matMang(q, uA, uB) {
-  q.onBeforeCompile = s => {
-    s.uniforms.uA = uA;
-    s.uniforms.uB = uB;
-    s.vertexShader = 'attribute vec4 aL;varying vec4 vL;varying vec2 vQ;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvL=aL;vQ=uv;');
-    s.fragmentShader = 'uniform highp sampler2DArray uA,uB;varying vec4 vL;varying vec2 vQ;\n' + s.fragmentShader.replace('#include <map_fragment>', 'diffuseColor*=texture(uA,vec3(vQ,floor(vL.x+.5)));').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=vL.z/255.;').replace('#include <normal_fragment_maps>', `if(vL.y<254.){vec3 e=-vViewPosition,q0=dFdx(e),q1=dFdy(e);vec2 a=dFdx(vQ),b=dFdy(vQ);vec3 c=cross(q1,normal),d=cross(normal,q0),t=c*a.x+d*b.x,h=c*a.y+d*b.y;float g=max(dot(t,t),dot(h,h)),f=g==0.?0.:inversesqrt(g);vec3 n=texture(uB,vec3(vQ,floor(vL.y+.5))).xyz*2.-1.;n.xy*=vL.w/64.;normal=normalize(t*f*n.x+h*f*n.y+normal*n.z);}`);
-  };
-  q.customProgramCacheKey = () => 'mang';
-}
-
-// Vật liệu có mã riêng (tường vữa, đất...) gộp nhiều màu làm một: màu nằm ở đỉnh
-export function gopMau(q, f, ck) {
-  q.onBeforeCompile = (s, R) => {
-    f.call(q, s, R);
-    s.fragmentShader = s.fragmentShader.replace('vec4 diffuseColor = vec4( diffuse, opacity );', 'vec4 diffuseColor = vec4( diffuse, opacity );diffuseColor.rgb*=vColor.rgb;').replace('#include <color_fragment>', '');
-  };
-  q.customProgramCacheKey = () => ck + 'gop';
 }
 
 // Đóng gói cảnh tĩnh để vẽ nhanh: gộp vật liệu, chia ô, cắt dần theo khoảng cách
@@ -510,57 +494,4 @@ export function DONGGOI({T, scene, IM, P, INS, ms, themTuyen, truoc, tranh}) {
   L.length = LD.length = con.length = MAU.L.length = GO_.L.length = 0;
   truoc.clear();
   return quanLyKhoi(KQ, TAM, bao);
-}
-
-// Ảnh chỉ một chỗ dùng (biển hiệu, tường...): đưa lên card xong thì bỏ bản trong máy, hình không đổi.
-// Ảnh nhiều chỗ dùng thì giữ, vì chỗ dùng sau có thể phải đưa lên lần nữa.
-function thaAnhRieng(scene, KQ) {
-  const dem = new Map(), xem = new Set();
-  scene.traverse(o => {
-    for (const m of [].concat(o.material || []))
-      for (const k in m)
-        if (m[k]?.isTexture && !xem.has(m[k])) {
-          xem.add(m[k]);
-          dem.set(m[k].source, (dem.get(m[k].source) || 0) + 1);
-        }
-  });
-  for (const {m} of KQ)
-    for (const k in m.material) {
-      const t = m.material[k];
-      if (t?.isCanvasTexture && !t.onUpdate && dem.get(t.source) == 1)
-        t.onUpdate = boCanvas;
-    }
-}
-
-function boCanvas(t) {
-  t.onUpdate = null;
-  t.image.width = t.image.height = 0;
-}
-
-// Ẩn hiện từng khối theo khoảng cách. Để riêng ngoài DONGGOI: hàm nằm trong đó sẽ giữ lại mọi thứ đã dựng tạm.
-function quanLyKhoi(KQ, TAM, bao) {
-  let he = 1;
-  const cap = p => {
-    for (const k of KQ) {
-      const d = Math.max(0, Math.hypot(k.c.x - p.x, k.c.z - p.z) - k.r) / he;
-      if (!k.moc) {
-        k.m.visible = d < 130;
-        continue;
-      }
-      let t = 4;
-      while (t > 0 && d > TAM[t])
-        t--;
-      const n = k.moc[t];
-      k.m.visible = n > 0;
-      if (n)
-        k.m.geometry.setDrawRange(0, n);
-    }
-  };
-  return {
-    cap,
-    KQ,
-    set he(v) { he = v; } ,
-    get he() { return he; } ,
-    bao
-  };
 }

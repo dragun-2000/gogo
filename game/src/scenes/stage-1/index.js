@@ -2,7 +2,7 @@
 // Thứ tự trong danh sách là thứ tự dựng: phần sau dùng kết quả của phần trước, đừng đảo.
 import {dungLanLuot} from '../common/build-steps.js';
 import {khoiTao} from '../common/scene-setup.js';
-import {ngoThachLam} from './thach-lam-lane.js';
+import {ngoThachLam} from './north-lane.js';
 import {tuyenDuong} from '../common/route.js';
 import {tranhDuong} from '../common/clear-road.js';
 import {luoi} from '../common/mesh-tools.js';
@@ -11,19 +11,19 @@ import {diaHinh} from './terrain.js';
 import {ghepDuongMamNon, dungDuongMamNon} from './kindergarten-road.js';
 import {ghepThacMay, dungThacMay} from './may-waterfall.js';
 import {chonDiaDanh, dungDiaDanh, LOI_DIA_DANH} from './real-places.js';
-import {dungVuonHoa} from './doanh-thu-garden.js';
-import {LOI_VUON} from '../../data/doanh-thu-garden.js';
+import {dungVuonHoa} from './flower-garden.js';
+import {LOI_VUON} from '../../data/flower-garden.js';
 import {matDat} from './ground.js';
-import {phoThachQuang} from '../common/thach-quang-town.js';
+import {phoThachQuang} from '../common/town.js';
 import {venDuong} from './roadside.js';
-import {trongSan, xepPho} from './street-fronts.js';
+import {trongSan, xepPho} from './street-plan.js';
 import {chonNgoTay, dungNgoTay} from './west-lane.js';
 import {phoNam} from './south-street.js';
 import {cayCo} from './plants.js';
-import {thachLamNen} from './thach-lam-ground.js';
-import {thachLamNha} from './thach-lam-houses.js';
-import {thachLamTruongQuan} from './thach-lam-school-shops.js';
-import {thachLamCay} from './thach-lam-plants.js';
+import {thachLamNen} from './lane-ground.js';
+import {thachLamNha} from './lane-houses.js';
+import {thachLamTruongQuan} from './lane-school.js';
+import {thachLamCay} from './lane-plants.js';
 import {mocDuong} from './landmarks.js';
 import {napSan} from '../../village/baked/load.js';
 

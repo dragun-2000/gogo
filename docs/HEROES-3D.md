@@ -6,7 +6,7 @@ Dựng từ ảnh mẫu `art-source/mau-8/`. Ảnh mẫu chỉ có mặt trướ
 
 | Tệp | Việc |
 |---|---|
-| `game/src/models/heroes/<id>.json` | Lưới 16.000 tam giác, xương, ảnh màu 1536 của một anh hùng; kèm `prop` (vũ khí), `cape` (áo choàng), `skirt` (lớp váy hoặc tà áo sau), `hair` (mái tóc) nếu có, và `stand` (dáng đứng đúng ảnh mẫu) |
+| `game/src/models/heroes/<tên>.json` | Tên tiếng Anh viết thường: `wren` = `trung-trac`, `cliff` = `son-tinh`, `reef` = `lac-long-quan`, `anvil` = `thanh-giong`, `opal` = `au-co`, `ward` = `le-loi`, `rory` = `nguyen-hue`, `thorn` = `hung-dao` (vế sau là mã trong game, giữ nguyên vì máy người chơi đang lưu). Lưới 16.000 tam giác, xương, ảnh màu 1536 của một anh hùng; kèm `prop` (vũ khí), `cape` (áo choàng), `skirt` (lớp váy hoặc tà áo sau), `hair` (mái tóc) nếu có, và `stand` (dáng đứng đúng ảnh mẫu) |
 | `game/src/models/heroes/motions.json` | Chạy, đứng, nhảy: thu từ người thật (mocap.cs.cmu.edu), dùng chung cho cả tám |
 | `game/src/race/hero/hero-model.js` | Nạp hình, trộn động tác |
 | `game/src/race/hero/hero-extras.js` | Gắn vũ khí vào tay; tính áo choàng, váy sau và tóc bay. Thứ tự từ trong ra: váy, áo choàng, tóc |

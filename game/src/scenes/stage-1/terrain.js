@@ -1,6 +1,6 @@
 // Cao độ mặt đất
 import * as T from 'three';
-import {CAU_QC, daoSuoi} from '../common/quang-cong-bridge.js';
+import {CAU_QC, daoSuoi} from '../common/concrete-bridge.js';
 
 
 export function diaHinh(canh) {

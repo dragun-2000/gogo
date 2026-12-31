@@ -52,7 +52,7 @@ Không có tệp mã nào trong `game/src` bị bỏ quên. Không có bộ ch�
 | Biến `CONG`, `TRINH_DUYET` | `PORT`, `BROWSER_PATH` |
 
 **Giữ nguyên, có lý do:**
-- Tên riêng: tám anh hùng, 24 chiêu, địa danh (`thach-quang-town.js`, `thach-lam-*`).
+- Tên riêng: tám anh hùng, 24 chiêu, địa danh. Từ 01/01/2027 tên **tệp** đã đổi hết sang tiếng Anh (`wren.json`, `town.js`, `lane-*.js`...), tên biến vẫn giữ.
 - Khoá lưu trên máy người chơi (`chaybay.*`): đổi là người chơi mất tên, nhân vật và cài đặt đã lưu.
 - Nhánh `chuan-bi-render`: Render đang lấy mã từ đó. Muốn đổi thì phải sửa cài đặt trên Render cùng lúc.
 - Địa chỉ `/tinh-trang`: thêm `/status`, giữ địa chỉ cũ chạy song song.

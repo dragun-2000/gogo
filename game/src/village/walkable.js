@@ -5,7 +5,7 @@ import {tra, banDoNen} from './ground-map.js';
 import {banDoNho} from './minimap.js';
 import * as T from 'three';
 import {matDi} from './region/walk.js';
-import {sanVuon} from '../data/doanh-thu-garden.js';
+import {sanVuon} from '../data/flower-garden.js';
 
 export const RONG = 45; // đi xa đường nhiều nhất chừng này mét
 const BK = .3; // bề ngang người

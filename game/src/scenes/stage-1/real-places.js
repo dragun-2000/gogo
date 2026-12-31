@@ -6,7 +6,7 @@ import {vehicles} from '../common/vehicles.js';
 import {cuaHang} from './market-shops.js';
 import {benXe} from './bus-station.js';
 import {KHU, NHA_KHU, coQuan} from './public-places.js';
-import {uyBanThachLam} from './thach-lam-committee.js';
+import {uyBanThachLam} from './lane-office.js';
 import {KHU_UB, NHA_UB, truSoXa} from './commune-hq.js';
 import {KHU_NT, XOM_NT, THEM_NT, LOI_NT, NHA_NT, nhaTho} from './church.js';
 

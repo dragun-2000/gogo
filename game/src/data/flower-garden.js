@@ -1,6 +1,6 @@
 // Vườn Hoa Doanh Thu, thôn Nội Thành: chỗ tắm suối mùa hè nổi tiếng của vùng Thạch Lâm cũ.
 // Toạ độ mét như data/village.json. Vị trí theo Google Maps và ảnh vệ tinh, đồ vật theo ảnh khách chụp (2022-2023).
-// Dùng chung cho nơi dựng cảnh (scenes/stage-1/doanh-thu-garden.js), mặt đất (village/region/data.js) và chỗ đi được (village/walkable.js).
+// Dùng chung cho nơi dựng cảnh (scenes/stage-1/flower-garden.js), mặt đất (village/region/data.js) và chỗ đi được (village/walkable.js).
 
 // đất của vườn, từ đường làng xuống tới mép suối: cây, cỏ, bụi mọc tự động tránh ra
 export const DAT_VUON = [[-3198, 5145], [-3197, 5169], [-3181, 5177.5], [-3168, 5181.5], [-3129, 5184.5], [-3104, 5178.5], [-3084, 5168.5], [-3084, 5143]];

@@ -2,7 +2,7 @@
 // Nhà và biển hiệu nằm ở street-fronts.js; số liệu ở data/south-street.js.
 import * as T from 'three';
 import {MIA_NAM, RAO_NAM} from '../../data/south-street.js';
-import {choPho} from './street-fronts.js';
+import {choPho} from './street-plan.js';
 
 export function phoNam(canh) {
   const {D, M, W3, gy, grp, box, add, cyl, roofM, umb, stool, palm, TRG, scene, tx} = canh;

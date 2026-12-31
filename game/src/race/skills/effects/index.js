@@ -3,13 +3,13 @@
 //   dinh()                         trên người đang bị chậm hoặc bị giữ
 //   chay()                         trên người đang tăng tốc
 // Mỗi phần trả về {G, ve}. ve(x, ...) vẽ lại theo giây x, không nhớ gì từ khung trước, nên dùng lại được.
-import trungTrac from './trung-trac.js';
-import sonTinh from './son-tinh.js';
-import lacLongQuan from './lac-long-quan.js';
-import thanhGiong from './thanh-giong.js';
-import auCo from './au-co.js';
-import leLoi from './le-loi.js';
-import nguyenHue from './nguyen-hue.js';
-import hungDao from './hung-dao.js';
+import trungTrac from './wren.js';
+import sonTinh from './cliff.js';
+import lacLongQuan from './reef.js';
+import thanhGiong from './anvil.js';
+import auCo from './opal.js';
+import leLoi from './ward.js';
+import nguyenHue from './rory.js';
+import hungDao from './thorn.js';
 
 export const HINH = {...trungTrac, ...sonTinh, ...lacLongQuan, ...thanhGiong, ...auCo, ...leLoi, ...nguyenHue, ...hungDao};

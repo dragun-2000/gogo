@@ -181,7 +181,7 @@ export function veXa(game, {gocGan, chieu, nguoi, DU, datLai, giau, V, o, tuong,
       HET.ep = 1;
       HET();
       for (const [e, f, v] of L)
-        Object.assign(e, {frustumCulled: f, visible: v});
+        Object.assign(e, {frustumCulled: e.frustumCulled || f, visible: v});
     }
 
     // tên trên đầu

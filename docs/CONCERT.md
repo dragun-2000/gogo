@@ -31,7 +31,7 @@ Sân khấu đứng giữa giao lộ, năm tiết mục nối nhau không nghỉ
 
 ## Nhạc
 - Năm bài do dự án tự soạn, phối remix sàn nhảy (104 đến 136 phách một phút) pha trống hội, đàn tranh, kèn, sáo. Không lấy bản nhạc nào trên mạng.
-- **Đang ghép tạm** theo lời người dùng ngày 31/12/2026, người dùng sẽ chỉnh sau. Bản nghe thử: `docs/tet-2027-nhac/`.
+- **Đang ghép tạm** theo lời người dùng ngày 31/12/2026, người dùng sẽ chỉnh sau. Bản nghe thử: `docs/new-year-songs/`.
 - Sửa nốt, lời, thứ tự, nhịp ở `songs.js`; sửa tiếng nhạc cụ và kiểu trống ở `synth.js` (`vina`, `hoi4`, `lac`, `bung` là các kiểu remix). Đèn, múa, máy quay, chữ hát tự theo. Thêm kiểu đoạn mới thì khai vũ đạo trong bảng `VO` của `cast.js`.
 - Nghe và đo không cần mở game: `node tools/concert/hear.mjs THƯ_MỤC` ghi ra wav.
 - Tắt nhạc của riêng đêm hội: `CO_NHAC` trong `index.js`.

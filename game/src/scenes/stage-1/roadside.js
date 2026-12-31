@@ -1,7 +1,8 @@
 // Nhà ven đường, lan can, cột điện, cầu
 import * as T from 'three';
 import {hoaTiet} from '../common/textures.js';
-import {nenPho, nhaPho, sanPho} from './street-fronts.js';
+import {nenPho, nhaPho} from './street-fronts.js';
+import {sanPho} from './street-plan.js';
 import {streetDetails} from './house-details.js';
 import {DOAN_NAM, LAN_NAM} from '../../data/south-street.js';
 

@@ -2,7 +2,7 @@
 // và ven đường (cỏ mép đường, dây cờ, thùng rác, lá rụng). Đều là khối nhỏ gộp chung, ở xa thì distance-culling.js tự bỏ.
 import * as T from 'three';
 import {NOI_XA} from '../../village/region/places.js';
-import {choPho, trongSan} from './street-fronts.js';
+import {choPho, trongSan} from './street-plan.js';
 
 const rand = (a, b, k) => Math.abs(Math.sin(a * 12.9898 + b * 78.233 + k * 37.719) * 43758.5453) % 1; // ngẫu nhiên riêng, không làm cây cối đổi chỗ
 const PAINT = ['#b8402f', '#2f6a9a', '#3f7f5a', '#d9a32c', '#e8e0cc', '#8a4a6e'];

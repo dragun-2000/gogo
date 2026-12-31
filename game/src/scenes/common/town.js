@@ -1,8 +1,8 @@
 // Khu phố ngã tư Thạch Quảng; cảnh 1 và cảnh 3 dùng chung, phần khác nhau nằm trong tuyPho
 import * as T from 'three';
 import {hoaTiet} from './textures.js';
-import {cauQuangCong} from './quang-cong-bridge.js';
-import {quanTrinhTinh} from './trinh-tinh-shop.js';
+import {cauQuangCong} from './concrete-bridge.js';
+import {quanTrinhTinh} from './bike-shop.js';
 import {CAY_NVH, nhaVanHoa} from './culture-house.js';
 
 

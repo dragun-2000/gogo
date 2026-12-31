@@ -1,6 +1,6 @@
 // Mặt đất, mặt đường, sông, đồi xa
 import {hoaTiet} from '../common/textures.js';
-import {CAU_QC, daoSuoi, longSuoi} from '../common/quang-cong-bridge.js';
+import {CAU_QC, daoSuoi, longSuoi} from '../common/concrete-bridge.js';
 import * as T from 'three';
 
 

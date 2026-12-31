@@ -2,7 +2,7 @@
 // Toạ độ trong tệp này: x về đông, y về bắc (mét). Cảnh 3D dùng z = -y.
 // Hành lang 960 m dọc đường Hồ Chí Minh do scenes/stage-1 dựng; ở đây chỉ lo phần ngoài và khớp mép.
 import {tranhDuong} from '../../scenes/common/clear-road.js';
-import {DAT_VUON, THEM_RONG, noRong} from '../../data/doanh-thu-garden.js';
+import {DAT_VUON, THEM_RONG, noRong} from '../../data/flower-garden.js';
 
 export const BUOC_KHOI = 35; // số ô đất mỗi cạnh của một khối lưới
 const RONG_SONG = [2.2, 5.5, 25]; // nửa bề rộng: suối, sông nhánh, sông Bưởi (đo trên ảnh vệ tinh)

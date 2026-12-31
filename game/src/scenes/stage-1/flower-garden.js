@@ -5,7 +5,7 @@
 import * as T from 'three';
 import {trongHoa} from '../common/flowers.js';
 import {docDuLieu} from '../../village/region/data.js';
-import {DAT_VUON, CAU_DO, BE_TRE, SAN_CHOI, DAO, LOI_VUON, sanVuon} from '../../data/doanh-thu-garden.js';
+import {DAT_VUON, CAU_DO, BE_TRE, SAN_CHOI, DAO, LOI_VUON, sanVuon} from '../../data/flower-garden.js';
 
 const DO = '#c22a2a', NAU = '#6b4a30', TRE = '#b88748', DA = '#8c877a', HONG = '#f0569a';
 

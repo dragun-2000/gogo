@@ -10,11 +10,14 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import zlib from 'node:zlib';
 import esbuild from 'esbuild';
+import {ANH_HUNG} from '../src/data/heroes.js';
 import {docXa} from './bake-village.mjs';
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const src = (...p) => path.join(GOC, 'src', ...p);
 const doc = (...p) => fs.readFileSync(src(...p), 'utf8');
+// tệp của anh hùng đặt theo tên tiếng Anh, trong game thì tìm theo mã: [mã, tệp]
+const TEP_ANH_HUNG = ANH_HUNG.map(q => [q.id, q.ten.toLowerCase() + '.json']).sort((a, b) => a[0] < b[0] ? -1 : 1);
 const NEN_SAN = /\.(js|json|hero|model)$/; // máy chủ biết các đuôi này đã nén: server/index.mjs
 const co = ten => process.argv.includes('--' + ten);
 const ra = path.resolve(process.argv.find(a => a.startsWith('--out='))?.slice(6) || (co('online') ? path.join(GOC, 'server', 'public', 'index.html') : path.join(GOC, '..', 'game.html')));
@@ -41,8 +44,8 @@ function dungMot() {
   }).outputFiles[0].text;
   const ma = goi(['main.js']);
 
-  const anhHung = fs.readdirSync(src('models', 'heroes')).filter(f => f.endsWith('.json'))
-    .map(f => `HEROES[${JSON.stringify(f.slice(0, -5))}]=${doc('models', 'heroes', f)}`);
+  const anhHung = [...TEP_ANH_HUNG, ['motions', 'motions.json']].sort((a, b) => a[0] < b[0] ? -1 : 1)
+    .map(([id, f]) => `HEROES[${JSON.stringify(id)}]=${doc('models', 'heroes', f)}`);
   // mỗi khối dữ liệu một thẻ, giữa các thẻ có mốc báo cho màn tải biết đã về được bao nhiêu
   const khoi = ['window.HEROES={}', ...anhHung,
     `window.DATA=${doc('data', 'stage-1.json')}`,
@@ -110,9 +113,8 @@ function dungMang() {
   const data = {motions: ghi('motions', 'json', gon(doc('models', 'heroes', 'motions.json')))}, hero = {};
   for (const k of ['stage-1', 'stage-2', 'stage-3', 'village'])
     data[k] = ghi(k, 'json', gon(doc('data', k + '.json')));
-  for (const f of fs.readdirSync(src('models', 'heroes')))
-    if (f.endsWith('.json') && f != 'motions.json')
-      hero[f.slice(0, -5)] = ghi(f.slice(0, -5), 'hero', dongHero(JSON.parse(doc('models', 'heroes', f))));
+  for (const [id, f] of TEP_ANH_HUNG)
+    hero[id] = ghi(f.slice(0, -5), 'hero', dongHero(JSON.parse(doc('models', 'heroes', f))));
   const [ma] = ghi('main', 'js', goi('main-online.js')), xa = docXa(); // xã dựng sẵn
 
   // tệp nhạc được phép dùng, nếu có: tên tệp là tên bài (src/village/music)

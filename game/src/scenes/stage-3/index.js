@@ -9,7 +9,7 @@ import {vatThe} from '../common/props.js';
 import {diaHinh} from './terrain.js';
 import {matDat} from './ground.js';
 import {khuPhanLo} from './housing-plots.js';
-import {phoThachQuang} from '../common/thach-quang-town.js';
+import {phoThachQuang} from '../common/town.js';
 import {nhaVenDuong} from './roadside-houses.js';
 import {truongMamNon} from './kindergarten.js';
 import {truongTieuHoc} from './primary-school.js';

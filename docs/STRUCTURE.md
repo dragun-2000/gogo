@@ -61,21 +61,21 @@ Mỗi lần mở trang chỉ dựng một cảnh, ghi trong địa chỉ (`#c=1`
 | Hình và động tác nhân vật | `race/hero/hero-model.js`; dáng riêng (dính bẫy, cưỡi ngựa, lướt rồng): `race/hero/runner-rig.js`. Cách dựng: `HEROES-3D.md` |
 | Mặt đường nhựa, lề đất, tường, mái | `graphics/building-materials.js`; màu tán cây: `graphics/foliage.js` |
 | Thác Mây (cảnh 2) | bậc đá: `scenes/stage-2/terrain.js`; nước, đá: `waterfall.js`; cây quanh thác: `waterfall-plants.js`; quán: `huts-shops.js`; sông: `ground.js` |
-| Khu ngã tư Thạch Quảng (cảnh 1 và 3) | `scenes/common/thach-quang-town.js`; nhà văn hóa Thôn Phố: `scenes/common/culture-house.js` |
-| Quán xe đạp điện Trịnh Tình (góc đông nam ngã tư): biển hiệu, xe bày, đồ nghề | `scenes/common/trinh-tinh-shop.js`; tên trên bản đồ: `village/region/places.js` |
-| Dãy phố thật hai bên đường ở trung tâm (cảnh 1): nhà, biển hiệu, cây, sân | bảng `data/street-fronts.js`, phần dựng `scenes/stage-1/street-fronts.js`; nhà ngoài bảng do `stage-1/roadside.js` tự sinh |
+| Khu ngã tư Thạch Quảng (cảnh 1 và 3) | `scenes/common/town.js`; nhà văn hóa Thôn Phố: `scenes/common/culture-house.js` |
+| Quán xe đạp điện Trịnh Tình (góc đông nam ngã tư): biển hiệu, xe bày, đồ nghề | `scenes/common/bike-shop.js`; tên trên bản đồ: `village/region/places.js` |
+| Dãy phố thật hai bên đường ở trung tâm (cảnh 1): nhà, biển hiệu, cây, sân | bảng `data/street-fronts.js`, phần dựng `scenes/stage-1/street-fronts.js`, xếp chỗ `street-plan.js`, biển hiệu `signboards.js`; nhà ngoài bảng do `stage-1/roadside.js` tự sinh |
 | Dốc phía nam, từ nhà hàng Sơn Xinh tới bến xe: nhà, biển hiệu, cây, sân, hàng rào | bảng `data/south-street.js` (nhà dựng chung bằng `stage-1/street-fronts.js`); hàng rào, cổng, mía, khung mái Lý Linh: `scenes/stage-1/south-street.js`; san nền dốc: `datDoc` trong `stage-1/terrain.js` |
 | UBND xã Thạch Quảng (trụ sở mới) | `scenes/stage-1/commune-hq.js`; nơi xa đường xe mà cần giữ chi tiết: `LOI_DIA_DANH` trong `real-places.js` |
 | Khóm hoa, luống hoa | `scenes/common/flowers.js` |
-| Vườn Hoa Doanh Thu | `scenes/stage-1/doanh-thu-garden.js`, số liệu và độ cao cầu, bè ở `data/doanh-thu-garden.js`; suối nới rộng trong `village/region/data.js` |
+| Vườn Hoa Doanh Thu | `scenes/stage-1/flower-garden.js`, số liệu và độ cao cầu, bè ở `data/flower-garden.js`; suối nới rộng trong `village/region/data.js` |
 | Đồ trang trí quanh Thác Mây (cổng tre, cồng chiêng, cây còn, khung dệt) | `scenes/stage-2/waterfall-decor.js` |
 | Phim giới thiệu | `tools/film/`: `shots.js` góc máy, `stage.js` sương, chim, `light.mjs` ánh sáng, `music.py` nhạc, `edit.py` lời kể và dựng. Chạy `node tools/film/shoot.mjs CẢNH`, `python tools/film/music.py NHẠC.wav`, `python tools/film/edit.py CẢNH NHẠC.wav RA.mp4` (biến `FFMPEG` trỏ tới ffmpeg; thêm `--doc` vào lệnh quay và lệnh dựng để ra bản dọc 1080x1920, `--chu=THƯ_MỤC` để chỉ xem tấm chữ; cảnh nằm ngoài khu dựng tay phải khai `xa: 1`; thêm `--xem` để chỉ chụp ảnh duyệt góc). Cảnh núi, sông, thác, nhà sàn, cồng chiêng, thổ cẩm, quả còn là tranh AI cho chuyển động: `picture.py THƯ_MỤC_CẢNH` đọc `pictures.json` (đường nước rơi, mặt nước, đường máy) và `pictures/` (tranh, độ sâu) rồi ghi đè cảnh cùng tên; `frame.mjs` lấy khung hình kèm độ sâu từ cảnh 3D, `depth.py` đổi độ sâu đó cho `picture.py` |
 | Chợ, trạm y tế, bệnh viện Thạch Quảng | `scenes/stage-1/public-places.js`; Phòng khám 115: cuối bảng `PHO` trong `data/street-fronts.js` |
 | Nhà thờ Giáo điểm Thạch Quảng, nhà xứ, ngõ vào và nhà dân quanh đó (phía bắc ngã ba trường Tiểu học) | `scenes/stage-1/church.js`; chỉ có trong bản đồ xã. Thềm bước lên được nhờ `THEM_NT`: `canh.gy` là độ cao chỗ đặt chân, `canh.gyNen` là mặt đất gốc để dựng đồ |
-| Tiệm nail Trang Hyn (đầu ngõ vào nhà thờ) | `scenes/common/trang-hyn-shop.js`, gọi từ `scenes/stage-3/primary-school.js`; toạ độ trong `TRANG_HYN` là toạ độ cảnh 3 |
+| Tiệm nail Trang Hyn (đầu ngõ vào nhà thờ) | `scenes/common/nail-shop.js`, gọi từ `scenes/stage-3/primary-school.js`; toạ độ trong `TRANG_HYN` là toạ độ cảnh 3 |
 | Ngõ bê tông phía tây ngã tư, 100 m đầu (cảnh 1) | `scenes/stage-1/west-lane.js`; tim ngõ: mục có `betong` trong `data/stage-1.json` |
 | Ngã ba Trường Tiểu học: cổng, sân, dãy lớp, cửa hàng quanh ngã ba | `scenes/stage-3/primary-school.js`; ranh giới khu, tim ngõ rẽ: `primary-school-area.js` |
-| Cầu Quảng Công phía bắc ngã tư | `scenes/common/quang-cong-bridge.js`; lòng suối: `scenes/stage-1/terrain.js`, `ground.js` |
+| Cầu Quảng Công phía bắc ngã tư | `scenes/common/concrete-bridge.js`; lòng suối: `scenes/stage-1/terrain.js`, `ground.js` |
 | Món nhỏ bị bỏ khi ở xa đường | `graphics/distance-culling.js`. Trong xã tính cả đường vào trường mầm non (`themTuyen` trong `race/core/start.js`) |
 | Máy quay | `race/core/render-frame.js` |
 | Màn tải: hình, mẹo chơi, thanh tiến độ, danh sách chờ người chơi | `ui/loading/index.js`; khung `#tai` trong `ui/page.html`, `style.css`; thời gian mẫu: `default-times.js` |
@@ -95,7 +95,7 @@ Mỗi lần mở trang chỉ dựng một cảnh, ghi trong địa chỉ (`#c=1`
 | Tên địa danh, nơi tới nhanh trên bản đồ | `village/region/places.js` |
 | Trục ngã tư vào trường mầm non trong xã | `scenes/stage-1/kindergarten-road.js` (ghép cảnh 3 vào cảnh 1) |
 | Thác Mây trong xã | `scenes/stage-1/may-waterfall.js` (ghép cảnh 2 vào cảnh 1); đổi gốc toạ độ: `scenes/common/graft.js` |
-| Bến xe, cây xăng Dũng Thủy, Điện Máy Xanh, nhà mái vòm, sân bóng, uỷ ban Thạch Lâm trong xã | danh sách, san phẳng đất, đồ dùng chung: `scenes/stage-1/real-places.js`; nhà: `market-shops.js`, `bus-station.js`, `thach-lam-committee.js` |
+| Bến xe, cây xăng Dũng Thủy, Điện Máy Xanh, nhà mái vòm, sân bóng, uỷ ban Thạch Lâm trong xã | danh sách, san phẳng đất, đồ dùng chung: `scenes/stage-1/real-places.js`; nhà: `market-shops.js`, `bus-station.js`, `lane-office.js` |
 | Sông, suối trong xã: lòng sông, mặt nước, bờ cát, cây ven bờ | `village/region/data.js` (`tamSong`), `ground.js`, `index.js` (`oBo`) |
 | Màn chọn chế độ | `ui/loading/modes.js` |
 | Chơi trọn màn hình trên điện thoại (chạm là mở), lời nhắc thêm vào màn hình chính | `ui/loading/app-mode.js`; khai báo app: `khaiBaoApp` trong `tools/build.mjs`; biểu tượng: `ui/app/`, vẽ lại bằng `node tools/make-app-icons.mjs` |
@@ -156,7 +156,7 @@ Thêm một mục vào `ANH_HUNG` trong `data/heroes.js`: tên, `mau` (áo và n
 - Ảnh vẽ bằng `tx()` bị thu nhỏ ở mức 1 và 2; bề ngang thật nằm ở `canvas.goc`.
 
 - Dựng lưới nhiều đỉnh thì gom số bằng `Mang` (`village/region/grow-array.js`), đừng `push` vào mảng thường: tốn gấp nhiều lần bộ nhớ.
-- **Lưới gốc là đồ tạm.** `graphics/mesh-packing.js` gộp cảnh rồi thả hết lưới gốc. Đừng để hàm sống suốt trận (vật liệu, vòng lặp, nút bấm) nằm chung hàm với danh sách lưới gốc: nó giữ lại tất cả.
+- **Lưới gốc là đồ tạm.** `graphics/mesh-packing.js` gộp cảnh (vật liệu ở `packed-materials.js`, ẩn hiện khối ở `block-visibility.js`) rồi thả hết lưới gốc. Đừng để hàm sống suốt trận (vật liệu, vòng lặp, nút bấm) nằm chung hàm với danh sách lưới gốc: nó giữ lại tất cả.
 - **Dựng nhiều món rời thì gọi `gopDan(các nhóm)` giữa chừng**, xem `stage-1/roadside.js`. Chỉ gọi khi mọi món đã đặt xong vị trí.
 - `flat(nhóm, scene)` làm rỗng nhóm sau khi gộp và bỏ món nhỏ ở xa đường (`graphics/distance-culling.js`).
 - Khối đã gộp chỉ còn dữ liệu trên card đồ họa: sau khi vào trận, `geometry.attributes.*.array` có thể là `null`. Mất card đồ họa thì trang tự tải lại.

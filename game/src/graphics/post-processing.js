@@ -203,7 +203,7 @@ vec3 g=gl_FragColor.rgb;float l=dot(g,vec3(.3,.59,.11));g=mix(vec3(l),g,.98);g=m
     R.shadowMap.needsUpdate = bong;
     for (const [e, v, f] of an) {
       e.visible = v;
-      e.frustumCulled = f;
+      e.frustumCulled ||= f; // khối xã vừa lên card tự bật lại (village/baked/load.js): đừng tắt mất
     }
   };
 

@@ -16,23 +16,6 @@ Việc đã làm, số đo và lý do chọn, mới ở trên. Mỗi mục ghi t
 - Chưa đổi: `src/nem-con`, `tools/nem-con-people`, `models/nem-con`, vì đang có phiên khác sửa các tệp đó.
 - Sửa lỗi: khi vẽ nóng máy, `post-processing.js` và `village/draw.js` trả lại cờ cũ nên 413 khối xã nằm ngoài tầm nhìn vẫn bị vẽ. Ngã tư từ 1,40 xuống 1,07 triệu tam giác, 895 xuống 682 lệnh vẽ.
 
-## PickGunny và Ném Còn: nhẹ hơn, màn vào chơi mới (01/01/2027)
-
-Người dùng chê hình và hiệu ứng kém, bảng chọn rườm rà; muốn bỏ chọn đồ họa, mặc định mức nhẹ nhất. Máy đo: Intel UHD 730, 1280×720, 10 người cùng đánh, đo xen kẽ bản cũ và mới, lấy số giữa của ba lượt.
-
-| Một khung hình | PickGunny trước | sau | Ném Còn trước | sau |
-|---|---|---|---|---|
-| Ngã ba | 23,7 ms | 18,2 | 24,0 ms | 15,6 |
-| Phố bắc | 22,9 | 16,8 | 22,5 | 15,2 |
-| Phố nam | 23,7 | 19,5 | 25,6 | 19,5 |
-| Nhà trộm | 25,5 | 18,4 | 25,5 | 18,8 |
-| Đi dọc phố | 19,8 | 13,3 | 20,7 | 13,5 |
-
-- Số tam giác giảm hơn nửa (1,2 đến 1,35 triệu xuống 0,5 đến 0,6 triệu). Phần việc của bộ xử lý tăng chừng 1 ms mỗi khung. Cỡ điện thoại chưa có số sạch vì lúc đo máy bận.
-- Bỏ nút đồ họa. Màn vào chơi là cảnh phố thật với hai nhân vật; chữ hướng dẫn thay bằng hình và biểu tượng. Sảnh, phòng, cài đặt, tạm dừng, kết quả theo một kiểu.
-- Hiệu ứng mới: lửa nòng, tia lửa, vỏ đạn, vụ nổ, số sát thương, dấu hạ địch; ném còn trúng người lóe mạnh hơn.
-- `tests/nem-con.mjs` xét ba trận máy đấu máy thay vì một: một trận lẻ có thể chỉ hạ 3 người. 36 trận mỗi bản: số lần hạ 212 (mới) và 214 (cũ).
-
 ## Giảm giật, chịu được đông người (01/01/2027)
 
 Máy đo: Intel UHD 730, không card rời. Chưa đo trên điện thoại thật.

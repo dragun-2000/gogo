@@ -132,6 +132,7 @@ Thêm một mục vào `ANH_HUNG` trong `data/heroes.js`: tên, `mau` (áo và n
 - **Xã dựng sẵn**: tệp `.chunk` trong `t/` là xã Thạch Quảng đã dựng xong, do `npm run bake` ghi ra (chừng một phút rưỡi, cần Edge hoặc Chrome). Trang chỉ dựng địa hình rồi nạp khu quanh người chơi: mặt đất và cây cả xã, nhà to trong vòng 2 km (điện thoại gần hơn, lên cao thì xa hơn), món nhỏ trong vòng 170 m, cỏ và bụi trong tầm thấy. Tệp nằm sẵn dạng brotli, máy chủ gửi nguyên và trình duyệt tự mở; máy không nhận brotli thì máy chủ đổi sang gzip. Sửa gì trong `scenes/`, `graphics/`, `data/` thì chạy lại `npm run bake`; quên thì `npm run build` nhắc và trang tự dựng cả xã như trước: vẫn đúng nhưng chờ lâu gấp ba, tốn gấp đôi bộ nhớ. Mã ở `village/baked/`: `export.js` ghi, `load.js` nạp, `coding.js` cách ghi số.
 - Thêm vật liệu có mã riêng (`onBeforeCompile`) vào cảnh 1 thì đặt `customProgramCacheKey` và thêm tên đó vào hàm `ma` trong `village/baked/load.js`.
 - Dựng lại bản web xong phải khởi động lại máy chủ, vì nó giữ các gói trong bộ nhớ.
+- Tệp `.js .json .hero .model .chunk` trong `t/` đều nằm sẵn dạng brotli (`build.mjs` nén, `server/index.mjs` khai `br`); đọc trực tiếp từ ổ đĩa phải giải nén.
 - Hình nào thêm bằng `import` thì `build.mjs` tự tách, không phải khai báo.
 
 ## Vào cảnh nhanh
@@ -188,6 +189,7 @@ Thêm một mục vào `ANH_HUNG` trong `data/heroes.js`: tên, `mau` (áo và n
 - `tests/nem-con.mjs`: màn ném còn: từng đòn và chiêu, nút máy tính và điện thoại, bản web, trọn trận máy đấu máy; `--tran=12` để đo cân sức hai đội.
 - `nem-con-people/`: dựng và soi bốn nhân vật ném còn.
 - `tests/shooter-online.mjs`: đấu súng qua mạng: phòng, sẵn sàng, ghép nhanh, trận 8 người có độ trễ, nối lại, bấm thử trên trang thật.
+- `tests/speed.mjs`: đo lượng tải, thời gian vào và mili giây mỗi khung của bốn chế độ; `--ho-so` in hàm tốn thời gian.
 - `tests/flow.mjs`: luồng vào xã, vào phòng, đua, về xã.
 - `map/`: tải và đóng gói dữ liệu bản đồ của xã, xem `MAP.md`.
 - `map/fill-corridor.mjs`: thêm khối nhà và ngõ còn thiếu dọc đường Hồ Chí Minh vào `data/stage-1.json`, theo hình nhà thật. Chạy lại được nhiều lần: phần thêm lần trước (`them: 1`) được thay mới. Xong thì chạy `npm run export-cover`.

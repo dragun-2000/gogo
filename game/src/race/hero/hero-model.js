@@ -241,8 +241,15 @@ export function heroModel(game) {
     setTimeout(next, 60);
   };
   // điện thoại thì khỏi: mỗi người tốn cả chục MB, ai xuất hiện mới tải người đó
+  // trong xã thì chờ tới lúc người chơi tạo nhân vật (network/lobby.js): khách chỉ ngắm cảnh khỏi tải gần 6 MB
+  let daNap = false;
+  const napTuong = () => {
+    if (daNap || SUC || !KHO) return;
+    daNap = true;
+    setTimeout(next, 300);
+  };
   if (!KHO) next();
-  else if (!SUC) game.khiXong.push(() => setTimeout(next, 300));
+  else if (!game.vung) game.khiXong.push(napTuong);
 
-  Object.assign(game, {setHero, poseHero});
+  Object.assign(game, {setHero, poseHero, napTuong});
 }

@@ -45,11 +45,12 @@ async function chay() {
   const node = (...q) => execFileSync(process.execPath, q, {cwd: GOC, stdio: 'inherit'});
   node('tools/build.mjs', '--online', '--no-village');
   const xuat = esbuild.buildSync({entryPoints: [path.join(GOC, 'src/village/baked/export.js')], bundle: true, format: 'iife', write: false}).outputFiles[0].text;
+  const DA_NEN = /\.(js|json|hero|model)$/; // build.mjs nén sẵn
   const LOAI = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.webp': 'image/webp'};
   const may = http.createServer((q, r) => {
     const f = path.join(CONG_KHAI, q.url === '/' ? 'index.html' : path.normalize(q.url.split('?')[0]));
     if (!f.startsWith(CONG_KHAI) || !fs.existsSync(f)) return r.writeHead(404).end();
-    r.writeHead(200, {'content-type': LOAI[path.extname(f)] || 'application/octet-stream'}).end(fs.readFileSync(f));
+    r.writeHead(200, {'content-type': LOAI[path.extname(f)] || 'application/octet-stream', ...(DA_NEN.test(f) && {'content-encoding': 'br'})}).end(fs.readFileSync(f));
   });
   await new Promise(r => may.listen(0, '127.0.0.1', r));
   const b = await mo(320, 180);

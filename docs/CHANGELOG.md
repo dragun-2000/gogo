@@ -2,6 +2,16 @@
 
 Việc đã làm, số đo và lý do chọn, mới ở trên. Mỗi mục ghi theo lúc nó được viết: các dòng "chờ duyệt", "chưa đưa lên web" có thể đã cũ. Việc còn dở hiện nay: `IN-PROGRESS.md`.
 
+## Nhẹ hơn khi tải và khi vẽ, cách chơi giữ nguyên (31/12/2026)
+
+- Trước đó, chiều cùng ngày, bản `e884f5c` đã đưa lên web: ném còn, PickGunny qua mạng, nhà thờ, trụ sở xã, Thác Mây, Vườn Hoa Doanh Thu.
+- Người dùng muốn nhẹ và nhanh gấp 100 lần mà không đổi logic. Không làm được mức đó nếu giữ nguyên hình; số thật đo được:
+  - Khách tham quan tải 16,9 MB xuống **11,8 MB**. Tám anh hùng chỉ tải khi người chơi mở màn tạo nhân vật hoặc vào xã; ai xuất hiện trước đó thì tải riêng người đó.
+  - Thư mục bản web 43,8 MB xuống **34,0 MB**: tệp js, json, hero, model nén brotli mức cao nhất ngay lúc dựng, máy chủ khỏi nén lại mỗi lần thức dậy. Đổi lại, lần dựng đầu chừng một phút, các lần sau vài giây.
+  - Card vẽ nhanh hơn 4 đến 11% (Intel UHD 730: ngã ba 21,9 xuống 21,1 ms, dốc xa 14,0 xuống 12,9, Thạch Lâm 8,8 xuống 7,8): tấm vẽ trung gian dùng 32 bit mỗi điểm ảnh thay vì 64. Hình lệch nhiều nhất 4 trên 255, mắt không thấy.
+- Đã thử mà không lợi nên bỏ: xếp gần trước, vẽ trước độ sâu, bỏ vân nổi, bỏ bóng, bỏ ánh sáng môi trường; lọc hiệu số trước khi nén.
+- Đo lại: `node tools/tests/speed.mjs`.
+
 ## Bốn nhân vật chibi cho ném còn; Truy Kích đổi tên thành PickGunny (31/12/2026)
 
 - Người dùng duyệt mẫu bé gái rồi yêu cầu làm nhẹ, dựng ba người còn lại, đưa vào game. Cách làm: `NEM-CON.md`.

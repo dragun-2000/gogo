@@ -60,6 +60,8 @@ export function cacMan(game, noi, xa) {
       xa.mo(NHIN[m]);
       xa.khoa = m != 'xa' && m != 'khach';
     }
+    if (m == 'nv' || m == 'xa' || m == 'phong')
+      game.napTuong();
     if (m == 'nv' || m == 'phong')
       $(m == 'nv' ? 'nv-anh' : 'pc-anh').append($('anh'), $('mtc'));
     if (m == 'xa' || m == 'khach')

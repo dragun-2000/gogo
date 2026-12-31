@@ -19,7 +19,9 @@ export function hauKy(dh) {
     depthWrite: false,
     ...o
   });
-  const rt = new T.WebGLRenderTarget(4, 4, {type: T.HalfFloatType, samples: HQ ? 4 : 2, depthTexture: new T.DepthTexture(4, 4)});
+  // 32 bit mỗi điểm ảnh thay vì 64, đỡ một nửa băng thông của card; hình lệch nhiều nhất 2 trên 255. Máy không có thì dùng kiểu cũ
+  const gon = R.extensions.has('EXT_color_buffer_float') ? {type: T.UnsignedInt101111Type, format: T.RGBFormat} : {type: T.HalfFloatType};
+  const rt = new T.WebGLRenderTarget(4, 4, {...gon, samples: HQ ? 4 : 2, depthTexture: new T.DepthTexture(4, 4)});
   const ao = new T.WebGLRenderTarget(4, 4, {minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: false});
   const PU = {
     D: {value: rt.depthTexture}, I: {value: new T.Matrix4()}, P: {value: new T.Matrix4()},

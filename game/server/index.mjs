@@ -30,7 +30,7 @@ if (!fs.existsSync(TRANG)) {
 const LOAI = {html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', json: 'application/json', hero: 'application/octet-stream', model: 'application/octet-stream', webp: 'image/webp', png: 'image/png', webmanifest: 'application/manifest+json', chunk: 'application/octet-stream', mp3: 'audio/mpeg', ogg: 'audio/ogg', m4a: 'audio/mp4'};
 const doc = tep => {
   const than = fs.readFileSync(tep), duoi = path.extname(tep).slice(1);
-  return {than, loai: LOAI[duoi], etag: '"' + createHash('sha1').update(than).digest('base64url') + '"', nen: duoi != 'webp' && duoi != 'png', br: duoi == 'chunk' ? than : null};
+  return {than, loai: LOAI[duoi], etag: '"' + createHash('sha1').update(than).digest('base64url') + '"', nen: duoi != 'webp' && duoi != 'png', br: /^(chunk|js|json|hero|model)$/.test(duoi) ? than : null}; // nén sẵn lúc dựng: tools/build.mjs
 };
 const TEP = new Map([['/', doc(TRANG)]]), KHO = path.join(path.dirname(TRANG), 't');
 for (const f of fs.existsSync(KHO) ? fs.readdirSync(KHO) : [])
@@ -71,7 +71,7 @@ const may = http.createServer((req, res) => {
   };
   if (req.headers['if-none-match'] === tep.etag) { res.writeHead(304, dau).end(); return; }
   const nhan = String(req.headers['accept-encoding'] || ''), k = !tep.nen ? '' : tep.br && /\bbr\b/.test(nhan) ? 'br' : /\bgzip\b/.test(nhan) ? 'gzip' : '';
-  if (tep.br === tep.than && k !== 'br') { // tệp xã nằm sẵn dạng brotli; máy hiếm hoi không mở được thì đổi dần dần, không giữ lại
+  if (tep.br === tep.than && k !== 'br') { // tệp nằm sẵn dạng brotli; máy hiếm hoi không mở được thì đổi dần dần, không giữ lại
     res.writeHead(200, {...dau, ...(k && {'content-encoding': k})});
     if (req.method === 'HEAD') { res.end(); return; }
     pipeline(k ? [Readable.from([tep.than]), zlib.createBrotliDecompress(), zlib.createGzip({level: 6}), res] : [Readable.from([tep.than]), zlib.createBrotliDecompress(), res], () => {});

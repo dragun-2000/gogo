@@ -15,6 +15,7 @@ import {docXa} from './bake-village.mjs';
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const src = (...p) => path.join(GOC, 'src', ...p);
 const doc = (...p) => fs.readFileSync(src(...p), 'utf8');
+const NEN_SAN = /\.(js|json|hero|model)$/; // máy chủ biết các đuôi này đã nén: server/index.mjs
 const co = ten => process.argv.includes('--' + ten);
 const ra = path.resolve(process.argv.find(a => a.startsWith('--out='))?.slice(6) || (co('online') ? path.join(GOC, 'server', 'public', 'index.html') : path.join(GOC, '..', 'game.html')));
 
@@ -71,11 +72,16 @@ function dungMot() {
 function dungMang() {
   const t = performance.now(), goc = path.dirname(ra), kho = path.join(goc, 't'), dung_ = new Set();
   fs.mkdirSync(kho, {recursive: true});
+  // Tệp nặng nén sẵn mức chặt nhất ngay lúc dựng, như tệp xã: máy chủ miễn phí yếu, vừa thức dậy không phải nén lại.
+  // Tên mang mã của nội dung chưa nén nên chỉ nén lại khi nội dung đổi. Chữ b trong tên: tệp trên đĩa đã nén
+  const luu = (f, b) => {
+    if (!fs.existsSync(path.join(kho, f)))
+      fs.writeFileSync(path.join(kho, f), NEN_SAN.test(f) ? zlib.brotliCompressSync(b, {params: {[zlib.constants.BROTLI_PARAM_QUALITY]: 11, [zlib.constants.BROTLI_PARAM_LGWIN]: 22, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: b.length}}) : b);
+  };
   const ghi = (ten, duoi, b) => {
     b = Buffer.from(b);
-    const f = `${ten}-${createHash('sha256').update(b).digest('hex').slice(0, 10)}.${duoi}`;
-    if (!fs.existsSync(path.join(kho, f)))
-      fs.writeFileSync(path.join(kho, f), b);
+    const f = `${ten}-${NEN_SAN.test('.' + duoi) ? 'b' : ''}${createHash('sha256').update(b).digest('hex').slice(0, NEN_SAN.test('.' + duoi) ? 9 : 10)}.${duoi}`;
+    luu(f, b);
     dung_.add(f);
     return ['/t/' + f, b.length];
   };
@@ -89,15 +95,14 @@ function dungMang() {
       write: false,
       outdir: goc,
       loader: {'.webp': 'file', '.model': 'file'},
-      assetNames: 't/[name]-[hash]',
+      assetNames: 't/[name]-b[hash]',
       publicPath: '/',
       logLevel: 'warning',
     });
     for (const f of outputFiles)
       if (/\.(webp|model)$/.test(f.path)) {
         dung_.add(path.basename(f.path));
-        if (!fs.existsSync(f.path))
-          fs.writeFileSync(f.path, f.contents);
+        luu(path.basename(f.path), f.contents);
       }
     return outputFiles.find(f => f.path.endsWith('.js')).text;
   };

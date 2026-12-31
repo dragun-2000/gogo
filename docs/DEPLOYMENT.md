@@ -69,7 +69,7 @@ Nên mua 3 tháng để thử trước, đừng trả dài hạn ngay.
    - Danh sách người trong xã (`dsXa`) chỉ gửi phần thay đổi, hoặc gộp lại 1 lần mỗi giây cho khách.
 3. **Địa chỉ máy chủ rời khỏi địa chỉ trang.** `connection.js` đang nối về chính trang web. Cho địa chỉ vào lúc `build`; chạy ở máy nhà vẫn như cũ.
 4. **Máy chủ chỉ nhận kết nối từ tên miền của game**, giới hạn số kết nối mỗi địa chỉ mạng. Để mức rộng (khoảng 40): nhiều thuê bao di động dùng chung một địa chỉ.
-5. **Tệp `.chunk` nén sẵn brotli.** Khai `Content-Encoding: br` trong tệp `_headers` của Cloudflare và thử trên iPhone, Android. Không được thì đổi sang gzip và tự mở trong trang. **Đây là điểm chưa chắc nhất, làm thử đầu tiên.** Kiểm luôn `.hero`, `.model` có được nén không.
+5. **Tệp `.chunk .js .json .hero .model` nén sẵn brotli.** Khai `Content-Encoding: br` trong tệp `_headers` của Cloudflare và thử trên iPhone, Android. Không được thì đổi sang gzip và tự mở trong trang. **Đây là điểm chưa chắc nhất, làm thử đầu tiên.** Kiểm luôn `.hero`, `.model` có được nén không.
 6. **Giữ tệp của bản trước khi đưa bản mới lên**, để người đang chơi vẫn tải được phần còn thiếu.
 
 `_headers`: `/t/*` giữ mãi (`public, max-age=31536000, immutable`), trang chính luôn hỏi lại.

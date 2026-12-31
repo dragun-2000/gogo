@@ -4,7 +4,7 @@ Việc đã làm, số đo và lý do chọn, mới ở trên. Mỗi mục ghi t
 
 ## Tám anh hùng mang tên tiếng Anh ngắn (01/01/2027)
 
-- Người dùng muốn tránh rắc rối pháp lý khi dùng tên nhân vật lịch sử, truyền thuyết; chọn đổi trọn bộ. Chưa đưa lên web.
+- Người dùng muốn tránh rắc rối pháp lý khi dùng tên nhân vật lịch sử, truyền thuyết; chọn đổi trọn bộ. **Đã đưa lên web** 00:52 ngày 01/01/2027 (bản `0413174`) theo lời người dùng.
 - Tên cũ sang mới: Trưng Trắc → Wren, Sơn Tinh → Cliff, Lạc Long Quân → Reef, Thánh Gióng → Anvil, Âu Cơ → Opal, Lê Lợi → Ward, Nguyễn Huệ → Rory, Hưng Đạo → Thorn. Tài liệu cũ hơn vẫn dùng tên cũ.
 - Viết lại cả tám danh hiệu và sự tích. Chiêu: Kén Ngọc, Ba Vầng Gươm, Mai Vàng, Lời Vàng, Bãi Cọc, Rồng Lửa; chữ vẽ trên cuộn giấy của Lời Vàng cũng đổi. Bẫy Cọc Bạch Đằng → Cọc Ngầm.
 - Giữ nguyên hình, linh sủng, luật chiêu và mã bên trong (`trung-trac`, `hich`...): đổi mã thì người đang chơi mất nhân vật đã chọn.

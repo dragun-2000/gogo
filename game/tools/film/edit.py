@@ -87,7 +87,14 @@ def ke(*L):  # lời kể nằm trong dải đen phía dưới, không che hình
         y = 1024 - (len(L) - 1) * 28
         for i, c in enumerate(L):
             dong(d, y + i * 56, c, 'nghieng', 44, 1, KEM)
-    return tam(ve)
+    a = tam(ve)
+    if DOC:  # chữ có thể đè lên áo trắng: lót dải tối mềm
+        toi = Image.new('L', (1, H))
+        toi.putdata([int(150 * max(0, 1 - (abs(y - 1395) / 250) ** 2) ** 1.5) for y in range(H)])
+        nen = Image.new('RGBA', (W, H), (10, 14, 18, 0))
+        nen.putalpha(toi.resize((W, H)))
+        a = Image.alpha_composite(nen, a)
+    return a
 
 
 def dia(ten, phu):  # tên nơi, góc trái dưới
@@ -132,8 +139,8 @@ def lon(phu, ten, duoi, co, gian, y=560):
 
 def cuoi():
     if DOC:
-        return tam(lambda d: [dong(d, 1440 + i * 46, c, 'thuong', 34, .5, NHAT) for i, c in enumerate(['Hình ảnh dựng bằng đồ họa 3D', 'từ trò chơi Lạc Hồng.'])])
-    return tam(lambda d: (dong(d, 1020, 'Hình ảnh dựng bằng đồ họa 3D từ trò chơi Lạc Hồng.', 'thuong', 25, .5, NHAT)))
+        return tam(lambda d: [dong(d, 1440 + i * 46, c, 'thuong', 34, .5, NHAT) for i, c in enumerate(['Hình ảnh dựng bằng đồ họa 3D từ trò chơi', 'Lạc Hồng và tranh minh họa vẽ bằng AI.'])])
+    return tam(lambda d: (dong(d, 1020, 'Hình ảnh dựng bằng đồ họa 3D từ trò chơi Lạc Hồng và tranh minh họa vẽ bằng AI.', 'thuong', 25, .5, NHAT)))
 
 
 def chu_ky():  # chữ ký người làm phim: góc phải trên của hình, mờ, hiện suốt phim; lời kể đều nằm ở dưới nên không vướng
@@ -161,7 +168,7 @@ LOI = [  # (lúc hiện, bao lâu, hình chữ)
     (m('cau') + .8, 6.2, ke('Người ta tin rằng, đôi lứa cùng tắm dòng nước này', 'rồi sẽ nên duyên.')),
     (m('nhasan') + .8, 5.2, ke('Bên thác, người Mường vẫn giữ nếp nhà sàn,')),
     (m('cong') + .6, 4.6, ke('giữ tiếng cồng, tiếng chiêng ngày hội,')),
-    (m('det') + .6, 4.6, ke('giữ sắc màu thổ cẩm bên khung cửi,')),
+    (m('det') + .6, 4.6, ke('giữ sắc màu thổ cẩm bên hiên nhà,')),
     (m('con') + .8, 6.6, ke('và gửi vào quả còn bay qua vòng', 'một lời hẹn ước mùa xuân.')),
     (m('ban') + .5, 4.4, ke('Hôm nay, ba xã về chung một mái nhà:', *(['Thạch Lâm · Thạch Tượng', 'Thạch Quảng'] if DOC else ['Thạch Lâm  ·  Thạch Tượng  ·  Thạch Quảng']))),
     (m('thachlam') + .4, 3.1, dia('Ủy ban xã Thạch Lâm (cũ)', 'Miền đất của thác, của suối')),

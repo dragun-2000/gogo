@@ -1,6 +1,5 @@
 // Các cảnh quay của phim. Mỗi cảnh: dai (giây), sang (light.mjs), quay(k) đặt đạo cụ rồi trả hàm máy quay t → {e, l, f} với e, l = [x, y, z tuyệt đối].
 import * as T from 'three';
-import {CAU_DO, sanVuon} from '../../src/data/doanh-thu-garden.js';
 
 const {em} = PHIMTRUONG, c = (x, y) => PHIM.dat(x, y), tm = G.tran.thacMay, c2 = tm.c2;
 const LC = [c2.LC[0] + tm.dx, c2.LC[1] + tm.dy], z0 = c2.z0; // tâm khu Thác Mây; mặt nước chân cầu
@@ -39,8 +38,6 @@ export const CANH = {
   }},
   nhasan: {dai: 7, sang: 'chieu', quay({PT}) {
     PT.suong([[...Q(-26, -22, 5), 26, .3], [...Q(-4, -30, 3), 18, .25]], '#ffe0bd', .5);
-    for (const [x, y, v, h] of [[-9, -46, .9, -.55], [-10.2, -47.2, .9, -.55]])
-      PT.nguoi('xanh-nu', t => { const X = x + Math.sin(h) * v * t, Y = y + Math.cos(h) * v * t, q = Q(X, Y, .36); return {x: q[0], y: q[1], z: q[2], huong: h, v}; });
     return may(7, [Q(-6.4, -51, 2.2), Q(-7.2, -51.2, 3.4), Q(-8, -51.4, 5)], [Q(-15, -36, 3.2), Q(-17, -33, 4)], 50);
   }},
   tienxuong: {dai: 9, sang: 'dem', quay({PT}) {
@@ -77,38 +74,23 @@ export const CANH = {
     return may(5, [Q(3.4, 5.2, 1.5), Q(4.6, 6.8, 2)], [Q(9.4, 10.6, 1.2), Q(9.6, 11.4, 1.7)], 52, 48);
   }},
   cau: {dai: 8, sang: 'chieu', quay({PT}) {
-    const h = Math.atan2(11.2, -1.4), ta = t => { const u = -.2 + t * .92; return [LC[0] - 1.6 + u * .992, LC[1] + .2 - u * .124, z0 + .66]; };
-    PT.nguoi('xanh-nu', t => { const p = ta(t); return {x: p[0], y: p[1], z: p[2], huong: h, v: .92}; });
+    const ta = t => { const u = -.2 + t * .92; return [LC[0] - 1.6 + u * .992, LC[1] + .2 - u * .124, z0 + .66]; };
     PT.canhHoa(LC[0] + 3, LC[1], z0 + .4, 6, 26);
     return t => { const p = ta(t), u = nhe(t / 8); return {e: [LC[0] + 4.4 + u * 2, LC[1] - 6 + u * .6, z0 + 1.5 + u * .7], l: [p[0] + .5, p[1] + .6, p[2] + 1.05], f: 40}; };
   }},
   cong: {dai: 6, sang: 'chieu', quay({PT}) {
     const g = Q(-3.9, -45.4, 0);
-    PT.nguoi('xanh-nu', () => ({x: g[0] - 1.5, y: g[1] - 1.2, z: g[2] + .3, huong: 1.35, v: 0}));
     PT.canhHoa(g[0], g[1], g[2], 4, 20, ['#ffd166', '#ff9e6b', '#ffffff']);
     return may(6, [[g[0] - 3.6, g[1] + 3.1, g[2] + 1.3], [g[0] - 3.5, g[1] + 1.2, g[2] + 1.5]], [[g[0], g[1] + 1, g[2] + 1.6], [g[0], g[1] + .1, g[2] + 1.5]], 46, 42);
   }},
   con: {dai: 9, sang: 'chieu', quay({PT}) {
     const n = [.196, -.981], p = Q(-12.6, -41.6, 0), g = p[2], dat = (a, b) => [p[0] + n[0] * a + n[1] * b, p[1] + n[1] * a - n[0] * b];
-    const nem = (t0, lech) => t => {
-      const u = (t - t0) / 2.5;
-      if (u < 0 || u > 1.25) return null;
-      const [x, y] = dat(9 - 14 * u, lech * (1 - u / .643));
-      return [x, y, Math.max(g + .4, g + 1.95 + 16.4 * u - 12.75 * u * u)];
-    };
-    const gt = [[1.1, .9, 'xanh-nu', 'xanh'], [4.7, -.9, 'xanh-nu', 'do']];
-    for (const [t0, lech, ai, mau] of gt) {
-      const [x, y] = dat(9, lech + .35);
-      PT.nguoi(ai, t => ({x, y, z: g + .33, huong: Math.atan2(-n[0], -n[1]), v: 0, them: {dan: t < t0 ? 1 : 0, luc: t < t0 ? em((t - t0 + 1.1) / 1) : 0, giat: t < t0 ? 0 : Math.max(0, 1 - (t - t0) / .8), pitch: .3, mung: t > t0 + 1.8 && t < t0 + 3.4}}));
-      PT.con(nem(t0, lech), mau);
-    }
     PT.canhHoa(p[0], p[1] - 3, g, 8, 60);
     const E = [[...dat(12.6, 3.4), g + 1.3], [...dat(11.4, 1), g + 1.2], [...dat(11.6, -1.6), g + 1.6]];
     return may(9, E, [[...dat(2, 0), g + 3.6], [...dat(1, 0), g + 4.7], [...dat(1, 0), g + 4.4]], 56, 52);
   }},
   det: {dai: 6, sang: 'chieu', quay({PT}) {
     const k = Q(-13.4, -36.6, 0), s = Q(-16.2, -38.6, 0);
-    PT.nguoi('xanh-nu', () => ({x: k[0] - .55, y: k[1] + 1.15, z: k[2] + .3, huong: 2.7, v: 0}));
     return may(6, [[k[0] + 2.2, k[1] - 2.6, k[2] + 1.9], [k[0] + .4, k[1] - 3.1, k[2] + 1.7]], [[k[0], k[1] + .2, k[2] + 1.05], [(k[0] + s[0]) / 2, (k[1] + s[1]) / 2 + .4, k[2] + 1.15]], 44);
   }},
   ban: {dai: 6, sang: 'sang', tam: 160, quay({PT}) {
@@ -127,8 +109,6 @@ export const CANH = {
     return may(6, [D(-3196, 5118, 24), D(-3180, 5122, 15), D(-3166, 5129, 8)], [D(-3150, 5160, 2), D(-3146, 5160, 2), D(-3142, 5158, 2)], 54, 50);
   }},
   vuonhoa: {dai: 6, xa: 1, sang: 'sang', quay({PT}) { // cầu đỏ, cây hoa hồng, bè tre
-    const {a, b} = CAU_DO, V = G.tran.xa.vung.V;
-    PT.nguoi('xanh-nu', t => { const u = .22 + t * .053, x = a[0] + (b[0] - a[0]) * u, y = a[1] + (b[1] - a[1]) * u; return {x, y, z: sanVuon(V, x, y) + .02, huong: Math.atan2(b[0] - a[0], b[1] - a[1]), v: .9}; });
     PT.canhHoa(-3176, 5149, c(-3150, 5156), 8, 40, ['#ff9dc0', '#f0569a', '#ffffff']);
     return may(6, [[-3168, 5138, 38.3], [-3171.5, 5140, 38.7]], [[-3177.5, 5151, 38.7], [-3179, 5152.5, 38.9]], 52, 48);
   }},

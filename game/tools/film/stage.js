@@ -1,7 +1,6 @@
 // Phim trường: những thứ chỉ có trong phim, thả thêm vào cảnh của game. render.mjs đóng gói tệp này rồi chạy trong trang.
 // Toạ độ phim: x đông, y bắc, z cao tuyệt đối; trong cảnh là (x, z, -y).
 import * as T from 'three';
-import {napNguoiNem, NguoiNem} from '../../src/nem-con/fighter.js';
 
 const {scene, cam} = G.tran, V = (x, y, z) => new T.Vector3(x, z, -y);
 let hat = 5;
@@ -12,9 +11,7 @@ const tron = anh(128, 128, c => { const g = c.createRadialGradient(64, 64, 0, 64
 const mayT = anh(512, 256, (c, w, h) => { for (let i = 0; i < 70; i++) { const x = rn(110, w - 110), y = h / 2 + rn(-44, 44) * (1 - Math.abs(x / w - .5) * 1.6), r = rn(26, 84), g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(255,255,255,.13)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); } });
 
 let nhom = null, chay = [];
-const kho = {};
 const P = window.PHIMTRUONG = {
-  async nap() { kho.nguoi ??= await napNguoiNem(window.DONG_TAC); },
   don() { if (nhom) scene.remove(nhom); nhom = new T.Group(); scene.add(nhom); chay = []; hat = 5; },
   // dải sương: [[x, y, z, rộng, đậm]]
   suong(L, mau = '#ffffff', troi = 1) {
@@ -107,37 +104,6 @@ const P = window.PHIMTRUONG = {
         m.rotation.set(t * 1.7 + k, t * 2.1 + k, k);
       });
     }
-  },
-  // người: ai = 'xanh-nu'...; f(t) trả {x, y, z, huong (rad, 0 = bắc, dương = đông), v: tốc độ đi, them: dáng}
-  nguoi(ai, f) {
-    const n = new NguoiNem(kho.nguoi, ai);
-    n.pha = rn(0, 9);
-    nhom.add(n.root);
-    let cu = null;
-    for (let i = 0; i < 60; i++) // vào dáng sẵn trước khi máy chạy
-      n.dang({dt: .05, vx: 0, vz: f(0).v || 0, pitch: 0, h: 0, luc: 0, giat: 0, nap: -1, bat: 0, khien: 0, da: null, chet: -1, dan: 0, cui: 0, ...f(0).them});
-    const buoc = t => {
-      const q = f(t), dt = cu == null ? .04 : Math.max(0, t - cu);
-      cu = t;
-      n.root.position.copy(V(q.x, q.y, q.z));
-      n.root.rotation.y = Math.PI - q.huong;
-      n.dang({dt, vx: 0, vz: q.v || 0, pitch: 0, h: 0, luc: 0, giat: 0, nap: -1, bat: 0, khien: 0, da: null, chet: -1, dan: 0, cui: 0, ...q.them});
-    };
-    chay.push(buoc);
-    return n;
-  },
-  // một quả còn bay theo f(t) → [x, y, z] hoặc null
-  con(f, mau = 'do') {
-    const c = kho.nguoi.qua[mau], m = new T.Mesh(c.g, c.m);
-    m.scale.setScalar(1.25);
-    nhom.add(m);
-    chay.push(t => {
-      const a = f(t), b = f(t + .03);
-      m.visible = !!(a && b);
-      if (!m.visible) return;
-      m.position.copy(V(...a));
-      m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), V(...b).sub(V(...a)).normalize());
-    });
   },
   den(x, y, z, mau, manh, xa) { const l = new T.PointLight(mau, manh, xa, 1.6); l.position.copy(V(x, y, z)); nhom.add(l); return l; },
   T, V, em, rn, chay: f => chay.push(f), get nhom() { return nhom; }

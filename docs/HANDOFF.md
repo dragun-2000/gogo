@@ -124,7 +124,6 @@ Hai bài hỏng sẵn từ trước, không phải do đợt này:
 
 ## Git và web
 
-- **Trong thư mục có việc của phiên khác, đang làm dở, đừng lưu lẫn và đừng xóa:** `game/tools/film/*`, cùng các đoạn "Phim giới thiệu" trong `CHANGELOG.md`, `IN-PROGRESS.md`, `STRUCTURE.md`. Chỉ `git add` đúng tệp mình sửa.
 - Máy chưa đặt tên người lưu: `git -c user.name="dragun-2000" -c user.email=... commit`, xem thư ở `git log -1`.
 - Đẩy lên mà đứng im là GitHub đang mở cửa sổ "Select an account" chờ người dùng chọn `dragun-2000`. Bảo người dùng chọn, đừng chọn thay.
 - Đưa lên web: hỏi lại người dùng trước, rồi theo mục "Đưa lên web" trong `SETUP.md` (Render, bấm Manual Deploy bằng trình duyệt đang đăng nhập sẵn).

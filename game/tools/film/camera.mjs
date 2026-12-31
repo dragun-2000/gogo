@@ -1,7 +1,6 @@
 // Máy quay phim: mở bản chơi chung chạy ẩn, đặt máy quay ở bất cứ đâu trong xã, vẽ từng khung hình theo đồng hồ riêng nên phim luôn mượt.
 // Toạ độ: x đông, y bắc (mét, như village/region/places.js), h là mét trên mặt đất tại chỗ đó.
 import {spawn} from 'node:child_process';
-import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {build} from 'esbuild';
@@ -89,7 +88,6 @@ export async function moMay(rong = 1920, cao = 1080) {
     const co = await p.chay(`(${TRONG_TRANG})()`);
     const {outputFiles: [phim]} = await build({stdin: {contents: `import './stage.js'; import './shots.js';`, resolveDir: path.join(GOC, 'tools/film')}, bundle: true, write: false, format: 'iife', target: 'es2022', loader: {'.webp': 'dataurl', '.model': 'dataurl'}, legalComments: 'none'});
     await p.chay(phim.text + ';0');
-    await p.chay(`window.DONG_TAC = ${fs.readFileSync(path.join(GOC, 'src/models/heroes/motions.json'), 'utf8')}; PHIMTRUONG.nap().then(() => 0)`);
     // chờ mọi thứ quanh máy quay nạp xong
     const cho = async (e, l, fov, tam, t = 0) => {
       let im = 0;

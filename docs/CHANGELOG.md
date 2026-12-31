@@ -2,6 +2,13 @@
 
 Việc đã làm, số đo và lý do chọn, mới ở trên. Mỗi mục ghi theo lúc nó được viết: các dòng "chờ duyệt", "chưa đưa lên web" có thể đã cũ. Việc còn dở hiện nay: `IN-PROGRESS.md`.
 
+## Phim giới thiệu: bỏ hết người, làm lại nước thác (01/01/2027)
+
+- Người dùng chê người trong phim xấu và nước thác đè hình: bỏ hẳn người ở mọi cảnh, làm lại cách nước chảy; chỉ sửa phim, không sửa game.
+- Mười lăm cảnh là tranh vẽ bằng AI ngay trên máy (không gửi gì lên mạng) rồi cho chuyển động (`picture.py`): núi, sông, thác, cầu tre, guồng nước, nhà sàn, cồng chiêng, thổ cẩm, quả còn, Vườn Hoa. Dòng cuối phim ghi rõ. Cổng, trường, bệnh viện, trụ sở giữ hình 3D để không sai công trình.
+- Nước: tranh đứng yên, chỉ vệt sáng tối chạy theo đường nước rơi khai trong `pictures.json`, nên không còn hai lớp hình chồng nhau. Chín nàng tiên là chín đốm sáng.
+- Rút kinh nghiệm: mặt nước xa phải giới hạn độ dày của gợn, không thì thành vạch ngang; hơi nước ở chân thác không được lấn qua cọc, guồng; đồ có cạnh thẳng (cầu, mái, xà cồng) phải làm mượt độ sâu bằng `mem`, không thì cong khi máy tiến gần; khung 3D có thảm đỏ, tường ô dưới gầm khiến AI vẽ nhà sàn thành nhà tường, nên nhà sàn phải sửa mái và gầm trong khung trước rồi mới vẽ, còn cảnh thổ cẩm vẽ thẳng từ lời tả.
+
 ## Tám anh hùng mang tên tiếng Anh ngắn (01/01/2027)
 
 - Người dùng muốn tránh rắc rối pháp lý khi dùng tên nhân vật lịch sử, truyền thuyết; chọn đổi trọn bộ. **Đã đưa lên web** 00:52 ngày 01/01/2027 (bản `0413174`) theo lời người dùng.

@@ -136,7 +136,7 @@ export function nhacXa(game) {
       bai = loaN = null;
     }
     const trongXa = game.xa?.dung && game.pha == 'menu' && !game.cam_ && !document.hidden;
-    if (!trongXa || kieu == 'tat')
+    if (!trongXa || kieu == 'tat' || game.tet?.xem || game.tet?.nhac && game.tet.dem)
       return bai && ngung();
     if (!bai)
       keTiep();

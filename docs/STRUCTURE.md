@@ -25,6 +25,7 @@ Mỗi lần mở trang chỉ dựng một cảnh, ghi trong địa chỉ (`#c=1`
 | `village/` | Bản web: đi lại trong xã, bản đồ nhỏ, bản đồ lớn. `village/region/` dựng phần xã nằm ngoài dải dọc đường Hồ Chí Minh. Xem `MAP.md` |
 | `village/music/` | Nhạc và tiếng nền lúc tham quan |
 | `shooter/` | Chế độ đấu súng. Xem `SHOOTER.md` |
+| `concert/` | Đêm hội Tết ở Ngã Ba: ngày đêm, sân khấu, màn xem, nhạc. Xem `CONCERT.md` |
 | `nem-con/` | Màn ném còn, dùng chung bản đồ với `shooter/`. Xem `NEM-CON.md` |
 | `network/` | Chơi chung: dữ liệu gửi qua mạng, phòng chờ. Máy chủ nằm ở `game/server/`. Xem `MULTIPLAYER.md` |
 | `data/` | Bảy đường chạy, ba mức khó, dữ liệu bản đồ |

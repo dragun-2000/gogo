@@ -143,7 +143,7 @@ export function xa(game, {noi, khiCong}) {
       cao.yaw += dt * .05;
   };
 
-  const {SUONG} = veXa(game, {gocGan, chieu, nguoi, DU, datLai, giau, V, o, tuong, vt, cao, nen, chieuCua, vung, mat, quay, cong, moc, veNho, noi: VV?.noi});
+  const {SUONG: suong} = veXa(game, {gocGan, chieu, nguoi, DU, datLai, giau, V, o, tuong, vt, cao, nen, chieuCua, vung, mat, quay, cong, moc, veNho, noi: VV?.noi});
   // ---- bản đồ lớn: đi bộ thì đứng ở đường gần chỗ chọn, đang ngắm từ trên cao thì bay tới
   $('xa-bd').hidden = !VV;
   const lon = VV && banDoLon({
@@ -223,7 +223,7 @@ export function xa(game, {noi, khiCong}) {
     delete than.dataset.xa;
     cong.g.visible = false;
     vung?.tat();
-    Object.assign(scene.fog, {near: SUONG[0], far: SUONG[1]});
+    Object.assign(scene.fog, {near: suong[0], far: suong[1]});
     Object.assign(cam, {near: .3, far: 12000});
     cX.visible = cD.visible = true;
     thaHet();
@@ -310,6 +310,9 @@ export function xa(game, {noi, khiCong}) {
   };
   o.guiLai = () => { guiCu = ''; };
   o.dong = 0;
-  Object.assign(o, {vung, vt, quay, cao, nen, cong, nguoi, khoa: false}); // khoa: đang mở bảng, không nhận phím đi lại
+  o.lamMoiBong = () => { mat.bong = ''; };
+  o.veLai = () => { mat.moi = true; mat.bong = ''; };
+  // DU, suong: đêm hội Tết (concert/) ẩn mọi người lúc xem và đổi sương theo ngày đêm
+  Object.assign(o, {DU, suong, vung, vt, quay, cao, nen, cong, nguoi, khoa: false}); // khoa: đang mở bảng, không nhận phím đi lại
   return o;
 }

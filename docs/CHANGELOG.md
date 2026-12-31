@@ -2,6 +2,15 @@
 
 Việc đã làm, số đo và lý do chọn, mới ở trên. Mỗi mục ghi theo lúc nó được viết: các dòng "chờ duyệt", "chưa đưa lên web" có thể đã cũ. Việc còn dở hiện nay: `IN-PROGRESS.md`.
 
+## Đêm hội Tết 2027 ở Ngã Ba, ngày đêm theo giờ Việt Nam (31/12/2026)
+
+- Sân khấu giữa giao lộ với năm tiết mục, khán giả, pháo hoa, đèn đường dọc phố; màn xem có chín góc máy, chữ hát chạy theo nhạc, lời chúc và hưởng ứng chung cho mọi người đang xem. Xem `CONCERT.md`.
+- Xã tự tối lúc 18 giờ, tự sáng lúc 6 giờ theo giờ Việt Nam; có nút đổi tay. Các màn thi đấu vẫn ban ngày. Ban ngày giữ đúng từng số ánh sáng như trước.
+- Nhạc: ban đầu người dùng muốn nghe duyệt trước, sau đổi ý cho ghép tạm và chỉnh sau, chọn kiểu remix. Đã phối lại năm bài theo nhịp sàn nhảy pha trống hội.
+- Khán giả thưa đi và chỉ vẽ đồ cầm tay của người có cầm: cả cảnh sân khấu 2,0 triệu tam giác xuống 1,6 triệu.
+- Lỗi đã gặp: biến `game.dem` là đồng hồ đếm ngược của trận đua, nên đêm hội dùng `game.tet`. Cắt dây điện, mái che cần bật `localClippingEnabled`.
+- Đã sửa bài thử chung (`browser.mjs`) đặt giờ giả 12 giờ trưa, để chạy ban đêm vẫn ra như nhau.
+
 ## Nhẹ hơn khi tải và khi vẽ, cách chơi giữ nguyên (31/12/2026)
 
 - Trước đó, chiều cùng ngày, bản `e884f5c` đã đưa lên web: ném còn, PickGunny qua mạng, nhà thờ, trụ sở xã, Thác Mây, Vườn Hoa Doanh Thu.

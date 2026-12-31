@@ -67,6 +67,11 @@ vec3 g=gl_FragColor.rgb;float l=dot(g,vec3(.3,.59,.11));g=mix(vec3(l),g,.98);g=m
     const f = !HET.san && capNhat(HET.ep);
     if (!HET.san)
       HET.ep = 0;
+    if (HET.loa && !HET.san) { // đêm hội Tết vẽ theo cách riêng (concert/bloom.js)
+      if (f)
+        R.shadowMap.needsUpdate = true;
+      return HET.loa(scene, cam);
+    }
     if (HET.nhe) {
       R.setRenderTarget(null);
       R.render(scene, cam);
@@ -145,7 +150,7 @@ vec3 g=gl_FragColor.rgb;float l=dot(g,vec3(.3,.59,.11));g=mix(vec3(l),g,.98);g=m
   };
   HET.bienDich = () => {
     capNhat(1);
-    R.setRenderTarget(HET.nhe ? null : rt);
+    R.setRenderTarget(HET.nhe && !HET.loa ? null : rt);
     const xong = SUC > 1 ? tungNhom() : R.compileAsync(dh.scene, dh.cam);
     R.setRenderTarget(null);
     HET.ep = 1;

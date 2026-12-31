@@ -451,6 +451,7 @@ export function khach(game) {
         maGiu(x.ve);
         xa?.guiLai();
         man.chao(x, canh);
+        game.tet?.noiLai();
       } else if (x.k == 'tran') {
         if (x.man == canh)
           vaoTran(x);
@@ -476,7 +477,9 @@ export function khach(game) {
       } else if (x.k == 'roi') {
         roiTran();
         man.roi(x);
-      } else if (x.k == 'loi')
+      } else if (x.k == 'tet')
+        game.tet?.tin(x);
+      else if (x.k == 'loi')
         man.loi(x);
     },
     mat() {
@@ -489,6 +492,7 @@ export function khach(game) {
   const DUA = /[#&]dua=1/.test(location.hash); // vào thẳng phòng đua, trang này không dựng xã để đi lại
   const xa = canh == MAN_XA && !DUA ? dungXa(game, {noi, khiCong: () => man.vaoPhong()}) : null;
   game.xa = xa;
+  game.noi = noi;
   const man = cacMan(game, noi, xa);
   noi.chaoHoi = () => ({...man.chaoHoi(canh), ve: maGiu()});
   xepGhe([...Array(SO_NGUOI).keys()]);

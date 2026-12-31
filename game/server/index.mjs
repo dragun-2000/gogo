@@ -57,7 +57,7 @@ const may = http.createServer((req, res) => {
   if (duong === '/status' || duong === '/tinh-trang') {
     res.writeHead(200, {'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store'});
     res.end(JSON.stringify({
-      dangNoi: noiDang.size, trongXa: tg.trongXa.length, pha: tg.phong.pha, trongPhong: tg.phong.nguoi.length, man: tg.phong.man,
+      dangNoi: noiDang.size, trongXa: tg.trongXa.length, xemTet: tg.tet.ng.size, pha: tg.phong.pha, trongPhong: tg.phong.nguoi.length, man: tg.phong.man,
       msMoiNhip: +(do_.nhip ? do_.ms / do_.nhip : 0).toFixed(3), treNhatMs: Math.round(do_.tre), ramMB: Math.round(process.memoryUsage().rss / 1e6),
       ban: sb && {tim: sb.tim.length, phong: sb.phong.map(p => ({ma: p.ma, so: p.nguoi.length, pha: p.pha})), msMoiNhip: +(doBan.nhip ? doBan.ms / doBan.nhip : 0).toFixed(3), treNhatMs: Math.round(doBan.tre)}
     }));

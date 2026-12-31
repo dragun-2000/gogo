@@ -20,6 +20,7 @@ import {nhip} from './core/tick.js';
 import {dieuKhien} from '../ui/controls.js';
 import {menu} from '../ui/menu.js';
 import {tiengCanh} from './core/soundscape.js';
+import {demHoi} from '../concert/index.js';
 import {khoiDong} from './core/start.js';
 
 const CAC_PHAN = [
@@ -42,6 +43,7 @@ const CAC_PHAN = [
   dieuKhien,
   menu,
   tiengCanh,
+  demHoi,
   khoiDong,
 ];
 

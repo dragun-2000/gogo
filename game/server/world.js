@@ -4,6 +4,7 @@ import {ANH_HUNG} from '../src/data/heroes.js';
 import {goiXa, MAN_XA, PHIEN_BAN} from '../src/network/protocol.js';
 import {Phong} from './room.js';
 import {sachTen} from './names.js';
+import {DemHoi} from './concert.js';
 
 const QUEN = 60; // rớt mạng quá bấy nhiêu giây thì quên người đó
 
@@ -15,6 +16,7 @@ export class TheGioi {
     this.ng = new Map(); // mã riêng → người chơi
     this.so = 0;
     this.doiXa = this.doiCho = false;
+    this.tet = new DemHoi({gio});
     this.phong = new Phong({gio, khiDoi: () => { this.doiXa = this.doiCho = true; }});
   }
 
@@ -46,6 +48,7 @@ export class TheGioi {
   matMang(g, noi) {
     if (g.noi !== noi) return;
     g.noi = null;
+    this.tet.ra(g);
     g.roi = this.gio();
     g.phong?.matMang(g);
     this.doiXa = this.doiCho = true;
@@ -72,6 +75,7 @@ export class TheGioi {
       g.phong?.baoPhong();
       return;
     }
+    if (this.tet.lenh(g, x)) return; // khách chưa tạo nhân vật cũng xem và gửi lời chúc được
     if (g.khach) return;
     if (x.k === 'vaophong') {
       if (g.phong) return;
@@ -110,6 +114,7 @@ export class TheGioi {
   canh() {
     const nay = this.gio();
     this.phong.canh();
+    this.tet.canh();
     for (const g of this.ng.values()) if (!g.noi && !g.phong && nay - g.roi > QUEN) this.ng.delete(g.ve);
     if (this.doiXa) this.gui(this.dsXa(), g => g.canh === MAN_XA && !g.dangDua);
     this.doiXa = false;

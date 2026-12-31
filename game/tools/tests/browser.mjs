@@ -35,6 +35,7 @@ const GIA_LAP = `(() => {
     return giu(k) ? that.lay.call(sessionStorage, k) : nho[k] ?? null;
   };
   Storage.prototype.setItem = (k, v) => { giu(k) ? that.dat.call(sessionStorage, k, v) : nho[k] = String(v); };
+  window.GIO_VN = 12; // luôn là ban ngày, tới giờ tối chạy kiểm tra vẫn ra như nhau (concert/index.js)
   let gio = 0, hang = [];
   performance.now = () => gio;
   window.requestAnimationFrame = f => hang.push(f);

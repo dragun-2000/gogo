@@ -40,6 +40,21 @@ if (CAM_UNG) {
   });
 }
 
+// Safari có lúc báo `resize` khi thanh địa chỉ còn đang trượt hoặc máy đang xoay dở, cỡ đọc được lúc đó là cỡ nửa chừng
+// và cảnh 3D không phủ hết màn hình. Mỗi giây so lại một lần, lệch thì nhắc game đổi cỡ; mỗi cỡ nhắc nhiều nhất ba lần.
+if (CAM_UNG) {
+  let co = '', lan = 0;
+  setInterval(() => {
+    const c = document.querySelector('body>canvas'), nay = innerWidth + 'x' + innerHeight;
+    if (nay != co) {
+      co = nay;
+      lan = 0;
+    }
+    if (c?.style.width && (parseFloat(c.style.width) != innerWidth || parseFloat(c.style.height) != innerHeight) && lan++ < 3)
+      dispatchEvent(new Event('resize'));
+  }, 1000);
+}
+
 // ---- lời nhắc thêm vào màn hình chính, ở cuối màn chọn chế độ
 let loiMoi = null, khiMoi = null; // Chrome trên Android đưa cho hộp cài sẵn; iPhone thì phải tự làm trong nút Chia sẻ
 addEventListener('beforeinstallprompt', e => {
@@ -59,7 +74,7 @@ export function nhacCai(cho) {
   e.innerHTML = '<p><b>Chơi trọn màn hình như app</b><span></span></p><button type="button" id="cd-cai" hidden>Thêm game</button><button type="button" id="cd-khoi">Đã hiểu</button>';
   const [chu, cai, khoi] = ['span', '#cd-cai', '#cd-khoi'].map(q => e.querySelector(q));
   chu.textContent = iOS
-    ? 'Bấm nút Chia sẻ của Safari, chọn "Thêm vào MH chính", rồi mở game từ biểu tượng Lạc Hồng.'
+    ? 'Trong Safari bấm nút Chia sẻ (không thấy thì bấm ⋯ trước), chọn Xem thêm (View More), rồi Thêm vào Màn hình chính (Add to Home Screen). Sau đó mở game từ biểu tượng Lạc Hồng.'
     : 'Mở menu ⋮ của trình duyệt, chọn "Thêm vào màn hình chính", rồi mở game từ biểu tượng Lạc Hồng.';
   khoi.onclick = () => {
     ghi(may, 'khoicai', 1);

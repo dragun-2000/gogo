@@ -2,6 +2,13 @@
 
 Việc đã làm, số đo và lý do chọn, mới ở trên. Mỗi mục ghi theo lúc nó được viết: các dòng "chờ duyệt", "chưa đưa lên web" có thể đã cũ. Việc còn dở hiện nay: `IN-PROGRESS.md`.
 
+## Lời nhắc cho iPhone, cảnh không phủ hết màn hình, video hướng dẫn (31/12/2026)
+
+- iOS mới giấu nút thêm vào màn hình chính sau "Xem thêm" (View More) trong bảng Chia sẻ, người dùng không tìm ra. Lời nhắc trong game nay ghi đủ bước này.
+- Ảnh chụp Safari của người dùng: cảnh 3D chỉ phủ một phần màn hình. Đoán là Safari báo đổi cỡ lúc thanh địa chỉ còn đang trượt. Nay mỗi giây so lại cỡ khung vẽ, lệch thì sửa. Chưa thử được trên iPhone thật.
+- Video hướng dẫn ba cách: `docs/videos/fullscreen-guide.mp4`, chỉ nằm trên máy người dùng, không đưa vào git.
+- Đưa lên web sáng 31/12/2026 theo lời người dùng.
+
 ## Chơi trọn màn hình trên điện thoại (31/12/2026)
 
 - Người dùng báo thanh địa chỉ chiếm chỗ. Trước đây chỉ mở toàn màn hình khi vào phòng đua hoặc bắt đầu chạy; tải lại trang là trình duyệt tự thoát, và chỉ mở lại khi đang trong trận đua.

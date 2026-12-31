@@ -71,6 +71,12 @@ try {
     ok(!await rong(), ten + ': chưa chạm mà đã toàn màn hình, bài thử không còn đúng');
     await chamToi(420, 120);
     ok(await rong(), ten + ': chạm mà không mở toàn màn hình');
+    if (h.includes('ban')) { // khung vẽ bị sai cỡ (Safari báo cỡ nửa chừng) thì phải tự về đúng
+      await p.chay('setInterval(() => chayKhung(1), 50); 0');
+      await den(`document.querySelector('body>canvas')?.style.width`, 40, 'khung vẽ đấu súng');
+      await p.chay(`{ const c = document.querySelector('body>canvas'); c.style.width = '334px'; c.style.height = '200px'; } 0`);
+      await den(`(c => c.style.width == innerWidth + 'px' && c.style.height == innerHeight + 'px')(document.querySelector('body>canvas'))`, 5, 'khung vẽ tự về đúng cỡ màn hình');
+    }
     ok(await p.chay('XOAY > 0') === xoay, ten + ': xoay ngang ' + (xoay ? 'không được xin' : 'bị ép'));
   }
   // bấm Thu nhỏ lại thì thôi, không tự mở nữa

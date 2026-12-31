@@ -9,10 +9,11 @@ VAO, NHAC, RA = sys.argv[1:4]
 DOC = '--doc' in sys.argv
 FF = os.environ['FFMPEG']
 FPS, W, H, TREN, CAO = (24, 1080, 1920, 0, 1920) if DOC else (24, 1920, 1080, 138, 804)  # CAO: bề cao của hình, TREN: dải đen trên
-CANH = [('nui', 10), ('song', 6), ('tienxuong', 9), ('dauchan', 11), ('thac', 10), ('nuoc', 5), ('cau', 8), ('guong', 5), ('nhasan', 7), ('cong', 6), ('det', 6), ('con', 9),
-        ('ban', 5.4), ('thachlam', 4), ('thcs', 3.6), ('vuon', 5), ('vuoncong', 3.6), ('vuonhoa', 5),
-        ('nga', 4.7), ('benxe', 3.65), ('cho', 3.65), ('nvh', 3.65), ('nhatho', 4), ('truong', 3.65), ('tieuhoc', 3.65), ('benhvien', 3.65), ('yte', 3.25), ('phongkham', 3.65), ('uyban', 6.3), ('ket', 14)]
-NGAN = {'vuoncong', 'thachlam', 'thcs', 'benxe', 'nhatho', 'cho', 'nvh', 'truong', 'tieuhoc', 'benhvien', 'yte', 'phongkham', 'uyban'}  # vào cảnh nhanh hơn
+CANH = [('nui', 10), ('song', 6), ('tienxuong', 9), ('dauchan', 11), ('thac', 10), ('nuoc', 5), ('cau', 8), ('guong', 5),
+        ('nhasan', 6), ('bannha', 5.4), ('cong', 5.6), ('det', 5.4), ('mamcom', 5.2), ('con', 8.6),
+        ('ban', 5.4), ('thachlam', 4.4), ('thcs', 4.2), ('vuon', 5.5), ('vuoncong', 4), ('vuonhoa', 4.9),
+        ('nga', 5.3), ('benxe', 4.2), ('cho', 4.2), ('chosap', 4.4), ('nvh', 4.2), ('nhatho', 4.6), ('truong', 4.2), ('tieuhoc', 4.2), ('benhvien', 4.2), ('yte', 4), ('phongkham', 4.2), ('uyban', 6.3), ('ket', 14)]
+NGAN = {'vuoncong', 'thachlam', 'thcs', 'benxe', 'nhatho', 'cho', 'chosap', 'nvh', 'truong', 'tieuhoc', 'benhvien', 'yte', 'phongkham', 'uyban'}  # vào cảnh nhanh hơn
 moc, t = {}, 0
 for i, (n, d) in enumerate(CANH):
     x = 0 if not i else .4 if n in NGAN else .8
@@ -77,6 +78,16 @@ def xuong(chu, font, co, gian, rong):  # ngắt dòng cho vừa bề rộng, cá
     return ngat(rong) if len(tot) > 1 else tot
 
 
+def lot(a, dam=150):  # bản dọc: chữ có thể đè lên chỗ sáng, lót dải tối mềm
+    if not DOC:
+        return a
+    toi = Image.new('L', (1, H))
+    toi.putdata([int(dam * max(0, 1 - (abs(y - 1395) / 250) ** 2) ** 1.5) for y in range(H)])
+    nen = Image.new('RGBA', (W, H), (10, 14, 18, 0))
+    nen.putalpha(toi.resize((W, H)))
+    return Image.alpha_composite(nen, a)
+
+
 def ke(*L):  # lời kể nằm trong dải đen phía dưới, không che hình
     def ve(d):
         if DOC:  # chữ trên hình, trong phần không bị nút bấm che
@@ -87,14 +98,7 @@ def ke(*L):  # lời kể nằm trong dải đen phía dưới, không che hình
         y = 1024 - (len(L) - 1) * 28
         for i, c in enumerate(L):
             dong(d, y + i * 56, c, 'nghieng', 44, 1, KEM)
-    a = tam(ve)
-    if DOC:  # chữ có thể đè lên áo trắng: lót dải tối mềm
-        toi = Image.new('L', (1, H))
-        toi.putdata([int(150 * max(0, 1 - (abs(y - 1395) / 250) ** 2) ** 1.5) for y in range(H)])
-        nen = Image.new('RGBA', (W, H), (10, 14, 18, 0))
-        nen.putalpha(toi.resize((W, H)))
-        a = Image.alpha_composite(nen, a)
-    return a
+    return lot(tam(ve))
 
 
 def dia(ten, phu):  # tên nơi, góc trái dưới
@@ -106,12 +110,12 @@ def dia(ten, phu):  # tên nơi, góc trái dưới
             for i, c in enumerate(A):
                 dong(d, y + i * 74, c, 'dam', 62, .5, KEM, 108, 'trai')
             for i, c in enumerate(B):
-                dong(d, 1470 - (len(B) - 1 - i) * 54, c, 'nghieng', 42, 0, NHAT, 108, 'trai')
+                dong(d, 1470 - (len(B) - 1 - i) * 54, c, 'nghieng', 42, 0, KEM, 108, 'trai')
             return
         d.rectangle([112, 806, 116, 886], fill=VANG)
         dong(d, 844, ten, 'dam', 42, 1, KEM, 138, 'trai')
         dong(d, 884, phu, 'nghieng', 30, .5, NHAT, 138, 'trai')
-    return tam(ve)
+    return lot(tam(ve), 120)
 
 
 def lon(phu, ten, duoi, co, gian, y=560):
@@ -166,25 +170,28 @@ LOI = [  # (lúc hiện, bao lâu, hình chữ)
     (m('thac') + 1.0, 5.6, lon('Chín bậc tình yêu', 'THÁC MÂY', None, 148, 26)),
     (m('nuoc') + .5, 3.6, ke('Nước buông như dải lụa trắng giữa đại ngàn.')),
     (m('cau') + .8, 6.2, ke('Người ta tin rằng, đôi lứa cùng tắm dòng nước này', 'rồi sẽ nên duyên.')),
-    (m('nhasan') + .8, 5.2, ke('Bên thác, người Mường vẫn giữ nếp nhà sàn,')),
-    (m('cong') + .6, 4.6, ke('giữ tiếng cồng, tiếng chiêng ngày hội,')),
-    (m('det') + .6, 4.6, ke('giữ sắc màu thổ cẩm bên hiên nhà,')),
-    (m('con') + .8, 6.6, ke('và gửi vào quả còn bay qua vòng', 'một lời hẹn ước mùa xuân.')),
+    (m('nhasan') + .7, 4.4, ke('Bên thác, người Mường vẫn giữ nếp nhà sàn,')),
+    (m('bannha') + .6, 4.2, ke('giữ thửa ruộng bậc thang ôm lấy bản làng,')),
+    (m('cong') + .6, 4.4, ke('giữ tiếng cồng, tiếng chiêng ngày hội,')),
+    (m('det') + .6, 4.2, ke('giữ sắc màu thổ cẩm bên hiên nhà,')),
+    (m('mamcom') + .6, 4.0, ke('giữ mâm cỗ lá thơm hương núi rừng,')),
+    (m('con') + .8, 6.4, ke('và gửi vào quả còn bay qua vòng', 'một lời hẹn ước mùa xuân.')),
     (m('ban') + .5, 4.4, ke('Hôm nay, ba xã về chung một mái nhà:', *(['Thạch Lâm · Thạch Tượng', 'Thạch Quảng'] if DOC else ['Thạch Lâm  ·  Thạch Tượng  ·  Thạch Quảng']))),
-    (m('thachlam') + .4, 3.1, dia('Ủy ban xã Thạch Lâm (cũ)', 'Miền đất của thác, của suối')),
-    (m('thcs') + .4, 2.7, dia('Trường THCS Thạch Lâm', 'Con chữ giữa núi rừng')),
-    (m('vuon') + .6, 6.6, dia('Vườn Hoa Doanh Thu', 'Điểm dừng chân mùa hè bên suối, thôn Nội Thành')),
-    (m('vuonhoa') + .4, 4.3, ke('Mùa hè, người gần người xa', 'tìm về dòng suối trong xanh.')),
-    (m('nga') + .5, 3.6, dia('Ngã Ba Thạch Quảng', 'Phố mới bên đường Hồ Chí Minh')),
-    (m('benxe') + .4, 2.7, dia('Bến xe khách Thạch Quảng', 'Đón người đi, đợi người về')),
-    (m('cho') + .4, 2.7, dia('Chợ Thạch Quảng', 'Phiên chợ quê đủ sắc màu')),
-    (m('nvh') + .4, 2.7, dia('Nhà văn hóa Thôn Phố', 'Nơi xóm làng gặp gỡ')),
-    (m('nhatho') + .4, 3.1, dia('Nhà thờ Giáo điểm Thạch Quảng', 'Bình yên giữa xóm làng')),
-    (m('truong') + .4, 2.7, dia('Trường Mầm non Thạch Quảng', 'Nơi ươm những ước mơ')),
-    (m('tieuhoc') + .4, 2.7, dia('Trường Tiểu học Thạch Quảng', 'Những trang vở đầu đời')),
-    (m('benhvien') + .4, 2.7, dia('Bệnh viện Thạch Quảng', 'Tận tâm vì người bệnh')),
-    (m('yte') + .4, 2.4, dia('Trạm Y tế xã', 'Chăm lo từng mái nhà')),
-    (m('phongkham') + .4, 2.7, dia('Phòng khám 115 Hà Nội', 'Gần dân, kịp lúc')),
+    (m('thachlam') + .4, 3.5, dia('Ủy ban xã Thạch Lâm (cũ)', 'Miền đất của thác, của suối')),
+    (m('thcs') + .4, 3.3, dia('Trường THCS Thạch Lâm', 'Con chữ giữa núi rừng')),
+    (m('vuon') + .6, 8.0, dia('Vườn Hoa Doanh Thu', 'Điểm dừng chân mùa hè bên suối, thôn Nội Thành')),
+    (m('vuonhoa') + .4, 4.2, ke('Mùa hè, người gần người xa', 'tìm về dòng suối trong xanh.')),
+    (m('nga') + .5, 4.4, dia('Ngã Ba Thạch Quảng', 'Phố mới bên đường Hồ Chí Minh')),
+    (m('benxe') + .4, 3.3, dia('Bến xe khách Thạch Quảng', 'Đón người đi, đợi người về')),
+    (m('cho') + .4, 3.3, dia('Chợ Thạch Quảng', 'Phiên chợ quê đủ sắc màu')),
+    (m('chosap') + .4, 3.5, ke('Ngô non, ớt đỏ, cam vàng,', 'của vườn, của núi.')),
+    (m('nvh') + .4, 3.3, dia('Nhà văn hóa Thôn Phố', 'Nơi xóm làng gặp gỡ')),
+    (m('nhatho') + .4, 3.7, dia('Nhà thờ Giáo điểm Thạch Quảng', 'Bình yên giữa xóm làng')),
+    (m('truong') + .4, 3.3, dia('Trường Mầm non Thạch Quảng', 'Nơi ươm những ước mơ')),
+    (m('tieuhoc') + .4, 3.3, dia('Trường Tiểu học Thạch Quảng', 'Những trang vở đầu đời')),
+    (m('benhvien') + .4, 3.3, dia('Bệnh viện Thạch Quảng', 'Tận tâm vì người bệnh')),
+    (m('yte') + .4, 3.1, dia('Trạm Y tế xã', 'Chăm lo từng mái nhà')),
+    (m('phongkham') + .4, 3.3, dia('Phòng khám 115 Hà Nội', 'Gần dân, kịp lúc')),
     (m('uyban') + .5, 4.9, dia('Ủy ban nhân dân xã Thạch Quảng', 'Chung tay dựng xây quê hương')),
     (m('ket') + 1.0, 4.0, ke('Mời bạn về đây, một lần nghe thác kể chuyện…')),
     (m('ket') + 5.8, 7.2, lon('Miền mây chín bậc', 'THẠCH QUẢNG', 'Thanh Hóa', 140, 24)),

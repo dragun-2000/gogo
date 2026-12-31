@@ -96,6 +96,8 @@ export function trongXa(game, o, {bat, nhac}) {
     if (!F || xa.kieu != 'di' || xa.vt.cuoi || !q) return null;
     const L = [], them = (x, z, r, chu, lam_) => { const d = hypot(x - q.x, z - q.z); if (d < r) L.push([d, chu, lam_]); };
     if (q.san) return q.z < -5 && hypot(q.x, q.z + 9.4) < 4 ? {chu: 'Hát cùng ca sĩ', lam: () => { lam(4); noi({ai: xa.vt, cho: dauVt(xa.vt)}, 'La là la… Tết Tết Tết đến rồi!'); }} : null;
+    const d = hypot(q.x, q.z), len = {chu: 'Nhảy lên sân khấu', lam: () => { const k = 1.5 / d, p = o.cho.W(q.x * k, 0, q.z * k); Object.assign(xa.vt, {x: p.x, z: p.z, y: xa.nen.cao(p.x, p.z), h: .02, vh: 4.4, toc: 0}); keu(320, .14, 'sine', .07, 560); }};
+    if (d < 3.4 && d > 2.4) return len; // sát sân khấu: bà con đi ngang không giành mất nút
     them(F.dia.x, F.dia.z, GAN, 'Xin lì xì Ông Địa', () => {
       if (F.dia.cho > game.tg) return noi({ai: F.dia, cho: dauDan(F.dia)}, 'Ông vừa lì xì rồi mà, lát nữa nhé!');
       F.dia.cho = game.tg + 30; o.tay.lam(xa.vt, 0); noi({ai: F.dia, cho: dauDan(F.dia)}, 'Ông Địa lì xì cho con, hay ăn chóng lớn!'); nhan_(5); o.tay.phat(2, xa.vt.x, xa.vt.y + 2.2, xa.vt.z);
@@ -109,8 +111,7 @@ export function trongXa(game, o, {bat, nhac}) {
     });
     L.sort((a, b) => a[0] - b[0]);
     if (L[0]) return {chu: L[0][1], lam: L[0][2]};
-    const d = hypot(q.x, q.z);
-    return d < 4 && d > 2.4 ? {chu: 'Nhảy lên sân khấu', lam: () => { const k = 1.5 / d, p = o.cho.W(q.x * k, 0, q.z * k); Object.assign(xa.vt, {x: p.x, z: p.z, y: xa.nen.cao(p.x, p.z), h: .02, vh: 4.4, toc: 0}); keu(320, .14, 'sine', .07, 560); }} : null;
+    return d < 4 && d > 2.4 ? len : null;
   };
   const bamF = () => { if (!viecF) return; viecF.lam(); doF = 0; };
 

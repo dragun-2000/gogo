@@ -155,7 +155,8 @@ async function trongXa(p, {anh, den}) {
   ok(await p.chay('O.live.viec') === 'Xin lì xì Ông Địa', 'đứng cạnh Ông Địa chưa xin lì xì được');
   await p.chay('O.live.bamF(); chayKhung(2); 0');
   ok(await p.chay(`+document.getElementById('hoi-dem').textContent.match(/(\\d+) lì/)?.[1] >= LX0 + 5`), 'Ông Địa chưa lì xì');
-  const lan0 = await p.chay('JSON.stringify([O.pho.lan[0].x, O.pho.lan[0].z])');
+  // đoàn có lúc dừng múa tại chỗ: lân đứng nguyên nhưng Ông Địa vẫn lắc lư
+  const lan0 = await p.chay('JSON.stringify([O.pho.lan[0].x, O.pho.lan[0].z, O.pho.dia.x, O.pho.dia.z])');
   await p.chay(`{ const t = O.pho.trong[1]; toi(t.x + 1.1, t.z + .4, t.x, t.z); chayKhung(9); } 0`);
   ok(await p.chay('O.live.viec') === 'Đánh trống hội', 'đứng cạnh trống chưa đánh được');
   await p.chay('O.live.bamF(); chayKhung(2); 0');
@@ -183,7 +184,7 @@ async function trongXa(p, {anh, den}) {
   await cho(500);
   ok(nhan.some(x => x.ai?.some(q => q[1] == 1)), 'người kia chưa nhận được thả tim');
   ws.close();
-  ok(await p.chay('JSON.stringify([O.pho.lan[0].x, O.pho.lan[0].z])') !== lan0, 'đoàn lân không đi');
+  ok(await p.chay('JSON.stringify([O.pho.lan[0].x, O.pho.lan[0].z, O.pho.dia.x, O.pho.dia.z])') !== lan0, 'đoàn lân không đi');
   // nhìn từ trên cao rồi về lại
   await p.chay(`document.getElementById('xa-cao').click(); chayKhung(4); O.dao(); chayKhung(14); 0`);
   ok(await p.chay(`X.kieu === 'cao' && !!document.body.dataset.hoi && G.tran.cam.position.y - O.cho.cha.position.y > 15`), 'chưa nhìn được từ trên cao');

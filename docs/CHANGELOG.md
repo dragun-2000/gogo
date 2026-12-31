@@ -2,6 +2,37 @@
 
 Việc đã làm, số đo và lý do chọn, mới ở trên. Mỗi mục ghi theo lúc nó được viết: các dòng "chờ duyệt", "chưa đưa lên web" có thể đã cũ. Việc còn dở hiện nay: `IN-PROGRESS.md`.
 
+## Phim giới thiệu bản dọc: vẽ lại 14 địa điểm, thêm ba cảnh văn hóa (01/01/2027)
+
+- Người dùng chê các cảnh ngoài Thác Mây sơ sài. Nay mọi địa điểm đều là tranh vẽ theo đúng khung hình 3D của xã, rồi cho chuyển động; thêm bản nhà sàn, mâm cỗ, sạp chợ. Dài 2 phút 57 giây, nhạc viết dài thêm cho khớp.
+- AI hay vẽ sai chữ biển, quốc kỳ, tượng: `compose.py` lấy lại những chỗ đó từ khung 3D và chỉnh theo ánh sáng của tranh (`compose.json`). Tranh có người thì xóa.
+- Người dùng muốn chốt bản dọc trước, bản ngang làm sau: các cảnh mới chưa có tranh ngang.
+- Biển trạm y tế trong game bị dấu thập đè chữ: đã sửa.
+
+## Tên tệp tiếng Anh, tách tệp dài (01/01/2027)
+
+- Đổi tên 136 tệp có tên tiếng Việt: tướng (`wren`, `cliff`, `reef`, `anvil`, `opal`, `ward`, `rory`, `thorn`), biểu tượng 24 chiêu, cảnh (`town.js`, `lane-*.js`, `flower-garden.js`, `bike-shop.js`, `nail-shop.js`, `concrete-bridge.js`), tranh phim, `docs/new-year-songs/`. Bản một tệp dựng ra giống hệt từng byte trước và sau khi đổi. Mã bên trong (`trung-trac`, `hich`...) giữ nguyên vì máy người chơi đang lưu.
+- Tách `mesh-packing.js` (thêm `packed-materials.js`, `block-visibility.js`) và `street-fronts.js` (thêm `street-plan.js`, `signboards.js`).
+- Chưa đổi: `src/nem-con`, `tools/nem-con-people`, `models/nem-con`, vì đang có phiên khác sửa các tệp đó.
+- Sửa lỗi: khi vẽ nóng máy, `post-processing.js` và `village/draw.js` trả lại cờ cũ nên 413 khối xã nằm ngoài tầm nhìn vẫn bị vẽ. Ngã tư từ 1,40 xuống 1,07 triệu tam giác, 895 xuống 682 lệnh vẽ.
+
+## PickGunny và Ném Còn: nhẹ hơn, màn vào chơi mới (01/01/2027)
+
+Người dùng chê hình và hiệu ứng kém, bảng chọn rườm rà; muốn bỏ chọn đồ họa, mặc định mức nhẹ nhất. Máy đo: Intel UHD 730, 1280×720, 10 người cùng đánh, đo xen kẽ bản cũ và mới, lấy số giữa của ba lượt.
+
+| Một khung hình | PickGunny trước | sau | Ném Còn trước | sau |
+|---|---|---|---|---|
+| Ngã ba | 23,7 ms | 18,2 | 24,0 ms | 15,6 |
+| Phố bắc | 22,9 | 16,8 | 22,5 | 15,2 |
+| Phố nam | 23,7 | 19,5 | 25,6 | 19,5 |
+| Nhà trộm | 25,5 | 18,4 | 25,5 | 18,8 |
+| Đi dọc phố | 19,8 | 13,3 | 20,7 | 13,5 |
+
+- Số tam giác giảm hơn nửa (1,2 đến 1,35 triệu xuống 0,5 đến 0,6 triệu). Phần việc của bộ xử lý tăng chừng 1 ms mỗi khung. Cỡ điện thoại chưa có số sạch vì lúc đo máy bận.
+- Bỏ nút đồ họa. Màn vào chơi là cảnh phố thật với hai nhân vật; chữ hướng dẫn thay bằng hình và biểu tượng. Sảnh, phòng, cài đặt, tạm dừng, kết quả theo một kiểu.
+- Hiệu ứng mới: lửa nòng, tia lửa, vỏ đạn, vụ nổ, số sát thương, dấu hạ địch; ném còn trúng người lóe mạnh hơn.
+- `tests/nem-con.mjs` xét ba trận máy đấu máy thay vì một: một trận lẻ có thể chỉ hạ 3 người. 36 trận mỗi bản: số lần hạ 212 (mới) và 214 (cũ).
+
 ## Giảm giật, chịu được đông người (01/01/2027)
 
 Máy đo: Intel UHD 730, không card rời. Chưa đo trên điện thoại thật.
@@ -9,9 +40,10 @@ Máy đo: Intel UHD 730, không card rời. Chưa đo trên điện thoại th�
 | | Trước | Sau |
 |---|---|---|
 | Đêm hội, trước sân khấu, mức Đẹp, 1280×720 | 76 ms một hình, 3,29 triệu tam giác | 60 ms, 2,07 triệu |
-| Đêm hội, mức Mượt | chưa có | 28 đến 33 ms, 1,6 triệu |
+| Đêm hội, mức Mượt | chưa có | 26 đến 32 ms, 1,6 triệu |
 | Ban ngày ở Ngã Ba, mức Mượt | 25 ms, 1,08 triệu | 14 ms, 0,59 triệu |
 | Số người vào cùng lúc | 60 | 240 |
+| Đứng giữa 200 người, cỡ điện thoại | không vào được | 17 ms một hình |
 | 200 người cùng đi lại, máy chủ gửi | ước chừng 6,5 MB/s | 1,27 MB/s, 15% một nhân |
 | Bộ nhớ khi tham quan, tính cả card đồ họa, cỡ điện thoại | khoảng 463 MB | khoảng 408 MB |
 

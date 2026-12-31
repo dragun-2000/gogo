@@ -204,7 +204,7 @@ export function coQuan(canh, {datN, nha, chuNoi, san, be, cay, dat, bienDung, xe
     const g = dayNha('ytChinh', {tg: '#e6e0cf', mai: 'red', h: 3.7, cao: 1.7, n: 6, hien: [4.3, 3.15, 'red', '#a9aeb0']}), z = nha.ytChinh[5] / 2;
     box(g, 25.4, .34, .1, '#6a2f2a', 0, 2.85, z + 4.2); // diềm mái hiên
     sign(g, 8.4, .5, '#2f86c8', [['CƠ SỞ Y TẾ XANH, SẠCH, ĐẸP !', .5, .54, .66, '#f4efda']], 1.6, 2.72, z + 4.55, {px: 1024});
-    sign(g, 3.6, .85, '#e9ecee', [['✚', .09, .52, .62, '#d0202a'], ['TRUNG TÂM Y TẾ THẠCH THÀNH', .56, .25, .2, '#1f5fa8'], ['TRẠM Y TẾ XÃ THẠCH QUẢNG', .56, .62, .3, '#d0202a']], 2.4, 3.55, z + 4, {px: 1024});
+    sign(g, 3.6, .85, '#e9ecee', [['✚', .09, .52, .62, '#d0202a'], ['TRUNG TÂM Y TẾ THẠCH THÀNH', .56, .25, .2, '#1f5fa8'], ['TRẠM Y TẾ XÃ THẠCH QUẢNG', .57, .62, .24, '#d0202a']], 2.4, 3.55, z + 4, {px: 1024});
     for (const x of [-7, 3.4, 9]) { // ghế chờ
       box(g, 2, .06, .42, '#c9cdce', x, .45, z + .7);
       box(g, 2, .4, .05, '#c9cdce', x, .6, z + .5);

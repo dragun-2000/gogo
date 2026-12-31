@@ -5,13 +5,13 @@ import numpy as np
 from scipy.signal import butter, fftconvolve, sosfilt
 from scipy.io import wavfile
 
-SR, DAI = 44100, 159.4
+SR, DAI = 44100, 178.
 N = int(SR * DAI)
 rng = np.random.default_rng(7)
 kho = np.zeros((N, 2))   # tiếng khô
 vang = np.zeros((N, 2))  # phần đưa vào tiếng vang
 P = 0.775                # một phách; ô nhịp 4 phách = 3,1 giây
-B, C, D, E, F = 14.2, 32.8, 57.6, 82.4, 144.4  # mốc đổi cảnh trong phim
+B, C, D, E, F = 14.2, 32.8, 57.6, 88.6, 163.  # mốc đổi cảnh trong phim
 
 hz = lambda m: 440 * 2 ** ((m - 69) / 12)
 tg = lambda d: np.arange(int(SR * d)) / SR
@@ -199,10 +199,13 @@ dat(C, sao([(m, d * P) for m, d in DIEU]), .72, .1, .6)
 luot(C + 16 * P - .6, 0, .24, 13, .8)
 luot(D - .9, 1, .3, 16, .9)
 
+# giờ của tiếng thiên nhiên viết theo bản phim 158 giây đầu tiên; các đoạn sau đã dài thêm
+doi = lambda q: q if q < 60 else q + E - 82.4 if q < 140 else q + F - 144.4
 CH = [146.8, 164.8, 185., 220., 246.9]  # năm chiêng
 dat(D, cong(55, 9), .85, 0, .8)
+VD = VONG + VONG[6:]
 KIEU = [(0, 0), (.5, 2), (1, 1), (1.5, 3), (2, 0), (2.5, 4), (3, 3), (3.5, 1)]
-for i, h in enumerate(VONG):
+for i, h in enumerate(VD):
     t0 = D + i * 4 * P
     for b, k in KIEU:
         dat(t0 + b * P, cong(CH[k], 1.7, .8), .30 if b % 1 == 0 else .2, -.5 + .22 * k, .5)
@@ -216,19 +219,21 @@ for i, h in enumerate(VONG):
 DAN = [(74, .5), (76, .5), (78, 1), (76, .5), (74, .5), (71, 1), (69, .5), (71, .5), (74, 1), (71, 2), (74, .5), (76, .5), (78, .5), (81, .5), (78, 1), (76, 1), (74, .5), (71, .5), (69, 1), (76, 2)]
 cadieu(D, lambda m, d: tranh(m, max(1.6, d + .8), 1 if d > .7 else 0), .6, DAN)
 cadieu(D + 16 * P, lambda m, d: tranh(m, max(1.6, d + .8), 1 if d > .7 else 0), .55, DAN)
+cadieu(D + 32 * P, lambda m, d: tranh(m, max(1.6, d + .8), 1 if d > .7 else 0), .55, DAN[10:])
 dat(D + 16 * P, sao([(m, d * P) for m, d in DAN]), .5, .25, .6)
 luot(E - 1, 1, .4, 18, 1)
 
 dat(E, cong(55, 9), .9, 0, .8)
 dat(E, trong(50, 1.4), .9, 0, .5)
 VE = VONG + ['G', 'A']
-E2 = E + len(VE) * 4 * P  # lượt hai: thêm cồng chiêng, sáo dẫn
-for i, h in enumerate(VE * 2):
+NOI = VONG[4:]  # bốn ô nối giữa hai lượt
+E2 = E + (len(VE) + len(NOI)) * 4 * P  # lượt hai: thêm cồng chiêng, sáo dẫn
+for i, h in enumerate(VE + NOI + VE):
     t0 = E + i * 4 * P
-    if i >= 10:
+    if i >= 14:
         for b, k in KIEU[::2]:
             dat(t0 + b * P, cong(CH[k], 1.6, .8), .17, -.5 + .22 * k, .5)
-    hop(t0, i, h, 1.15, 2600 if i >= 10 else 2100)
+    hop(t0, i, h, 1.15, 2600 if i >= 14 else 2100)
     dat2(t0, day([HA[h][1][2] + 12, HA[h][1][3] + 12], 4 * P, .3, 3200), .55, .6)
     gay(t0, h, [0, 4, 2, 4, 3, 6, 4, 3], .32)
     for b, f, to in [(0, 56, .66), (1, 76, .24), (1.5, 72, .3), (2, 60, .55), (2.5, 76, .2), (3, 72, .34), (3.5, 72, .3)]:
@@ -240,6 +245,8 @@ KET = [(74, 1), (76, 1), (78, 1), (81, 1), (83, 1), (81, 1), (78, 1), (76, 1)]
 cadieu(E, lambda m, d: bau(m, max(1.4, d + .6), -1.5 if d > 1.4 else 0), .42, DIEU + KET)
 cadieu(E, lambda m, d: tranh(m, max(1.6, d + .8), 1 if d > 1.4 else 0), .4, DIEU + KET)
 dat(E + 16 * P, sao([(m - 5 if m > 78 else m, d * P) for m, d in DAN]), .3, .3, .7)
+cadieu(E + 40 * P, lambda m, d: tranh(m, max(1.6, d + .8), 1 if d > .7 else 0), .5, DAN)
+dat(E + 40 * P, sao([(m, d * P) for m, d in DAN]), .42, .25, .6)
 luot(E2 - .9, 1, .4, 18, .9)
 dat(E2, cong(55, 9), .85, 0, .8)
 dat(E2, trong(50, 1.4), .85, 0, .5)
@@ -250,7 +257,7 @@ for i in range(16):
     dat(F - 2 + 2 * (i / 16) ** .85, trong(66, .5), .1 + .42 * (i / 16) ** 2, 0, .4)
 luot(F - 1.1, 1, .4, 18)
 
-# ---- F 144,4–hết: hoàng hôn, lời mời
+# ---- F đến hết: hoàng hôn, lời mời
 dat(F, cong(55, 11), 1., 0, .9)
 dat(F, trong(46, 1.6), .9, 0, .6)
 dat2(F, day([38, 50, 57, 62, 66, 74], 4.6, .5, 2300), 1.25, .8)
@@ -263,7 +270,7 @@ dat(F + 7.7, cong(73.4, 7), .6, 0, .9)
 
 # ---- tiếng thiên nhiên: gió, suối, chim, dế
 t = np.arange(N) / SR
-ben = lambda L: np.interp(t, [a for a, _ in L], [b for _, b in L])
+ben = lambda L: np.interp(t, [doi(a) for a, _ in L], [b for _, b in L])
 gio = np.stack([loc(rng.normal(size=N), [180, 700], 'band') for _ in range(2)], 1) * (.6 + .4 * np.sin(t * .7) * np.sin(t * .23 + 1))[:, None]
 suoi = np.stack([loc(rng.normal(size=N), [700, 5200], 'band') * (1 + .25 * loc(rng.normal(size=N), 9) * 60 * .1) for _ in range(2)], 1)
 kho += gio * (ben([(0, .0), (2, .10), (13, .06), (16, .02), (143, .0), (146, .06), (157, .05), (159, 0)]))[:, None]
@@ -278,7 +285,7 @@ def chim(t0, kieu, to, pan):
         dat(t0 + i * rng.uniform(.14, .2), np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * s / d) ** 2, to, pan, 1.)
 
 
-for a, b, n in [(1, 13.5, 9), (34, 57, 9), (58, 80, 5), (92, 108, 6), (145, 152, 4)]:
+for a, b, n in [(doi(a), doi(b), n) for a, b, n in [(1, 13.5, 9), (34, 57, 9), (58, 80, 5), (92, 108, 6), (145, 152, 4)]]:
     for x in rng.uniform(a, b, n):
         chim(x, rng.choice([2600, 3300, 4100]), .035, rng.uniform(-.9, .9))
 de = np.sin(2 * np.pi * 4300 * t) * (np.sin(2 * np.pi * 17 * t) > .2) * (np.sin(2 * np.pi * .8 * t) > -.2) * .006

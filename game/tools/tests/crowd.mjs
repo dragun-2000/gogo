@@ -29,7 +29,7 @@ try {
   for (let i = 0; i < 20 && !await p.chay(`chayKhung(4);!document.getElementById('nv').hidden`); i++) await cho(150);
   await p.chay(`document.getElementById('nv-ten').value='Thử';document.getElementById('nv-xong').click();chayKhung(4);0`);
   for (let i = 0; i < 30 && !await p.chay(`chayKhung(4);MANG.xa.kieu=='di'`); i++) await cho(150);
-  await p.chay(`window.DO=(n=11)=>{const gl=G.tran.R.getContext(),b=new Uint8Array(4),L=[];for(let i=0;i<n;i++){const t=thoiGianThat();chayKhung(1);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,b);L.push(thoiGianThat()-t)}L.sort((a,b)=>a-b);return +L[n>>1].toFixed(1)};0`);
+  await p.chay(`window.DO=(n=11)=>{const gl=G.tran.R.getContext(),b=new Uint8Array(4),L=[];for(let i=0;i<n;i++){const t=(window.thoiGianThat || Date.now)();chayKhung(1);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,b);L.push((window.thoiGianThat || Date.now)()-t)}L.sort((a,b)=>a-b);return +L[n>>1].toFixed(1)};0`);
   const o = await p.chay('({x:MANG.xa.vt.x,y:MANG.xa.vt.y,z:MANG.xa.vt.z,h:MANG.xa.vt.huong})');
   await p.chay('MANG.xa.quay.xa=MANG.xa.quay.xaThat=7;chayKhung(40);0');
   const mot = await p.chay('DO()');

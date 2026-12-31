@@ -33,7 +33,7 @@ const do_ = async ([ten, tep, h, muc, cho]) => {
     // lưới gốc đã thả thì trình duyệt mất vài giây mới dọn hết: đo lại tới khi hết giảm
     let mb = 1e9;
     for (let i = 0; i < 12; i++) {
-      await p.chay('chayKhung(6)');
+      for (let k = 0; k < 8; k++) { await p.chay('chayKhung(5)'); await new Promise(r => setTimeout(r, 40)); } // đủ hình để nạp xong nhà cửa quanh chỗ đứng
       await p.goi('HeapProfiler.collectGarbage');
       const r = await p.goi('Runtime.getHeapUsage');
       mb = Math.min(mb, Math.round((r.usedSize + (r.backingStorageSize || 0)) / 1048576));

@@ -29,7 +29,7 @@ const chieu = async b => { // từng đòn, tính thẳng trên luật
   await p.vao(GAME);
   await p.chay(DAT);
   const k = await p.chay(`(() => {
-    const {van} = G.ban, K = {}, don = van.don;
+    const {van} = G.ban, K = {}, don = van.don; datHat(1); // số ngẫu nhiên từ một chỗ cố định, để cảnh thêm bớt đồ thì quả còn vẫn trúng như cũ
     dat(1); don.nem(toi); troi(1); K.nem = 100 - dich.mau;
     dat(1); toi.ngam = true; troi(1); K.luc = toi.luc; don.nem(toi); troi(1); K.tuluc = 100 - dich.mau;
     dat(1); don.nem(dich); troi(.12); don.batCon(toi); toi.dan = 1; troi(.6); K.bat = [toi.mau, toi.dan, toi.lua]; nham(toi, dich); don.nem(toi); troi(1); K.trale = 100 - dich.mau;

@@ -16,7 +16,7 @@ export function CHATLUONG({R, sun, HET, TY, DGC, nho}) {
     kieu = 'tu';
 
   const dat = b => {
-    bac = b;
+    HET.bac = bac = b; // đêm hội Tết (concert/index.js) cũng xem số này
     const [k, f] = BAC[b], l = LOAI[k];
     if (k != cu) {
       cu = k;
@@ -55,19 +55,20 @@ export function CHATLUONG({R, sun, HET, TY, DGC, nho}) {
   document.querySelectorAll('[data-dh]').forEach(b => b.onclick = () => chon(b.dataset.dh));
   return {
     do(ms) {
-      if (kieu != 'tu' || document.hidden || ms > 250)
+      if (kieu != 'tu' || document.hidden || ms > 1000) // trên một giây: vừa quay lại trang, không phải máy chậm
         return;
+      ms = Math.min(ms, 250);
       if (cho > 0) {
         cho--;
         return;
       }
       tb += ms;
-      if (++dem < 50)
+      if (++dem < 50 && tb < 2500) // máy rất chậm thì khỏi chờ đủ 50 hình
         return;
       const t = tb / dem;
       tb = dem = 0;
       if (t > 21 && bac < 5 || t > 18.3 && bac < 3) {
-        dat(bac + 1);
+        dat(Math.min(5, bac + (t > 70 ? 3 : t > 40 ? 2 : 1)));
         nho.set('bac', bac);
       }
     },

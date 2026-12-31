@@ -49,7 +49,7 @@ export async function moSan(khu) {
   }
   for (const q of D.cay)
     if (q.o && Math.hypot(q.o[0] + D.coO / 2 - D.mat[0], q.o[1] + D.coO / 2 - D.mat[2]) < D.coO * .7 + 100) lay(tepCua(q.p)).catch(() => {});
-  const san = {D, khu, mat: new T.Vector3(...D.mat), lay, phan, tepCua, boTho, cho: D.cho.map(q => ({...q, p: new T.Vector3(...q.p), n: new T.Vector3(...q.n)}))};
+  const san = {D, khu, mat: new T.Vector3(...D.mat), lay, phan, tepCua, boTho, dangGiu: () => [...tho.keys()], cho: D.cho.map(q => ({...q, p: new T.Vector3(...q.p), n: new T.Vector3(...q.n)}))};
   // trang vẫn dựng địa hình trong lúc chờ các phần này; hỏng mạng thì napSan báo ra màn tải
   san.ve = (async () => {
     const [dat, cay, vat] = await Promise.all([khu ? [] : Promise.all(D.dat.map(q => phan(q.p))), Promise.all(D.cay.map(q => q.o ? null : phan(q.p))), Promise.all(D.phan.map((q, i) => D.ten[q[0]] == 'vat' ? phan(i).then(b => b.slice()) : null))]);
@@ -275,6 +275,8 @@ function catNho(a, n) {
 }
 
 function thaMang() { this.array = null; }
+// để ngoài hàm `nap`: hàm con tạo trong đó sẽ giữ lại cả tệp thô
+const daLen = (e, l) => function () { this.array = null; e.len = l.frustumCulled = true; };
 
 // Thay cho DONGGOI: cùng cách ẩn hiện theo khoảng cách, chỉ khác là lưới chưa có thì nạp.
 export function quanLy(san, {scene, R}) {
@@ -337,6 +339,9 @@ export function quanLy(san, {scene, R}) {
       l.receiveShadow = !!(k.f & 2);
       l.renderOrder = k.ro || 0;
       l.matrixAutoUpdate = l.matrixWorldAutoUpdate = false;
+      // khối ngoài tầm nhìn vẫn cho qua khâu vẽ một lần, để lên card đồ họa rồi bỏ bản trong máy
+      e.len = l.frustumCulled = false;
+      (g.index || g.attributes.position).onUpload(daLen(e, l));
       e.m = l;
       hien(e, cach(e, px, pz) / he);
       scene.add(l);
@@ -365,14 +370,14 @@ export function quanLy(san, {scene, R}) {
       return;
     }
     if (!e.moc) {
-      e.m.visible = d < 130;
+      e.m.visible = d < 130 || !e.len;
       return;
     }
     let t = 4;
     while (t > 0 && d > TAM[t]) t--;
     const n = e.moc[t];
-    e.m.visible = n > 0;
-    if (n) e.m.geometry.setDrawRange(0, n);
+    e.m.visible = n > 0 || !e.len;
+    if (e.m.visible) e.m.geometry.setDrawRange(0, n);
   };
   // xem lại phải nạp gì, thả gì
   const xep = ({x, y, z}) => {
@@ -447,7 +452,9 @@ export function quanLy(san, {scene, R}) {
     get con() { return choNap.length + dang; },
     set he(v) { he = v; },
     get he() { return he; },
+    get tho() { return san.dangGiu(); }, // tệp thô còn giữ trong bộ nhớ
     bao: {khoi: P.length, vl: D.vl.length}
   };
+  window.DGC = KQL; // cho công cụ đo
   return KQL;
 }

@@ -1,7 +1,7 @@
 // Thứ máy chủ và máy người chơi phải hiểu giống nhau. Đổi ở đây thì cả hai bên cùng đổi.
 import {KHO} from '../data/tracks.js';
 
-export const PHIEN_BAN = 7; // tăng khi đổi cách gửi dữ liệu, để trang cũ biết mà tải lại
+export const PHIEN_BAN = 8; // tăng khi đổi cách gửi dữ liệu, để trang cũ biết mà tải lại
 export const SO_NGUOI = 8; // số ghế của phòng, bằng số anh hùng vì mỗi anh hùng chỉ một người dùng; mỗi trận chỉ có người thật và số máy đã chọn
 export const MAN_XA = 1; // xã để đi lại dùng chung cảnh với đường "Phố trung tâm Thạch Quảng"
 export const MAN_PHONG = [1, 2, 0, 3, 4]; // các bản đồ chủ phòng chọn được (số thứ tự trong data/tracks.js); hai đường cả chặng dài quá nên không có
@@ -97,7 +97,6 @@ export const tinhDiem = RC => {
 
 // ---- đi lại trong xã. Máy người chơi gửi chỗ đứng của mình, máy chủ gộp lại gửi cho mọi người.
 // Chỉ để nhìn thấy nhau, không ảnh hưởng luật đua, nên máy chủ không kiểm tra đi đúng đường hay không.
-const NG = 19;
 // chieu, một byte: bit 7 đang cưỡi vật bay, bit 6 chiêu vừa ra là chiêu thứ hai, 6 bit còn lại đếm số lần ra chiêu
 export function goiCho(x, y, z, huong, toc, chieu = 0) {
   const v = new DataView(new ArrayBuffer(16));
@@ -108,23 +107,25 @@ export function goiCho(x, y, z, huong, toc, chieu = 0) {
   [x, y, z].forEach((q, i) => v.setFloat32(4 + i * 4, q));
   return v.buffer;
 }
-export function goiXa(L) {
-  const v = new DataView(new ArrayBuffer(2 + NG * L.length));
-  v.setUint8(0, 4);
-  L.forEach((g, i) => {
-    const p = 2 + i * NG;
-    v.setUint32(p, g.id);
-    [g.cho.x, g.cho.y, g.cho.z].forEach((q, k) => v.setFloat32(p + 4 + k * 4, q));
-    v.setUint8(p + 16, g.cho.huong);
-    v.setUint8(p + 17, g.cho.toc);
-    v.setUint8(p + 18, g.cho.chieu);
-  });
-  return new Uint8Array(v.buffer);
+// Gói gửi lại cho mọi người: một byte loại rồi tới từng người, mỗi người 15 byte. Chỗ đứng tính bằng xăng-ti-mét, 3 byte mỗi số (tới 83 km).
+const NG = 15, XA_NHAT = 8388607;
+export function goiNguoi(id, c) {
+  const b = new Uint8Array(NG), ghi = (p, n) => { b[p] = n >> 16; b[p + 1] = n >> 8; b[p + 2] = n; };
+  ghi(0, id);
+  [c.x, c.y, c.z].forEach((q, k) => ghi(3 + k * 3, Math.max(-XA_NHAT, Math.min(XA_NHAT, Math.round(q * 100)))));
+  b.set([c.huong, c.toc, c.chieu], 12);
+  return b;
+}
+export function goiXa(L) { // L: các mảnh của goiNguoi
+  const b = new Uint8Array(1 + NG * L.length);
+  b[0] = 4;
+  L.forEach((q, i) => b.set(q, 1 + i * NG));
+  return b;
 }
 export function moXa(buf) {
-  const v = new DataView(buf);
-  return Array.from({length: (buf.byteLength - 2) / NG | 0}, (_, i) => {
-    const p = 2 + i * NG;
-    return {id: v.getUint32(p), x: v.getFloat32(p + 4), y: v.getFloat32(p + 8), z: v.getFloat32(p + 12), huong: v.getUint8(p + 16) / 255 * 2 * Math.PI, toc: v.getUint8(p + 17) / 20, chieu: v.getUint8(p + 18)};
+  const b = new Uint8Array(buf), so = p => b[p] << 16 | b[p + 1] << 8 | b[p + 2], dau = p => so(p) << 8 >> 8;
+  return Array.from({length: (b.length - 1) / NG | 0}, (_, i) => {
+    const p = 1 + i * NG;
+    return {id: so(p), x: dau(p + 3) / 100, y: dau(p + 6) / 100, z: dau(p + 9) / 100, huong: b[p + 12] / 255 * 2 * Math.PI, toc: b[p + 13] / 20, chieu: b[p + 14]};
   });
 }

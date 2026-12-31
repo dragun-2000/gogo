@@ -156,8 +156,9 @@ export class NgheSi {
     const H = d.heads;
     this.dai = [9, 5, 15, 12].map(n => [H[n].distanceTo(H[n + 1]), H[n + 1].distanceTo(H[n + 2]), V().subVectors(H[n + 1], H[n]).normalize()]);
   }
-  thua(co) {
-    const g = co ? this.d.thua : this.d.g;
+  // muc: 0 lưới đầy đủ, 1 lưới thưa, 2 lưới của khán giả (khoảng 1.500 tam giác, crowd.js dựng)
+  thua(muc) {
+    const g = muc > 1 && this.d.xa || (muc ? this.d.thua : this.d.g);
     if (this.mesh.geometry != g) this.mesh.geometry = g;
   }
   // gắn một món vào xương; toạ độ trong g tính theo người đứng nghỉ, gốc ở mặt đất

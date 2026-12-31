@@ -4,14 +4,13 @@ Ghi ngày 01/01/2027. Chỉ giữ việc còn mở. Việc đã xong, số đo v
 
 ## Đang ở đâu
 
-- **Việc đang làm dở: giảm lag đêm hội Tết, đợt 1 và 2. Đọc `HANDOFF.md` rồi làm tiếp.**
 - Trên web là bản `develop` tối 30/12/2026 (v1.0.0 thêm đấu súng vòng bo, luật chiêu đua mới), đang được **thử theo `TEST-PLAN.md`**. Người dùng chốt thử xong mới triển khai chuẩn theo `DEPLOYMENT.md`.
 - `develop` đã dọn mã và đổi tên tệp (`CLEANUP-PLAN.md`, bước 1 đến 4), đưa lên web tối 30/12/2026 cùng đấu súng mới và luật chiêu đua mới. Lỗi gấp trong lúc thử thì sửa trên `dev/release/v1.0.0` rồi ghép về.
 
 ## Chờ người dùng quyết
 
 - **Đêm hội Tết 2027 ở Ngã Ba**: người dùng duyệt thiết kế và đã nối vào game tối 31/12/2026; tự lên đèn 18 giờ, về ban ngày 6 giờ sáng theo giờ Việt Nam. Người dùng cho đưa lên web cùng tối. **Nhạc đang ghép tạm** (bản remix tự soạn), người dùng sẽ chỉnh sau; bản nghe thử ở `docs/tet-2027-nhac/`. Chưa thử trên điện thoại thật. Cách làm và chỗ sửa: `CONCERT.md`.
-- **Đêm hội Tết, bản đi hội ngay trong xã**: làm xong tối 31/12/2026 theo lời người dùng (bản trước là màn xem riêng). Đã đưa lên web tối 31/12/2026. Người dùng báo rất lag; phương án ở `PERFORMANCE-PLAN.md`, đợt 1 và 2 đã duyệt, chưa bắt đầu sửa mã (`HANDOFF.md`). Chưa thử điện thoại thật, chưa có nhiều người thật cùng vào. Đêm hội còn nặng: khoảng 13 hình mỗi giây trên máy không có card rời.
+- **Đêm hội Tết, bản đi hội ngay trong xã**: làm xong tối 31/12/2026 theo lời người dùng (bản trước là màn xem riêng). Đã đưa lên web tối 31/12/2026. Người dùng báo rất lag: đã giảm ngày 01/01/2027 (`CHANGELOG.md`), chưa đưa lên web. Chưa thử điện thoại thật, chưa có nhiều người thật cùng vào. Đêm hội còn nặng: khoảng 13 hình mỗi giây trên máy không có card rời.
 - **Đấu súng "PickGunny"** (tên cũ Truy Kích, đổi ngày 31/12/2026) (`SHOOTER.md`) làm xong, đã đưa lên web tối 30/12/2026 theo lời người dùng. Người dùng chơi thử, báo xe bị mắc, khó lái, khe hẹp không lọt và muốn đánh tới khi một đội chết hết: đã sửa, đưa lên web 31/12/2026 (`CHANGELOG.md`). Còn cần người dùng xem lại: tay lái ô tô, độ khó, điện thoại thật.
 - **Phim giới thiệu Thạch Quảng** (bản ngang, bản dọc): đã bỏ hết người, làm lại nước thác, xong ngày 01/01/2027, chờ người dùng xem. Bốn phim ở `docs/videos/`, không lên git; thư mục nháp đã xóa theo lời người dùng: muốn sửa một cảnh phải quay, dựng lại đủ các cảnh và nhạc bằng `game/tools/film/` (tranh vẫn còn trong `pictures/`). Đền Vực Cả, Giếng Rồng cần ảnh mới dựng được.
 - **Nhà thờ Giáo điểm Thạch Quảng** và nhà xung quanh: dựng xong ngày 31/12/2026, chờ người dùng xem. Đã đưa lên web chiều 31/12/2026. Cần ảnh hai bên hông, cổng và nhà xứ để thay phần đang đoán.

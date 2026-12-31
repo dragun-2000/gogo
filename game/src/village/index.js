@@ -143,7 +143,7 @@ export function xa(game, {noi, khiCong}) {
       cao.yaw += dt * .05;
   };
 
-  const {SUONG: suong} = veXa(game, {gocGan, chieu, nguoi, DU, datLai, giau, V, o, tuong, vt, cao, nen, chieuCua, vung, mat, quay, cong, moc, veNho, noi: VV?.noi});
+  const {SUONG: suong, soXa} = veXa(game, {gocGan, chieu, nguoi, DU, datLai, giau, V, o, tuong, vt, cao, nen, chieuCua, vung, mat, quay, cong, moc, veNho, noi: VV?.noi});
   // ---- bản đồ lớn: đi bộ thì đứng ở đường gần chỗ chọn, đang ngắm từ trên cao thì bay tới
   $('xa-bd').hidden = !VV;
   const lon = VV && banDoLon({
@@ -242,9 +242,15 @@ export function xa(game, {noi, khiCong}) {
   };
 
   // ---- dữ liệu từ máy chủ
-  o.nhanTen = (id, L) => {
+  // d: danh sách đầy đủ; them, bot: chỉ phần thay đổi so với lần trước
+  o.nhanTen = (id, {d, them = d, bot = []}) => {
     idToi = id;
-    ten = new Map(L.map(([i, t, a]) => [i, {ten: t, anh: ANH_HUNG.find(q => q.id == a) || ANH_HUNG[0]}]));
+    if (d)
+      ten = new Map();
+    for (const [i, t, a] of them)
+      ten.set(i, {ten: t, anh: ANH_HUNG.find(q => q.id == a) || ANH_HUNG[0]});
+    for (const i of bot)
+      ten.delete(i);
     for (const [i, q] of nguoi)
       if (!ten.has(i)) {
         nguoi.delete(i);
@@ -313,6 +319,6 @@ export function xa(game, {noi, khiCong}) {
   o.lamMoiBong = () => { mat.bong = ''; };
   o.veLai = () => { mat.moi = true; mat.bong = ''; };
   // DU, suong: đêm hội Tết (concert/) ẩn mọi người lúc xem và đổi sương theo ngày đêm
-  Object.assign(o, {DU, suong, vung, vt, quay, cao, nen, cong, nguoi, khoa: false}); // khoa: đang mở bảng, không nhận phím đi lại
+  Object.assign(o, {DU, suong, soXa, vung, vt, quay, cao, nen, cong, nguoi, khoa: false}); // khoa: đang mở bảng, không nhận phím đi lại
   return o;
 }

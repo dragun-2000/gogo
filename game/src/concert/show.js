@@ -65,13 +65,13 @@ export async function dungDem({cha, scene, R, cam, trong, cao, khach}) {
     dan.ve(o, dt, SAC_);
     const cao_ = o.luc > .85 && o.doan, dap = o.doan ? (1 - o.p % 1) ** 3 : 0, B = o.bai.id;
     U.nen.value.set(dap * o.luc, .4 + .6 * o.luc);
-    den.ve(o, dt); dong.ve(o); const P = lichPhao(o); phao.ve(P); show.chop = chopPhao(P);
+    den.ve(o, dt); dong.ve(o); const P = lichPhao(o); phao.ve(show.thua ? P.filter((q, i) => q.kieu == 'so' || q.kieu == 'quat' || i % 2) : P); show.chop = chopPhao(P);
     phun.ve(o.s, cao_ ? kep(1.2 - (o.p - o.doan.p0) % 16 / 9) : 0);
     giay.ve(o.s, B == 'dao' ? .5 : B == 'ngo' ? .35 : B == 'giaothua' && o.doan || cao_ ? 1 : Math.min(1, bat.giay * 1.5), B == 'dao' || B == 'ngo' ? 1 : 0, o.bai.mau[0], o.bai.mau[1]);
     troi.ve(o.s, B == 'dao' && o.doan ? 1 : B == 'giaothua' ? .8 : .35 + .65 * Math.min(1, bat.troi * 2));
   };
   dong.nhom = kg;
   cha.add(kg, phaoG);
-  const show = {phao: phaoG, ve, dan, san, kho, den, dong, bat, chop: 0};
+  const show = {phao: phaoG, ve, dan, san, kho, den, dong, bat, chop: 0, thua: false}; // thua: máy yếu bắn một nửa số pháo
   return show;
 }

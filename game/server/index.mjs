@@ -18,7 +18,7 @@ import {batTay} from './ws.mjs';
 
 const CONG = +(process.env.PORT || 8090);
 const TRANG = fileURLToPath(new URL('./public/index.html', import.meta.url));
-const NOI_TOI_DA = 60; // cả người đang xem lẫn đang chơi
+const NOI_TOI_DA = 240; // cả người đang xem lẫn đang chơi
 const TIN_MOI_GIAY = 120;
 
 if (!fs.existsSync(TRANG)) {
@@ -51,6 +51,15 @@ if (!sb) console.warn('Trang này không có xã dựng sẵn nên không mở p
 const noiDang = new Set();
 const do_ = {ms: 0, nhip: 0, tre: 0}, doBan = {ms: 0, nhip: 0, tre: 0};
 
+// phần trăm một nhân máy đã dùng kể từ lần hỏi trước
+let cpuCu = process.cpuUsage(), cpuLuc = performance.now();
+const phanTram = () => {
+  const d = process.cpuUsage(cpuCu), nay = performance.now(), k = (d.user + d.system) / 10 / (nay - cpuLuc);
+  cpuCu = process.cpuUsage();
+  cpuLuc = nay;
+  return k;
+};
+
 const may = http.createServer((req, res) => {
   const duong = (req.url || '/').split('?')[0];
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405).end(); return; }
@@ -58,7 +67,7 @@ const may = http.createServer((req, res) => {
     res.writeHead(200, {'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store'});
     res.end(JSON.stringify({
       dangNoi: noiDang.size, trongXa: tg.trongXa.length, xemTet: tg.tet.ng.size, pha: tg.phong.pha, trongPhong: tg.phong.nguoi.length, man: tg.phong.man,
-      msMoiNhip: +(do_.nhip ? do_.ms / do_.nhip : 0).toFixed(3), treNhatMs: Math.round(do_.tre), ramMB: Math.round(process.memoryUsage().rss / 1e6),
+      msMoiNhip: +(do_.nhip ? do_.ms / do_.nhip : 0).toFixed(3), treNhatMs: Math.round(do_.tre), ramMB: Math.round(process.memoryUsage().rss / 1e6), cpu: +phanTram().toFixed(1),
       ban: sb && {tim: sb.tim.length, phong: sb.phong.map(p => ({ma: p.ma, so: p.nguoi.length, pha: p.pha})), msMoiNhip: +(doBan.nhip ? doBan.ms / doBan.nhip : 0).toFixed(3), treNhatMs: Math.round(doBan.tre)}
     }));
     return;

@@ -1,6 +1,8 @@
 import {doXaDuong, hang, thanhPhan, XA} from './distance-culling.js';
 import {GAN_HON, SUC} from './device.js';
 
+const NHO = 2; // từ hạng này trở xuống là món nhỏ (dưới 4 mét)
+
 // Card đồ họa đã có bản của nó thì bỏ bản trong bộ nhớ máy. Mất ngữ cảnh đồ họa thì enter-race.js tải lại trang.
 function tha() { this.array = null; }
 function thaAnh(t) { t.source.data.data = null; }
@@ -212,15 +214,23 @@ export function DONGGOI({T, scene, IM, P, INS, ms, themTuyen, truoc, tranh}) {
   const TH = new Map(),
     con_ = new Map(); // mỗi lưới gốc còn bao nhiêu khối chưa gộp
   let vao = 0, bd = 0;
-  const TONG = new Map();
+  const TONG = new Map(), TONGN = new Map(); // mỗi vật liệu: bao nhiêu tam giác, và riêng của món nhỏ
   for (const o of L) {
-    const k = vl(o.material).k;
-    TONG.set(k, (TONG.get(k) || 0) + thanh(o.geometry).nt + (o.geometry.userData.daCat || 0));
+    const k = vl(o.material).k, q = thanh(o.geometry), s = o.matrixWorld.getMaxScaleOnAxis();
+    TONG.set(k, (TONG.get(k) || 0) + q.nt + (o.geometry.userData.daCat || 0));
+    let n = 0;
+    for (let t = 0; t < q.nt; t++) {
+      const b = q.tp[t] * 6;
+      if (hang(Math.hypot(q.bx[b + 3] - q.bx[b], q.bx[b + 4] - q.bx[b + 1], q.bx[b + 5] - q.bx[b + 2]) * s) >= NHO) n++;
+    }
+    TONGN.set(k, (TONGN.get(k) || 0) + n);
   }
   const coO = k => {
     const n = TONG.get(k);
-    return n < 30000 ? 1e5 : Math.min(600, Math.max(90, 26000 / (n / (ms[1] - ms[0]))));
+    return n < 30000 ? 1e5 : Math.min(400, Math.max(90, 26000 / (n / (ms[1] - ms[0]))));
   };
+  // Món nhỏ chỉ thấy khi tới gần nên chia ô nhỏ, để riêng với món to: ô rộng thì đứng đâu cũng phải vẽ đồ của cả phố
+  const coNho = k => Math.min(320, Math.max(48, 5000 / ((TONGN.get(k) || 0) / (ms[1] - ms[0]) + .01)));
   const v3 = new T.Vector3();
 
   for (const o of L) {
@@ -228,6 +238,7 @@ export function DONGGOI({T, scene, IM, P, INS, ms, themTuyen, truoc, tranh}) {
       q = thanh(g),
       w = vl(o.material),
       OC = coO(w.k),
+      ON = coNho(w.k),
       XO = TONG.get(w.k) > 150000 ? 700 : 2000,
       E = o.matrixWorld.elements,
       s = o.matrixWorld.getMaxScaleOnAxis();
@@ -243,7 +254,7 @@ export function DONGGOI({T, scene, IM, P, INS, ms, themTuyen, truoc, tranh}) {
         continue;
       }
       cT[c] = t;
-      cO[c] = co > 40 ? null : Math.floor(v3.x / OC) + ',' + Math.floor(v3.z / OC);
+      cO[c] = co > 40 ? null : t >= NHO ? 'n' + Math.floor(v3.x / ON) + ',' + Math.floor(v3.z / ON) : Math.floor(v3.x / OC) + ',' + Math.floor(v3.z / OC);
     }
     const dau = w.k + (o.castShadow ? 'b' : '') + (o.receiveShadow ? 'r' : '') + (o.renderOrder || '') + '|';
     const R_ = new Map();

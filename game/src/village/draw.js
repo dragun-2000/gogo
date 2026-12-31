@@ -1,5 +1,6 @@
 // Vẽ xã mỗi hình: người quanh mình, máy quay, bóng, bảng tên
 import {TOC_BAY} from './skills.js';
+import {nguoiXa} from './far-players.js';
 
 export function veXa(game, {gocGan, chieu, nguoi, DU, datLai, giau, V, o, tuong, vt, cao, nen, chieuCua, vung, mat, quay, cong, moc, veNho, noi}) {
   const {cam, dang, poseHero, scene, ganAnhHung, me, gy, sky, sun, DP, R, INS, HET, nhan} = game;
@@ -22,8 +23,9 @@ export function veXa(game, {gocGan, chieu, nguoi, DU, datLai, giau, V, o, tuong,
     r.o.bong.scale.setScalar(1 / (1 + (r.h + (q.bay || 0) * .2) * .8) * (1 + .45 * (r.o.hero?.idle || 0)));
   };
 
+  const dam = nguoiXa(scene);
   const xepHinh = tam => {
-    // 13 người gần nhất được một hình; ai đang có hình thì giữ nguyên hình đó
+    // 12 người gần nhất được một hình đầy đủ, còn lại dùng hình đơn giản (far-players.js); ai đang có hình thì giữ nguyên hình đó
     const L = [...nguoi.values()].filter(q => q.x != null);
     for (const q of L)
       q.d = Math.hypot(q.x - tam.x, q.z - tam.z) - (q.hinh ? 4 : 0);
@@ -80,6 +82,7 @@ export function veXa(game, {gocGan, chieu, nguoi, DU, datLai, giau, V, o, tuong,
         q.cuCuoi = q.chieuCu = null;
       }
     }
+    dam.ve(o.kieu == 'nen' || document.body.dataset.tet ? [] : L, cam.position);
     if (di) {
       chieu.veNut(me.anh, vt.cuoi, vt.bayToi > 0);
       datNguoi(me, vt, dt);
@@ -228,5 +231,5 @@ export function veXa(game, {gocGan, chieu, nguoi, DU, datLai, giau, V, o, tuong,
     if (o.kieu == 'di' && ++demNho % 6 == 0)
       veNho(vt, L, [cong], noi);
   };
-  return {SUONG};
+  return {SUONG, soXa: () => dam.so};
 }

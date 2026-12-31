@@ -57,3 +57,4 @@ Sân khấu đứng giữa giao lộ, năm tiết mục nối nhau không nghỉ
 - Đừng sửa `src/graphics/` cho đêm hội: xã dựng sẵn tính theo nội dung thư mục đó, sửa là phải `npm run bake`. Trời đêm được thêm lúc khởi động trong `night.js`.
 - Đèn thật của sân khấu nằm ngoài nhóm sân khấu: ẩn đi làm đổi số đèn thì cả xã phải tính lại vật liệu, khựng một lúc.
 - Kiểm tra: `npm run test:concert`, thêm `-- --shots=THƯ_MỤC` để chụp hình, `--phone` cho cỡ điện thoại.
+- Đo tốc độ: `node tools/concert/measure.mjs toc`, thêm `--muc=2 --net=.7` cho mức Mượt. Đo lúc máy rảnh; các lần lệch nhau khoảng 5 ms. Ba mức vẽ ở `datMuc` trong `index.js`; mỗi khán giả có ba lưới: đầy đủ, thưa, và lưới 1.500 tam giác (`luoiXa` trong `crowd.js`).

@@ -1,6 +1,6 @@
 # Phương án giảm lag
 
-Viết 31/12/2026. Người dùng đã duyệt đợt 1 và 2; chưa sửa gì. Cách làm chi tiết hai đợt này: `HANDOFF.md`.
+Viết 31/12/2026. Đợt 1, 2, 4 và phần chính của đợt 3 đã làm ngày 01/01/2027, số đo sau khi làm ở `CHANGELOG.md`. Số đo bên dưới là của bản cũ. Còn lại: nhà và cây xa dùng bản đơn giản, bỏ thứ bị che khuất, bài thử tự báo khi số tam giác vượt mức.
 
 ## Số đo hiện nay
 

@@ -1,16 +1,19 @@
 // Đo độ nặng của đêm hội Tết. Dựng game trước (npm run build). Máy rảnh mới đo đúng.
 //   node tools/concert/measure.mjs toc            mấy ms một hình, số lệnh vẽ, số tam giác ở sáu chỗ đứng
 //   node tools/concert/measure.mjs dem            món nào bao nhiêu tam giác, bao nhiêu lệnh vẽ (kể cả lượt soi của sàn gương)
+//   node tools/concert/measure.mjs xa             những món nặng nhất của riêng cảnh xã, kèm cách máy quay bao xa
 //   node tools/concert/measure.mjs tat            tắt thử từng món xem bớt mấy ms
 //   node tools/concert/measure.mjs anh THƯ_MỤC    chụp sáu góc, dùng để so trước và sau
-//   node tools/concert/measure.mjs tai            máy chủ chịu được bao nhiêu người (150 người giả lập)
+//   node tools/concert/measure.mjs tai            máy chủ chịu được bao nhiêu người (200 người giả lập, ai cũng đi lại liên tục)
+// Thêm --muc=1 hay --muc=2: đo mức vừa, mức mượt (không ghi thì mức đẹp).
+// Thêm --net=.7: độ nét như bậc Mượt thật (graphics/quality.js, bậc 4 là .7, bậc 5 là .55).
 // Thêm --phone: cỡ màn hình điện thoại, cảm ứng (SUC = 1). Mỗi lệnh khoảng một phút.
 import {spawn} from 'node:child_process';
 import fs from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {mo} from '../tests/browser.mjs';
 
-const [viec = 'toc', thuMuc = 'do-anh'] = process.argv.slice(2).filter(x => !x.startsWith('--')), PHONE = process.argv.includes('--phone');
+const [viec = 'toc', thuMuc = 'do-anh'] = process.argv.slice(2).filter(x => !x.startsWith('--')), PHONE = process.argv.includes('--phone'), MUC = +(process.argv.find(x => x.startsWith('--muc='))?.slice(6) || 0);
 const CONG = 19000 + process.pid % 900, cho = ms => new Promise(r => setTimeout(r, ms));
 const mc = spawn(process.execPath, [fileURLToPath(new URL('../../server/index.mjs', import.meta.url))], {env: {...process.env, PORT: CONG}, stdio: ['ignore', 'pipe', 'inherit']});
 await new Promise(r => mc.stdout.once('data', r));
@@ -20,7 +23,7 @@ async function tai() {
   const N = [];
   let nhan = 0;
   await cho(14000); // chờ máy chủ nén tệp xong
-  for (const so of [20, 60, 150]) {
+  for (const so of [20, 100, 200]) {
     while (N.length < so) {
       const i = N.length, w = new WebSocket(`ws://localhost:${CONG}/noi`);
       w.binaryType = 'arraybuffer';
@@ -29,7 +32,7 @@ async function tai() {
       w.onerror = () => {};
       N.push(w);
     }
-    await cho(2500);
+    await cho(1500);
     const g = setInterval(() => N.forEach((w, i) => {
       if (w.readyState !== 1) return;
       const b = new DataView(new ArrayBuffer(16));
@@ -40,10 +43,11 @@ async function tai() {
     await cho(1000);
     const t = Date.now();
     nhan = 0;
-    await cho(6000);
+    await cho(5000);
     const s = (Date.now() - t) / 1e3, noi = N.filter(w => w.readyState === 1).length;
+    const d = await (await fetch(`http://localhost:${CONG}/status`)).json();
     clearInterval(g);
-    console.log(`${so} người, vào được ${noi}: mỗi người nhận ${(nhan / s / noi / 1024).toFixed(1)} KB/s, máy chủ gửi ${(nhan / s / 1048576).toFixed(2)} MB/s`);
+    console.log(`RAM ${d.ramMB} MB, CPU ${d.cpu ?? '?'}% | ${so} người, vào được ${noi}: mỗi người nhận ${(nhan / s / noi / 1024).toFixed(1)} KB/s, máy chủ gửi ${(nhan / s / 1048576).toFixed(2)} MB/s`);
   }
 }
 
@@ -67,7 +71,7 @@ const mayNguoiChoi = async () => {
     }
     await p.goi('Page.addScriptToEvaluateOnNewDocument', {source: 'setTimeout(()=>{window.GIO_VN=20},0)'});
     await p.vao(`http://localhost:${CONG}/#xa=1&tet=1`);
-    await chay('window.GIO_VN=20;chayKhung(2)');
+    await chay(`window.GIO_VN=20;window.MUC_HOI=${MUC};chayKhung(2)`);
     for (const t = Date.now(); !await chay('chayKhung(1);!!(G.tran.tet?.pho && G.tran.tet.show.nhom.visible)');) {
       if (Date.now() - t > 70000) throw Error('Không vào được đêm hội');
       await cho(150);
@@ -82,7 +86,7 @@ const mayNguoiChoi = async () => {
       console.log('Đã chụp vào ' + thuMuc);
       return;
     }
-    await chay('G.tran.R.setPixelRatio(1);0');
+    await chay(`G.tran.R.setPixelRatio(${process.argv.find(x => x.startsWith('--net='))?.slice(6) || 1});0`);
     if (viec === 'toc') {
       const in_ = async ten => console.log(ten.padEnd(24), String(await chay('DO()')).padStart(4) + ' ms |', await chay('DEM()'));
       for (const g of GOC) { await dung(g); await in_('đêm ' + g[0]); }
@@ -91,6 +95,14 @@ const mayNguoiChoi = async () => {
       return;
     }
     await dung(GOC[0]);
+    if (viec === 'xa') {
+      console.log(await chay(`(()=>{const R=G.tran.R,r=R.renderBufferDirect,L=[],cam=G.tran.cam,V=cam.position.clone();window.GIO_VN=12;chayKhung(600);
+R.renderBufferDirect=function(c,s,g,m,o,q){const i=R.info.render,a=i.triangles;r.call(R,c,s,g,m,o,q);if(c!==cam)return;g.boundingSphere||g.computeBoundingSphere();const k=o.boundingSphere||g.boundingSphere;V.copy(k.center);o.isInstancedMesh||V.applyMatrix4(o.matrixWorld);L.push([i.triangles-a,Math.round(V.distanceTo(cam.position)),Math.round(k.radius),o.isInstancedMesh?o.count:0,Object.keys(o.userData).join()+' '+(o.name||''),(m.name||m.color?.getHexString()||'')+(m.map?' ảnh':'')+(m.transparent?' trong':'')])};
+R.info.autoReset=false;chayKhung(1);R.info.autoReset=true;R.renderBufferDirect=r;L.sort((a,b)=>b[0]-a[0]);
+const xa=[0,0,0,0,0],lv=[0,0,0,0,0];L.forEach(q=>{const k=[40,80,150,300,1e9].findIndex(d=>Math.max(0,q[1]-q[2])<d);xa[k]+=q[0];lv[k]++});
+return 'mép gần cách <40, <80, <150, <300, xa hơn: '+xa.map((x,i)=>Math.round(x/1e3)+'k/'+lv[i]).join('  ')+'\\n'+L.slice(0,45).map(q=>q.join(' | ')).join('\\n')})()`));
+      return;
+    }
     if (viec === 'dem') {
       console.log(await chay(`(()=>{const R=G.tran.R,r=R.renderBufferDirect,L=new Map(),t=G.tran.tet,K=t.show.nhom,P=t.pho.nhom,D=t.show.dong.nhom;
 const nhom=o=>{let e=o,d=[];while(e){if(e===P)return 'bà con';if(e===D)return 'khán giả';if(e===K)return 'sân khấu con thứ '+K.children.indexOf(d[d.length-1]||o);if(e===t.cho.cha)return 'đèn phố';d.push(e);e=e.parent}return 'xã'};

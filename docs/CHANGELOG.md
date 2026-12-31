@@ -2,6 +2,28 @@
 
 Việc đã làm, số đo và lý do chọn, mới ở trên. Mỗi mục ghi theo lúc nó được viết: các dòng "chờ duyệt", "chưa đưa lên web" có thể đã cũ. Việc còn dở hiện nay: `IN-PROGRESS.md`.
 
+## Giảm giật, chịu được đông người (01/01/2027)
+
+Máy đo: Intel UHD 730, không card rời. Chưa đo trên điện thoại thật.
+
+| | Trước | Sau |
+|---|---|---|
+| Đêm hội, trước sân khấu, mức Đẹp, 1280×720 | 76 ms một hình, 3,29 triệu tam giác | 60 ms, 2,07 triệu |
+| Đêm hội, mức Mượt | chưa có | 28 đến 33 ms, 1,6 triệu |
+| Ban ngày ở Ngã Ba, mức Mượt | 25 ms, 1,08 triệu | 14 ms, 0,59 triệu |
+| Số người vào cùng lúc | 60 | 240 |
+| 200 người cùng đi lại, máy chủ gửi | ước chừng 6,5 MB/s | 1,27 MB/s, 15% một nhân |
+| Bộ nhớ khi tham quan, tính cả card đồ họa, cỡ điện thoại | khoảng 463 MB | khoảng 408 MB |
+
+- Món nhỏ của xã trước gộp thành khối rộng gần 700 mét nên đứng đâu cũng vẽ gần hết. Giờ chia ô 48 đến 320 mét, riêng với món to (`graphics/mesh-packing.js`, `NHO`). Ảnh chụp 12 nơi trước và sau giống hệt nhau.
+- Đêm hội có ba mức theo bậc chất lượng (`mucHoi` trong `concert/index.js`): khán giả ở xa dùng lưới thưa, người sau lưng máy quay không vẽ, sàn gương soi cách một hình hoặc tắt, quầng sáng tính ở cỡ nhỏ hơn, pháo hoa bớt nửa ở mức Mượt.
+- Sửa lỗi máy rất yếu (trên 250 ms một hình) không bao giờ được giảm mức (`graphics/quality.js`).
+- Mạng (`server/world.js`): ai đứng yên không gửi; 24 người gần nhất gửi 10 lần mỗi giây, người gần còn lại 2 lần, người ngoài 90 mét nửa lần; danh sách tên chỉ gửi phần thay đổi. `PHIEN_BAN` lên 8.
+- 12 người gần nhất có hình đầy đủ, còn lại dùng hình đơn giản, một lệnh vẽ cho cả nhóm (`village/far-players.js`).
+- Nút Đồ họa (Tự động, Mượt, Vừa, Đẹp) ngay trong xã.
+- Rút kinh nghiệm: hàm con tạo trong `nap` của `baked/load.js` giữ lại cả tệp thô của ô nhà, tốn thêm 45 MB; để hàm ra ngoài. Trên máy đo, khâu tô điểm ảnh nặng hơn khâu tam giác, nên giảm độ nét mới là thứ bớt được nhiều nhất.
+- Bài thử mới: `tools/tests/crowd.mjs` (đông người), `tools/tests/places.mjs` (chụp các địa điểm). `measure.mjs` thêm `xa`, `--muc`, `--net`.
+
 ## Phim giới thiệu: bỏ hết người, làm lại nước thác (01/01/2027)
 
 - Người dùng chê người trong phim xấu và nước thác đè hình: bỏ hẳn người ở mọi cảnh, làm lại cách nước chảy; chỉ sửa phim, không sửa game.

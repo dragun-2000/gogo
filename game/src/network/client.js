@@ -472,7 +472,7 @@ export function khach(game) {
         man.den('phong');
         man.ketQua(x);
       } else if (x.k == 'xa') {
-        xa?.nhanTen(idToi, x.d);
+        xa?.nhanTen(idToi, x);
         man.xaDoi(x);
       } else if (x.k == 'roi') {
         roiTran();

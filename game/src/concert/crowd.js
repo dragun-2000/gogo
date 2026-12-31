@@ -25,29 +25,39 @@ mat4 dat(){float a=rieng.z,c=cos(a),s=sin(a),k=cho.w*smoothstep(1.4,2.,distance(
 `;
 const RA = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n';
 
+// lưới khán giả đổi sang dạng của nghệ sĩ (cùng khung xương, cùng ảnh màu) để vẽ người ở xa
+function luoiXa(t, i) {
+  const g = new T.BufferGeometry(), n = t.huongn.array, so = t.position.count, N = new Float32Array(so * 3), K = new Float32Array(so);
+  for (let v = 0; v < so; v++) { for (let k = 0; k < 3; k++) N[v * 3 + k] = n[v * 4 + k] / 127; K[v] = n[v * 4 + 3] / 127.5; }
+  g.setAttribute('position', t.position); g.setAttribute('normal', new T.BufferAttribute(N, 3)); g.setAttribute('loai', new T.BufferAttribute(K, 1));
+  g.setAttribute('uv', t.uv); g.setAttribute('skinIndex', new T.BufferAttribute(Uint8Array.from(t.ji.array), 4)); g.setAttribute('skinWeight', t.jw);
+  g.setIndex(i);
+  return g;
+}
+
 export async function dungKhanGia(cha, kho, cho, {gan = true, tham = {}} = {}) {
   const b = await (await fetch(tep)).arrayBuffer(), n = new DataView(b).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), goc = 4 + n;
   const U = {p: {value: 0}, luc: {value: 0}, a: {value: new T.Color()}, b: {value: new T.Color()}, c: {value: new T.Color()}, anh: {value: 1}, toi: {value: Array.from({length: NE}, () => new T.Vector3(0, -999, 0))}, vui: {value: new T.Vector4(0, -999, 0, 2)}, may: {value: new T.Vector3(0, -999, 0)}, heroExposure: exposure, ...tham};
   const ten = Object.keys(h.nguoi), L = ten.map(() => []);
   cho.forEach(q => L[rn(0, ten.length) | 0].push(q));
-  let so = 0;
+  let so = 0, roToiDa = 9;
+  const lop = []; // mỗi loại người: hai lớp thân gần, xa và đồ mang theo; `chia` xếp lại ai vào lớp nào
   const ro = []; // người đứng sát người chơi: thay thân bằng hình đầy đủ, đồ cầm tay giữ nguyên
   ten.forEach((t, k) => {
     const o = h.nguoi[t], d = kho[t], N = L[k].length, lay = (C, x) => new C(b.slice(goc + o[x][0], goc + o[x][0] + o[x][1])), dang = ghiDang(d), UU = {...U, dang: {value: dang}, xuong: {value: d.heads.length}, map: {value: d.m.map}};
     const A = new Float32Array(N * 4), B = new Float32Array(N * 4), C = new Float32Array(N * 4);
     L[k].forEach(([x, y, z, huong], i) => { A.set([x, y, z, rn(.86, 1.06)], i * 4); B.set([rn(), rn(-.25, .25), (huong ?? PI + Math.atan2(x, z + 9) * .9) + rn(-.18, .18), rn()], i * 4); C.set([rn(0, 6.28), rn(), rn(.75, 1.15), rn()], i * 4); });
     const rieng = {cho: new T.InstancedBufferAttribute(A, 4), rieng: new T.InstancedBufferAttribute(B, 4), sac: new T.InstancedBufferAttribute(C, 4)};
-    const g = new T.InstancedBufferGeometry();
-    g.setAttribute('position', new T.BufferAttribute(Float32Array.from(lay(Int16Array, 'p'), x => x / 16000 * KEO), 3));
-    g.setAttribute('huongn', new T.BufferAttribute(lay(Int8Array, 'n'), 4, false));
-    g.setAttribute('uv', new T.BufferAttribute(lay(Uint16Array, 'u'), 2, true));
-    g.setAttribute('ji', new T.BufferAttribute(Float32Array.from(lay(Uint8Array, 'j')), 4));
-    g.setAttribute('jw', new T.BufferAttribute(lay(Uint8Array, 'w'), 4, true));
-    g.setIndex(new T.BufferAttribute(lay(Uint16Array, gan ? 'i' : 'i2'), 1));
-    for (const q in rieng) g.setAttribute(q, rieng[q]);
-    g.instanceCount = N;
+    const than = {};
+    than.position = new T.BufferAttribute(Float32Array.from(lay(Int16Array, 'p'), x => x / 16000 * KEO), 3);
+    than.huongn = new T.BufferAttribute(lay(Int8Array, 'n'), 4, false);
+    than.uv = new T.BufferAttribute(lay(Uint16Array, 'u'), 2, true);
+    than.ji = new T.BufferAttribute(Float32Array.from(lay(Uint8Array, 'j')), 4);
+    than.jw = new T.BufferAttribute(lay(Uint8Array, 'w'), 4, true);
+    const I = {i: new T.BufferAttribute(lay(Uint16Array, 'i'), 1), i2: new T.BufferAttribute(lay(Uint16Array, 'i2'), 1)};
+    d.xa ??= luoiXa(than, I.i);
     const m = new T.ShaderMaterial({uniforms: UU, vertexShader: `${DOC}attribute vec4 huongn,ji,jw;varying vec3 n,V,W;varying vec2 u;varying float l;varying vec4 s;
-void main(){vec2 f=khung();mat4 M=mat4(0.);for(int i=0;i<4;i++){float w=jw[i];if(w>.01)M+=kh(ji[i],f.x)*w;}mat4 D=dat();vec4 q=D*(M*vec4(position,1.));n=normalize(mat3(D)*(mat3(M)*huongn.xyz));W=q.xyz;V=(inverse(modelViewMatrix)*vec4(0.,0.,0.,1.)).xyz-W;u=uv;l=huongn.w;s=sac;gl_Position=projectionMatrix*modelViewMatrix*q;}`,
+void main(){vec2 f=khung();mat4 M=mat4(0.);for(int i=0;i<4;i++){float w=jw[i];if(w>.01)M+=kh(ji[i],f.x)*w;}mat4 D=dat();vec4 q=D*(M*vec4(position,1.));n=normalize(mat3(D)*(mat3(M)*huongn.xyz));W=q.xyz;V=(inverse(modelViewMatrix)*vec4(0.,0.,0.,1.)).xyz-W;u=uv;l=huongn.w/30.;s=sac;gl_Position=projectionMatrix*modelViewMatrix*q;}`,
       fragmentShader: `uniform sampler2D map;uniform vec3 a,b,c;uniform float p,anh,luc;varying vec3 n,V,W;varying vec2 u;varying float l;varying vec4 s;${PARS}
 vec3 xoay(vec3 q,float g){vec3 x=vec3(.57735);return max(vec3(0.),q*cos(g)+cross(x,q)*sin(g)+x*dot(x,q)*(1.-cos(g)));}
 void main(){vec3 k=texture2D(map,u).rgb;if(l<.5)k=xoay(k,s.x)*s.z;else if(l>1.5&&l<2.5)k*=mix(vec3(.22,.18,.2),vec3(1.05,.85,.7),step(.55,s.y));
@@ -56,10 +66,19 @@ float mat=max(0.,dot(N,S)*.6+.4),vien=pow(1.-max(0.,dot(N,v)),2.2)*max(0.,dot(N,
 vec3 sk=mix(mix(b,c,.5+.5*sin(p*.8+W.x*.3)),vec3(1.,.78,.5),.5);
 vec3 r=k*(vec3(.12,.12,.20)+sk*mat*g*.95+vec3(1.,.55,.22)*tr*.16*anh)+k*mix(a,mix(b,c,step(.5,fract(s.y*7.))),smoothstep(.35,.65,.5+.5*sin(W.x*.35+W.z*.28-p*1.5708)))*(.10+.35*smoothstep(.9,1.9,W.y))*(.4+.6*tr)*.8+sk*vien*g*(.35+.4*k)*(.8+.4*luc);
 gl_FragColor=vec4(r,1.);${RA}}`});
-    const e = new T.Mesh(g, m); e.frustumCulled = false; cha.add(e);
-    ro.push({A, B, C, a: rieng.cho, cu: A.slice(), slot: Array.from({length: [6, 2, 0][SUC]}, () => { const toc = {value: new T.Vector4(1, 1, 1, 1)}, h = new NgheSi(d, doiAo(d.m, 0, toc)); h.m = h.mesh.material; h.toc = toc.value; h.ai = -1; h.root.visible = false; cha.add(h.root); return h; })});
+    const lopThan = (gan ? ['i', 'i2'] : ['i2']).map(k => {
+      const g = new T.InstancedBufferGeometry(), R = {};
+      for (const q in than) g.setAttribute(q, than[q]);
+      for (const q in rieng) g.setAttribute(q, R[q] = new T.InstancedBufferAttribute(rieng[q].array.slice(), 4));
+      g.setIndex(I[k]);
+      g.instanceCount = k == 'i' || !gan ? N : 0;
+      const e = new T.Mesh(g, m); e.frustumCulled = false; cha.add(e);
+      return {g, R};
+    }), L_ = {A, goc: [A, B, C], cu: A.slice(), than: lopThan, mon: []};
+    lop.push(L_);
+    ro.push({A, B, C, cu: L_.cu, slot: Array.from({length: [6, 3, 0][SUC]}, () => { const toc = {value: new T.Vector4(1, 1, 1, 1)}, h = new NgheSi(d, doiAo(d.m, 0, toc)); h.m = h.mesh.material; h.toc = toc.value; h.ai = -1; h.root.visible = false; cha.add(h.root); return h; })});
     // đồ cầm tay và đồ đội đầu, cùng đọc bảng dáng
-    const mon = (geo, xuong, loc, fs, them = '') => { const ai = L[k].map((_, i) => i).filter(i => loc(B[i * 4 + 3], C[i * 4 + 3])), q = new T.InstancedBufferGeometry(); q.setAttribute('position', geo.attributes.position); q.setAttribute('normal', geo.attributes.normal); if (geo.attributes.color) q.setAttribute('color', geo.attributes.color); if (geo.index) q.setIndex(geo.index); for (const z in rieng) q.setAttribute(z, new T.InstancedBufferAttribute(Float32Array.from({length: ai.length * 4}, (_, i) => rieng[z].array[ai[i >> 2] * 4 + i % 4]), 4)); q.instanceCount = ai.length;
+    const mon = (geo, xuong, loc, fs, them = '') => { const ai = L[k].map((_, i) => i).filter(i => loc(B[i * 4 + 3], C[i * 4 + 3])), q = new T.InstancedBufferGeometry(); q.setAttribute('position', geo.attributes.position); q.setAttribute('normal', geo.attributes.normal); if (geo.attributes.color) q.setAttribute('color', geo.attributes.color); if (geo.index) q.setIndex(geo.index); for (const z in rieng) q.setAttribute(z, new T.InstancedBufferAttribute(Float32Array.from({length: ai.length * 4}, (_, i) => rieng[z].array[ai[i >> 2] * 4 + i % 4]), 4)); q.instanceCount = ai.length; L_.mon.push({g: q, ai});
       const w = new T.Mesh(q, new T.ShaderMaterial({uniforms: UU, side: T.DoubleSide, defines: geo.attributes.color ? {MAU: 1} : {}, vertexShader: `${DOC}varying vec3 n,W,o,cc;varying vec4 s;varying float r;
 #ifdef MAU
 attribute vec3 color;
@@ -86,26 +105,41 @@ mat4 D=dat()*kh(${xuong}.,khung().x);vec4 q=D*vec4(position,1.);W=q.xyz;n=mat3(D
     mon(sung, 3, (r, s) => s >= .16 && s < .24, 'gl_FragColor=vec4(mix(vec3(1.,.42,.08),vec3(1.,.62,.2),step(.5,fract(s.y*3.)))*.75,1.);');
     so += N;
   });
+  // Xếp ai vào lớp gần, lớp xa, ai khuất sau lưng máy quay thì bỏ. may: [x, z, hướng nhìn x, z]; không có thì mọi người vào lớp gần
+  const TEN = ['cho', 'rieng', 'sac'];
+  const xep = ({g, R}, D, goc, cu) => {
+    TEN.forEach((t, k) => { const a = R ? R[t] : g.attributes[t], q = k ? goc[k] : cu; D.forEach((i, j) => { for (let n = 0; n < 4; n++) a.array[j * 4 + n] = q[i * 4 + n]; }); a.clearUpdateRanges(); a.addUpdateRange(0, D.length * 4); a.needsUpdate = true; });
+    g.instanceCount = D.length;
+  };
+  const chia = (may, GAN = 14) => {
+    for (const q of lop) {
+      const N = q.cu.length / 4, muc = new Uint8Array(N).fill(1), D = [[], []];
+      for (let i = 0; i < N; i++) {
+        if (may) { const u = q.cu[i * 4] - may[0], w = q.cu[i * 4 + 2] - may[1]; muc[i] = u * may[2] + w * may[3] < -2.5 ? 0 : Math.hypot(u, w) < GAN ? 1 : 2; }
+        if (muc[i] && q.A[i * 4 + 3]) D[q.than.length > 1 ? muc[i] - 1 : 0].push(i);
+      }
+      q.than.forEach((e, k) => xep(e, D[k], q.goc, q.cu));
+      for (const e of q.mon) xep(e, e.ai.filter(i => muc[i]), q.goc, q.cu);
+    }
+  };
   // chọn lại ai ở trước mặt và gần máy quay thì dựng rõ; (x, z): máy quay, (nx, nz): hướng nhìn
   const doiRo = (x, z, nx, nz) => {
     for (const q of ro) {
       if (!q.slot.length) return;
       const gan = [];
       for (let i = 0; i < q.cu.length / 4; i++) { const u = q.cu[i * 4] - x, w = q.cu[i * 4 + 2] - z, l = Math.hypot(u, w); if (l < 11 && l > 1.5 && u * nx + w * nz > l * .5) gan.push([l - (q.slot.some(h => h.ai == i) ? .7 : 0), i]); }
-      for (const h of q.slot) if (h.ai >= 0) h.thua(Math.hypot(q.cu[h.ai * 4] - x, q.cu[h.ai * 4 + 2] - z) > 4.5);
-      const giu = new Set(gan.sort((a, b) => a[0] - b[0]).slice(0, q.slot.length).map(e => e[1]));
-      let doi = false;
-      for (const h of q.slot) if (h.ai >= 0 && !giu.has(h.ai)) { q.A[h.ai * 4 + 3] = q.cu[h.ai * 4 + 3]; h.ai = -1; h.root.visible = false; doi = true; }
+      for (const h of q.slot) if (h.ai >= 0) { const l = Math.hypot(q.cu[h.ai * 4] - x, q.cu[h.ai * 4 + 2] - z); h.thua(l > 4.5 ? 2 : l > 2.4 ? 1 : 0); }
+      const giu = new Set(gan.sort((a, b) => a[0] - b[0]).slice(0, Math.min(roToiDa, q.slot.length)).map(e => e[1]));
+      for (const h of q.slot) if (h.ai >= 0 && !giu.has(h.ai)) { q.A[h.ai * 4 + 3] = q.cu[h.ai * 4 + 3]; h.ai = -1; h.root.visible = false; }
       for (const i of giu) if (!q.slot.some(h => h.ai == i)) {
         const h = q.slot.find(h => h.ai < 0), t = q.C[i * 4 + 1] < .55;
-        h.ai = i; h.moi = true; h.root.visible = true; q.A[i * 4 + 3] = 0; doi = true;
+        h.ai = i; h.moi = true; h.root.visible = true; q.A[i * 4 + 3] = 0;
         h.m.ao.value = q.C[i * 4]; h.toc.set(t ? .3 : 1.05, t ? .26 : .85, t ? .28 : .7, q.C[i * 4 + 2]);
         h.root.scale.setScalar(q.cu[i * 4 + 3]); h.root.rotation.y = q.B[i * 4 + 2];
       }
-      if (doi) q.a.needsUpdate = true;
     }
   };
-  let hen = 0;
+  let hen = 0, cuoi = null; // cuoi: máy quay ở lần chia trước
   const veRo = (p, luc, dt) => {
     for (const q of ro) for (const h of q.slot) {
       if (h.ai < 0) continue;
@@ -120,7 +154,10 @@ mat4 D=dat()*kh(${xuong}.,khung().x);vec4 q=D*vec4(position,1.);W=q.xyz;n=mat3(D
     }
   };
   // toi: máy quay và hướng nhìn trong khung sân khấu, null nếu không đi bộ
-  return {so, U, gan(toi, dt) { if ((hen -= dt) < 0) { hen = .3; toi ? doiRo(...toi) : doiRo(0, -999, 0, 1); } if (toi) veRo(U.p.value, U.luc.value, dt); }, ve(o) { U.p.value = o.doan ? o.p : o.s * 1.6; U.luc.value = o.luc; ['a', 'b', 'c'].forEach((k, i) => U[k].value.set(o.bai.mau[i])); }};
+  // may: máy quay ở đâu cũng truyền, để bớt người ở xa và sau lưng; null thì vẽ đủ
+  return {so, U, rong(n) { roToiDa = n; hen = 0; }, gan(toi, dt, may) {
+    if (may && cuoi && (Math.hypot(may[0] - cuoi[0], may[1] - cuoi[1]) > 2 || may[2] * cuoi[2] + may[3] * cuoi[3] < .92 * Math.hypot(may[2], may[3]) * Math.hypot(cuoi[2], cuoi[3]))) hen = 0; // quay nhanh, dời chỗ: chia lại ngay
+    if ((hen -= dt) < 0) { cuoi = may; hen = .25; toi ? doiRo(...toi) : doiRo(0, -999, 0, 1); chia(may); } if (toi) veRo(U.p.value, U.luc.value, dt); }, ve(o) { U.p.value = o.doan ? o.p : o.s * 1.6; U.luc.value = o.luc; ['a', 'b', 'c'].forEach((k, i) => U[k].value.set(o.bai.mau[i])); }};
 }
 
 export const LOI = 1.35, NGANG = 13.4; // nửa bề ngang lối đi giữa, chỗ lối đi ngang

@@ -36,7 +36,7 @@ export function demHoi(game) {
   }
   const xa = game.xa, dem = ngayDem(game), nhac = CO_NHAC ? nhacHoi(game) : null;
   let cho = null, pho = null, show = null, may = null, loa = null, dangDung = null, dangLen = false;
-  let muon = null, tuDong = null, dich = 0, nhipDem = 0, lech = 0, quet = 0, dieu = null, chamKhung = 0, soKhung = 0, luuNen = false, daVao = false, pho_ = null;
+  let muon = null, tuDong = null, dich = 0, nhipDem = 0, lech = 0, quet = 0, dieu = null, muc = -1, luuNen = false, daVao = false, pho_ = null;
   const o = game.tet = {xem: false, giaGio: null, get dem() { return dich > 0; }, get k() { return dem.k; }, get show() { return show; }, get cho() { return cho; }, get phoDem() { return pho; }, get may() { return may; }, get pho() { return pho_; }, nhac, idToi: 0, toi: null};
   // hình bay ra từ tay người chơi: toạ độ của xã, không theo khung sân khấu
   const the = new T.Group(), tay = o.tay = xa ? dungTay(game, the) : null;
@@ -44,7 +44,20 @@ export function demHoi(game) {
 
   // giây đang diễn: tính từ giờ chung nên mọi máy cùng thấy một câu hát, một quả pháo
   const gio = () => o.giaGio ?? (Date.now() + lech) / 1000 % DAI;
-  const denLoa = () => { HET.loa = !SUC && !loa?.hong && dich > 0 ? (loa ??= dungLoa(R)).ve : null; };
+  // Mức vẽ đêm hội theo bậc chất lượng của game (graphics/quality.js): 0 đẹp, 1 vừa, 2 mượt. Giờ giả là công cụ kiểm tra: giữ mức đẹp để ảnh chụp luôn như nhau, trừ khi đặt window.MUC_HOI
+  const mucHoi = () => window.MUC_HOI ?? (window.GIO_VN != null ? 0 : (HET.bac ?? 0) > 3 ? 2 : HET.bac > 1 ? 1 : 0);
+  const denLoa = () => { HET.loa = !SUC && dich > 0 ? (loa ??= dungLoa(R)).ve : null; loa?.nhe(Math.max(0, muc)); };
+  const datMuc = () => {
+    const m = mucHoi();
+    if (m == muc && (!show || show.muc == m)) return;
+    muc = m;
+    denLoa();
+    if (!show) return;
+    show.muc = m;
+    show.thua = m > 1;
+    show.dong.rong([6, 4, 3][m]);
+    show.nhom.traverse(e => { if (e.isReflector) e.soi = m ? 0 : 1; });
+  };
 
   // ---- dựng: đèn đường trước, sân khấu khi có người tới gần hoặc mở màn xem
   const dungPhoDem = () => {
@@ -151,6 +164,7 @@ export function demHoi(game) {
   };
 
   // ---- ở trong xã: bà con, đoàn lân, người chơi và đám đông né nhau; nút hưởng ứng
+  const huong = new T.Vector3();
   const trongPho = (d, dt) => {
     const {vt} = xa, U = show.dong.U, NE = U.toi.value, di = !o.xem && xa.kieu == 'di';
     let q = null;
@@ -162,11 +176,13 @@ export function demHoi(game) {
     NE.forEach((v, i) => L[i] ? v.set(...L[i]) : v.set(0, -999, 0));
     U.may.value.copy(di ? cho.L(...cam.position) : U.may.value.set(0, -999, 0));
     const mx = cho.L(...cam.position), xaMay = (x, z) => Math.hypot(x - mx.x, z - mx.z, mx.y - 1); // đứng xa máy quay thì dùng lưới thưa
-    for (const e of [...pho_.dan, ...pho_.doan]) { e.h.root.visible = !chanMay(U, e.x, e.z); e.h.thua(!!SUC || xaMay(e.x, e.z) > 7); }
-    for (const e of show.dan.nguoi) e.h.thua(!!SUC || xaMay(e.h.root.position.x, e.h.root.position.z) > 11);
+    for (const e of [...pho_.dan, ...pho_.doan]) { e.h.root.visible = !chanMay(U, e.x, e.z); const l = xaMay(e.x, e.z); e.h.thua(l > [8, 6, 4][muc] ? 2 : SUC || muc || l > 4 ? 1 : 0); }
+    for (const e of show.dan.nguoi) { const l = xaMay(e.h.root.position.x, e.h.root.position.z); e.h.thua(l > [16, 13, 9][muc] ? 2 : SUC || muc || l > 9 ? 1 : 0); }
     const m = U.may.value, dx = q ? q.x - m.x : 0, dz = q ? q.z - m.z : 0, l = Math.hypot(dx, dz) || 1;
     for (const e of pho_.lan) e.g.visible = !(U.may.value.y > -900 && Math.hypot(e.x - U.may.value.x, e.z - U.may.value.z) < 1.9); // đầu lân chạm máy quay thì ẩn
-    show.dong.gan(q && !q.bay ? [m.x, m.z, dx / l, dz / l] : null, Math.min(dt, .1));
+    cam.getWorldDirection(huong);
+    const nh = cho.L(cam.position.x + huong.x, 0, cam.position.z + huong.z), hl = Math.hypot(nh.x - mx.x, nh.z - mx.z), nhinX = hl > .25 ? nh.x - mx.x : 0, nhinZ = hl > .25 ? nh.z - mx.z : 0; // nhìn gần thẳng xuống thì không ai ở sau lưng
+    show.dong.gan(q && !q.bay ? [m.x, m.z, dx / l, dz / l] : null, Math.min(dt, .1), o.xem ? null : [mx.x, mx.z, nhinX, nhinZ]);
     // mình làm gì thì khán giả đứng quanh làm theo
     if (q?.lam != null) U.vui.value.set(q.x, q.z, q.san ? 11 : 6, [4, 1, 2, 1, 2, 1][q.lam]); else U.vui.value.z = Math.max(0, U.vui.value.z - dt * 4);
     the.visible = !o.xem;
@@ -183,7 +199,8 @@ export function demHoi(game) {
   // ---- màn xem
   const veXem = dt => {
     may.ve(dieu, dt);
-    if (!SUC) for (const e of show.dan.nguoi) e.h.thua(false); // góc máy quay cận mặt nghệ sĩ
+    show.dong.gan(null, dt, null);
+    if (!SUC) for (const e of show.dan.nguoi) e.h.thua(0); // góc máy quay cận mặt nghệ sĩ
     sky.position.copy(cam.position);
     sky.rotation.y = 1.1;
     sun.target.position.copy(cho.W(0, 0, -4));
@@ -199,14 +216,6 @@ export function demHoi(game) {
     if (hud.chup) { hud.chup = false; hud.luuAnh(R.domElement); }
     hud.ve(dieu, dt);
     return t;
-  };
-  // máy vẽ không kịp thì bỏ hiệu ứng lóa, hình vẫn đủ
-  const doTre = dt => {
-    if (!HET.loa || dt > .25) return;
-    chamKhung += dt;
-    if (++soKhung < 90) return;
-    if (chamKhung / soKhung > .034 && !window.GIO_VN) { loa.hong = 1; denLoa(); }
-    chamKhung = soKhung = 0;
   };
   const anCanh = () => {
     for (const r of xa ? xa.DU : game.RC) r.o.g.visible = r.o.bong.visible = r.o.cot.visible = r.o.kh.visible = false;
@@ -315,7 +324,7 @@ export function demHoi(game) {
   game.tick = dt => { if (o.xem) game.tg += dt; if (!o.xem || xa) tick(o.xem ? 0 : dt); };
   game.ve = dt => {
     nhip(dt);
-    doTre(dt);
+    if (dich) datMuc();
     if (o.xem && xa && (!xa.dung || !$('pc').hidden)) o.ra(); // phòng đua gọi vào trận
     if (o.xem && hud.man == 'xem' && show) veXem(dt); else ve(dt);
   };

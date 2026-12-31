@@ -24,6 +24,7 @@ Ghi ngày 30/12/2026. Chỉ giữ việc còn mở. Việc đã xong, số đo v
 - Đăng nhập bằng Facebook: `FACEBOOK-LOGIN-PLAN.md`.
 - Duyệt hình: mặt và mũ của tám anh hùng (`HERO-BEAUTY-PLAN.md`), màn chọn tướng, dãy phố trung tâm, ngõ bê tông phía tây, cầu Quảng Công, quán Trịnh Tình.
 - Nhạc Tết đang nổi: cần tệp được phép dùng, bỏ vào `game/src/music`. Hiện dùng bốn bài tự soạn.
+- Tám tên anh hùng mới (Wren, Cliff, Reef, Anvil, Opal, Ward, Rory, Thorn): đổi xong ngày 01/01/2027, chưa đưa lên web, chưa tra nhãn hiệu.
 - Tên Lạc Hồng mới chỉ tìm trên mạng, chưa tra nhãn hiệu (ipvietnam.gov.vn).
 
 ## Chưa làm hoặc chưa thử
@@ -41,6 +42,7 @@ Ghi ngày 30/12/2026. Chỉ giữ việc còn mở. Việc đã xong, số đo v
 
 ## Quyết định cần nhớ
 
+- Không dùng tên, danh hiệu, sự tích nhân vật lịch sử hay truyền thuyết cho anh hùng, chiêu, bẫy trong chữ người chơi thấy. Mã bên trong (`trung-trac`...) giữ nguyên. Bảng tên cũ, mới: `CHANGELOG.md`.
 - Người dùng chỉ làm việc với nhánh `develop`.
 - Tối đa 8 người chơi, hai đội, không trùng tướng trong phòng; đi trong xã thì được trùng.
 - Nhảy không né được chiêu, chỉ để qua bẫy.

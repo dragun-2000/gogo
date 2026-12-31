@@ -2,6 +2,14 @@
 
 Việc đã làm, số đo và lý do chọn, mới ở trên. Mỗi mục ghi theo lúc nó được viết: các dòng "chờ duyệt", "chưa đưa lên web" có thể đã cũ. Việc còn dở hiện nay: `IN-PROGRESS.md`.
 
+## Tám anh hùng mang tên tiếng Anh ngắn (01/01/2027)
+
+- Người dùng muốn tránh rắc rối pháp lý khi dùng tên nhân vật lịch sử, truyền thuyết; chọn đổi trọn bộ. Chưa đưa lên web.
+- Tên cũ sang mới: Trưng Trắc → Wren, Sơn Tinh → Cliff, Lạc Long Quân → Reef, Thánh Gióng → Anvil, Âu Cơ → Opal, Lê Lợi → Ward, Nguyễn Huệ → Rory, Hưng Đạo → Thorn. Tài liệu cũ hơn vẫn dùng tên cũ.
+- Viết lại cả tám danh hiệu và sự tích. Chiêu: Kén Ngọc, Ba Vầng Gươm, Mai Vàng, Lời Vàng, Bãi Cọc, Rồng Lửa; chữ vẽ trên cuộn giấy của Lời Vàng cũng đổi. Bẫy Cọc Bạch Đằng → Cọc Ngầm.
+- Giữ nguyên hình, linh sủng, luật chiêu và mã bên trong (`trung-trac`, `hich`...): đổi mã thì người đang chơi mất nhân vật đã chọn.
+- Chưa tra nhãn hiệu tám tên mới.
+
 ## Đêm hội Tết: phố sáng hơn, pháo hoa lớn hơn, tên địa danh nhỏ lại (31/12/2026)
 
 - **Đã đưa lên web** khoảng 22:37 ngày 31/12/2026 (bản `d4a37ee`) theo lời người dùng, cùng phần đi hội ở mục dưới. Đủ tệp, vào đêm hội được, không lỗi.

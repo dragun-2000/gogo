@@ -35,17 +35,17 @@ export const soKieu = (kieu, W) => kieu == 'bay' ? {...KIEU.bay, bk: Math.min(KI
 // `sang` phải khác nhau giữa các anh hùng: nhìn màu đang dính là biết ai ra chiêu.
 export const ANH_HUNG = [
   {
-    id: 'trung-trac', ten: 'Trưng Trắc', mau: '#B3202A', sang: '#ff2f24',
-    hieu: 'Nữ vương Mê Linh', tich: 'Mùa xuân năm 40, cùng em gái Trưng Nhị dựng cờ khởi nghĩa, giành lại 65 thành.',
+    id: 'trung-trac', ten: 'Wren', mau: '#B3202A', sang: '#ff2f24',
+    hieu: 'Nữ chúa Chim Lửa', tich: 'Lớn lên giữa bầy chim lửa, nhanh mắt nhanh chân, chưa từng bỏ dở một cuộc đua.',
     chieu: [
       {id: 'hong-vu', ten: 'Hồng Vũ', loai: 'cham', kieu: 'mua', ta: 'mưa lông vũ đỏ'},
       {id: 'song-khoa', ten: 'Song Khóa', loai: 'giu', kieu: 'duoi', ta: 'hai vòng đồng khóa chân'},
-      {id: 'hong-phi', ten: 'Hồng Phi', loai: 'nhanh', ta: 'cưỡi chim lạc lửa bay lên'}
+      {id: 'hong-phi', ten: 'Hồng Phi', loai: 'nhanh', ta: 'cưỡi chim lửa bay lên'}
     ]
   },
   {
-    id: 'son-tinh', ten: 'Sơn Tinh', mau: '#4F7A35', sang: '#86d11c',
-    hieu: 'Thần núi Tản Viên', tich: 'Dâng núi cao ngăn dòng nước lũ của Thủy Tinh, rước nàng Mỵ Nương về núi.',
+    id: 'son-tinh', ten: 'Cliff', mau: '#4F7A35', sang: '#86d11c',
+    hieu: 'Người giữ núi', tich: 'Sống trên đỉnh núi mờ sương, thuộc từng vách đá, làm bạn với voi rừng.',
     chieu: [
       {id: 'thach-ham', ten: 'Thạch Hãm', loai: 'cham', kieu: 'bay', ta: 'mặt đường nứt lún'},
       {id: 'son-phong', ten: 'Sơn Phong', loai: 'giu', kieu: 'duoi', ta: 'vách núi vây kín'},
@@ -53,8 +53,8 @@ export const ANH_HUNG = [
     ]
   },
   {
-    id: 'lac-long-quan', ten: 'Lạc Long Quân', mau: '#1A6FA8', sang: '#22c8ff',
-    hieu: 'Cha Rồng biển cả', tich: 'Giống rồng ở miền nước, diệt yêu quái giúp dân, cùng Âu Cơ sinh trăm người con.',
+    id: 'lac-long-quan', ten: 'Reef', mau: '#1A6FA8', sang: '#22c8ff',
+    hieu: 'Chúa biển xanh', tich: 'Lặn sâu dưới rạn san hô, thuần phục được rồng nước, đi tới đâu sóng dậy tới đó.',
     chieu: [
       {id: 'long-uy', ten: 'Long Uy', loai: 'cham', kieu: 'vong', ta: 'rồng nước gầm'},
       {id: 'long-troi', ten: 'Long Trói', loai: 'giu', kieu: 'duoi', ta: 'rồng nước quấn thân'},
@@ -62,8 +62,8 @@ export const ANH_HUNG = [
     ]
   },
   {
-    id: 'thanh-giong', ten: 'Thánh Gióng', mau: '#946200', sang: '#ffb02e',
-    hieu: 'Phù Đổng Thiên Vương', tich: 'Lên ba vươn vai thành tráng sĩ, cưỡi ngựa sắt, nhổ tre làng đánh tan giặc Ân.',
+    id: 'thanh-giong', ten: 'Anvil', mau: '#946200', sang: '#ffb02e',
+    hieu: 'Kỵ sĩ ngựa sắt', tich: 'Thợ rèn khỏe nhất vùng, tự tay đúc con ngựa sắt biết phun lửa để đi đua.',
     chieu: [
       {id: 'thiet-ky', ten: 'Thiết Kỵ', loai: 'cham', kieu: 'mua', ta: 'ngựa sắt phun lửa'},
       {id: 'dap-son', ten: 'Đạp Sơn', loai: 'giu', kieu: 'duoi', ta: 'dậm chân, tre vàng mọc thành lồng'},
@@ -71,26 +71,26 @@ export const ANH_HUNG = [
     ]
   },
   {
-    id: 'au-co', ten: 'Âu Cơ', mau: '#14807A', sang: '#5fe8d0',
-    hieu: 'Mẹ Tiên non cao', tich: 'Dòng tiên sinh bọc trăm trứng, đưa năm mươi con lên núi dựng nước Văn Lang.',
+    id: 'au-co', ten: 'Opal', mau: '#14807A', sang: '#5fe8d0',
+    hieu: 'Tiên nữ mây', tich: 'Ở trên tầng mây ngũ sắc, nuôi đàn hạc ngọc, thích ngắm người ta chạy đua.',
     chieu: [
       {id: 'may-tien', ten: 'Mây Tiên', loai: 'cham', kieu: 'vong', ta: 'mây ngũ sắc và chim hạc'},
-      {id: 'boc-trung', ten: 'Bọc Trăm Trứng', loai: 'giu', kieu: 'duoi', ta: 'trăm trứng ngọc kết thành vỏ'},
+      {id: 'boc-trung', ten: 'Kén Ngọc', loai: 'giu', kieu: 'duoi', ta: 'những viên ngọc kết thành vỏ'},
       {id: 'canh-tien', ten: 'Cánh Tiên', loai: 'nhanh', ta: 'cưỡi hạc ngọc'}
     ]
   },
   {
-    id: 'le-loi', ten: 'Lê Lợi', mau: '#3F48B0', sang: '#7f9bff',
-    hieu: 'Bình Định Vương', tich: 'Phất cờ ở Lam Sơn, mười năm đuổi quân Minh, rồi trả gươm thần cho Rùa Vàng.',
+    id: 'le-loi', ten: 'Ward', mau: '#3F48B0', sang: '#7f9bff',
+    hieu: 'Kiếm khách áo xanh', tich: 'Đi khắp nơi với ba thanh gươm sáng, có con rùa mai vàng theo che chở.',
     chieu: [
-      {id: 'thuan-thien', ten: 'Thuận Thiên', loai: 'cham', kieu: 'duoi', ta: 'ba vầng gươm xanh'},
-      {id: 'rua-vang', ten: 'Rùa Vàng', loai: 'giu', kieu: 'duoi', ta: 'Rùa Vàng trồi lên úp mai'},
-      {id: 'kiem-quang', ten: 'Kiếm Quang Bộ', loai: 'nhanh', ta: 'đứng trên Rùa Vàng, gươm thần hộ hai bên'}
+      {id: 'thuan-thien', ten: 'Ba Vầng Gươm', loai: 'cham', kieu: 'duoi', ta: 'ba vầng sáng xanh quét tới'},
+      {id: 'rua-vang', ten: 'Mai Vàng', loai: 'giu', kieu: 'duoi', ta: 'rùa lớn trồi lên úp mai'},
+      {id: 'kiem-quang', ten: 'Kiếm Quang Bộ', loai: 'nhanh', ta: 'đứng trên rùa mai vàng, gươm sáng hộ hai bên'}
     ]
   },
   {
-    id: 'nguyen-hue', ten: 'Nguyễn Huệ', mau: '#BC4710', sang: '#ff7a2a',
-    hieu: 'Hoàng đế Quang Trung', tich: 'Hành quân thần tốc ra Bắc, đại phá quân Thanh mồng 5 Tết Kỷ Dậu 1789.',
+    id: 'nguyen-hue', ten: 'Rory', mau: '#BC4710', sang: '#ff7a2a',
+    hieu: 'Tướng hổ lửa', tich: 'Nóng tính, gan dạ, nghe trống nổi là cưỡi hổ lửa lao lên đầu đoàn.',
     chieu: [
       {id: 'hoa-ho', ten: 'Hỏa Hổ', loai: 'cham', kieu: 'mua', ta: 'đầu hổ lửa'},
       {id: 'trong-tran', ten: 'Trống Trận', loai: 'giu', kieu: 'duoi', ta: 'sáu trống trận dội tiếng'},
@@ -98,12 +98,12 @@ export const ANH_HUNG = [
     ]
   },
   {
-    id: 'hung-dao', ten: 'Hưng Đạo', mau: '#1F5A48', sang: '#ffd36a',
-    hieu: 'Quốc công Tiết chế', tich: 'Viết Hịch tướng sĩ, cắm cọc sông Bạch Đằng, cùng nhà Trần đánh thắng quân Nguyên.',
+    id: 'hung-dao', ten: 'Thorn', mau: '#1F5A48', sang: '#ffd36a',
+    hieu: 'Lão tướng rồng lửa', tich: 'Điềm tĩnh, nhiều mưu, giăng bãi cọc chờ sẵn rồi mới gọi rồng lửa.',
     chieu: [
-      {id: 'hich', ten: 'Hịch Tướng Sĩ', loai: 'cham', kieu: 'vong', ta: 'lời hịch vàng'},
-      {id: 'bach-dang', ten: 'Cọc Bạch Đằng', loai: 'giu', kieu: 'duoi', ta: 'bãi cọc nhọn trồi lên'},
-      {id: 'dong-a', ten: 'Hào Khí Đông A', loai: 'nhanh', ta: 'cưỡi rồng lửa nhà Trần'}
+      {id: 'hich', ten: 'Lời Vàng', loai: 'cham', kieu: 'vong', ta: 'vòng chữ vàng'},
+      {id: 'bach-dang', ten: 'Bãi Cọc', loai: 'giu', kieu: 'duoi', ta: 'bãi cọc nhọn trồi lên'},
+      {id: 'dong-a', ten: 'Rồng Lửa', loai: 'nhanh', ta: 'cưỡi rồng lửa'}
     ]
   }
 ];

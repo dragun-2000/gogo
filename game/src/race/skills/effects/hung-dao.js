@@ -8,7 +8,7 @@ import {rongLua, nhacRong} from './mounts.js';
 
 const VANG = M('#ffb83a', 1.15), NUOC = M('#7fe8c8', 1);
 let hichT, chuT, goT;
-const chu = () => chuT ??= ['HỊCH', 'TƯỚNG', 'SĨ', 'ĐỒNG', 'LÒNG', 'ĐÁNH', 'GIẶC', 'GIỮ', 'NƯỚC'].map(s => cv(256, 128, c => {
+const chu = () => chuT ??= ['LỜI', 'VÀNG', 'BỀN', 'LÒNG', 'VỮNG', 'CHÍ', 'CHẬM', 'MÀ', 'CHẮC'].map(s => cv(256, 128, c => {
   c.textAlign = 'center';
   c.textBaseline = 'middle';
   c.font = '700 78px Times,serif';
@@ -35,7 +35,7 @@ export default {
         c.textAlign = 'center';
         c.textBaseline = 'middle';
         c.font = '700 64px Times,serif';
-        c.fillText('HỊCH TƯỚNG SĨ', w / 2, h / 2 + 2, w - 60);
+        c.fillText('LỜI VÀNG', w / 2, h / 2 + 2, w - 60);
       }, true);
       const giay = new T.Mesh(new T.PlaneGeometry(1.9, .7).rotateY(-Math.PI / 2), new T.MeshBasicMaterial({map: hichT, side: T.DoubleSide, fog: false})), truc = [-1, 1].map(() => new T.Mesh(new T.CylinderGeometry(.05, .05, .84, 10), new T.MeshStandardMaterial({color: '#8a2412', roughness: .5, emissive: '#2a0803'}))), cuon = nhom(giay, ...truc);
       const n = 14, C = [...Array(n)].map((_, i) => toChu(i)), s = [0, 1, 2].map(() => dan(VT.vong(), 2, 2, VANG)), d = dia(VANG, 1.5), G = nhom(cuon, ...C, ...s, d);

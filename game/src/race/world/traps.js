@@ -8,7 +8,7 @@ export function bay(game) {
 
   // ---- luật từng loại bẫy. t dương là bên phải đường
   const TBAY = {
-    ho: ['Hố chông', 'nắp vừa sập là nhảy hoặc lách'], coc: ['Cọc Bạch Đằng', 'cọc vừa bật là nhảy'],
+    ho: ['Hố chông', 'nắp vừa sập là nhảy hoặc lách'], coc: ['Cọc Ngầm', 'cọc vừa bật là nhảy'],
     chuy: ['Chùy gai', 'lách ngược hướng đang văng'],
     xoay: ['Đao xoay', 'nhảy qua hoặc chạy sau lưng đao'], trong: ['Trống đồng lăn', 'đổi làn thật nhanh'],
     rong: ['Rồng đá phun lửa', 'lao sang lề đối diện'], nom: ['Nơm tre sập', 'lách hoặc phanh gấp'],
@@ -276,7 +276,7 @@ export function bay(game) {
       }
     ],
     coc: [
-      'Bạch Đằng dậy cọc!',
+      'Cọc ngầm trồi lên!',
       () => {
         for (let i = 0; i < 2; i++)
           game.BAY.push({k: 'coc', m: me.m + 18 + i * 13, t: 0, r: W, nhin: 9});

@@ -356,7 +356,7 @@ export function khach(game) {
   game.tung = (r, i) => { if (dangDua) noi.gui({k: 't', i}); };
 
   // ---- tin riêng cho mình
-  const SU_KIEN = {suong: 'Sương mù kéo đến!', ten: 'Mưa tên!', trong: 'Trống trận dồn dập!', coc: 'Bạch Đằng dậy cọc!', nom: 'Coi chừng trên đầu!'};
+  const SU_KIEN = {suong: 'Sương mù kéo đến!', ten: 'Mưa tên!', trong: 'Trống trận dồn dập!', coc: 'Cọc ngầm trồi lên!', nom: 'Coi chừng trên đầu!'};
   const nhanTin = L => {
     for (const [k, ...a] of L) {
       if (k == 'b')

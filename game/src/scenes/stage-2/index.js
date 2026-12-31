@@ -15,6 +15,7 @@ import {cauGuongNuoc} from './water-wheel-bridge.js';
 import {lanQuan} from './huts-shops.js';
 import {cayQuanhThac} from './waterfall-plants.js';
 import {mocDuong} from './landmarks.js';
+import {trangTriThac} from './waterfall-decor.js';
 
 const CAC_PHAN = [
   khoiTao,
@@ -30,6 +31,7 @@ const CAC_PHAN = [
   cauGuongNuoc,
   lanQuan,
   cayQuanhThac,
+  trangTriThac,
   mocDuong,
 ];
 

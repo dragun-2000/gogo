@@ -165,7 +165,8 @@ export function cayQuanhThac(canh) {
     const m = new T.SpriteMaterial({
       map: tx(128, 128, (c) => {
         const g = c.createRadialGradient(64, 64, 0, 64, 64, 64);
-        g.addColorStop(0, 'rgba(255,255,255,.5)');
+        g.addColorStop(0, 'rgba(255,255,255,.55)');
+        g.addColorStop(.45, 'rgba(255,255,255,.2)');
         g.addColorStop(1, 'rgba(255,255,255,0)');
         c.fillStyle = g;
         c.fillRect(0, 0, 128, 128);
@@ -174,7 +175,8 @@ export function cayQuanhThac(canh) {
       opacity: .22,
       depthWrite: false
     });
-    for (const [d, t, s] of[[26, 0, 5], [33, 4, 5], [40, -4, 6], [52, 3, 7], [60, -4, 7], [72, 2, 8], [101, 0, 8], [110, 0, 9], [118, 0, 9]]) {
+    for (const [d, t, s] of[[26, 0, 5], [33, 4, 5], [40, -4, 6], [52, 3, 7], [60, -4, 7], [72, 2, 8], [101, 0, 8], [110, 0, 9], [118, 0, 9],
+      [9, -4, 4.5], [9.5, 2, 5], [20, -5, 4], [20.6, 4, 4.5], [26, 7, 5], [38, 6, 5], [44, 0, 6], [50, 6, 6], [56, -7, 6], [63, 3, 7], [-5.4, 1, 3.4], [-16, 0, 3]]) {
       const e = ptS(d), p = new T.Sprite(m);
       p.position.copy(W3(LC[0] + e.x + e.nx * t, LC[1] + e.y + e.ny * t, zp(d) + s * .22));
       p.scale.set(s, s * .6, 1);

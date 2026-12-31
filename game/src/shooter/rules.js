@@ -1,4 +1,4 @@
-// Luật "Truy Kích": hai đội bắt đầu ở hai đầu khu, vòng an toàn thu dần về ngã tư, mỗi người một mạng, đội nào chết hết thì thua.
+// Luật "PickGunny": hai đội bắt đầu ở hai đầu khu, vòng an toàn thu dần về ngã tư, mỗi người một mạng, đội nào chết hết thì thua.
 // Mọi con số của chế độ này nằm ở đây. Không đụng tới hình ảnh.
 export const DOI = [
   {k: 'ke-trom', n: 'Trộm', mau: '#ff7a3d'},

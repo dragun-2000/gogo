@@ -1,4 +1,4 @@
-# Đấu súng "Truy Kích"
+# Đấu súng "PickGunny"
 
 Cảnh sát đấu trộm quanh ngã tư trung tâm, bán kính gần nửa cây số. Máy tính 5 đấu 5, điện thoại 4 đấu 4. Hiện là một người chơi với máy, chưa đấu qua mạng. Bản đồ: `shooter-map.png`. Mẫu xe: `shooter-cars.png`.
 
@@ -40,6 +40,29 @@ Không có bản đồ riêng: đứng trên đúng xã. **Chỗ nào không ph�
 - Đầu Tây Trong ra phố và cuối Đông Trong ra Vòng Đông là ngõ hẹp giữa nhà, **chỉ người đi lọt**; ô tô dùng hai nhánh.
 - `ground.js` đo mặt đất và vật chắn cả hình tròn; `npm run bake` ghi sẵn vào tệp `khudau`. Sửa `roads.js`, `ground.js`, `src/village/ground-map.js` hay cảnh trong khu thì phải `npm run bake`. `covers.js` đặt vật chắn lúc vào trận nên không cần.
 
+## Chơi với mọi người (qua mạng)
+
+Chỉ có ở bản web. Mục "Đấu với máy" vẫn như cũ.
+
+- Có sẵn bốn phòng **TK01 tới TK04**, sảnh hiện số người mỗi phòng. Mỗi phòng 8 chỗ, mỗi đội 4.
+- Vào phòng: bấm vào ô phòng, nhập mã, hoặc mở đường dẫn mời. "Tạo phòng" là lấy một phòng đang trống.
+- Người vào trước là đội trưởng; đội trưởng rời thì người vào sớm kế tiếp thay. Đội trưởng mời được người chưa sẵn sàng ra ngoài.
+- Bắt đầu được khi **mọi người, kể cả đội trưởng, đã sẵn sàng** và mỗi đội có ít nhất một người. Không có máy chơi thay.
+- **Ghép trận nhanh**: đủ 8 người đang tìm thì vào chung một phòng trống và đánh luôn. Cả bốn phòng đều có người thì chờ tới khi có phòng trống.
+- Bấm Dừng thì trận vẫn chạy. Bỏ trận là thua. Rớt mạng thì nhân vật đứng yên, 45 giây không vào lại thì coi như bỏ.
+- Xong trận thì về lại phòng, bấm Sẵn sàng để đánh tiếp.
+
+Cách hoạt động: máy chủ chạy đúng bộ luật `match.js` và quyết mọi việc. Máy mình gửi nút bấm, đi trước rồi khớp lại với máy chủ. Khi bắn, máy chủ lùi lại nhiều nhất 0,4 giây về lúc người bắn nhìn thấy. Máy chủ lấy nền đất và nhà từ tệp dựng sẵn, nên **đổi cảnh mà chưa `npm run bake` thì không chơi mạng được**.
+
+| Tệp | Việc |
+|---|---|
+| `server/shooter-lobby.js`, `server/shooter-room.js` | Sảnh, bốn phòng, ghép nhanh; một phòng và trận của nó |
+| `server/shooter-map.js` | Bản đồ cho máy chủ |
+| `net.js`, `net-protocol.js`, `lobby.js` | Đoán trước và khớp lại; gói tin; màn sảnh và phòng |
+| `cover-spots.js`, `road-point.js` | Chỗ đặt vật chắn, điểm trên đường: hai bên dùng chung |
+
+Đo ngày 31/12/2026, tám người máy, trễ 60 tới 90 ms một chiều: máy chủ 0,5 ms mỗi nhịp (được phép 20), mỗi người tải khoảng 6 KB/giây.
+
 ## Tệp trong `src/shooter`
 
 | Tệp | Việc |
@@ -54,4 +77,4 @@ Không có bản đồ riêng: đứng trên đúng xã. **Chỗ nào không ph�
 | `controls.js`, `hud.js`, `minimap.js`, `style.js` | Nút bấm, bảng thông tin, bản đồ nhỏ |
 | `fighter-model.js`, `effects.js`, `road-view.js`, `sound.js` | Hình nhân vật (`src/models/fighters`), khói lửa và tường bo, đường đất, tiếng |
 
-Kiểm tra: `npm run test:shooter`.
+Kiểm tra: `npm run test:shooter`, qua mạng thì `npm run test:shooter-online`.

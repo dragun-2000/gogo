@@ -5,6 +5,7 @@ import {tra, banDoNen} from './ground-map.js';
 import {banDoNho} from './minimap.js';
 import * as T from 'three';
 import {matDi} from './region/walk.js';
+import {sanVuon} from '../data/doanh-thu-garden.js';
 
 export const RONG = 45; // đi xa đường nhiều nhất chừng này mét
 const BK = .3; // bề ngang người
@@ -47,7 +48,17 @@ export function choDi(game, {VV}) {
       trong: (x, z) => Math.abs(x - x0) < r - 6 && -z > HL3.y0 + 6 && -z < HL3.y1 - 6
     }];
   };
-  const nen = VV ? matDi({V: VV, GAN: [{nen: nenGan, trong: trongGan}, ...duongTruong(), ...quanhThac()], D, gy, cay: window.DBG.DS.cay}) : {...nenGan, trong: trongGan};
+  // Vườn Hoa Doanh Thu: sàn chòi, cầu đỏ, bè tre; không lội xuống suối
+  const vuonHoa = () => {
+    if (!VV)
+      return [];
+    const san = (x, y) => sanVuon(VV, x, y), nen = doNen({truoc: TRUOC, scene, P: (m, t) => ({x: -3196 + m, z: -(5164 + t)}), gy: VV.cao, cay: window.DBG.DS.cay}, {a: 10, b: 102, rong: 22, duong: false, buoc: 4, cau: san});
+    return [{
+      nen: {...nen, chan: (x, z) => nen.chan(x, z) || VV.coGi(x, -z) & 8 && san(x, -z) < -1e8 && VV.ganSong(x, -z, 9)?.d < .6},
+      trong: (x, z) => x > -3194 && x < -3088 && -z > 5136 && -z < 5188
+    }];
+  };
+  const nen = VV ? matDi({V: VV, GAN: [{nen: nenGan, trong: trongGan}, ...duongTruong(), ...quanhThac(), ...vuonHoa()], D, gy, cay: window.DBG.DS.cay}) : {...nenGan, trong: trongGan};
   const {trong} = nen;
   const vuong = (x, z) => {
     for (const [i, j] of [[0, 0], [BK, 0], [-BK, 0], [0, BK], [0, -BK]])

@@ -12,10 +12,20 @@ import m4 from '../maps/4.webp';
 const ANH = window.ANH_MAN = {0: m0, 1: m1, 2: m2, 3: m3, 4: m4}; // phòng chiến trường dùng lại (ui/maps/index.js)
 const $ = id => document.getElementById(id), hash = new URLSearchParams(location.hash.slice(1));
 const cham = matchMedia('(pointer:coarse)').matches;
-const BAN = /[#&]ban=1/.test(location.hash); // chế độ bắn súng (shooter/)
+const BAN = /[#&]ban=1/.test(location.hash); // khu đấu quanh ngã tư: bắn súng (shooter/) hay ném còn (nem-con/)
+const CON = /[#&]con=1/.test(location.hash); // ném còn
 const TEP = .3; // phần thanh dành cho việc tải dữ liệu, còn lại là dựng cảnh
 
 const MEO = {
+  con: [
+    'Mỗi trận chỉ có một mạng. Đội nào hết người trước thì thua.',
+    cham ? 'Thấy còn bay tới thì bấm nút Bắt: bắt được, quả ném trả đau gần gấp đôi.' : 'Thấy còn bay tới thì bấm E để bắt: bắt được, quả ném trả đau gần gấp đôi.',
+    'Tụ lực đầy rồi mới ném thì còn bay nhanh hơn và đau thêm tám phần.',
+    'Quả còn bay mất một lúc mới tới. Địch đang chạy thì ném đón trước mặt.',
+    'Đội Xanh có Khiên Sen hất trả còn. Đội Đỏ có Còn Dội nảy vào sau tường.',
+    'Thấy vòng đỏ dưới chân thì chạy ngay, Mưa Còn sắp trút xuống.',
+    'Ném trúng địch thì các chiêu hồi nhanh hơn. Nhặt thùng tiếp tế thì hồi hết.'
+  ],
   ban: [
     'Mỗi trận chỉ có một mạng. Đội nào chết hết trước thì thua.',
     'Vòng bo thu dần về Ngã Ba. Đứng ngoài thì mất máu, càng về sau càng nhanh.',
@@ -62,10 +72,10 @@ const ve = (i, dua) => {
   $('tai-loai').textContent = dua ? 'Ra chiến trường' : 'Đang vào';
   $('tai-ten').textContent = dua ? q.n : 'Xã Thạch Quảng';
   $('tai-ta').textContent = dua ? q.d : 'Ngã Ba, chợ, núi và Thác Mây, đi đâu cũng được';
-  const L = MEO[BAN ? 'ban' : dua ? 'dua' : 'xa'], dau = Math.floor(Date.now() / 1000) % L.length;
+  const L = MEO[CON ? 'con' : BAN ? 'ban' : dua ? 'dua' : 'xa'], dau = Math.floor(Date.now() / 1000) % L.length;
   if (BAN) {
-    $('tai-loai').textContent = 'Cảnh sát và Trộm';
-    $('tai-ten').textContent = 'Truy Kích';
+    $('tai-loai').textContent = CON ? 'Đội Xanh và Đội Đỏ' : 'Cảnh sát và Trộm';
+    $('tai-ten').textContent = CON ? 'Đại Chiến Ném Còn' : 'PickGunny';
     $('tai-ta').textContent = 'Ngã Ba sinh tử';
   }
   $('tai-meo').textContent = '';

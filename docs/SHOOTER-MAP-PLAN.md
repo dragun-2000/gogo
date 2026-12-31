@@ -27,7 +27,7 @@ Tổng đường chơi từ 0,7 km lên khoảng 2,9 km.
 **Không chỉ đi trên đường.** Mọi chỗ trống trong vòng bo đều đi bộ qua được: vườn, bãi cỏ, ruộng, giữa các hàng cây. Chỉ thân cây, tường và nhà mới chặn; tán lá và bụi cỏ thì đi xuyên qua và che tầm nhìn. Nhà cửa giữ nguyên như hiện nay. Ô tô ra khỏi đường thì chạy chậm lại.
  Vật chắn dời ra lề để giữa đường lọt ô tô, thêm chỗ nấp trên ba cung mới.
 
-## 2. Luật mới: "Truy Kích"
+## 2. Luật mới: "PickGunny"
 
 - Hai đội xuất phát ở hai đầu bản đồ, mỗi đội có sẵn hai ô tô. Máy tính 5 đấu 5, điện thoại 4 đấu 4.
 - Vòng bo luôn lấy ngã tư làm tâm, thu dần: 480, 300, 170, 80, 30 m. Đứng ngoài thì mất máu, càng về sau càng nhanh. Một trận chừng 6 tới 7 phút.

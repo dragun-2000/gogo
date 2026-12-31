@@ -3,6 +3,7 @@
 // Cổng và lối vào chợ: ảnh khách chụp 3 và 4/2025. Bệnh viện chưa có ảnh chụp gần nào: chỉ khối nhà, mái là theo ảnh, mặt trước là phỏng theo.
 // Số điện thoại trên biển cố ý không chép. (Phòng khám 115 nằm sát đường, dựng trong data/street-fronts.js.)
 import * as T from 'three';
+import {trongHoa} from '../common/flowers.js';
 
 // chỗ dành riêng: [đa giác, bề rộng dải thoải ra đất tự nhiên]
 export const KHU = [
@@ -32,7 +33,7 @@ export function coQuan(canh, {datN, nha, chuNoi, san, be, cay, dat, bienDung}) {
   const {M, box, wall, win, roofM, gable, hip, cyl, add, sign, flag, W3, gy, C, chau, umb, stool, palm, moto, banTai, shM, tx, inn} = canh;
   const v = (x, y) => W3(x, y, gy(x, y) + .1);
   const lech = i => (Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1) - .5;
-  const NAU = '#4a2c22';
+  const NAU = '#4a2c22', {luong, khom} = trongHoa(canh);
 
   // nhà một tầng nhiều phòng: thân tường, dãy cửa; o.hien = [nhô, cao, màu mái, màu cột]
   const dayNha = (k, o) => {
@@ -224,6 +225,8 @@ export function coQuan(canh, {datN, nha, chuNoi, san, be, cay, dat, bienDung}) {
       box(b, w - .4, .78, d - .4, '#6f9a45', 0, -.4, 0);
       for (let i = 0; i < 6; i++)
         chau(b, -w / 2 + 1 + i * (w - 2) / 5, i % 2 ? d / 2 - .9 : .9 - d / 2, .8);
+      for (let i = 0; i < 12; i++) // viền hoa thấp quanh bồn cỏ
+        khom(b, -w / 2 + .9 + i * (w - 1.8) / 11, .36, (i % 2 ? 1 : -1) * (d / 2 - .55), .34, ['#f4c430', '#e2324a', '#e7e2ef'][i % 3]);
     }
     flag(v(181.6, -1933.6), 7);
     { // xe bán tải trắng trước nhà
@@ -302,6 +305,8 @@ export function coQuan(canh, {datN, nha, chuNoi, san, be, cay, dat, bienDung}) {
     sign(a, 9.4, 1.3, '#f2f5f4', [['✚', .07, .52, .74, '#d0202a'], ['BỆNH VIỆN THẠCH QUẢNG', .55, .52, .48, '#1f5fa8']], 1.6, 3.5, d / 2 + 2.6, {px: 1024});
     dayNha('bvDay', {tg: '#dcd2ba', mai: 'red', h: 3, cao: .9, n: 8, gian: ['cua', 'so']});
     bienDung(211.6, -2073.8, -.4, -.9, 2.2, 1.2, 1.5, '#1f6fae', [['✚ BỆNH VIỆN', .5, .34, .3, '#fff'], ['THẠCH QUẢNG', .5, .7, .26, '#fff']]);
+    luong(a, -5.4, d / 2 + 3.6, 7, 1, ['#f4c430', '#e2324a', '#f4c430'], {bo: '#9c4a3c'});
+    luong(b, 0, db / 2 + 3.4, 9, 1, ['#e7e2ef', '#c43a8a', '#e7e2ef'], {bo: '#9c4a3c'});
     flag(v(236, -2072.4), 6);
     for (const [x, y, m] of [[219, -2071.6, '#22262a'], [220.2, -2071.5, '#7a1f24'], [221.4, -2071.4, '#3a3f46']])
       moto(v(x, y), 1.5, m);

@@ -5,6 +5,8 @@ import {cuaHang} from './market-shops.js';
 import {benXe} from './bus-station.js';
 import {KHU, NHA_KHU, coQuan} from './public-places.js';
 import {uyBanThachLam} from './thach-lam-committee.js';
+import {KHU_UB, NHA_UB, truSoXa} from './commune-hq.js';
+import {KHU_NT, XOM_NT, THEM_NT, LOI_NT, NHA_NT, nhaTho} from './church.js';
 
 const huong = (fx, fy) => Math.atan2(fx, -fy);
 const trongDa = (Q, x, y) => {
@@ -22,7 +24,9 @@ const TRONG = [
   [[-46, -2622], [-28, -2618], [5, -2612], [4, -2690], [-40, -2690], [-46, -2645]], // cây xăng
   [[-12, -2796], [8, -2700], [60, -2744], [152, -2738], [138, -2800], [124, -2850], [60, -2862], [40, -2860], [-15, -2832]], // bến xe, sân bóng
   [[79, 2534], [120, 2537], [148, 2525], [143, 2487], [79, 2486]], // UBND Thạch Lâm
-  ...KHU.map(o => o.Q)
+  ...KHU.map(o => o.Q),
+  KHU_UB.Q, // trụ sở xã Thạch Quảng
+  KHU_NT.Q, XOM_NT // nhà thờ Thạch Quảng và nhà dân quanh đó
 ];
 const NHA = [ // x, y, fx, fy, rộng, sâu: khối chắn người đi và hình trên bản đồ
   {k: 'dmx', q: [59.8, -2222.5, .995, -.07, 20.2, 13.3]},
@@ -37,8 +41,13 @@ const NHA = [ // x, y, fx, fy, rộng, sâu: khối chắn người đi và hìn
   {k: 'ubT', q: [88.6, 2524.2, .186, -.98, 8.4, 15]},
   {k: 'ubP', q: [116.2, 2527.6, .186, -.98, 8.4, 17]},
   {k: 'nvh', q: [133.5, 2507.9, -.97, -.2, 26, 20]},
-  ...NHA_KHU
+  ...NHA_KHU,
+  ...NHA_UB,
+  ...NHA_NT
 ];
+
+// chỗ người chơi hay đứng ngắm: cách đường xe quá xa nên phải kể ra đây, không thì cột, cửa, hoa ở đó bị lược bớt cho nhẹ
+export const LOI_DIA_DANH = [[300, -2622], [316, -2606], [330, -2612], [345, -2636], [352, -2648], [300, -2602], [80, 2491], [101, 2505], [120, 2508], ...LOI_NT];
 
 export function chonDiaDanh(canh) {
   if (!canh.vung)
@@ -48,6 +57,8 @@ export function chonDiaDanh(canh) {
   for (const {q: [x, y, fx, fy, w, d]} of NHA)
     D.b.push({x, y, a: huong(fx, fy), w, d, k: 'red', i: 0, r: 99, lam: true});
   canh.lamX = (x, y, p) => lamX(x, y, p) || trong(x, y);
+  canh.trongDiaDanh = trong; // cảnh 3 dựng sau cũng tránh những chỗ này
+  canh.thacMay?.tuyen.push(...LOI_DIA_DANH.flatMap(([x, y]) => [x, -y]));
   sanPhang(canh);
 }
 
@@ -66,7 +77,7 @@ function sanPhang(canh) {
     return Z[i - 1] + (Z[i] - Z[i - 1]) * t - .1;
   };
   const ub = TRONG[4], zU = ub.reduce((t, p) => t + gy(...p), 0) / ub.length;
-  const O = [{Q: TRONG[2], z: (x, y) => zDuong(y), le: 14}, {Q: TRONG[3], z: (x, y) => zDuong(y), le: 26}, {Q: ub, z: () => zU, le: 16}, ...KHU.map(({Q, le}) => { const z = Q.reduce((t, p) => t + gy(...p), 0) / Q.length; return {Q, z: () => z, le}; })].map(o => {
+  const O = [{Q: TRONG[2], z: (x, y) => zDuong(y), le: 14}, {Q: TRONG[3], z: (x, y) => zDuong(y), le: 26}, {Q: ub, z: () => zU, le: 16}, ...[...KHU, KHU_UB, KHU_NT].map(({Q, le}) => { const z = Q.reduce((t, p) => t + gy(...p), 0) / Q.length; return {Q, z: () => z, le}; })].map(o => {
     const X = o.Q.map(p => p[0]), V = o.Q.map(p => p[1]);
     return {...o, x0: Math.min(...X) - o.le, x1: Math.max(...X) + o.le, y0: Math.min(...V) - o.le, y1: Math.max(...V) + o.le};
   });
@@ -105,12 +116,15 @@ function sanPhang(canh) {
       GV[k] = GH[k] - lun;
     }
   Object.assign(canh, {H: boc(H), Hn: boc(Hn), Hp: boc(Hp), gy: boc(gy)});
+  // thềm nhà thờ: chỉ nâng chỗ đặt chân, lưới đất và đồ vật vẫn tính theo gyNen
+  const nen = canh.gyNen = canh.gy, {Q, le, cao} = THEM_NT, [tx, ty] = [0, 1].map(k => Q.reduce((t, p) => t + p[k], 0) / Q.length);
+  canh.gy = (x, y) => nen(x, y) + (Math.abs(x - tx) < 9 && Math.abs(y - ty) < 9 ? cao * ss(le, 0, xa(Q, x, y)) : 0);
 }
 
 export function dungDiaDanh(canh) {
   if (!canh.vung)
     return;
-  const {M, DP, tx, W3, gy, grp, box, add, cyl, sign, shM, geo, rN, TRG} = canh;
+  const {M, DP, tx, W3, grp, box, add, cyl, sign, shM, geo, rN, TRG} = canh, gy = canh.gyNen;
   const G = new T.Group();
   canh.sc = G;
   const kinh = M('#7fa3b5', {roughness: .08, metalness: .35, envMapIntensity: 1.5});
@@ -211,5 +225,7 @@ export function dungDiaDanh(canh) {
   cuaHang(canh, {datN, nha, chuNoi, kinh, dat, san, be, cuaCuon, cay});
   benXe(canh, {datN, nha, chuNoi, san, be, cay, xeTai, bienDung, dat});
   coQuan(canh, {datN, nha, chuNoi, san, be, cay, dat, bienDung});
+  truSoXa(canh, {datN, nha, san, cay, dat, be});
+  nhaTho(canh, {datN, nha, san, be, cay, dat});
   uyBanThachLam(canh, {datN, nha, san, be, cay, dat, bienDung, G});
 }

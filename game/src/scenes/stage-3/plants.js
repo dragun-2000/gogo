@@ -22,7 +22,7 @@ export function cayCo(canh) {
   canh.kc = kc;
   const cnt = {};
   const tr = (ty, x, y, h, r, z = null) => {
-    if (h > .01 && (!ghep || ghep.trong(x, y)) && !trongKhuTieuHoc(x, y))
+    if (h > .01 && (!ghep || ghep.trong(x, y)) && !trongKhuTieuHoc(x, y) && !(ghep && canh.cha.trongDiaDanh?.(x + ghep.dx, y + ghep.dy)))
       TRG(ty, x, y, z ?? gy(x, y), h, r);
   };
   // cả nhà bổ sung của xã (data/stage-1.json) đứng quanh đường này

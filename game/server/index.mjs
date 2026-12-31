@@ -1,4 +1,4 @@
-// Máy chủ chơi chung: phát trang game, giữ xã chung và phòng đua.
+// Máy chủ chơi chung: phát trang game, giữ xã chung, phòng đua (world.js) và bốn phòng bắn súng PickGunny (shooter-lobby.js).
 //   node server/index.mjs            mở ở cổng 8090
 //   PORT=9000 node server/index.mjs  mở ở cổng khác
 import {createHash} from 'node:crypto';
@@ -12,6 +12,8 @@ import {Readable, pipeline} from 'node:stream';
 import zlib from 'node:zlib';
 import {DT} from '../src/network/protocol.js';
 import {TheGioi} from './world.js';
+import {dungKhu} from './shooter-map.js';
+import {SanhBan} from './shooter-lobby.js';
 import {batTay} from './ws.mjs';
 
 const CONG = +(process.env.PORT || 8090);
@@ -44,8 +46,10 @@ const nenDan = async () => {
 };
 
 const tg = new TheGioi();
+const khuBan = dungKhu(), sb = khuBan && new SanhBan({ban: khuBan});
+if (!sb) console.warn('Trang này không có xã dựng sẵn nên không mở phòng bắn súng. Chạy: npm run bake');
 const noiDang = new Set();
-const do_ = {ms: 0, nhip: 0, tre: 0};
+const do_ = {ms: 0, nhip: 0, tre: 0}, doBan = {ms: 0, nhip: 0, tre: 0};
 
 const may = http.createServer((req, res) => {
   const duong = (req.url || '/').split('?')[0];
@@ -54,7 +58,8 @@ const may = http.createServer((req, res) => {
     res.writeHead(200, {'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store'});
     res.end(JSON.stringify({
       dangNoi: noiDang.size, trongXa: tg.trongXa.length, pha: tg.phong.pha, trongPhong: tg.phong.nguoi.length, man: tg.phong.man,
-      msMoiNhip: +(do_.nhip ? do_.ms / do_.nhip : 0).toFixed(3), treNhatMs: Math.round(do_.tre), ramMB: Math.round(process.memoryUsage().rss / 1e6)
+      msMoiNhip: +(do_.nhip ? do_.ms / do_.nhip : 0).toFixed(3), treNhatMs: Math.round(do_.tre), ramMB: Math.round(process.memoryUsage().rss / 1e6),
+      ban: sb && {tim: sb.tim.length, phong: sb.phong.map(p => ({ma: p.ma, so: p.nguoi.length, pha: p.pha})), msMoiNhip: +(doBan.nhip ? doBan.ms / doBan.nhip : 0).toFixed(3), treNhatMs: Math.round(doBan.tre)}
     }));
     return;
   }
@@ -88,45 +93,53 @@ may.on('upgrade', (req, socket, dau) => {
   const noi = batTay(req, socket, dau);
   if (!noi) return;
   noiDang.add(noi);
-  let g = null, dem = 0, giay = 0;
+  let g = null, nha = tg, dem = 0, giay = 0; // nha: xã và phòng đua, hay sảnh bắn súng, tùy lời chào
   noi.khiTin = (d, nhi) => {
     const s = Math.floor(performance.now() / 1000);
     if (s !== giay) { giay = s; dem = 0; }
     if (++dem > TIN_MOI_GIAY) return noi.dong(1008);
-    if (nhi) { if (g) tg.nhi(g, d); return; }
+    if (nhi) { if (g) nha.nhi(g, d); return; }
     let x;
     try { x = JSON.parse(d.toString()); } catch { return noi.dong(1003); }
     if (!x || typeof x != 'object') return noi.dong(1003);
     if (x.k === 'vao') {
       if (g) return;
-      g = tg.vao(noi, x);
-    } else if (g) tg.lenh(g, x);
+      if (x.ban) {
+        if (!sb) return noi.dong(1011);
+        nha = sb;
+      }
+      g = nha.vao(noi, x);
+    } else if (g) nha.lenh(g, x);
   };
   noi.khiDong = () => {
     noiDang.delete(noi);
-    if (g) tg.matMang(g, noi);
+    if (g) nha.matMang(g, noi);
   };
 });
 
 setInterval(() => { for (const n of noiDang) n.hoi(); }, 10000);
-setInterval(() => tg.canh(), 200);
+setInterval(() => { tg.canh(); sb?.canh(); }, 200);
 setInterval(() => tg.guiCho(), 100);
 
 // Vòng lặp trận: đồng hồ hệ thống không đều nên chạy bù cho đủ 50 nhịp mỗi giây
-let ke = performance.now();
-setInterval(() => {
-  const nay = performance.now();
-  if (tg.phong.pha !== 'dua') { ke = nay; return; }
-  do_.tre = Math.max(do_.tre * .999, nay - ke);
-  if (nay - ke > 1000) ke = nay - 1000; // máy vừa ngủ dậy
-  while (ke <= nay && tg.phong.pha === 'dua') {
-    const t = performance.now();
-    tg.phong.buoc();
-    do_.ms += performance.now() - t;
-    do_.nhip++;
-    ke += DT * 1000;
-  }
-}, 5);
+const chayTran = (dang, buoc, so) => {
+  let ke = performance.now();
+  setInterval(() => {
+    const nay = performance.now();
+    if (!dang()) { ke = nay; return; }
+    so.tre = Math.max(so.tre * .999, nay - ke);
+    if (nay - ke > 1000) ke = nay - 1000; // máy vừa ngủ dậy
+    while (ke <= nay && dang()) {
+      const t = performance.now();
+      buoc();
+      so.ms += performance.now() - t;
+      so.nhip++;
+      ke += DT * 1000;
+    }
+  }, 5);
+};
+chayTran(() => tg.phong.pha === 'dua', () => tg.phong.buoc(), do_);
+if (sb) chayTran(() => sb.dangDanh, () => sb.buoc(), doBan);
 
 may.on('error', e => {
   console.error(e.code === 'EADDRINUSE' ? `Cổng ${CONG} đang có chương trình khác dùng. Chọn cổng khác: đặt biến CONG.` : e.message);

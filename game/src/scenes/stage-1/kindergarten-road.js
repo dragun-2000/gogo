@@ -63,7 +63,7 @@ export function ghepDuongMamNon(canh) {
     const w = phan(x, y);
     return w <= 0 ? gy1(x, y) : w >= 1 ? gy3(x - dx, y - dy) : lerp(gy1(x, y), gy3(x - dx, y - dy), w);
   };
-  c3.gy = (x, y) => canh.gy(x + dx, y + dy);
+  c3.gy = (x, y) => (canh.gyNen || canh.gy)(x + dx, y + dy); // gyNen: đất chưa kể thềm nhà thờ
 
   // lưới đất thưa của cảnh 1 lún xuống dưới lưới mịn của cảnh 3
   const W = new Float32Array(gx * gyn);
@@ -79,7 +79,7 @@ export function ghepDuongMamNon(canh) {
     trong: (x, y) => phan(x + dx, y + dy) > .5,
     rieng: (x, y) => trongHL2(x + dx, y + dy),
     sat: (x, y) => (c3.rN(x, y, 8)?.d ?? 99) < 3.5,
-    caoLuoi: (x, y) => canh.gy(x + dx, y + dy) + (phan(x + dx, y + dy) > 0 ? 0 : .05),
+    caoLuoi: (x, y) => c3.gy(x, y) + (phan(x + dx, y + dy) > 0 ? 0 : .05),
     oDat(x, y, c) { // ô của lưới mịn có cần vẽ không
       const X = x + dx, Y = y + dy;
       if (X + c > X1 && X < HL2.x1)

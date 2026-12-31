@@ -37,7 +37,7 @@ export function ketNoi({nhi, chu, mat}) {
       w.onclose = e => {
         if (ws !== w)
           return;
-        mat();
+        mat(e.code);
         if (thoi || e.code === 4001)
           return; // phòng đã được mở ở thẻ khác
         hen = setTimeout(o.mo, Math.min(5000, 500 * 2 ** lanHong++));

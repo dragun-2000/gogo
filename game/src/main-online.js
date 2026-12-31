@@ -11,6 +11,7 @@ import {duongPho, nenKhuDau} from './shooter/ground.js';
 import {khach} from './network/client.js';
 import {nhacXa} from './village/music/index.js';
 import {BAN, moCua, vaoBanSung} from './shooter/index.js';
+import {CON_, vaoNemCon} from './nem-con/index.js';
 import {MAN_PHONG, MAN_XA, SO_NGUOI} from './network/protocol.js';
 
 const DUNG = {1: dungChang1, 2: dungChang2, 3: dungChang3};
@@ -21,9 +22,9 @@ const hoi = +/[#&]m=(\d)/.exec(location.hash)?.[1], man = MAN_PHONG.includes(hoi
   const mo = khu => window.XUAT ? null : moSan(khu).catch(e => { console.warn(e); return null; });
   // Chiến trường dùng chung bản đồ với xã, chỉ nạp khu của mình: nhà cửa trong `toi` mét, mặt đất trong `dat` mét
   if (BAN)
-    return vaoBanSung(dungChang1, await mo({nen: 1, toi: [650, 330, 330][SUC], dat: SUC ? 340 : Infinity}));
+    return (CON_ ? vaoNemCon : vaoBanSung)(dungChang1, await mo({nen: 1, toi: [650, 330, 330][SUC], dat: SUC ? 340 : Infinity}));
   // dữ liệu cả xã chỉ có ở bản đồ của xã
-  const V = window.VUNG || null, vung = V && {x0: V.x, x1: V.x + V.n * V.o, y0: V.y, y1: V.y + V.n * V.o};
+  const V = window.VUNG || null, vung = V && {x0: V.x, x1: V.x + V.n * V.o, y0: V.y, y1: V.y + V.n * V.o, G: V};
   delete window.VUNG;
   const san = V ? await mo() : man == MAN_XA ? await mo({toi: [900, 600, 400][SUC]}) : null;
   const canh = await DUNG[c]({chiMan: man, vung, san});

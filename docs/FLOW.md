@@ -5,6 +5,7 @@ Mở web là màn chọn chế độ, chưa tải bản đồ. Chọn gì thì m
 | Chế độ | Địa chỉ | Tải khoảng (máy tính) |
 |---|---|---|
 | Tham quan | `#xa=1` | 15 MB, đi tới đâu tải thêm tới đó |
+| Ném còn | `#m=1&ban=1&con=1` | 11,8 MB, cùng khu phố đấu. Xem `NEM-CON.md` |
 | Đấu súng | `#m=1&ban=1` | 9,5 MB, chỉ khu phố đấu. Xem `SHOOTER.md` |
 | Chạy đua | `#dua=1&m=N` | 10 đến 13 MB ở phố trung tâm; vào thẳng phòng, không dựng xã |
 

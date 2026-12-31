@@ -29,7 +29,7 @@ export function vungXa(G, {scene, DP, D, gy, HET, R, ghep, thacMay}) {
   for (const s of V.song) s.p.forEach((p, i) => {
     const a = s.p[Math.max(0, i - 1)], b = s.p[Math.min(s.p.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
     for (const h of [-1, 1]) for (let k = 0; k < 3; k++) {
-      const r = bam(p[0], p[1], h * 3 + k), o = h * (s.w + 2.4 + r * (s.w > 20 ? 11 : 6)), d = (bam(p[1], p[0], h + k * 5) - .5) * 10, x = p[0] + (b[1] - a[1]) / l * o + (b[0] - a[0]) / l * d, y = p[1] - (b[0] - a[0]) / l * o + (b[1] - a[1]) / l * d;
+      const r = bam(p[0], p[1], h * 3 + k), o = h * (s.wa[i] + 2.4 + r * (s.w > 20 ? 11 : 6)), d = (bam(p[1], p[0], h + k * 5) - .5) * 10, x = p[0] + (b[1] - a[1]) / l * o + (b[0] - a[0]) / l * d, y = p[1] - (b[0] - a[0]) / l * o + (b[1] - a[1]) / l * d;
       const c = Math.floor(x / O) + ',' + Math.floor(y / O);
       oBo.has(c) || oBo.set(c, []);
       oBo.get(c).push([x, y, r, s.w]);

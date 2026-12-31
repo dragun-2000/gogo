@@ -120,18 +120,18 @@ export const KHUNG = `
 <div id="bs-tay" hidden><div id="bs-can"><i></i></div><button data-n="ban">Bắn</button><button data-n="ngam">Ngắm</button><button data-n="nhay">Nhảy</button><button data-n="bom">Bom</button><div id="bs-doi"><button data-n="nap">Nạp đạn</button><button data-n="ghe" hidden>Đổi ghế</button></div></div>
 <div id="bs-nut2"><button id="bs-dung">Dừng</button></div>
 </div>
-<div id="bs-menu" class="bs-mh"><div><h2>Truy Kích</h2>
+<div id="bs-menu" class="bs-mh"><div><h2>PickGunny</h2>
 <p><b>Ngã Ba sinh tử.</b> Hai đội xuất phát ở hai đầu phố. Vòng an toàn thu dần về Ngã Ba trung tâm, đứng ngoài thì mất máu. Mỗi người chỉ có một mạng, đội nào chết hết trước thì thua. Ô tô đậu sẵn ở nhà và trên các cung đường, lại gần là lái được.</p>
-<h3>Bạn vào đội nào</h3><div class="bs-hang phe" id="bs-phe">
+<h3>Đấu với máy: bạn vào đội nào</h3><div class="bs-hang phe" id="bs-phe">
 <button data-doi="1">Cảnh sát<small>Lôi Phong bắn nhanh, êm và chuẩn. Bom choáng làm địch lóa mắt.</small></button>
 <button data-doi="0">Trộm<small>Hắc Hổ băng 45 viên, bắn đau hơn nhưng giật. Bom hẹn giờ nổ mạnh.</small></button></div>
 <h3>Máy đấu ở mức nào</h3><div class="bs-hang" id="bs-muc"><button data-muc="de">Dễ</button><button data-muc="vua">Vừa</button><button data-muc="kho">Khó</button></div>
 <h3>Góc nhìn</h3><div class="bs-hang"><button data-goc="mat">Nhập vai, có ống ngắm</button><button data-goc="vai">Nhìn từ sau vai</button></div>
 <h3>Đồ họa</h3><div class="bs-hang"><button data-dh="tu">Tự động</button><button data-dh="nhe">Nhẹ</button><button data-dh="vua">Vừa</button><button data-dh="dep">Đẹp</button></div>
 <h3>Điều khiển</h3><p id="bs-cach"></p>
-<div class="bs-hang cuoi"><button id="bs-vao" class="to">Vào trận</button><button id="bs-ra">Về game chính</button></div></div></div>
+<div class="bs-hang cuoi"><button id="bs-mang" class="to" hidden>Chơi với mọi người</button><button id="bs-vao" class="to">Đấu với máy</button><button id="bs-ra">Về game chính</button></div></div></div>
 <div id="bs-nghi" class="bs-mh" hidden><div><h2>Đang tạm dừng</h2><h3>Độ nhạy khi xoay nhìn</h3><p><input id="bs-nhay" type="range" min="3" max="25" style="width:100%" aria-label="Độ nhạy khi xoay nhìn"></p>
 <div class="bs-hang" style="margin-bottom:10px"><button data-goc="mat">Nhập vai</button><button data-goc="vai">Sau vai</button></div>
-<div class="bs-hang"><button id="bs-tiep" class="to">Chơi tiếp</button><button id="bs-tieng"></button><button id="bs-tu"></button><button id="bs-bo">Bỏ trận</button></div></div></div>
+<div class="bs-hang"><button id="bs-tiep" class="to">Chơi tiếp</button><button id="bs-tieng"></button><button id="bs-tu"></button><button id="bs-thoat">Bỏ trận</button></div></div></div>
 <div id="bs-het" class="bs-mh" hidden><div><h2></h2><p></p><table></table><div class="bs-hang"><button id="bs-lai" class="to">Đấu lại</button><button id="bs-chon">Đổi đội, đổi mức</button></div></div></div>
 <div id="bs-doc">Xoay ngang điện thoại để chơi</div>`;

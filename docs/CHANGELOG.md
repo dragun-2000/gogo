@@ -2,6 +2,43 @@
 
 Việc đã làm, số đo và lý do chọn, mới ở trên. Mỗi mục ghi theo lúc nó được viết: các dòng "chờ duyệt", "chưa đưa lên web" có thể đã cũ. Việc còn dở hiện nay: `IN-PROGRESS.md`.
 
+## Bốn nhân vật chibi cho ném còn; Truy Kích đổi tên thành PickGunny (31/12/2026)
+
+- Người dùng duyệt mẫu bé gái rồi yêu cầu làm nhẹ, dựng ba người còn lại, đưa vào game. Cách làm: `NEM-CON.md`.
+- Mẫu duyệt nặng 5,8 MB, 68 nghìn tam giác; bản trong game 1,3 đến 1,5 MB, 21 đến 26 nghìn, đứng xa còn 9 nghìn. Bốn người cũ và mã dựng họ đã bỏ.
+- Vùng trúng đòn đổi theo dáng mới (đầu to, thân thấp).
+- Đo lại thấy Xanh thắng 26 trên 36 trận. Không phải do vùng trúng mới (trả về cách cũ còn lệch hơn: 30 trên 36), cũng không do chỗ xuất phát; khi đo 18 đều thì bản đồ còn khác. Đã tăng sức và tốc độ còn, Pháo Hoa của Đỏ, giảm Khiên Sen, Màn Sương, Còn Gió của Xanh: 72 trận, Đỏ 40, Xanh 32.
+- Bài thử ném còn cho thử Mưa Còn tối đa 3 lần: còn rơi ngẫu nhiên, đo 60 lần có 4 lần không trúng ai.
+- Tên hiển thị "Truy Kích" thành **PickGunny** ở menu, màn chờ, lời mời vào phòng, chú thích mã và tài liệu. Các mục cũ dưới đây giữ tên cũ. Địa chỉ và mã phòng không đổi.
+
+## Nhà thờ Giáo điểm Thạch Quảng (31/12/2026)
+
+- Người dùng báo thiếu nhà thờ ở ngã ba trường Tiểu học. Dựng mới (`stage-1/church.js`): nhà thờ hình chữ thập dài 32 m, rộng 10 m, cánh ngang 17 m, quay mặt về nam; nhà xứ, nhà sinh hoạt, sân, tường rào, cổng, ngõ vào từ ngã ba, biệt thự, sân thể thao và nhà dân xung quanh.
+- Tên theo Google Maps: Nhà thờ Giáo Điểm Thạch Quảng (gp. Thanh Hoá), thôn Quảng Tân. Ghim trên Google đặt lệch ra dãy cửa hàng, vị trí đúng là theo ảnh vệ tinh người dùng gửi: 20,2803 B, 105,5232 Đ. Không tìm được năm xây hay thông tin khác trên mạng nên không ghi.
+- Vị trí và mái theo ảnh vệ tinh 25/6/2026, mặt trước theo hai ảnh khách chụp 11/2024. **Phần đoán**: hai bên hông, tường sau, nhà xứ, cổng, mặt trước nhà dân; ngõ vào bị cây che một phần. Tranh trong ba khung tròn chỉ vẽ phỏng.
+- Ki-ốt trắng ở đầu ngõ từng đặt lệch khoảng 10 m, chắn đúng lối vào nhà thờ: đã dời về chỗ thật.
+- Căn đó là **Tiệm nail Trang Hyn** (người dùng khoanh trên ảnh vệ tinh), dựng lại chi tiết ở `common/trang-hyn-shop.js` và thêm vào bản đồ. Theo ảnh đường phố 7/2024: tường trắng, cửa cuốn kem, mái hiên viền sọc, thềm gạch đỏ, bồn cây, đèn lồng, cổng xanh. Ảnh đó chụp lúc đóng cửa, chưa có biển, nên biển hiệu, tranh dán và đồ trong tiệm là phần đoán.
+- Sửa góc ngõ theo góp ý của người dùng (nhà đè vào đường): cửa hàng Dũng Giang ra đúng mép đường, đúng hướng; nhà lớn mái bằng phía sau lùi vào trong khoảng 15 m; thêm kho tôn dọc ngõ, bỏ hai quán mái xanh không có thật; tim ngõ, cây, cột điện đặt lại. Đo bằng vệ tinh và hướng nhìn trong ảnh đường phố 7/2024 chụp từ 20,2792139 B, 105,523046 Đ. Mặt tiền nhà lớn là phần đoán.
+- Bản đồ có thêm "Nhà thờ Giáo điểm Thạch Quảng" để tới nhanh. Người chơi đi bộ được từ ngã ba lên tới hiên nhà thờ.
+
+## Trụ sở xã, Thác Mây và phim giới thiệu Thạch Quảng (31/12/2026)
+
+- Dựng mới **UBND xã Thạch Quảng** (`stage-1/commune-hq.js`) theo ảnh vệ tinh 2026 và ảnh khách chụp 4/2026: nhà chính hai tầng, nhà một cửa, nhà văn hóa xã, sân gạch, bồn hoa, cột cờ. Chữ trên băng rôn trong ảnh không đọc được nên viết câu chung.
+- UBND Thạch Lâm cũ, trạm y tế, bệnh viện có thêm bồn hoa, cây cảnh, hàng rào. Các điểm này nằm xa đường xe nên từng bị lược chi tiết: nay khai trong `LOI_DIA_DANH` (`real-places.js`).
+- Thác Mây: đá vàng nâu có mạch rủ, nước chia dải, hồ xanh ngọc, thêm sương. **Cổng tre, giàn cồng chiêng, cây còn, khung dệt, bè, đèn lồng, luống hoa trong `waterfall-decor.js` là phần game bày thêm**, không chép từ ảnh thật.
+- Phim giới thiệu 2 phút 38 giây, 30 cảnh, có bản ngang và bản dọc cho điện thoại, chữ ký Pickgunny, quay từ chính bản đồ này: `tools/film/` (cách làm trong `STRUCTURE.md`), tệp ra `docs/videos/`, chỉ giữ trên máy. Nhạc tự soạn bằng `music.py`. Truyện chín nàng tiên theo Sở Văn hóa, Thể thao và Du lịch Thanh Hóa (svhttdl.thanhhoa.gov.vn, bài 30/10/2020 và 18/04/2025), Cục Du lịch Quốc gia (csdl.vietnamtourism.gov.vn/dest/?item=1016), Báo Thanh Niên 27/01/2020; không nêu chiều cao thác và tỷ lệ người Mường vì các nguồn khác nhau.
+- **Vườn Hoa Doanh Thu** (thôn Nội Thành, Thạch Lâm cũ): `stage-1/doanh-thu-garden.js`, số liệu ở `data/doanh-thu-garden.js`. Hàng chòi, đường, suối, đập tràn đặt theo ảnh vệ tinh; cổng tre, đu quấn vải đỏ, cầu đỏ, cây hoa giả, bè tre, bàn đỏ theo ảnh khách chụp 2022 và 2023. Chỗ đứng của các món nhỏ là ước chừng, quầy mái đỏ là phỏng theo mái thấy từ trên cao. Suối đoạn này nới rộng, đổi màu xanh ngọc.
+- Phim thêm vùng Thạch Lâm cũ (trụ sở, trường THCS, vườn hoa), bến xe, trường Tiểu học, bệnh viện, phòng khám 115. Trường THPT chưa có hình riêng trong game nên không đưa vào.
+- Đền Vực Cả, Giếng Rồng, khu sinh thái Thạch Lâm: không tìm được ảnh nên để nguyên, không bịa.
+
+## Màn mới "Đại Chiến Ném Còn" (31/12/2026)
+
+- Người dùng muốn thay súng để nhẹ rủi ro pháp lý: giữ nguyên luật, bản đồ, cách đi lại của Truy Kích, chỉ đổi nhân vật và đòn đánh, làm thành một màn riêng. Phần súng để nguyên, xóa sau.
+- Hai đội, sáu chiêu, tụ lực, bắt còn. Luật và tệp: `NEM-CON.md`. Bốn nhân vật mới, bốn tranh thiết kế trong `docs/nem-con/`.
+- Lần đo đầu Đội Xanh thắng 20 trên 30 trận máy đấu máy. Tăng sức ném và Pháo Hoa của Đỏ, giảm Còn Gió và hồi máu trong sương của Xanh: còn 18 đều trên 36 trận.
+- Bộ nhớ 129 MB, mức cho phép 130. So tám trận đấu súng cùng hạt ngẫu nhiên khi có và không có màn mới: giống hệt nhau.
+- Trong `test:shooter`, trận máy đấu máy thỉnh thoảng chỉ hạ 3 người nên báo hỏng (bài đòi hơn 3); chạy lại thì đạt.
+
 ## Dốc phía nam Ngã Ba, chợ, trạm y tế, bệnh viện, phòng khám (31/12/2026)
 
 - "Ngã tư" đổi thành **Ngã Ba** ở mọi chữ người chơi thấy, theo tên dân địa phương gọi. Trong chú thích mã và tài liệu cũ vẫn còn chữ "ngã tư", là cùng một chỗ.
@@ -10,6 +47,20 @@ Việc đã làm, số đo và lý do chọn, mới ở trên. Mỗi mục ghi t
 - Dựng tay Chợ Thạch Quảng (cổng và lối vào theo ảnh khách chụp 3 và 4/2025), Trạm y tế xã (cổng sát đường 8/2025, nhà chính 1/2024), Phòng khám 115 Hà Nội (7/2024 và 7/2025). **Bệnh viện Thạch Quảng chưa có ảnh chụp gần nào trên Google**: vị trí, khối nhà, màu mái theo vệ tinh, mặt trước và biển là đoán.
 - Bản đồ có thêm chín nơi. Người dùng không muốn tấm biển trắng vì che bản đồ, nên mọi nơi, cả Trịnh Tình, đều là chấm và tên (bản đồ lớn, bản đồ góc, nhìn từ trên cao). Tên vướng nhau thì ghi sang trái hoặc lệch lên xuống, vẫn vướng thì chỉ còn chấm, phóng to mới hiện.
 - Đã đo lại chỗ nấp cho máy chủ (bản đồ 1 từ 133 lên 163 chỗ). `export-cover-spots.mjs` nay mở trang qua máy chủ, vì mở thẳng từ tệp thì không tải được cảnh.
+- **Đã đưa lên web** 13:54 ngày 31/12/2026 (bản `07e709a`) theo lời người dùng. Đủ 413 tệp, vào xã được, không lỗi.
+
+## Đấu súng qua mạng: bốn phòng, sẵn sàng, ghép nhanh (31/12/2026)
+
+- Người dùng chốt: bốn phòng có sẵn kèm mã, hiện số người, mọi người sẵn sàng thì đội trưởng bắt đầu, đủ 8 người đang tìm thì ghép vào một trận. Luật và cách hoạt động: `SHOOTER.md`.
+- Phần đặt vật chắn tách khỏi phần hình để máy chủ dùng được. So với cách cũ: 629/629 vật đứng đúng chỗ.
+- Bài thử mới `test:shooter-online` bắt được và đã sửa: đứng lệch khi máy chủ báo lại cùng một nhịp, và nhân vật nhảy 24 m ở khung hình đầu sau khi nối lại.
+- Bộ nhớ đấu súng 129 MB, sát mức cho phép 130.
+
+## Đấu súng: nút Bỏ trận bấm không ăn (31/12/2026)
+
+- Nút Bỏ trận và dòng chữ báo vòng bo cùng mang id `bs-bo`, nên lệnh bỏ trận gắn nhầm vào dòng chữ. Hỏng trên mọi máy từ khi có vòng bo. Nút nay là `bs-thoat`.
+- Máy tính: chuột bị khóa trong trận nên không bấm được nút Dừng, chữ trên nút nay ghi "Dừng (Esc)".
+- `test:shooter` nay bấm thật vào Dừng rồi Bỏ trận, cả máy tính lẫn điện thoại giả lập, và báo hỏng nếu hai phần tử trùng id.
 
 ## Lời nhắc cho iPhone, cảnh không phủ hết màn hình, video hướng dẫn (31/12/2026)
 

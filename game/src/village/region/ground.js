@@ -192,24 +192,27 @@ export function dungDat(V, anh, {scene, DP, gy, nhe}) {
   const go = anhNuoc('#808080', ['rgba(255,255,255,.2)', 'rgba(0,0,0,.2)', 'rgba(255,255,255,.12)', 'rgba(0,0,0,.14)'], true);
   const nuoc = (nen, L) => new T.MeshStandardMaterial({map: anhNuoc(nen, L), bumpMap: go, bumpScale: 1.1, roughness: .34, metalness: 0, envMapIntensity: .3, side: T.DoubleSide});
   const nuocM = nuoc('#3f6552', ['rgba(88,132,112,.35)', 'rgba(38,82,76,.4)', 'rgba(96,120,84,.3)', 'rgba(150,184,168,.12)']), suoiM = nuoc('#53694a', ['rgba(128,146,100,.35)', 'rgba(66,88,58,.4)', 'rgba(190,204,176,.16)', 'rgba(140,124,84,.3)']);
+  suoiM.vertexColors = true; // khúc trước Vườn Hoa Doanh Thu xanh ngọc hơn
   G.userData.datM = datM;
   G.userData.troi = t => { for (const m of [nuocM, suoiM]) m.map.offset.y = -t * .03 % 1; go.offset.y = -t * .045 % 1; };
   for (const goc of V.song) {
     // kéo dài hai đầu một chút: hai khúc sông gặp chéo nhau thì mặt nước không hở
     const noi = (a, b) => { const l = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, d = goc.w * .7; return [a[0] + (a[0] - b[0]) / l * d, a[1] + (a[1] - b[1]) / l * d]; }, p = goc.p, n1 = p.length - 1;
-    const s = {w: goc.w, p: [noi(p[0], p[Math.min(2, n1)]), ...p, noi(p[n1], p[Math.max(0, n1 - 2)])], z: [goc.z[0] - .04, ...goc.z, goc.z[n1] - .04]};
-    const P = [], U = [], K = [], w = s.w + 1.3;
+    const s = {w: goc.w, p: [noi(p[0], p[Math.min(2, n1)]), ...p, noi(p[n1], p[Math.max(0, n1 - 2)])], z: [goc.z[0] - .04, ...goc.z, goc.z[n1] - .04], xanh: [0, ...goc.xanh, 0], wa: [goc.w, ...goc.wa, goc.w]};
+    const P = [], U = [], K = [], C = [];
     let cu = -9, dai = 0;
     s.p.forEach((q, i) => {
       if (i) dai += Math.hypot(q[0] - s.p[i - 1][0], q[1] - s.p[i - 1][1]);
       if (V.trongHL(...q, 14)) return;
       const a = s.p[Math.max(0, i - 1)], b = s.p[Math.min(s.p.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = (b[1] - a[1]) / l, ny = -(b[0] - a[0]) / l, k = P.length / 3;
-      for (const t of [-w, w]) { P.push(q[0] + nx * t, s.z[i], -(q[1] + ny * t)); U.push(t / 13, dai / 15); }
+      const w = s.wa[i] + 1.3, e = s.xanh[i];
+      for (const t of [-w, w]) { C.push(1 - .5 * e, 1 + .55 * e, 1 + .75 * e); P.push(q[0] + nx * t, s.z[i], -(q[1] + ny * t)); U.push(t / 13, dai / 15); }
       if (cu === i - 1) K.push(k - 2, k - 1, k, k - 1, k + 1, k);
       cu = i;
     });
     if (K.length) {
-      const n = luoi(P, U, K, s.w > 20 ? nuocM : suoiM).geometry.attributes.normal;
+      const g = luoi(P, U, K, s.w > 20 ? nuocM : suoiM).geometry, n = g.attributes.normal;
+      if (s.w <= 20) g.setAttribute('color', new T.BufferAttribute(Float32Array.from(C), 3));
       for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 1, 0);
     }
   }

@@ -1,6 +1,6 @@
 // Bàn phím, chuột và cảm ứng của chế độ bắn súng. Ghi thẳng ý muốn vào người chơi `toi()`.
-// phongTo: phóng to bản đồ; xemTiep: chết rồi thì chuyển sang xem đồng đội khác
-export function dieuKhien({$, canvas, van, cam, nho, choi, dung, mo, phongTo, xemTiep}) {
+// lenh(k): chơi qua mạng thì việc này đi theo nhịp gửi lên máy chủ, trả về true; phongTo: phóng to bản đồ; xemTiep: chết rồi thì chuyển sang xem đồng đội khác
+export function dieuKhien({$, canvas, van, cam, nho, choi, dung, mo, phongTo, xemTiep, lenh}) {
   const phim = new Set(), toi = () => van.toi;
   let nhay = +nho.get('bs.nhay') || 10, zoom = false, tiLe = 1, can = null, ngonBan = false, ngonPhanh = false;
   const song = () => choi() && toi()?.chet < 0;
@@ -18,8 +18,9 @@ export function dieuKhien({$, canvas, van, cam, nho, choi, dung, mo, phongTo, xe
     cui: r => { r.cuiMuon = !r.cuiMuon; },
     ngam: () => { zoom = !zoom; }
   };
-  const goi = k => { if (song()) lam[k](toi()); };
+  const goi = k => { if (song() && !(k in QUA_MANG && lenh?.(k))) lam[k](toi()); };
 
+  const QUA_MANG = {nhay: 1, nap: 1, bom: 1, xe: 1, ghe: 1};
   const PHIM = {Space: 'nhay', KeyR: 'nap', KeyQ: 'ghe', KeyG: 'bom', KeyC: 'cui', KeyF: 'xe'};
   addEventListener('keydown', e => {
     if (e.code == 'Escape' || e.code == 'KeyP')

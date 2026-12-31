@@ -3,10 +3,10 @@ import {randomBytes} from 'node:crypto';
 import {ANH_HUNG} from '../src/data/heroes.js';
 import {goiXa, MAN_XA, PHIEN_BAN} from '../src/network/protocol.js';
 import {Phong} from './room.js';
+import {sachTen} from './names.js';
 
 const QUEN = 60; // rớt mạng quá bấy nhiêu giây thì quên người đó
 
-const sachTen = s => String(s ?? '').normalize('NFC').replace(/[\p{C}\p{Zl}\p{Zp}]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 14).trim();
 const sachAnh = id => ANH_HUNG.some(a => a.id === id) ? id : ANH_HUNG[0].id;
 
 export class TheGioi {

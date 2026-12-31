@@ -185,7 +185,7 @@ export function oTo({khu, van, bao, P}) {
   };
 
   const hong = (c, st, ai) => {
-    if (c.chet >= 0)
+    if (c.chet >= 0 || van.khach)
       return;
     c.mau -= st;
     if (ai) c.ai = ai;
@@ -267,7 +267,7 @@ export function oTo({khu, van, bao, P}) {
         return;
     }
     // người lái đạp ga mà 1,8 giây không nhích nổi nửa mét, cũng không xoay được: nhấc xe sang chỗ trống kế bên
-    if (r && !r.may && !r.phanh && Math.abs(ga) > .2) {
+    if (r && !r.may && !r.phanh && Math.abs(ga) > .2 && !van.khach) { // qua mạng thì máy chủ nhấc
       const m = c.moc;
       if (!m || Math.hypot(m.x - c.x, m.z - c.z) > .6 || Math.abs(goc(m.yaw - c.yaw)) > .5) c.moc = {x: c.x, z: c.z, yaw: c.yaw, t: 0};
       else if ((m.t += dt) > 1.8) { goKet(c); c.moc = null; }
@@ -319,32 +319,41 @@ export function oTo({khu, van, bao, P}) {
         }
       }
   };
-  const tong = dt => { // người đi bộ chạm xe
+  const chamNguoi = r => { // người đi bộ chạm xe
+    if (r.xe || r.chet >= 0 || r.h > 1.2)
+      return;
+    const c = trong(r.x, r.z, .28);
+    if (!c)
+      return;
+    const [a, b] = vao(c, r.x, r.z), q = XE[c.k], v = Math.abs(c.v), chu = c.ghe[0];
+    if (v > 3 && chu && chu.doi != r.doi && !r.dau_ && !van.khach) {
+      r.dau_ = .7;
+      c.v *= .82;
+      van.dau(r, (v - 2) * 8 * (chu.may && !r.may ? Math.max(.6, van.muc.st) : 1), chu, {sung: 'Tông xe'});
+      bao({k: 'va', c, manh: v});
+    }
+    // đẩy ra phía gần nhất còn đứng được
+    const x = q.rong / 2 + .32, z = q.dai / 2 + .32;
+    for (const [u, w] of [[Math.sign(a || 1) * x, b], [a, Math.sign(b || 1) * z], [-Math.sign(a || 1) * x, b]].sort((m, n) => Math.hypot(m[0] - a, m[1] - b) - Math.hypot(n[0] - a, n[1] - b))) {
+      const p = ra(c, u, w);
+      if (khu.dung(...p)) { [r.x, r.z] = p; break; }
+    }
+  };
+  const tong = dt => {
     for (const r of van.ds) {
       r.dau_ = Math.max(0, (r.dau_ || 0) - dt);
-      if (r.xe || r.chet >= 0 || r.h > 1.2)
-        continue;
-      const c = trong(r.x, r.z, .28);
-      if (!c)
-        continue;
-      const [a, b] = vao(c, r.x, r.z), q = XE[c.k], v = Math.abs(c.v), chu = c.ghe[0];
-      if (v > 3 && chu && chu.doi != r.doi && !r.dau_) {
-        r.dau_ = .7;
-        c.v *= .82;
-        van.dau(r, (v - 2) * 8 * (chu.may && !r.may ? Math.max(.6, van.muc.st) : 1), chu, {sung: 'Tông xe'});
-        bao({k: 'va', c, manh: v});
-      }
-      // đẩy ra phía gần nhất còn đứng được
-      const x = q.rong / 2 + .32, z = q.dai / 2 + .32;
-      for (const [u, w] of [[Math.sign(a || 1) * x, b], [a, Math.sign(b || 1) * z], [-Math.sign(a || 1) * x, b]].sort((m, n) => Math.hypot(m[0] - a, m[1] - b) - Math.hypot(n[0] - a, n[1] - b))) {
-        const p = ra(c, u, w);
-        if (khu.dung(...p)) { [r.x, r.z] = p; break; }
-      }
+      chamNguoi(r);
     }
   };
 
   return {
-    len, xuong, doiGhe, gan, trungXe, trong, hong, ra, vao,
+    len, xuong, doiGhe, gan, trungXe, trong, hong, ra, vao, dat, chamNguoi,
+    // một nhịp của xe có người thật lái qua mạng
+    chayXe(c, dt) {
+      if (c.chet >= 0) return;
+      lai(c, dt);
+      for (const r of c.ghe) if (r) dat(r);
+    },
     moi() { L.length = 0; BAI_XE.forEach((g, i) => L.push(xeMoi(g, i))); },
     nhip(dt) {
       for (const c of L) {
@@ -353,7 +362,7 @@ export function oTo({khu, van, bao, P}) {
           continue;
         }
         const q = O_TO[c.k];
-        lai(c, dt);
+        if (!c.ghe[0]?.mang) lai(c, dt);
         c.chay = c.mau < q.mau * .35 ? c.mau < q.mau * .15 ? 2 : 1 : 0; // 1: bốc khói, 2: cháy, sắp nổ
         if (c.chay == 2)
           hong(c, q.mau * .025 * dt);

@@ -10,7 +10,9 @@ import {vatThe} from '../common/props.js';
 import {diaHinh} from './terrain.js';
 import {ghepDuongMamNon, dungDuongMamNon} from './kindergarten-road.js';
 import {ghepThacMay, dungThacMay} from './may-waterfall.js';
-import {chonDiaDanh, dungDiaDanh} from './real-places.js';
+import {chonDiaDanh, dungDiaDanh, LOI_DIA_DANH} from './real-places.js';
+import {dungVuonHoa} from './doanh-thu-garden.js';
+import {LOI_VUON} from '../../data/doanh-thu-garden.js';
 import {matDat} from './ground.js';
 import {phoThachQuang} from '../common/thach-quang-town.js';
 import {venDuong} from './roadside.js';
@@ -64,6 +66,7 @@ const CAC_PHAN = [
   dungDuongMamNon,
   dungThacMay,
   dungDiaDanh,
+  dungVuonHoa,
   dungNgoTay,
   phoNam,
   mocDuong,
@@ -72,12 +75,12 @@ const CAC_PHAN = [
 const VIEC = new Map([[khoiTao, 'Bật nắng, mở trời'], [diaHinh, 'Đắp đồi núi'], [matDat, 'Trải đất, kẻ vạch đường'], [phoThachQuang, 'Dựng phố Thạch Quảng'], [venDuong, 'Dựng nhà ven đường'], [cayCo, 'Trồng cây'], [thachLamNen, 'Dựng Thạch Lâm'], [dungDuongMamNon, 'Mở đường vào trường mầm non'], [dungThacMay, 'Thả nước Thác Mây'], [dungDiaDanh, 'Dựng bến xe, cây xăng, trụ sở'], [dungNgoTay, 'Dựng ngõ phía tây Ngã Ba'], [phoNam, 'Dựng dãy quán trên dốc'], [napSan, 'Dựng nhà ven đường'], [mocDuong, 'Cắm cột mốc, biển báo']]);
 
 // Xã dựng sẵn (village/baked): chỉ cần địa hình, hàm đo đường và vật liệu; nhà cửa cây cối nạp từ tệp
-const DUNG_CANH = new Set([matDat, phoThachQuang, venDuong, cayCo, thachLamNen, thachLamNha, thachLamTruongQuan, thachLamCay, dungDuongMamNon, dungThacMay, dungDiaDanh, dungNgoTay, phoNam]);
+const DUNG_CANH = new Set([matDat, phoThachQuang, venDuong, cayCo, thachLamNen, thachLamNha, thachLamTruongQuan, thachLamCay, dungDuongMamNon, dungThacMay, dungDiaDanh, dungVuonHoa, dungNgoTay, phoNam]);
 const PHAN_SAN = CAC_PHAN.filter(f => !DUNG_CANH.has(f)).flatMap(f => f == mocDuong ? [napSan, f] : [f]);
 
 // san: xã dựng sẵn do moSan trả về, không có thì tự dựng
 // loi: [x, y] của các đường khác cũng có người đi, để giữ chi tiết quanh đó
 export function dungChang1({chiMan, vung, san, loi} = {}) {
-  const canh = {chg: 1, chiMan, vung, san, loi, D: window.DATA};
+  const canh = {chg: 1, chiMan, vung, san, loi: vung ? [...loi || [], ...LOI_DIA_DANH, ...LOI_VUON] : loi, D: window.DATA};
   return dungLanLuot(san ? PHAN_SAN : CAC_PHAN, canh, VIEC, 'canh');
 }

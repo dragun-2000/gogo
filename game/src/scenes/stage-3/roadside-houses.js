@@ -146,8 +146,6 @@ export function nhaVenDuong(canh) {
     box(g, 1.9, .07, .95, '#5c6468', 0, 1.95, 0);
     sign(g, 1.6, .5, '#e9eef2', [['XÔI · BÁNH MÌ', .5, .5, .5, '#1f5fa8']], 0, .5, .36);
   }
-  quan(187, -7, 11, 8, {c: '#dcdad0', m: 'green', n: 4, op: false, s: [['', .5, .5, .4, '#fff']], sb: '#6f8f3a', sw: 4.5, sx: 2.4, a: 1.2});
-  quan(198, -7, 9, 8, {c: '#d6d2c6', m: 'green', op: false, a: 1.6});
   tuong(204, 276, -6.6, 2, wOc, {n: '#a08a58'});
 
   const caNha = (x, y, a, w, d, fl, q = {}) => {
@@ -430,6 +428,7 @@ export function nhaVenDuong(canh) {
   const QD = (px, py) => [-246.5 + (px - 900) * .14, 229 + (750 - py) * .14];
   const HV = [];
 
+  const nhuong = (x, y) => ghep && canh.cha.trongDiaDanh?.(x + ghep.dx, y + ghep.dy); // chỗ dựng tay ở stage-1/real-places.js
   const nha2 = (x0, y0, x1, y1, d, fl, flip, q) => {
     const a = QD(x0, y0),
       b = QD(x1, y1),
@@ -439,6 +438,8 @@ export function nhaVenDuong(canh) {
       w = Math.hypot(b[0] - a[0], b[1] - a[1]);
     chunk((rN(x, y, 140) || {f: 60}).f);
     HV.push([x, y, Math.max(w, d) / 2, w, d, an]);
+    if (nhuong(x, y))
+      return;
     return caNha(x, y, an, w, d, fl, q);
   };
 
@@ -465,7 +466,7 @@ export function nhaVenDuong(canh) {
     const q = rN(b.x, b.y, 60),
       [u, v] = uv(b.x, b.y),
       z0 = gy(b.x, b.y);
-    if (u > -58 && u < 60 && v > 0 && v < 106 || ghep && !ghep.trong(b.x, b.y) || trongKhuTieuHoc(b.x, b.y))
+    if (nhuong(b.x, b.y) || u > -58 && u < 60 && v > 0 && v < 106 || ghep && !ghep.trong(b.x, b.y) || trongKhuTieuHoc(b.x, b.y))
       continue;
     if (q && q.f < N - 2 && (q.d < 3.4 + Math.min(b.w, b.d) / 2 || ZH.some(([d, t, w, e, s]) => Math.sign(q.t) == s && Math.abs(q.f * 4 - d) < w / 2 + b.w * .42 && Math.abs(q.d - t) < e / 2 + b.d * .42)))
       continue;

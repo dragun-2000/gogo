@@ -25,6 +25,7 @@ Mỗi lần mở trang chỉ dựng một cảnh, ghi trong địa chỉ (`#c=1`
 | `village/` | Bản web: đi lại trong xã, bản đồ nhỏ, bản đồ lớn. `village/region/` dựng phần xã nằm ngoài dải dọc đường Hồ Chí Minh. Xem `MAP.md` |
 | `village/music/` | Nhạc và tiếng nền lúc tham quan |
 | `shooter/` | Chế độ đấu súng. Xem `SHOOTER.md` |
+| `nem-con/` | Màn ném còn, dùng chung bản đồ với `shooter/`. Xem `NEM-CON.md` |
 | `network/` | Chơi chung: dữ liệu gửi qua mạng, phòng chờ. Máy chủ nằm ở `game/server/`. Xem `MULTIPLAYER.md` |
 | `data/` | Bảy đường chạy, ba mức khó, dữ liệu bản đồ |
 | `models/heroes/` | Tám nhân vật 3D và bộ động tác chung, đã đóng gói |
@@ -63,7 +64,14 @@ Mỗi lần mở trang chỉ dựng một cảnh, ghi trong địa chỉ (`#c=1`
 | Quán xe đạp điện Trịnh Tình (góc đông nam ngã tư): biển hiệu, xe bày, đồ nghề | `scenes/common/trinh-tinh-shop.js`; tên trên bản đồ: `village/region/places.js` |
 | Dãy phố thật hai bên đường ở trung tâm (cảnh 1): nhà, biển hiệu, cây, sân | bảng `data/street-fronts.js`, phần dựng `scenes/stage-1/street-fronts.js`; nhà ngoài bảng do `stage-1/roadside.js` tự sinh |
 | Dốc phía nam, từ nhà hàng Sơn Xinh tới bến xe: nhà, biển hiệu, cây, sân, hàng rào | bảng `data/south-street.js` (nhà dựng chung bằng `stage-1/street-fronts.js`); hàng rào, cổng, mía, khung mái Lý Linh: `scenes/stage-1/south-street.js`; san nền dốc: `datDoc` trong `stage-1/terrain.js` |
+| UBND xã Thạch Quảng (trụ sở mới) | `scenes/stage-1/commune-hq.js`; nơi xa đường xe mà cần giữ chi tiết: `LOI_DIA_DANH` trong `real-places.js` |
+| Khóm hoa, luống hoa | `scenes/common/flowers.js` |
+| Vườn Hoa Doanh Thu | `scenes/stage-1/doanh-thu-garden.js`, số liệu và độ cao cầu, bè ở `data/doanh-thu-garden.js`; suối nới rộng trong `village/region/data.js` |
+| Đồ trang trí quanh Thác Mây (cổng tre, cồng chiêng, cây còn, khung dệt) | `scenes/stage-2/waterfall-decor.js` |
+| Phim giới thiệu | `tools/film/`: `shots.js` góc máy, `stage.js` sương, chim, người, `light.mjs` ánh sáng, `music.py` nhạc, `edit.py` lời kể và dựng. Chạy `node tools/film/shoot.mjs CẢNH`, `python tools/film/music.py NHẠC.wav`, `python tools/film/edit.py CẢNH NHẠC.wav RA.mp4` (biến `FFMPEG` trỏ tới ffmpeg; thêm `--doc` vào lệnh quay và lệnh dựng để ra bản dọc 1080x1920, `--chu=THƯ_MỤC` để chỉ xem tấm chữ; cảnh nằm ngoài khu dựng tay phải khai `xa: 1`; thêm `--xem` để chỉ chụp ảnh duyệt góc) |
 | Chợ, trạm y tế, bệnh viện Thạch Quảng | `scenes/stage-1/public-places.js`; Phòng khám 115: cuối bảng `PHO` trong `data/street-fronts.js` |
+| Nhà thờ Giáo điểm Thạch Quảng, nhà xứ, ngõ vào và nhà dân quanh đó (phía bắc ngã ba trường Tiểu học) | `scenes/stage-1/church.js`; chỉ có trong bản đồ xã. Thềm bước lên được nhờ `THEM_NT`: `canh.gy` là độ cao chỗ đặt chân, `canh.gyNen` là mặt đất gốc để dựng đồ |
+| Tiệm nail Trang Hyn (đầu ngõ vào nhà thờ) | `scenes/common/trang-hyn-shop.js`, gọi từ `scenes/stage-3/primary-school.js`; toạ độ trong `TRANG_HYN` là toạ độ cảnh 3 |
 | Ngõ bê tông phía tây ngã tư, 100 m đầu (cảnh 1) | `scenes/stage-1/west-lane.js`; tim ngõ: mục có `betong` trong `data/stage-1.json` |
 | Ngã ba Trường Tiểu học: cổng, sân, dãy lớp, cửa hàng quanh ngã ba | `scenes/stage-3/primary-school.js`; ranh giới khu, tim ngõ rẽ: `primary-school-area.js` |
 | Cầu Quảng Công phía bắc ngã tư | `scenes/common/quang-cong-bridge.js`; lòng suối: `scenes/stage-1/terrain.js`, `ground.js` |
@@ -177,6 +185,9 @@ Thêm một mục vào `ANH_HUNG` trong `data/heroes.js`: tên, `mau` (áo và n
 - `tests/memory.mjs`: đo bộ nhớ từng cảnh, báo hỏng nếu phình.
 - `tests/tracks.mjs` (cả 7 đường), `skills.mjs` (từng chiêu), `balance.mjs` (độ khó): chạy ẩn Edge hoặc Chrome.
 - `tests/shooter.mjs`: màn chọn chế độ, đấu súng, ống ngắm, lái xe, vòng bo, đường thông, nút điện thoại, trọn một trận máy đấu máy.
+- `tests/nem-con.mjs`: màn ném còn: từng đòn và chiêu, nút máy tính và điện thoại, bản web, trọn trận máy đấu máy; `--tran=12` để đo cân sức hai đội.
+- `nem-con-people/`: dựng và soi bốn nhân vật ném còn.
+- `tests/shooter-online.mjs`: đấu súng qua mạng: phòng, sẵn sàng, ghép nhanh, trận 8 người có độ trễ, nối lại, bấm thử trên trang thật.
 - `tests/flow.mjs`: luồng vào xã, vào phòng, đua, về xã.
 - `map/`: tải và đóng gói dữ liệu bản đồ của xã, xem `MAP.md`.
 - `map/fill-corridor.mjs`: thêm khối nhà và ngõ còn thiếu dọc đường Hồ Chí Minh vào `data/stage-1.json`, theo hình nhà thật. Chạy lại được nhiều lần: phần thêm lần trước (`them: 1`) được thay mới. Xong thì chạy `npm run export-cover`.

@@ -1,10 +1,12 @@
 // Màn chọn chế độ của bản web, hiện trước khi tải bất cứ dữ liệu nào: chọn gì thì trang chỉ tải phần của chế độ đó.
-// Cả ba cùng một bản đồ xã Thạch Quảng, khác nhau ở chỗ được đưa tới. Chế độ ghi trong địa chỉ trang:
+// Tất cả cùng một bản đồ xã Thạch Quảng, khác nhau ở chỗ được đưa tới. Chế độ ghi trong địa chỉ trang:
 //   #xa=1          tham quan: cả xã, đi tới đâu nạp tới đó
-//   #m=1&ban=1     chiến trường, đấu súng: chỉ khu quanh ngã tư trung tâm (shooter/)
+//   #m=1&ban=1     chiến trường, đấu súng: chỉ khu quanh ngã tư trung tâm (shooter/); thêm &phong=TK01 thì vào thẳng phòng đó
+//   #m=1&ban=1&con=1  chiến trường, ném còn: cùng khu và cùng luật với đấu súng (nem-con/)
 //   #dua=1&m=<số>  chiến trường, chạy đua: vào thẳng phòng, chỉ tải bản đồ của phòng
 //   #m=<số>        đang ở trong xã rồi vào trận đua; xong thì về lại xã
 import anhBan from '../maps/shooter.webp';
+import anhCon from '../maps/nem-con.webp';
 import {nhacCai} from './app-mode.js';
 
 const H = location.hash;
@@ -20,7 +22,7 @@ const KIEU = `
 #cd>div{margin:auto;width:min(1080px,100%)}
 #cd h1{margin:0 0 2px;font:700 clamp(30px,5vw,58px)/1.1 var(--tua);color:#fff}
 #cd p{margin:0;font-size:clamp(14px,1.5vw,17px);line-height:1.45;color:var(--mo)}
-#cd-hang{display:grid;grid-template-columns:1fr 2fr;gap:clamp(12px,2vw,24px);margin-top:clamp(12px,3vh,28px)}
+#cd-hang{display:grid;grid-template-columns:1fr 3fr;gap:clamp(12px,2vw,24px);margin-top:clamp(12px,3vh,28px)}
 #cd section>h2{margin:0 0 8px;font-size:clamp(17px,1.8vw,21px);color:var(--vang)}
 #cd section>div{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:clamp(12px,2vw,24px)}
 #cd .the{display:flex;flex-direction:column;padding:0;overflow:hidden;text-align:left;border-radius:8px;background:var(--go)}
@@ -64,7 +66,7 @@ export function chon({chiTran = false, khiDua} = {}) {
   e.setAttribute('aria-label', chiTran ? 'Chọn loại chiến trường' : 'Chọn chế độ chơi');
   e.innerHTML = `<div><h1>${chiTran ? 'Vào chiến trường' : 'Lạc Hồng'}</h1><p>${chiTran ? 'Chọn cách chơi, bạn được đưa tới đúng chỗ đó trong xã.' : 'Một bản đồ xã Thạch Quảng, chọn chỗ bạn muốn tới. Máy chỉ tải phần của chế độ bạn chọn.'}</p>
 <div id="cd-hang">${chiTran ? '' : `<section><h2>Tham quan</h2><div>${the('cd-xa', A[1], 'Dạo xã Thạch Quảng', 'Nhập vai đi khắp xã, gặp người khác. Đi tới đâu tải bản đồ tới đó.')}</div></section>`}
-<section><h2>Chiến trường</h2><div>${the('cd-ban', anhBan, 'Đấu súng', 'Cảnh sát đấu trộm quanh Ngã Ba: vòng bo thu dần, mỗi người một mạng, có ô tô.')}${the('cd-dua', A[2], 'Chạy đua', '<span id="cd-phong" style="padding:0">Hai đội chạy đua, né bẫy, ra chiêu.</span>')}</div></section></div>
+<section><h2>Chiến trường</h2><div>${the('cd-con', anhCon, 'Ném còn', 'Đội Xanh đấu Đội Đỏ quanh Ngã Ba bằng quả còn và chiêu thức: mỗi người một mạng, có ô tô. Đấu với máy.')}${the('cd-ban', anhBan, 'Đấu súng', 'Cảnh sát đấu trộm quanh Ngã Ba: mỗi người một mạng, có ô tô. Đấu với máy, hay lập phòng rủ bạn bè.')}${the('cd-dua', A[2], 'Chạy đua', '<span id="cd-phong" style="padding:0">Hai đội chạy đua, né bẫy, ra chiêu.</span>')}</div></section></div>
 <form hidden><label>Tên của bạn trong phòng đua<input maxlength="14" autocomplete="off" spellcheck="false"></label><button>Vào phòng</button></form>
 ${chiTran ? '<button type="button" id="cd-dong">Ở lại xã</button>' : ''}</div>`;
   document.body.append(e);
@@ -90,6 +92,7 @@ ${chiTran ? '<button type="button" id="cd-dong">Ở lại xã</button>' : ''}</d
     di('dua=1&m=' + man);
   };
   $('#cd-xa')?.addEventListener('click', () => di('xa=1'));
+  $('#cd-con').onclick = () => di('m=1&ban=1&con=1');
   $('#cd-ban').onclick = () => di('m=1&ban=1');
   $('#cd-dua').onclick = () => {
     if (khiDua) {

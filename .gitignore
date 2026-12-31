@@ -3,6 +3,7 @@ node_modules/
 
 # Quá nặng hoặc không phải code game: chỉ giữ trên máy
 /art-source/
+/docs/videos/
 
 *.log
 .env*

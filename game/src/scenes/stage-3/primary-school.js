@@ -2,6 +2,7 @@
 // Đọc theo ảnh đường phố 7/2024 và ảnh vệ tinh 6/2026.
 import * as T from 'three';
 import {DAY, SAN, VT, trongDa} from './primary-school-area.js';
+import {tiemTrangHyn} from '../common/trang-hyn-shop.js';
 
 export function truongTieuHoc(canh) {
   const {CH, HV, M, DP, tx, W3, gy, grp, box, add, cyl, wall, roofM, gable, hip, win, sign, trang, shM, inn, flag, palm, chau, moto, geo, con, bui, rN, rr, rnd, TRG, scene, caNha, C, Pt} = canh;
@@ -356,33 +357,20 @@ export function truongTieuHoc(canh) {
     chiem(x, y, a, w, d);
     return g;
   };
-  const ngoiXam = M('#8292a2', {map: C.red, side: T.DoubleSide});
+  const ngoiXam = M('#6d7180', {map: C.grey, side: T.DoubleSide});
   nhaSau(...vt(5, 14.5), DAY.a, 8, 8, 2, '#e3ddcc', 'tile');
   nhaSau(...vt(12.6, 19), DAY.a, 5.6, 11, 1, '#cdd0c4', 'green');
   nhaSau(...vt(18.4, 19), DAY.a, 5.4, 12, 1, '#c9c6bd', 'grey');
   nhaSau(...vt(25.4, 20.4), DAY.a, 7, 11, 1, '#d8c9a8', 'red');
   nhaSau(...vt(34, 18), DAY.a, 8.4, 9, 2, '#dfe3e6', ngoiXam, 'thai');
 
-  // ---- phía bắc ngõ: ki-ốt trắng cửa cuốn, nhà ba tầng xanh lam đằng sau
-  const aN = huong(.46, -.89), noi = (x, y, X, Z) => [x + X * Math.cos(aN) + Z * Math.sin(aN), y + X * Math.sin(aN) - Z * Math.cos(aN)];
-  {
-    const [x, y] = [-278.2, 331], w = 10.5, d = 4.6, g = dat(x, y, aN, w, d);
-    box(g, w, 3.3, d, wall('#e6e3dc'), 0, 0, 0);
-    box(g, w + .6, .2, d + 1.6, '#d3cfc5', 0, 3.3, .5);
-    for (const [X, m] of [[-3.3, '#cdb9ae'], [0, '#cdb9ae'], [3.3, '#8a8f92']])
-      box(g, 2.7, 2.6, .1, M(m, {map: shM.map}), X, .05, d / 2 + .03);
-    box(g, w, .14, 2.4, '#b5654f', 0, -.02, d / 2 + 1.2);
-    chiem(x, y, aN, w, d);
-    const [a, b] = noi(x, y, -4.2, d / 2 + 2.6), e = dat(a, b, aN);
-    box(e, 1.8, .5, 1.8, '#c4bdae', 0, 0, 0);
-    cay('A', a, b, 6.4, 2.3);
-    flag(W3(...noi(x, y, 4.8, d / 2 + 1.8), gy(x, y)), 3.2);
-    const n = noi(x, y, 1, -7.6);
-    nhaSau(...n, aN, 7.4, 9, 3, '#a9c3dc', '', 'bang');
-  }
+  // ---- phía bắc ngõ: Tiệm nail Trang Hyn, nhà ba tầng cửa sổ xanh đằng sau. Giữa tiệm và dãy cửa hàng là ngõ vào nhà thờ (stage-1/church.js)
+  tiemTrangHyn(canh, {dat, chiem, longDen, cay});
+  nhaSau(-267.3, 348.2, huong(.37, -.93), 6, 10.6, 3, '#dbe6ee', '', 'bang');
 
   // ---- góc ngõ: cửa hàng vật liệu xây dựng Dũng Giang
-  const aD = huong(-.74, -.67), noiD = (X, Z) => [-289.4 + X * Math.cos(aD) + Z * Math.sin(aD), 306.4 + X * Math.sin(aD) - Z * Math.cos(aD)];
+  // Đo lại 12/2026: mép mái hiên theo vệ tinh, hai đầu biển hiệu theo hướng nhìn trong ảnh đường phố chụp từ (-304.9, 307.4)
+  const aD = huong(-.855, -.52), noiD = (X, Z) => [-293.2 + X * Math.cos(aD) + Z * Math.sin(aD), 304.5 + X * Math.sin(aD) - Z * Math.cos(aD)];
   { // gốc ở mép hiên, giữa cửa hàng; -Z đi vào trong
     const w = 10.4, g = grp(W3(...noiD(0, 0), caoNen(...noiD(0, -5), aD, w, 10)), aD), vang = '#dcc27a';
     box(g, w, 2.6, 12.4, '#8d877b', 0, -2.5, -6);
@@ -419,23 +407,34 @@ export function truongTieuHoc(canh) {
     chiem(...noiD(0, -6.8), aD, w, 10.6);
     // xe máy trước cửa
     moto(W3(...noiD(1, 1.6), gy(...noiD(1, 1.6))), aD + 1.2, '#c9cccf');
-    // ngôi nhà lớn phía sau, mái bằng lan can trắng
-    nhaSau(...noiD(1.6, -20.6), aD, 14, 13, 2, '#e2cf96', '', 'bang');
   }
-  { // kho tôn phía sau hàng rào, dọc theo ngõ
-    const [x, y, a, w, d] = [-271.4, 315.4, .46, 19, 8.4], g = dat(x, y, a, w, d);
-    box(g, w, 3.8, d, roofM('grey', w, 4), 0, 0, 0);
-    gable(g, w, d, 3.8, 1.3, 'grey', 0, 0, .5, '#9aa0a2');
+  { // ngôi nhà lớn lùi hẳn vào trong, tường mái trắng, mái tôn xám trên sân thượng, hiên tôn trước nhà
+    const g = nhaSau(-267.3, 301, huong(-.806, -.592), 14.5, 14, 2, '#e2cf96', '', 'bang');
+    box(g, 2.6, 2.5, .3, '#6a4a33', 0, 0, 7.1);
+    gable(g, 9.6, 9.6, 7.3, 1.1, 'grey', 0, 0, .3, '#c9cbc8');
+    add(g, new T.BoxGeometry(14, .08, 4.8), roofM('grey', 13, 4), 0, 2.95, 9.4, {r: [.08, 0, 0]});
+    for (const X of [-6.2, 0, 6.2])
+      cyl(g, .05, 2.85, '#8b98a8', X, 0, 11.6, {n: 8});
+  }
+  // kho tôn dọc theo ngõ, mái tôn gỉ cạnh đó, dãy mái tôn xanh xám phía nam nhà lớn
+  for (const [x, y, a, w, d, h, k] of [[-273.6, 314.8, .342, 16, 8.8, 3.4, 'grey'], [-262.7, 318, .5, 4.6, 10.4, 2.9, 'red'], [-267.9, 287.4, .535, 20, 5, 2.9, 'grey']]) {
+    const g = dat(x, y, a, w, d);
+    box(g, w, h, d, k == 'red' ? wall('#cfc6b2') : roofM('grey', w, 4), 0, 0, 0);
+    gable(g, w, d, h, Math.min(1.2, d * .13), k, 0, 0, .3, '#9aa0a2');
     chiem(x, y, a, w, d);
   }
-  rao([[-295.9, 308.4], [-290.6, 312.1], [-285, 315.6]], 1.2, wall('#dcdad2'), {mu: '#c9c6bd'});
-  rao([[-285, 315.6], [-277.4, 319.4], [-262, 326.8]], 1.7, wall('#c8bfae'), {mu: '#aaa294'});
+  { // gian mái bằng nối cửa hàng với kho
+    const [x, y, a, w, d] = [-281.2, 311.6, .342, 3.4, 8.4], g = dat(x, y, a, w, d);
+    box(g, w, 3, d, wall('#d6d3c2'), 0, 0, 0);
+    box(g, w + .3, .16, d + .3, '#aab3a2', 0, 3, 0);
+    chiem(x, y, a, w, d);
+  }
   // tấm lợp dựng cạnh tường, gạch xếp chồng
   {
-    const g = grp(W3(-291.6, 312.8, gy(-291.6, 312.8)), .6);
+    const g = grp(W3(-293.5, 311.4, gy(-293.5, 311.4)), .55);
     for (let i = 0; i < 6; i++)
       box(g, 1.5, 1, .05, roofM('grey', 2, 1), 0, .02, i * .1, {r: [-.16, 0, 0]});
-    for (const [X, n] of [[2.6, 5], [4, 6], [5.3, 4]])
+    for (const [X, n] of [[1.6, 5], [2.9, 6], [4.1, 4]])
       for (let j = 0; j < n; j++)
         box(g, 1.1, .2, .75, j % 2 ? '#b4553b' : '#a34a34', X, j * .21, 0, {c: false});
   }
@@ -452,8 +451,9 @@ export function truongTieuHoc(canh) {
     sign(g, .5, .62, '#c5281f', [['CÓ ĐIỆN', .5, .36, .2, '#ffe23a'], ['NGUY HIỂM', .5, .7, .17, '#ffe23a']], 0, 1.75, .17);
     return g.position.clone().add(new T.Vector3(0, h - .1, 0));
   };
-  const c0 = cotRong(-297.4, 309.3, huong(-.95, -.3), 8.6), c1 = cotRong(-266.4, 324.6, huong(-.45, .89), 8.2), c2 = cotRong(-239, 341.6, huong(-.45, .89), 8.2);
-  cay('A', -298.2, 311.2, 9.6, 5);
+  const c0 = cotRong(-296.7, 309.7, huong(-.95, -.3), 8.6), c1 = cotRong(-265.3, 324.6, huong(-.45, .89), 8.2), c2 = cotRong(-237.2, 338.6, huong(-.45, .89), 8.2);
+  cay('A', -295.9, 310.8, 9.6, 5);
+  cay('A', -291.5, 298, 8.6, 4.2); // cây trước đầu nam cửa hàng
   cay('A', ...vt(27, -1.2), 10.5, 5.6);
   cay('A', ...vt(17.4, -1.4), 8.6, 3.4);
   for (const [s, r] of [[27, .9], [17.4, .7]]) {

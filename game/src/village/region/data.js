@@ -2,6 +2,7 @@
 // Toạ độ trong tệp này: x về đông, y về bắc (mét). Cảnh 3D dùng z = -y.
 // Hành lang 960 m dọc đường Hồ Chí Minh do scenes/stage-1 dựng; ở đây chỉ lo phần ngoài và khớp mép.
 import {tranhDuong} from '../../scenes/common/clear-road.js';
+import {DAT_VUON, THEM_RONG, noRong} from '../../data/doanh-thu-garden.js';
 
 export const BUOC_KHOI = 35; // số ô đất mỗi cạnh của một khối lưới
 const RONG_SONG = [2.2, 5.5, 25]; // nửa bề rộng: suối, sông nhánh, sông Bưởi (đo trên ảnh vệ tinh)
@@ -81,7 +82,9 @@ export function docDuLieu(G, D, gy, ghep, thacMay) {
     const p = day(vuot(cap(r.slice(1))), 10), w = RONG_SONG[r[0]];
     const z = p.map(([x, y]) => Math.min(tam(x, y), tam(x + 18, y), tam(x - 18, y), tam(x, y + 18), tam(x, y - 18)) - [.8, 1.4, 2.2][r[0]]);
     for (let k = 0; k < 80; k++) for (let i = 0, truoc = z[0]; i < z.length; i++) { const v = z[i]; z[i] = (truoc + v * 2 + z[Math.min(z.length - 1, i + 1)]) / 4; truoc = v; }
-    return {p, w, z};
+    // xanh: khúc suối trước Vườn Hoa Doanh Thu, rộng và trong xanh hơn; wa: nửa bề rộng từng điểm
+    const xanh = p.map(q => r[0] === 1 ? noRong(...q) : 0);
+    return {p, w, z, xanh, wa: xanh.map(t => w + THEM_RONG * t)};
   });
   // chỗ hai dòng gặp nhau: mặt nước dòng nhỏ kéo cho bằng dòng lớn
   [...song].sort((a, b) => b.w - a.w).forEach((s, n, L) => {
@@ -109,7 +112,7 @@ export function docDuLieu(G, D, gy, ghep, thacMay) {
         L = [];
         for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const [s, k] of oS.get((a + i) * 4096 + b + j) || []) {
           const S = song[s], A = S.p[k], B = S.p[k + 1] || A, dx = B[0] - A[0], dy = B[1] - A[1];
-          L.push(A[0], A[1], dx, dy, dx * dx + dy * dy || 1, S.w, s, k);
+          L.push(A[0], A[1], dx, dy, dx * dx + dy * dy || 1, S.wa[k], s, k);
         }
         quanhS.set(o, L = Float64Array.from(L));
       }
@@ -125,15 +128,15 @@ export function docDuLieu(G, D, gy, ghep, thacMay) {
       return {d: m, z: S.z[k] + ((S.z[k + 1] ?? S.z[k]) - S.z[k]) * tt, w: S.w};
     }
     for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) for (const [s, k] of oS.get((a + i) * 4096 + b + j) || []) {
-      const S = song[s], A = S.p[k], B = S.p[k + 1] || A, dx = B[0] - A[0], dy = B[1] - A[1], t = kep(((x - A[0]) * dx + (y - A[1]) * dy) / (dx * dx + dy * dy || 1), 0, 1), d = Math.hypot(A[0] + dx * t - x, A[1] + dy * t - y) - S.w;
+      const S = song[s], A = S.p[k], B = S.p[k + 1] || A, dx = B[0] - A[0], dy = B[1] - A[1], t = kep(((x - A[0]) * dx + (y - A[1]) * dy) / (dx * dx + dy * dy || 1), 0, 1), d = Math.hypot(A[0] + dx * t - x, A[1] + dy * t - y) - S.wa[k];
       if (d < m) { m = d; q = {d, z: S.z[k] + ((S.z[k + 1] ?? S.z[k]) - S.z[k]) * t, w: S.w}; }
     }
     return q;
   };
   // ô 32 m quá thô để thấy lòng sông: ô nào có sông thì chia nhỏ (ground.js) và lấy độ cao đã khoét ở `tamSong`
   const BO = w => w > 20 ? 18 : w > 5 ? 11 : 8, oSong = new Uint8Array(N * N);
-  for (const s of song) for (const [x, y] of s.p) {
-    const r = s.w + BO(s.w) + 5;
+  for (const s of song) for (const [i, [x, y]] of s.p.entries()) {
+    const r = s.wa[i] + BO(s.w) + 5;
     for (let j = Math.max(0, Math.floor((y - r - Y0) / O)); j <= Math.min(N - 1, Math.floor((y + r - Y0) / O)); j++)
       for (let i = Math.max(0, Math.floor((x - r - X0) / O)); i <= Math.min(N - 1, Math.floor((x + r - X0) / O)); i++) if (!oHL(i, j)) oSong[j * N + i] = Math.max(oSong[j * N + i], s.w > 20 ? 1 : 2);
   }
@@ -160,7 +163,8 @@ export function docDuLieu(G, D, gy, ghep, thacMay) {
   const OM = 4, NO = N * O / OM, MANH = Math.ceil(NO / 128), che = new Array(MANH * MANH).fill(null);
   const danh = (x, y, v) => { const i = Math.floor((x - X0) / OM), j = Math.floor((y - Y0) / OM); if (i >= 0 && j >= 0 && i < NO && j < NO) (che[(j >> 7) * MANH + (i >> 7)] ??= new Uint8Array(16384))[(j & 127) * 128 + (i & 127)] |= v; };
   const coGi = (x, y) => { const i = Math.floor((x - X0) / OM), j = Math.floor((y - Y0) / OM); return i >= 0 && j >= 0 && i < NO && j < NO ? che[(j >> 7) * MANH + (i >> 7)]?.[(j & 127) * 128 + (i & 127)] || 0 : 255; };
-  for (const s of song) for (const p of s.p) for (let a = -s.w - 3; a <= s.w + 3; a += 3) for (let b = -s.w - 3; b <= s.w + 3; b += 3) if (a * a + b * b < (s.w + 3) ** 2) danh(p[0] + a, p[1] + b, 8);
+  for (const s of song) s.p.forEach((p, i) => { const w = s.wa[i]; for (let a = -w - 3; a <= w + 3; a += 3) for (let b = -w - 3; b <= w + 3; b += 3) if (a * a + b * b < (w + 3) ** 2) danh(p[0] + a, p[1] + b, 8); });
+  for (let x = -3200; x < -3080; x += 2) for (let y = 5140; y < 5186; y += 2) if (trongDa(x, y, DAT_VUON)) danh(x, y, 6); // Vườn Hoa Doanh Thu trồng cây riêng
   for (const h of ho) { const xs = h.p.map(q => q[0]), ys = h.p.map(q => q[1]); for (let x = Math.min(...xs); x < Math.max(...xs); x += 3) for (let y = Math.min(...ys); y < Math.max(...ys); y += 3) if (trongDa(x, y, h.p)) danh(x, y, 8); }
 
   // ---- đường: điểm mỗi 8 m, độ cao bám đất; qua sông thì thành cầu

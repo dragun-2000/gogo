@@ -9,7 +9,12 @@ Ghi ngày 30/12/2026. Chỉ giữ việc còn mở. Việc đã xong, số đo v
 
 ## Chờ người dùng quyết
 
-- **Đấu súng "Truy Kích"** (`SHOOTER.md`) làm xong, đã đưa lên web tối 30/12/2026 theo lời người dùng. Người dùng chơi thử, báo xe bị mắc, khó lái, khe hẹp không lọt và muốn đánh tới khi một đội chết hết: đã sửa, đưa lên web 31/12/2026 (`CHANGELOG.md`). Còn cần người dùng xem lại: tay lái ô tô, độ khó, điện thoại thật.
+- **Đấu súng "PickGunny"** (tên cũ Truy Kích, đổi ngày 31/12/2026, bản trên web còn tên cũ) (`SHOOTER.md`) làm xong, đã đưa lên web tối 30/12/2026 theo lời người dùng. Người dùng chơi thử, báo xe bị mắc, khó lái, khe hẹp không lọt và muốn đánh tới khi một đội chết hết: đã sửa, đưa lên web 31/12/2026 (`CHANGELOG.md`). Còn cần người dùng xem lại: tay lái ô tô, độ khó, điện thoại thật.
+- **Phim giới thiệu Thạch Quảng** (bản ngang, bản dọc), trụ sở xã, Thác Mây, Vườn Hoa Doanh Thu: làm xong ngày 31/12/2026, chờ người dùng xem. Cô gái trong phim là nhân vật chibi của màn ném còn; đổi nhân vật thì phải quay lại các cảnh có người. Đền Vực Cả, Giếng Rồng cần ảnh mới dựng được.
+- **Nhà thờ Giáo điểm Thạch Quảng** và nhà xung quanh: dựng xong ngày 31/12/2026, chờ người dùng xem. Đã lưu vào `develop`, chưa đưa lên web. Cần ảnh hai bên hông, cổng và nhà xứ để thay phần đang đoán.
+- **Tiệm nail Trang Hyn** ở đầu ngõ vào nhà thờ: dựng xong ngày 31/12/2026, chờ người dùng xem. Cần ảnh mặt tiền và biển thật để thay biển hiệu, đồ trong tiệm đang đoán.
+- **Màn ném còn** (`NEM-CON.md`): làm xong ngày 31/12/2026, chờ người dùng chơi thử. Đã lưu vào `develop`, chưa đưa lên web, chưa chơi qua mạng, chưa thử điện thoại thật. Người dùng ưng thì xóa phần súng (giữ các tệp dùng chung).
+- **Nhân vật chibi cho ném còn**: người dùng đã duyệt mẫu ngày 31/12/2026; bốn người đã vào game. Chờ người dùng chơi thử. Đã lưu vào `develop`, chưa đưa lên web.
 - Lần deploy sau: vẫn phải hỏi trước.
 - Bước 5 của `CLEANUP-PLAN.md`: đổi tên biến và hàm sang tiếng Anh. Nên đợi thử xong v1.0.0.
 - Đăng nhập bằng Facebook: `FACEBOOK-LOGIN-PLAN.md`.
@@ -21,8 +26,9 @@ Ghi ngày 30/12/2026. Chỉ giữ việc còn mở. Việc đã xong, số đo v
 
 - Thử trên điện thoại thật: độ mượt, âm thanh trên iPhone, đấu súng, mạng chậm. Người dùng mới xác nhận điện thoại của mình vào được game (bản `84f63dd`).
 - Chơi trọn màn hình (`ui/loading/app-mode.js`): chưa thử trên Android và iPhone thật, nhất là chỗ tai thỏ và thanh giờ khi mở từ biểu tượng.
-- Đấu súng qua mạng.
-- Dốc phía nam, chợ, trạm y tế, bệnh viện, phòng khám 115: đã dựng ngày 31/12/2026, chưa đưa lên web. Bệnh viện cần ảnh thật mặt trước.
+- Đấu súng qua mạng (bốn phòng có mã, sẵn sàng, ghép nhanh): đã làm ngày 31/12/2026, qua bài thử với người máy, **chưa có người thật đấu với nhau**, chưa thử điện thoại thật, đã lưu vào `develop`, chưa đưa lên web. Đánh nhiều hiệp, đổi bên, lời nhắn nhanh thì chưa làm (`SHOOTER-TEAM-PLAN.md`).
+- Dốc phía nam, chợ, trạm y tế, bệnh viện, phòng khám 115: đã dựng và đưa lên web ngày 31/12/2026. Bệnh viện cần ảnh thật mặt trước.
+- Nút Bỏ trận của đấu súng bấm không ăn: đã sửa ngày 31/12/2026, chưa đưa lên web.
 - Các đường đua ngoài phố trung tâm vẫn tự dựng cảnh riêng.
 - Điện thoại yếu chưa tới 30 hình mỗi giây; tự chỉnh đồ họa vẫn giảm độ nét dù nghẽn ở bộ xử lý.
 - Hình: vết rách của Âu Cơ, Lê Lợi; ngón tay và nét mặt không cử động.

@@ -11,11 +11,14 @@ export const NOI_XA = [
   {n: 'Giặt là Năm Hoa', x: -34, y: -2973, chinh: 1, gan: 20, dung: [-47.8, -2970.7, .986, -.165]},
   {n: 'Nhà văn hóa Thôn Phố', x: 27, y: -2478, chinh: 1, gan: 24, dung: [38, -2480.6, -.99, -.12]}, // scenes/common/culture-house.js
   {n: 'Chợ Thạch Quảng', x: 188, y: -2224, chinh: 1, gan: 40, dung: [177.4, -2200.5, .4, -.915]}, // ba nơi này: scenes/stage-1/public-places.js
+  {n: 'Tiệm nail Trang Hyn', x: 226.5, y: -2492.7, chinh: 1, gan: 16, dung: [229.2, -2499.6, -.37, .93]}, // đầu ngõ vào nhà thờ: scenes/common/trang-hyn-shop.js
+  {n: 'Nhà thờ Giáo điểm Thạch Quảng', x: 208, y: -2422, chinh: 1, gan: 40, dung: [209.4, -2447.4, -.055, .998]}, // giáo phận Thanh Hóa, thôn Quảng Tân: scenes/stage-1/church.js
   {n: 'Bệnh viện Thạch Quảng', x: 232, y: -2050, chinh: 1, gan: 40, dung: [236.4, -2075, -.4, .917]},
   {n: 'Trạm y tế Thạch Quảng', x: 186, y: -1938, chinh: 1, gan: 40, dung: [166, -1938.4, 1, 0]},
   {n: 'Phòng khám 115 Hà Nội', x: 64, y: -1801, chinh: 1, gan: 24, dung: [77.4, -1799.4, -1, .02]},
   {n: 'Trường Mầm non Thạch Quảng', x: 495, y: -2829, chinh: 1}, // theo cảnh 3, dựng từ ảnh thật tháng 7/2024
   {n: 'Bến xe khách Thạch Quảng', x: 62, y: -2822, chinh: 1, dung: [46, -2826, 1, .13]},
+  {n: 'UBND xã Thạch Quảng', x: 316, y: -2612, chinh: 1, dung: [300, -2622, .84, .545]},
   {n: 'Công an xã Thạch Quảng', x: 330, y: -2584},
   {n: 'Trường THPT Thạch Thành IV', x: 341, y: -2724},
   {n: 'Điện Máy Xanh', x: 62, y: -2224, dung: [79, -2225.5, -1, .02]},
@@ -29,6 +32,7 @@ export const NOI_XA = [
   {n: 'Khu sinh thái Thạch Lâm', x: -75, y: 3313, chinh: 1},
   {n: 'Đền Vực Cả, Giếng Rồng', x: 564, y: 3325, chinh: 1},
   {n: 'Trường THCS Thạch Lâm', x: -430, y: 3400},
+  {n: 'Vườn Hoa Doanh Thu', x: -3150, y: 5170, chinh: 1, gan: 45, dung: [-3154.8, 5178.4, .12, -.99]}, // tắm suối mùa hè, thôn Nội Thành: scenes/stage-1/doanh-thu-garden.js
   {n: 'Thôn Khanh', x: 807, y: 6957},
   {n: 'Thác Mây', x: -7665, y: 6990, chinh: 1}
 ];

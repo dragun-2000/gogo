@@ -15,6 +15,7 @@ process.on('exit', () => mc.kill());
 const CAC = [ // tên, trang, phần sau #, mức cho phép (MB)
   ['Tham quan', `http://localhost:${CONG}/`, '#xa=1', 220],
   ['Đấu súng', `http://localhost:${CONG}/`, '#m=1&ban=1', 130],
+  ['Ném còn', `http://localhost:${CONG}/`, '#m=1&ban=1&con=1', 130],
   ['Cảnh 1', mot, '#c=1', 280],
   ['Cảnh 2', mot, '#c=2', 230],
   ['Cảnh 3', mot, '#c=3', 130],

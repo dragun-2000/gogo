@@ -6,7 +6,8 @@ import * as T from 'three';
 import {DEP} from '../../graphics/index.js';
 import {DIEM_ANH, SUC} from '../../graphics/device.js';
 import {gopMau, matMang} from '../../graphics/mesh-packing.js';
-import {CAY, CO, DAT, Doc, docLuoi, mauCay} from './coding.js';
+import {CAY, CO, Doc, docLuoi, mauCay} from './coding.js';
+import {moDat} from './ground-data.js';
 
 const XA = [2000, 900, 600][SUC], MO = SUC ? 3 : 6; // điện thoại nhìn gần hơn, mở ít khối một lúc hơn cho đỡ bộ nhớ
 const LEN = 10; // máy quay cao thêm một mét thì nhìn thêm LEN mét
@@ -62,24 +63,6 @@ export async function moSan(khu) {
   })();
   san.ve.catch(() => {});
   return san;
-}
-
-// mặt đất để đi lại (village/ground-map.js)
-function moDat({n, p, dinh, ...q}, b) {
-  const d = new Doc(b), co = b.subarray(0, n);
-  d.i = n;
-  const M = Array.from(co, c => {
-    if (!c)
-      return null;
-    const san = new Int16Array(1024);
-    d.so(1024, 32, (i, v) => { san[i] = v; });
-    return {san};
-  });
-  for (const m of M)
-    if (m) m.co = d.byte(new Uint8Array(1024), 32);
-  for (const m of M)
-    if (m && dinh) m.dinh = d.byte(new Uint8Array(1024), 32);
-  return {...q, M, kSan: 1 / DAT, kDinh: 1 / dinh};
 }
 
 const bitmap = (b, o) => createImageBitmap(new Blob([b], {type: 'image/webp'}), {premultiplyAlpha: 'none', colorSpaceConversion: 'none', ...o});

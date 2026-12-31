@@ -1,6 +1,6 @@
 // Thử màn chọn chế độ và chế độ đấu súng. Chừng một phút.
 //   node tools/tests/shooter.mjs
-// Hỏng nếu: chế độ tải nhầm dữ liệu cả xã, ống ngắm không báo trúng, điện thoại không tự bắn, xe không chạy, xe đâm vào vật rồi mắc luôn, khe hẹp không lọt, trận tự hết giờ, đường mở thêm không nối được, trận máy đấu máy không kết thúc.
+// Hỏng nếu: nút Dừng, Bỏ trận bấm không ăn, chế độ tải nhầm dữ liệu cả xã, ống ngắm không báo trúng, điện thoại không tự bắn, xe không chạy, xe đâm vào vật rồi mắc luôn, khe hẹp không lọt, trận tự hết giờ, đường mở thêm không nối được, trận máy đấu máy không kết thúc.
 import {spawn} from 'node:child_process';
 import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
@@ -64,7 +64,19 @@ const dau = async (b, dt) => {
     await p.goi('Emulation.setDeviceMetricsOverride', {width: 844, height: 390, deviceScaleFactor: 1, mobile: true});
   }
   await p.vao(pathToFileURL(path.join(GOC, '..', 'game.html')).href + '#c=1&ban=1');
-  await p.chay('chayKhung(8); Element.prototype.setPointerCapture = () => {}; ' + DAT + '; 0');
+  // bấm thật vào giữa nút: vào trận, dừng, bỏ trận thì về menu
+  ok(await p.chay(`(() => { const L = [...document.querySelectorAll('[id]')].map(e => e.id); return L.length == new Set(L).size; })()`), 'hai phần tử trùng id');
+  await p.chay('chayKhung(8); G.ban.batDau(); G.ban.van.dem = .01; chayKhung(5); 0');
+  for (const [nut, man] of [['bs-dung', 'nghi'], ['bs-thoat', 'menu']]) {
+    const {x, y} = await p.chay(`(() => { const r = document.getElementById('${nut}').getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + r.height / 2}; })()`);
+    if (dt) {
+      await p.goi('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [{x, y}]});
+      await p.goi('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
+    } else for (const type of ['mousePressed', 'mouseReleased']) await p.goi('Input.dispatchMouseEvent', {type, x, y, button: 'left', clickCount: 1});
+    await cho(100);
+    ok(await p.chay(`G.ban.man == '${man}'`), `${dt ? 'điện thoại' : 'máy tính'}: bấm ${nut} không ăn`);
+  }
+  await p.chay('Element.prototype.setPointerCapture = () => {}; ' + DAT + '; 0');
   if (dt) {
     // nút phải nằm gọn trong màn hình, không đè nhau
     ok(await p.chay(`(() => { const L = [...document.querySelectorAll('#bs-tay [data-n], #bs-can, #bs-dung')].filter(e => e.offsetWidth).map(e => e.getBoundingClientRect());

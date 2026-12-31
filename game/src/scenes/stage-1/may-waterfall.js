@@ -14,6 +14,7 @@ import {thac} from '../stage-2/waterfall.js';
 import {cauGuongNuoc} from '../stage-2/water-wheel-bridge.js';
 import {lanQuan} from '../stage-2/huts-shops.js';
 import {cayQuanhThac} from '../stage-2/waterfall-plants.js';
+import {trangTriThac} from '../stage-2/waterfall-decor.js';
 
 // dò bằng cách cho đường của cảnh 2 trùng đường của data/village.json: lệch trung bình 5 m trên 9 km
 const DX = -3992, DY = 5092;
@@ -97,7 +98,7 @@ export function dungThacMay(canh) {
   if (!canh.thacMay)
     return;
   const {c2} = canh.thacMay;
-  for (const phan of [matDat, venDuong, cayCo, thac, cauGuongNuoc, lanQuan, cayQuanhThac]) phan(c2);
+  for (const phan of [matDat, venDuong, cayCo, thac, cauGuongNuoc, lanQuan, cayQuanhThac, trangTriThac]) phan(c2);
   doiGoc(c2, canh, DX, DY);
   Object.assign(canh, {guong: c2.guong, nuoc: c2.nuoc});
 }

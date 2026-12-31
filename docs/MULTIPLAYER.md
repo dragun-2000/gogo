@@ -1,5 +1,7 @@
 # Chơi chung: bản thử một phòng
 
+Tệp này nói về **chạy đua**. Đấu súng qua mạng có bốn phòng riêng, xem `SHOOTER.md`.
+
 Một phòng tối đa 8 người, hai đội mỗi đội tối đa 4, mỗi anh hùng chỉ một người dùng (ai chọn trước thì được, máy cũng không trùng), chạy đường "Phố trung tâm Thạch Quảng" (900 m, rộng 7,4 m). Mặc định không có máy; ai trong phòng cũng thêm, bớt máy cho từng đội được. Chưa có tài khoản, xếp hạng, nhiều phòng.
 
 ## Chạy

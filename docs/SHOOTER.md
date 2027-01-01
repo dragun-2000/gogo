@@ -19,10 +19,10 @@
 | Hoa Cải | Sát mặt, mỗi phát tám viên | 2 phát |
 | Mắt Ưng | Rất xa, phải ngắm | 2 phát |
 | Trâu Rừng | Băng 80 viên, đi chậm | 0,7 giây |
-| Hỏa Tiễn | Xa tới 220 m, cả nhóm đứng gần nhau, ô tô; đi chậm | 2 phát, nạp 3,6 giây mỗi quả |
+| Hỏa Tiễn | Bắn cầu xa tới 300 m, cả nhóm đứng gần nhau, ô tô; đi chậm | 2 phát, nạp 3,6 giây mỗi quả |
 | Súng lục | Dự phòng khi hết đạn | 1,4 giây |
 
-- **Hỏa Tiễn** (súng rocket, người dùng yêu cầu 01/01/2027): quả đạn bay thật, 72 m mỗi giây, chạm là nổ trong 8,5 m. Một quả không hạ nổi người đầy máu. Tường che được. Không hại đồng đội, nhưng nổ gần quá thì người bắn dính nửa phần. Điện thoại không tự bắn khi địch gần hơn 10 m. Mỗi đội máy có một người mang; địch tới gần thì máy rút súng lục. Qua mạng, quả đạn đi chung gói với bom (`hoa` trong `net-protocol.js`).
+- **Hỏa Tiễn** (súng rocket, người dùng yêu cầu 01/01/2027): quả đạn **bay cầu vồng**, ra nòng 55 m mỗi giây rồi rơi theo trọng lực, xa nhất chừng 300 m; bắn lên trời thì rơi xuống đất hay mái nhà mới nổ, không biến mất (người dùng chốt 01/01/2027). Nổ trong 8,5 m. Giữ ngắm thì hiện vòng và cột sáng ở chỗ đạn sẽ rơi, kèm số mét; màu xanh là trong vùng nổ có địch (`van.choRoi`). Muốn bắn xa phải chếch nòng lên; `gocCau` tính góc cho máy đấu. Một quả không hạ nổi người đầy máu. Tường che được. Không hại đồng đội, nhưng nổ gần quá thì người bắn dính nửa phần. Điện thoại không tự bắn khi địch gần hơn 10 m. Mỗi đội máy có một người mang; địch tới gần thì máy rút súng lục. Qua mạng, quả đạn đi chung gói với bom (`hoa` trong `net-protocol.js`).
 - Mọi con số ở `src/shooter/rules.js`.
 
 ## Ô tô

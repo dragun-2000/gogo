@@ -2,7 +2,7 @@
 //   node tools/tests/shooter-rules.mjs [số trận máy đấu máy = 4]
 import {dungKhu} from '../../server/shooter-map.js';
 import {tranDau} from '../../src/shooter/match.js';
-import {BOM_MAU, GUC, HOA_TIEN, KHAU, MAU, MUC, SUNG, sungCua} from '../../src/shooter/rules.js';
+import {BOM_MAU, GUC, HOA_TIEN, KHAU, MAU, MUC, SUNG, gocCau, sungCua} from '../../src/shooter/rules.js';
 
 const ban = dungKhu(), loi = [], ok = (dk, t) => dk || loi.push(t), gan = (a, b, e = .5) => Math.abs(a - b) < e;
 const mo = (so = 2) => {
@@ -116,7 +116,7 @@ const yen = (so = 2) => { // trận không có máy, mọi người đứng yên
   chay(14);
   ok(!van.khoi.length, 'khói không tan');
 }
-{ // Hỏa Tiễn: bay thật, nổ diện rộng, xa 80 m vẫn tới, không hại đồng đội, bắn sát mình thì tự dính, mỗi phát một quả
+{ // Hỏa Tiễn: bay cầu vồng, nổ diện rộng, xa 80 m vẫn tới, không hại đồng đội, bắn sát mình thì tự dính, mỗi phát một quả
   const dat = (van, r, m, t = 0) => { const p = ban.P(m, t); Object.assign(r, {x: p.x, z: p.z, y: ban.khu.nen.cao(p.x, p.z), h: 0}); };
   const bay = (xa, dongDoi) => {
     const m = yen(3), {van, toi, dich, su} = m;
@@ -126,7 +126,9 @@ const yen = (so = 2) => { // trận không có máy, mọi người đứng yên
     dat(van, dich[2], 1180 + xa + 20);
     dat(van, m.ban, 1180 + xa, dongDoi ? 1.5 : 30);
     dat(van, van.ds.find(r => r.doi == toi.doi && r != toi && r != m.ban), 1100);
-    Object.assign(toi, {sung: 'hoa-tien', dan: 1, ngam: true, nham: {x: dich[0].x, y: dich[0].y + .9, z: dich[0].z}});
+    Object.assign(toi, {sung: 'hoa-tien', dan: 1, ngam: true, nham: null});
+    const o = van.mat(toi), d = Math.hypot(dich[0].x - o.x, dich[0].z - o.z);
+    toi.nham = {x: dich[0].x, y: o.y + d * Math.tan(gocCau(d, dich[0].y + .6 - o.y)), z: dich[0].z}; // chếch nòng lên bù độ rơi
     toi.bop = true;
     m.chay(.04);
     toi.bop = false;
@@ -148,8 +150,30 @@ const yen = (so = 2) => { // trận không có máy, mọi người đứng yên
   g.chay(.5);
   ok(g.toi.mau < MAU - 15, 'bắn sát mình mà không dính');
   let trung = 0;
-  for (let i = 0; i < 12; i++) { const x = bay(80); x.chay(2); ok(!x.van.bom.length, 'tên lửa bay mãi'); if (x.dich[0].mau < MAU) trung++; }
+  for (let i = 0; i < 12; i++) { const x = bay(80); x.chay(3); if (x.dich[0].mau < MAU) trung++; }
   ok(trung > 6, `ngắm kỹ cách 80 m mà chỉ trúng ${trung}/12`);
+  // bắn thẳng lên trời, bắn chếch đủ hướng kể cả ra ngoài khu đấu: quả nào cũng phải rơi xuống rồi nổ sát đất hay trên nhà, không biến mất, không nổ giữa trời
+  let caoNhat = 0, xaNhat = 0;
+  for (let i = 0; i < 24; i++) {
+    const x = yen(3), {van: v, toi: t} = x, chech = i % 4 == 3 ? 1.56 : .35 + i % 4 * .3, y = i * .7;
+    dat(v, t, 1180 + (i - 12) * 15);
+    Object.assign(t, {sung: 'hoa-tien', dan: 1, batTu: 99, pitch: chech, yaw: y, ngam: true});
+    const o = v.mat(t);
+    t.nham = {x: o.x + Math.sin(y) * Math.cos(chech) * 50, y: o.y + Math.sin(chech) * 50, z: o.z + Math.cos(y) * Math.cos(chech) * 50};
+    const bao = v.choRoi(t);
+    t.bop = true;
+    x.chay(.04);
+    t.bop = false;
+    for (let k = 0; k < 800 && v.bom.length; k++) { const q = v.bom[0]; caoNhat = Math.max(caoNhat, q.y - o.y); x.chay(.02); }
+    const q = x.su.find(e => e.k == 'no')?.q, d = q && ban.khu.nen.cao(q.x, q.z);
+    ok(q, `bắn lên trời hướng ${i} mà không thấy nổ`);
+    if (!q) continue;
+    ok(d == null || q.y - d < 5.3, `nổ giữa trời, cách đất ${(q.y - d).toFixed(1)} m`);
+    xaNhat = Math.max(xaNhat, Math.hypot(q.x - o.x, q.z - o.z));
+    if (i % 4 == 3) ok(Math.hypot(bao.x - q.x, bao.z - q.z) < 12, 'vòng báo chỗ rơi sai');
+  }
+  ok(caoNhat > 120 && xaNhat > 200, `bay cao nhất ${caoNhat | 0} m, xa nhất ${xaNhat | 0} m`);
+  console.log(`Tên lửa bắn cầu: 24/24 quả rơi xuống mới nổ, cao nhất ${caoNhat | 0} m, xa nhất ${xaNhat | 0} m`);
   console.log(`Hỏa Tiễn: cách 30 m người ở tâm còn ${a.mau | 0} máu, người bên cạnh còn ${b.mau | 0}; cách 80 m trúng ${trung}/12`);
 }
 // trúng thân liên tục thì bao lâu mới hạ: mỗi khẩu, tầm hợp với nó

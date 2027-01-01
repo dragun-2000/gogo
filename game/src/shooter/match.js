@@ -238,7 +238,7 @@ export function tranDau({khu, P, soMoiDoi, bao}) {
       r.tan = Math.min(.05, r.tan + s.giat);
       keuSung(r);
       bao({k: 'ban', r, den: {x: o.x + a * 9, y: o.y + b * 9, z: o.z + c * 9}, nguoi: false, trong: true});
-      if (!van.khach) van.bom.push({r, hoa: true, ...o, vx: a * v, vy: b * v, vz: c * v, t: HOA_TIEN.giay});
+      if (!van.khach) van.bom.push({r, hoa: true, ...o, vx: a * v, vy: b * v, vz: c * v});
       return;
     }
     let den = null, nguoi = false, trong = false;
@@ -300,25 +300,41 @@ export function tranDau({khu, P, soMoiDoi, bao}) {
         dau(r, b.st * (1 - .75 * (d / b.rST) ** 1.5) * (r == q.r ? .5 : 1) * (r.xe ? .5 : 1) * (q.r.may && !r.may ? Math.max(.5, van.muc.st) : 1), q.r, {sung: b.n});
     }
   };
+  const coMai = (x, z) => nen.che(x, z) && nen.che(x + 1, z) && nen.che(x - 1, z) && nen.che(x, z + 1) && nen.che(x, z - 1); // che kín một khoảng mới là mái, dây cờ giăng ngang đường thì không
+  // Tên lửa đi một nhịp, trả về đã chạm gì chưa. Dùng cả để tính trước chỗ rơi (`cho`: chỉ hỏi đất và nhà)
+  const bayHoa = (q, dt, cho) => {
+    q.vy -= HOA_TIEN.g * dt;
+    const l = Math.hypot(q.vx, q.vy, q.vz), a = q.vx / l, b = q.vy / l, c = q.vz / l, d = l * dt;
+    const xa = tia(q.x, q.y, q.z, a, b, c, d), n = cho ? null : trungAi(q, a, b, c, xa, q.r), cham = n || xa < d, k = cham ? Math.max(0, (n ? n.s : xa) - .15) : d;
+    q.x += a * k;
+    q.y += b * k;
+    q.z += c * k;
+    const dat = nen.cao(q.x, q.z);
+    if (dat != null) q.dat = dat;
+    // ngoài khu đấu không đo được đất: lấy độ cao đất gần nhất. Rơi lên nhà thì nổ trên mái
+    return !!cham || q.y < (q.dat ?? q.y - 1) + .05 || q.vy < 0 && dat != null && q.y - dat < 5 && q.y - dat > 2.2 && coMai(q.x, q.z);
+  };
+  // chỗ quả tên lửa sẽ rơi nếu bắn ngay lúc này, để vẽ vòng báo khi ngắm
+  van.choRoi = r => {
+    const o = mat(r), h = r.nham ? {x: r.nham.x - o.x, y: r.nham.y - o.y, z: r.nham.z - o.z} : {x: Math.sin(r.yaw), y: Math.tan(r.pitch), z: Math.cos(r.yaw)};
+    const l = HOA_TIEN.v / (Math.hypot(h.x, h.y, h.z) || 1), q = {...o, vx: h.x * l, vy: h.y * l, vz: h.z * l};
+    for (let i = 0; i < 400; i++) if (bayHoa(q, .04, true)) break;
+    return q;
+  };
   const bayBom = dt => {
     for (let i = van.bom.length; i--;) {
       const q = van.bom[i];
-      q.t -= dt;
+      q.t -= dt; // tên lửa không hẹn giờ
       if (q.t <= 0) {
         van.bom.splice(i, 1);
         no(q);
         continue;
       }
-      if (q.hoa) { // bay thẳng, chạm tường, đất, người hay xe thì nổ ngay trước chỗ chạm
-        const l = Math.hypot(q.vx, q.vy, q.vz), a = q.vx / l, b = q.vy / l, c = q.vz / l, d = l * dt;
-        const xa = tia(q.x, q.y, q.z, a, b, c, d), n = trungAi(q, a, b, c, xa, q.r), s = n ? n.s : xa, cham = n || xa < d, k = cham ? Math.max(0, s - .15) : d;
-        q.x += a * k;
-        q.y += b * k;
-        q.z += c * k;
-        if (cham) {
+      if (q.hoa) {
+        if (bayHoa(q, dt)) {
           van.bom.splice(i, 1);
           no(q);
-        } else if (nen.cao(q.x, q.z) == null) van.bom.splice(i, 1); // bay ra khỏi khu đấu
+        }
         continue;
       }
       q.vy -= G * dt;

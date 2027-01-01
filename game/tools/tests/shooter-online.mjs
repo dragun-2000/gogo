@@ -308,10 +308,10 @@ try {
       await den(() => p.van.toi.sung == 'hoa-tien', 2, 'máy mình cầm Hỏa Tiễn');
       const noCu = N.map(q => q.dem.no || 0);
       let bay = 0;
-      p.tuLai = r => { r.di[0] = r.di[1] = 0; r.pitch = .5; r.bop = true; };
+      p.tuLai = r => { r.di[0] = r.di[1] = 0; r.pitch = .2; r.bop = true; };
       await den(() => { bay = Math.max(bay, N.filter(q => q.van.bom.some(e => e.hoa)).length); return bay == N.length; }, 3, 'mọi máy thấy tên lửa bay');
       p.tuLai = r => { r.di[0] = r.di[1] = 0; r.bop = false; };
-      await den(() => N.every((q, i) => (q.dem.no || 0) > noCu[i]), 5, 'mọi máy thấy tên lửa nổ');
+      await den(() => N.every((q, i) => (q.dem.no || 0) > noCu[i]), 9, 'mọi máy thấy tên lửa nổ');
       p.net.lam('tiem');
       await den(() => p.van.toi.kim == 1 && p.van.toi.mau > 90 && p.dem.tiemxong, 5, 'bơm máu qua mạng');
       p.net.lam('khoi');

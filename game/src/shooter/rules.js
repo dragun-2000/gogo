@@ -36,9 +36,15 @@ export const SUNG = {
   // phóng tên lửa: xem HOA_TIEN. st ở đây là khi trúng giữa tâm nổ
   'hoa-tien': {n: 'Hỏa Tiễn', st: 95, dau: 1, nhip: 1, bang: 1, nap: 3.6, tan: .016, ngam: .2, giat: .0250, hat: .0340, xa: 220, toc: .86, zoom: 30, no: true}
 };
-// Đạn của Hỏa Tiễn: bay thẳng `v` mét mỗi giây, chạm là nổ, mọi địch trong `r` mét đều dính, càng xa tâm càng nhẹ; bay quá `giay` giây thì tự nổ. xe: hại xe gấp mấy lần.
+// Đạn của Hỏa Tiễn: bay cầu vồng (người dùng chốt 01/01/2027), ra nòng `v` mét mỗi giây rồi rơi dần theo `g`, chạm đất, nhà, xe hay người mới nổ, không bao giờ nổ giữa trời.
+// Xa nhất chừng 300 m khi chếch lên 45 độ. Mọi địch trong `r` mét đều dính, càng xa tâm càng nhẹ. xe: hại xe gấp mấy lần.
 // Nổ gần quá thì người bắn cũng dính nửa phần, nên đứng cách hơn `gan` mét hãy bắn
-export const HOA_TIEN = {v: 72, r: 8.5, giay: 3.2, xe: 4, gan: 10};
+export const HOA_TIEN = {v: 55, g: 9.8, r: 8.5, xe: 4, gan: 10};
+// phải chếch nòng lên bao nhiêu để rơi trúng chỗ cách `d` mét, cao hơn nòng `h` mét; xa quá tầm thì chếch 45 độ
+export const gocCau = (d, h) => {
+  const {v, g} = HOA_TIEN, k = v ** 4 - g * (g * d * d + 2 * h * v * v);
+  return k < 0 ? Math.PI / 4 : Math.atan2(v * v - Math.sqrt(k), g * d);
+};
 export const KHAU = Object.keys(SUNG);
 export const sungCua = r => SUNG[r.cam == 'dai' ? r.sung : 'luc']; // khẩu đang cầm trên tay
 export const DOI_SUNG = .4; // đổi súng xong chờ bấy nhiêu giây mới bắn được

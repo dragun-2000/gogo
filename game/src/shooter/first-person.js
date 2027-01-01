@@ -61,7 +61,7 @@ export function tayCam({kho, cam, R, scene}) {
       cu = r.yaw;
       const dai = r.cam == 'dai', vai = dai && r.sung == 'hoa-tien', x = vai ? .065 : dai ? .035 : .06, y = vai ? -.035 + .015 * ngam : dai ? .035 : -.03, z = vai ? -.16 : dai ? .10 : .0; // vai: ống phóng to, để thấp và đẩy ra xa cho khỏi che màn hình
       goc.position.set(
-        (x * (vai ? 1 - .5 * ngam : 1) + (dai ? -.153 : -.105) * ngam + lac + Math.sin(nhun) * .010 * chay) * TO,
+        (x + (vai ? -.03 : dai ? -.153 : -.105) * ngam + lac + Math.sin(nhun) * .010 * chay) * TO,
         (-1.615 + y + (dai ? .055 : .10) * ngam + Math.abs(Math.cos(nhun)) * .012 * chay - Math.max(0, r.h > .05 ? .02 : 0)) * TO,
         (z - r.giat * .015) * TO);
     }

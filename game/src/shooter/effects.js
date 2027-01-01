@@ -225,7 +225,8 @@ export function hieuUng({scene, cam}) {
     // to: nổ to gấp mấy lần quả bom thường
     no(p, choang, to = 1) {
       const g = p.clone().add(v.set(0, .7, 0));
-      if (to > 1) { // tên lửa: thêm lớp lửa khói vòng ngoài, số hạt vẫn có trần
+      if (to > 1) { // tên lửa: thêm lớp lửa khói vòng ngoài, số hạt vẫn có trần; cột khói cao để nổ sau nhà vẫn thấy
+        for (let i = 0; i < 6; i++) them({p: g.clone().add(v.set(ra(-.6, .6), i * 1.2, ra(-.6, .6))), v: new T.Vector3(ra(-.5, .5), 5 + i * 3.2, ra(-.5, .5)), tl: ra(2.4, 3.4), s: 1.6, s2: 5 + i * .5, c: i % 2 ? '#4a433d' : '#6b6157', mo: .85});
         for (let i = 0; i < 9; i++) {
           const a = i * .7 + ra(0, .5), x = Math.cos(a), z = Math.sin(a);
           them({p: g.clone().add(v.set(x * 1.6, ra(0, 1), z * 1.6)), v: new T.Vector3(x * ra(5, 9), ra(.8, 3), z * ra(5, 9)), tl: ra(.35, .6), s: 1.4, s2: ra(3, 4.4), c: i % 2 ? '#ff7a22' : '#ffae45', lua: 1.2});

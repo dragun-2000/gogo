@@ -53,6 +53,9 @@ body.bs.choi>canvas{cursor:none}
 #bs-ong.dich::before,#bs-ong.dich::after{background:#ff3b2b}
 #bs-ong.dich b{width:15px;height:15px;margin:-7.5px}
 #bs-ong:not([hidden])~#bs-tam{display:none!important}
+#bs-cho-roi { position: absolute; left: 50%; top: calc(50% - 76px); transform: translateX(-50%); font-weight: 700; font-size: 15px; color: #ffd9cf; text-shadow: 0 1px 3px #000, 0 0 6px #000; white-space: nowrap; pointer-events: none }
+#bs-cho-roi[hidden] { display: none }
+#bs-cho-roi.co { color: #8dff9e }
 #bs-ai{position:absolute;left:50%;top:calc(50% + 34px);transform:translateX(-50%);text-align:center;font-weight:700;font-size:15px;color:#ffc4ba;white-space:nowrap}
 #bs-ong:not([hidden])~#bs-ai{top:calc(50% + min(46vh,40vw)*.66);padding:2px 10px;border-radius:6px;background:rgba(0,0,0,.55)}
 #bs-ai span{display:block;width:84px;height:5px;margin:3px auto 0;border-radius:3px;overflow:hidden;background:rgba(0,0,0,.6)}
@@ -241,7 +244,7 @@ export const khungMan = (SUNG, BOM) => {
 <div id="bs-nhan"></div><div id="bs-dich"></div>
 <div id="bs-nhin" hidden></div>
 <div id="bs-tren"><div id="bs-so"><b></b><span></span><b></b></div><div id="bs-bo" hidden></div></div><canvas id="bs-map" role="img" aria-label="Bản đồ nhỏ"></canvas><button id="bs-xe" hidden></button><div id="bs-cho" hidden></div>
-<div id="bs-tam"><i></i><i></i><i></i><i></i></div><div id="bs-ai" hidden><b></b><span><u></u></span></div><div id="bs-trung"></div><div id="bs-diem"></div><div id="bs-huong"></div>
+<div id="bs-tam"><i></i><i></i><i></i><i></i></div><div id="bs-ai" hidden><b></b><span><u></u></span></div><div id="bs-cho-roi" hidden></div><div id="bs-trung"></div><div id="bs-diem"></div><div id="bs-huong"></div>
 <div id="bs-mau">${hinh('tim')}<b></b><div><span><u></u></span><span><u></u></span></div><i id="bs-kim"></i></div><div id="bs-viec" hidden><b></b><span><u></u></span></div><div id="bs-dan"><i></i><img alt=""><b></b><small></small><u></u></div>
 <div id="bs-tin"></div><div id="bs-bao" role="status"></div><div id="bs-ha"></div><div id="bs-dem"></div><div id="bs-phim" hidden>${PHIM_NHANH}</div>
 <div id="bs-tay" hidden><div id="bs-can"><i></i></div>${nutTay('ban', 'dan', 'Bắn')}${nutTay('ngam', 'ngam', 'Ngắm')}${nutTay('nhay', 'nhay', 'Nhảy')}${nutTay('bom', 'bom', 'Bom', '<b></b>')}${nutTay('khoi', 'khoi', 'Lựu đạn khói', '<b></b>')}${nutTay('tiem', 'tiem', 'Bơm máu', '<b></b>')}<div id="bs-doi">${nutTay('nap', 'nap', 'Nạp đạn')}${nutTay('doi', 'doi', 'Đổi súng')}<button data-n="ghe" aria-label="Đổi ghế" hidden>${hinh('ghe')}</button></div></div>

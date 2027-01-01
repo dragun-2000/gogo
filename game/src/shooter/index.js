@@ -118,6 +118,15 @@ export async function vaoBanSung(dungCanh, san) {
   const hoaI = new T.InstancedMesh(kho.sung.g['hoa-tien-bay'], kho.sung.m, 10), vetHoa = new Map(), TRUC_X = new T.Vector3(1, 0, 0);
   let soHoa = 0; // đấu với máy thì tên lửa chưa có số: tự đánh số âm
   hoaI.frustumCulled = false;
+  const roiM = new T.Mesh(new T.RingGeometry(.9, 1, 48).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({color: '#ff3b1f', transparent: true, opacity: .85, depthTest: false, depthWrite: false, fog: false, toneMapped: false}));
+  roiM.add(new T.Mesh(new T.CircleGeometry(.09, 20).rotateX(-Math.PI / 2), roiM.material));
+  roiM.renderOrder = roiM.children[0].renderOrder = 9;
+  // cột sáng đứng ở chỗ rơi: nhìn xa vòng tròn dẹt lại thành một vạch nên phải có
+  const cotRoi = new T.Mesh(new T.CylinderGeometry(.010, .010, .8, 8, 1, true).translate(0, .4, 0), roiM.material), chuRoi = $('bs-cho-roi');
+  cotRoi.renderOrder = 9;
+  roiM.add(cotRoi);
+  roiM.visible = false;
+  scene.add(roiM);
   hoaI.count = 0;
   scene.add(hoaI);
   const bomI = {};
@@ -555,7 +564,7 @@ export async function vaoBanSung(dungCanh, san) {
         if (!c.h) continue;
         if (l > 1.8) { hieu.duoi(v1.set(q.x, q.y, q.z).addScaledVector(c.h, -.5), c.h); Object.assign(c, {x: q.x, y: q.y, z: q.z}); }
         if (hoaI.count < 10 && cam.position.distanceTo(v0.set(q.x, q.y, q.z)) > 1.6)
-          hoaI.setMatrixAt(hoaI.count++, m0.compose(v0, q0.setFromUnitVectors(TRUC_X, c.h), s1));
+          hoaI.setMatrixAt(hoaI.count++, m0.compose(v0, q0.setFromUnitVectors(TRUC_X, c.h), s2.setScalar(Math.max(1, cam.position.distanceTo(v0) / 28)))); // ở xa thì vẽ to lên cho mắt theo kịp
         continue;
       }
       const e = bomI[q.r.loai];
@@ -564,6 +573,19 @@ export async function vaoBanSung(dungCanh, san) {
     }
     for (const k in bomI) bomI[k].instanceMatrix.needsUpdate = true;
     hoaI.visible = hoaI.count > 0;
+    // đang ngắm bằng ống phóng: vòng đỏ dưới đất báo chỗ đạn sẽ rơi, to bằng vùng nổ
+    const t = van.toi;
+    roiM.visible = t.chet < 0 && t.guc < 0 && t.ngam && !!sungCua(t).no && van.pha == 'choi';
+    if (chuRoi.hidden == roiM.visible) chuRoi.hidden = !roiM.visible;
+    if (roiM.visible && khung % 3 == 0) {
+      const q = van.choRoi(t);
+      roiM.position.set(q.x, q.y + .25, q.z);
+      roiM.scale.setScalar(HOA_TIEN.r);
+      const co = van.ds.some(r => r.doi != t.doi && r.chet < 0 && Math.hypot(r.x - q.x, r.z - q.z) < HOA_TIEN.r && van.thay(t, r)); // chỉ báo địch mình đang thấy
+      roiM.material.color.set(co ? '#4dff6a' : '#ff3b1f');
+      chuRoi.textContent = `Rơi cách ${Math.round(Math.hypot(q.x - t.x, q.z - t.z))} m${co ? ', trúng địch' : ''}`;
+      chuRoi.classList.toggle('co', co);
+    }
     hoaI.instanceMatrix.needsUpdate = true;
     for (const [k, c] of vetHoa) if (tg - c.t > 1 || tg < c.t) vetHoa.delete(k);
   };

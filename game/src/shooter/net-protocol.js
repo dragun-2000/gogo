@@ -1,7 +1,7 @@
 // PickGunny qua mạng: thứ máy chủ (server/shooter-*.js) và máy người chơi (net.js) phải hiểu giống nhau. Đổi ở đây thì cả hai bên cùng đổi.
-import {MAU, O_TO} from './rules.js';
+import {GUC, KHAU, MAU, O_TO} from './rules.js';
 
-export const PB_BAN = 1; // tăng khi đổi cách gửi, để trang cũ biết mà tải lại
+export const PB_BAN = 2; // tăng khi đổi cách gửi, để trang cũ biết mà tải lại
 export const MA_PHONG = ['TK01', 'TK02', 'TK03', 'TK04']; // bốn phòng luôn có sẵn
 export const SO_GHE = 8, MOI_DOI = SO_GHE / 2; // ghế 0..3 là đội trộm, 4..7 là cảnh sát
 export const doiGhe = i => i < MOI_DOI ? 0 : 1;
@@ -19,7 +19,7 @@ export const tronGoc = a => gon(a) / GOC;
 
 // ---- lệnh của người chơi: mỗi nhịp 12 byte, gửi hai nhịp một lần
 const DAU_LENH = 10, MOT_LENH = 12;
-const CO = ['nhanh', 'ngam', 'bop', 'phanh', 'cui', 'nhay', 'nap', 'bom'], CO2 = ['xe', 'ghe'];
+const CO = ['nhanh', 'ngam', 'bop', 'phanh', 'cui', 'nhay', 'nap', 'bom'], CO2 = ['xe', 'ghe', 'khoi', 'tiem', 'doi'];
 const goiCo = (h, L) => L.reduce((n, k, i) => n | (h[k] ? 1 << i : 0), 0);
 // so: số thứ tự nhịp đầu; xem: người chơi đang nhìn thấy trận ở giây thứ mấy (hình người khác luôn chậm hơn một chút)
 export function goiLenh(so, xem, L) {
@@ -70,7 +70,7 @@ export function apLenh(r, h) {
 
 // ---- hình trận: phần chung cho cả phòng, rồi tới phần riêng của từng người
 // r: người; c: ô tô. Xe không đổi gì thì không gửi lại, `con` cho biết xe nào còn trong trận.
-const DAU = 16, NGUOI = 29, XE = 22, BOM_ = 14, RIENG = 45, LAI = 44;
+const DAU = 16, NGUOI = 35, XE = 22, BOM_ = 14, RIENG = 45, LAI = 44;
 const LAI_ = ['x', 'z', 'y', 'yaw', 'v', 'be', 'vuong', 'ngua', 'nghieng', 'lan', 'va'], RIENG_ = ['x', 'z', 'y', 'h', 'vx', 'vz', 'vy', 'cui', 'nap', 'mu'];
 const phan = (x, n = 254) => x < 0 ? 0 : 1 + Math.round(kep(x, 0, 1) * n); // 0: không có, 1..255: từ đầu tới cuối
 
@@ -108,7 +108,7 @@ export function goiTran(van, nho, het) {
   v.setUint8(DAU, ds.length);
   let p = DAU + 1;
   for (const r of ds) {
-    v.setUint8(p, (r.chet >= 0 ? 1 : 0) | (r.ngam ? 2 : 0) | (r.batTu > 0 ? 4 : 0) | (r.nhanh ? 8 : 0) | (r.rot ? 16 : 0));
+    v.setUint8(p, (r.chet >= 0 ? 1 : 0) | (r.ngam ? 2 : 0) | (r.batTu > 0 ? 4 : 0) | (r.nhanh ? 8 : 0) | (r.rot ? 16 : 0) | (r.cam == 'dai' ? 32 : 0) | (r.nemKhoi ? 64 : 0));
     v.setUint8(p + 1, Math.round(kep(r.cui, 0, 1) * 255));
     v.setUint8(p + 2, r.xe ? r.xe.id : 255);
     v.setUint8(p + 3, r.ghe);
@@ -124,6 +124,12 @@ export function goiTran(van, nho, het) {
     v.setUint8(p + 26, phan(r.nem));
     v.setUint8(p + 27, r.dan);
     v.setUint8(p + 28, r.bom);
+    v.setUint8(p + 29, KHAU.indexOf(r.sung));
+    v.setUint8(p + 30, r.danKhac);
+    v.setUint8(p + 31, r.khoi | r.kim << 4);
+    v.setUint8(p + 32, phan(r.tiem));
+    v.setUint8(p + 33, r.guc < 0 ? 0 : phan(r.guc / GUC.giay));
+    v.setUint8(p + 34, phan(r.cuu));
     p += NGUOI;
   }
   v.setUint16(p, con);
@@ -157,11 +163,14 @@ export function moTran(buf) {
   const g = {pha: v.getUint8(1) ? 'choi' : 'dem', t: f(2), bo: {i: v.getUint8(6), thu: !!v.getUint8(7), con: f(8), r: f(12)}, nguoi: [], xe: new Map(), bom: []};
   let p = DAU + 1;
   for (let i = 0; i < n; i++, p += NGUOI) {
+    const so = (q, k = 1) => { const x = v.getUint8(p + q); return x ? (x - 1) / 254 * k : -1; }; // ngược của phan()
     const co = v.getUint8(p), xe = v.getUint8(p + 2), nap = v.getUint8(p + 25), nem = v.getUint8(p + 26);
     g.nguoi.push({
       chet: !!(co & 1), ngam: !!(co & 2), batTu: !!(co & 4), nhanh: !!(co & 8), rot: !!(co & 16), cui: v.getUint8(p + 1) / 255, xe: xe == 255 ? -1 : xe, ghe: v.getUint8(p + 3),
       x: f(p + 4), y: f(p + 8), z: f(p + 12), h: v.getUint8(p + 16) / 50, yaw: v.getInt16(p + 17) / GOC, pitch: v.getInt16(p + 19) / GOC, vx: v.getInt8(p + 21) / 10, vz: v.getInt8(p + 22) / 10,
-      mau: v.getUint8(p + 23), giap: v.getUint8(p + 24), nap: nap ? (nap - 1) / 254 : -1, nem: nem ? (nem - 1) / 254 : -1, dan: v.getUint8(p + 27), bom: v.getUint8(p + 28)
+      mau: v.getUint8(p + 23), giap: v.getUint8(p + 24), nap: nap ? (nap - 1) / 254 : -1, nem: nem ? (nem - 1) / 254 : -1, dan: v.getUint8(p + 27), bom: v.getUint8(p + 28),
+      cam: co & 32 ? 'dai' : 'ngan', nemKhoi: !!(co & 64), sung: KHAU[v.getUint8(p + 29)], danKhac: v.getUint8(p + 30), khoi: v.getUint8(p + 31) & 15, kim: v.getUint8(p + 31) >> 4,
+      tiem: so(32), guc: so(33, GUC.giay), cuu: Math.max(0, so(34))
     });
   }
   g.con = v.getUint16(p);

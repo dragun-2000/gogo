@@ -103,7 +103,7 @@ body.bs.choi>canvas{cursor:none}
 #bs #bs-tay [data-n=ngam].bat{background:var(--nhan);color:#1a1405}
 #bs #bs-tay [data-n=nhay]{right:calc(146px + var(--ar));bottom:calc(20px + var(--ab))}
 #bs #bs-tay [data-n=bom]{right:calc(48px + var(--ar));bottom:calc(170px + var(--ab))}
-#bs-tay [data-n=bom] b{position:absolute;right:-2px;bottom:-2px;min-width:22px;height:22px;border-radius:11px;background:#fff;color:#111;font:700 14px/22px var(--chu)}
+#bs-tay>button b{position:absolute;right:-2px;bottom:-2px;min-width:22px;height:22px;border-radius:11px;background:#fff;color:#111;font:700 14px/22px var(--chu)}
 #bs-tay button.het{opacity:.35}
 #bs-doi{position:absolute;display:flex;gap:6px;left:calc(138px + var(--al));top:calc(62px + var(--at))}
 #bs #bs-doi button{display:grid;place-items:center;width:48px;height:44px;padding:0;touch-action:none}
@@ -121,6 +121,16 @@ body.bs.choi>canvas{cursor:none}
 #bs.cam #bs-dan{left:calc(138px + var(--al));right:auto;top:calc(8px + var(--at));bottom:auto;padding:4px 10px;gap:10px}
 #bs.cam #bs-dan>b{font-size:25px;min-width:30px}#bs.cam #bs-dan>small{font-size:13px}#bs.cam #bs-dan img,#bs.cam #bs-dan>i{display:none}
 #bs.cam #bs-tin{font-size:12px}
+#bs-kim{display:flex;align-items:center;gap:2px;margin-left:4px;font-style:normal;color:#3dff8f}#bs-kim .ic{width:21px;height:21px}#bs-kim .mat{color:#fff;opacity:.2}#bs #bs-kim kbd{margin-left:4px}
+#bs-kim.nen .ic:first-child,#bs #bs-tay button.nen{animation:bs-dap .7s infinite}
+#bs-dan>i .khoi{color:#d3d8dc;margin-left:3px}
+#bs-viec{position:absolute;left:50%;top:62%;transform:translateX(-50%);display:grid;gap:6px;min-width:min(260px,60vw);padding:9px 16px 11px;border-radius:12px;background:var(--nen);font-weight:700;text-align:center;white-space:nowrap}#bs-viec[hidden]{display:none}
+#bs-viec span{display:block;height:8px;border-radius:4px;overflow:hidden;background:rgba(255,255,255,.18)}#bs-viec u{display:block;height:100%;transform-origin:0 0;background:#3dff8f}#bs-viec.guc u{background:#ff5540}
+.bs-ten.guc{color:#ff8a78}
+#bs #bs-tay [data-n=khoi]{right:calc(122px + var(--ar));bottom:calc(186px + var(--ab));width:54px;height:54px}
+#bs #bs-tay [data-n=tiem]{right:calc(228px + var(--ar));bottom:calc(118px + var(--ab));width:60px;height:60px;border-color:#3dff8f;color:#3dff8f}
+#bs.cam #bs-kim{display:none}#bs.cam #bs-viec{top:calc(56px + var(--at));min-width:176px;padding:6px 12px 8px;font-size:13px}
+#bs.guc #bs-tay>button,#bs.guc #bs-doi,#bs.guc #bs-dan,#bs.guc #bs-tam,#bs.guc #bs-xe,#bs.ngoi [data-n=khoi],#bs.ngoi [data-n=doi]{display:none!important}
 #bs-phim{position:absolute;left:50%;bottom:calc(96px + var(--ab));transform:translateX(-50%)}
 
 /* ---- màn vào chơi: cảnh phố thật ở phía sau, hai người đứng đó, chạm vào ai là vào đội ấy */
@@ -218,11 +228,11 @@ export const MAN_PHU = phim => `<div id="bs-chinh" class="bs-mh hep" hidden><div
 <div id="bs-doc">Xoay ngang điện thoại để chơi</div>`;
 export const nutTay = (n, h, t, them = '') => `<button data-n="${n}" aria-label="${t}">${hinh(h)}${them}</button>`;
 
-const PHIM = bangPhim([['W A S D', 'Đi'], ['trai', 'Bắn'], ['phai', 'Ngắm'], ['Shift', 'Đi bộ'], ['Space', 'Nhảy'], ['C', 'Núp'], ['R', 'Nạp đạn'], ['G', 'Ném bom'], ['F', 'Lên xe'], ['Q', 'Đổi ghế'], ['M', 'Bản đồ']]);
-const PHIM_NHANH = bangPhim([['W A S D', 'Đi'], ['trai', 'Bắn'], ['phai', 'Ngắm'], ['G', 'Bom'], ['F', 'Lên xe']]);
+const PHIM = bangPhim([['W A S D', 'Đi'], ['trai', 'Bắn'], ['phai', 'Ngắm'], ['Shift', 'Đi bộ'], ['Space', 'Nhảy'], ['C', 'Núp'], ['R', 'Nạp đạn'], ['Q', 'Đổi súng, ghế'], ['G', 'Ném bom'], ['T', 'Ném khói'], ['E', 'Bơm máu'], ['F', 'Nhặt, lên xe'], ['M', 'Bản đồ']]);
+const PHIM_NHANH = bangPhim([['W A S D', 'Đi'], ['trai', 'Bắn'], ['phai', 'Ngắm'], ['E', 'Bơm máu'], ['Q', 'Đổi súng'], ['G', 'Bom'], ['T', 'Khói'], ['F', 'Nhặt, lên xe']]);
 // sung: số liệu từng đội từ rules.js; ảnh vũ khí gắn vào sau (data-anh) khi đã chụp xong
 export const khungMan = (SUNG, BOM) => {
-  const the = k => { const s = SUNG[k]; return `<img alt="${s.n}" data-anh="${k}-dai">${thanhSo([['soc', 'Sát thương', s.st / 28], ['nhanh', 'Tốc độ', .074 / s.nhip * 1.3], ['on', 'Ổn định', 1.25 - s.giat * 70], ['dan', 'Băng đạn', s.bang / 45]].map(([h, t, v]) => [h, t, Math.max(.1, Math.min(1, v))]))}<small><img alt="" data-anh="${k}-bom">${BOM[k].n}</small>`; };
+  const the = k => { const s = SUNG[k]; return `<img alt="${s.n}" data-anh="${k}-dai">${thanhSo([['soc', 'Sát thương', s.st / 14.5], ['nhanh', 'Tốc độ', .074 / s.nhip * 1.3], ['on', 'Ổn định', 1.25 - s.giat * 70], ['dan', 'Băng đạn', s.bang / 45]].map(([h, t, v]) => [h, t, Math.max(.1, Math.min(1, v))]))}<small><img alt="" data-anh="${k}-bom">${BOM[k].n}</small>`; };
   return `
 <div id="bs-choi" hidden>
 <div id="bs-ong" hidden><i></i><u></u><b></b></div><div id="bs-khoanh"></div>
@@ -231,9 +241,9 @@ export const khungMan = (SUNG, BOM) => {
 <div id="bs-nhin" hidden></div>
 <div id="bs-tren"><div id="bs-so"><b></b><span></span><b></b></div><div id="bs-bo" hidden></div></div><canvas id="bs-map" role="img" aria-label="Bản đồ nhỏ"></canvas><button id="bs-xe" hidden></button><div id="bs-cho" hidden></div>
 <div id="bs-tam"><i></i><i></i><i></i><i></i></div><div id="bs-ai" hidden><b></b><span><u></u></span></div><div id="bs-trung"></div><div id="bs-diem"></div><div id="bs-huong"></div>
-<div id="bs-mau">${hinh('tim')}<b></b><div><span><u></u></span><span><u></u></span></div></div><div id="bs-dan"><i></i><img alt=""><b></b><small></small><u></u></div>
+<div id="bs-mau">${hinh('tim')}<b></b><div><span><u></u></span><span><u></u></span></div><i id="bs-kim"></i></div><div id="bs-viec" hidden><b></b><span><u></u></span></div><div id="bs-dan"><i></i><img alt=""><b></b><small></small><u></u></div>
 <div id="bs-tin"></div><div id="bs-bao" role="status"></div><div id="bs-ha"></div><div id="bs-dem"></div><div id="bs-phim" hidden>${PHIM_NHANH}</div>
-<div id="bs-tay" hidden><div id="bs-can"><i></i></div>${nutTay('ban', 'dan', 'Bắn')}${nutTay('ngam', 'ngam', 'Ngắm')}${nutTay('nhay', 'nhay', 'Nhảy')}${nutTay('bom', 'bom', 'Bom', '<b></b>')}<div id="bs-doi">${nutTay('nap', 'nap', 'Nạp đạn')}<button data-n="ghe" aria-label="Đổi ghế" hidden>${hinh('ghe')}</button></div></div>
+<div id="bs-tay" hidden><div id="bs-can"><i></i></div>${nutTay('ban', 'dan', 'Bắn')}${nutTay('ngam', 'ngam', 'Ngắm')}${nutTay('nhay', 'nhay', 'Nhảy')}${nutTay('bom', 'bom', 'Bom', '<b></b>')}${nutTay('khoi', 'khoi', 'Lựu đạn khói', '<b></b>')}${nutTay('tiem', 'tiem', 'Bơm máu', '<b></b>')}<div id="bs-doi">${nutTay('nap', 'nap', 'Nạp đạn')}${nutTay('doi', 'doi', 'Đổi súng')}<button data-n="ghe" aria-label="Đổi ghế" hidden>${hinh('ghe')}</button></div></div>
 <div id="bs-nut2"><button id="bs-dung" aria-label="Dừng">${hinh('dung')}</button></div>
 </div>
 ${manChao('Pick<b>Gunny</b>', [{d: 1, ten: 'Cảnh sát', than: the('canh-sat')}, {d: 0, ten: 'Trộm', than: the('ke-trom')}], `<button id="bs-mang" class="bs-lon" hidden>${hinh('nhom')}Chơi với mọi người</button>`)}

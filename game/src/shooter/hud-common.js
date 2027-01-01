@@ -77,11 +77,11 @@ export function bangChung({$, cam, van, doi, anh = () => null, bieu = () => null
       lop('ngoi', !!c);
       lop('xem', r.chet >= 1.5);
       // nút lên, xuống xe
-      const gan = r.chet < 0 && van.pha == 'choi' ? c || van.xeGan(r) : null;
+      const sung = van.sungGan?.(r), gan = r.chet < 0 && van.pha == 'choi' ? sung || c || van.xeGan(r) : null; // súng dưới chân thì nhặt trước
       if (cu.nx !== !gan) $('bs-xe').hidden = cu.nx = !gan;
       if (gan) {
-        const t = c ? 'Xuống xe' : `${gan.ghe[0] ? 'Ngồi cùng' : 'Lái'} ${XE[gan.k].n}`;
-        if (cu.xe !== t) { cu.xe = t; $('bs-xe').innerHTML = `${hinh('xe')} ${t}${cam ? '' : ' <kbd>F</kbd>'}`; }
+        const t = sung ? `Nhặt ${van.tenSung(sung.s)}` : c ? 'Xuống xe' : `${gan.ghe[0] ? 'Ngồi cùng' : 'Lái'} ${XE[gan.k].n}`;
+        if (cu.xe !== t) { cu.xe = t; $('bs-xe').innerHTML = `${hinh(sung ? 'dan' : 'xe')} ${t}${cam ? '' : ' <kbd>F</kbd>'}`; }
       }
       if (cu.dg !== !c) nutGhe.hidden = cu.dg = !c;
       if (cu.co !== !c) cho.hidden = cu.co = !c;

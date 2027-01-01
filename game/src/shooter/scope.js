@@ -1,5 +1,6 @@
 // Ống ngắm và phần báo tâm đang chỉ vào ai: kính tròn, vạch đo, tên và khoảng cách của địch, khung đánh dấu địch đang lộ trong kính.
 import * as T from 'three';
+import {sungCua} from './rules.js';
 
 export function ongNgam({$, cam, van}) {
   const o = $('bs-ong'), ai = $('bs-ai'), L = [], v = new T.Vector3(), cu = {};
@@ -8,12 +9,12 @@ export function ongNgam({$, cam, van}) {
   return {
     // z: 0 chưa ngắm .. 1 đang nhìn qua kính; tren: địch ở đúng tâm
     ve(dt, z, tren) {
-      const r = van.toi, kinh = z > .6 && r.nap < 0;
+      const r = van.toi, kinh = z > .6 && r.nap < 0 && r.tiem < 0 && !!sungCua(r).ong;
       if (cu.k !== kinh) o.hidden = !(cu.k = kinh);
       const co = tren && r.chet < 0;
       if (cu.co !== !!co) ai.hidden = !(cu.co = !!co);
       if (co) {
-        const c = `${tren.ten}, ${Math.round(Math.hypot(tren.x - r.x, tren.z - r.z))} m`;
+        const c = `${tren.ten}${tren.guc >= 0 ? ' (gục)' : ''}, ${Math.round(Math.hypot(tren.x - r.x, tren.z - r.z))} m`;
         if (cu.c !== c) ai.firstChild.textContent = cu.c = c;
         const m = Math.max(0, tren.mau / 100).toFixed(2);
         if (cu.m !== m) ai.lastChild.firstChild.style.transform = `scaleX(${cu.m = m})`;

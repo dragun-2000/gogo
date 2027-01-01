@@ -10,6 +10,17 @@ Người dùng thấy phim 2 phút 57 giây quá chậm, thiếu điện ảnh; 
 - Hai cú máy mới trong game: `pho` chạy sát đường dưới hàng cờ, `troixuong` lao từ trời xuống Ngã Ba.
 - Nhạc: "The Old Ways Know" của MoonpetalMedia trên Pixabay, giọng nữ hát tiếng Anh, tác giả ghi là làm bằng AI. Giấy phép Pixabay cho dùng trong phim nhưng cấm phát tán riêng tệp nhạc, nên tệp nhạc không lên git. Chưa tìm được bài tiếng Việt có lời vừa hay vừa chắc được phép dùng.
 
+## PickGunny: luật mới, nhiều súng, máu phải nhặt (01/01/2027)
+
+Người dùng thấy chết quá nhanh, muốn nhiều vũ khí, nhiều cách đánh, và máu phải nhặt đồ cứu thương rồi bơm chứ không tự tăng.
+
+- Sát thương giảm còn chừng một nửa: trúng thân liên tục 0,9 giây mới hết máu, trước là 0,4. Hết máu còn được gục chờ đồng đội cứu.
+- Bỏ tự hồi máu. Túi cứu thương, ống máu, lựu đạn khói, súng lục, bốn khẩu nhặt được. Chi tiết: `SHOOTER.md`.
+- Máy biết nhặt túi, bơm máu, cứu đồng đội, thả khói khi cứu. Hai mươi bốn trận máy đấu máy đều xong, mỗi trận 2 tới gần 4 phút.
+- Súng mới dựng bằng mã nên không tải thêm tệp nào. Chơi mạng dùng gói tin mới (`PB_BAN` = 2).
+- Ném Còn giữ luật cũ, máu vẫn tự hồi.
+- Bài thử mới `npm run test:shooter-rules`.
+
 ## Đưa lên web, sửa nút "Vào phòng" (01/01/2027)
 
 - Đưa `fec4802` lên web trưa 01/01/2027 theo lời người dùng: màn chính mới, chiêu gọn, PickGunny và Ném Còn mới, cùng các phần đã có sẵn trên `develop`.

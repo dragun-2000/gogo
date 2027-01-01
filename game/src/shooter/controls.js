@@ -14,14 +14,15 @@ export function dieuKhien({$, canvas, van, cam, nho, choi, dung, mo, phongTo, xe
     r.pitch = Math.max(-1.1, Math.min(1.1, r.pitch - dy * k));
   };
   const lam = {
+    khoi: r => van.nemBom(r, true), tiem: r => van.tiem(r), doi: r => van.doiSung(r),
     nhay: r => van.nhay(r), nap: r => van.napDan(r), bom: r => van.nemBom(r), xe: r => van.lenXuong(r), ghe: r => van.doiGhe(r),
     cui: r => { r.cuiMuon = !r.cuiMuon; },
     ngam: () => { zoom = !zoom; }
   };
   const goi = k => { if (song() && !(k in QUA_MANG && lenh?.(k))) lam[k](toi()); };
 
-  const QUA_MANG = {nhay: 1, nap: 1, bom: 1, xe: 1, ghe: 1};
-  const PHIM = {Space: 'nhay', KeyR: 'nap', KeyQ: 'ghe', KeyG: 'bom', KeyC: 'cui', KeyF: 'xe'};
+  const QUA_MANG = {nhay: 1, nap: 1, bom: 1, xe: 1, ghe: 1, khoi: 1, tiem: 1, doi: 1};
+  const PHIM = {Space: 'nhay', KeyR: 'nap', KeyG: 'bom', KeyT: 'khoi', KeyE: 'tiem', KeyC: 'cui', KeyF: 'xe'};
   addEventListener('keydown', e => {
     if (e.code == 'Escape' || e.code == 'KeyP')
       return choi() && dung();
@@ -34,8 +35,13 @@ export function dieuKhien({$, canvas, van, cam, nho, choi, dung, mo, phongTo, xe
     phim.add(e.code);
     if (e.code == 'KeyM')
       return phongTo();
+    if (e.code == 'KeyQ')
+      return goi(toi()?.xe ? 'ghe' : 'doi');
+    if (/^Digit[12]$/.test(e.code))
+      return cam12(e.code == 'Digit1');
     PHIM[e.code] && goi(PHIM[e.code]);
   });
+  const cam12 = dai => toi() && (toi().cam == 'dai') != dai && goi('doi');
   addEventListener('keyup', e => phim.delete(e.code));
   addEventListener('blur', () => { phim.clear(); toi() && (toi().bop = false); });
 
@@ -61,6 +67,8 @@ export function dieuKhien({$, canvas, van, cam, nho, choi, dung, mo, phongTo, xe
       if (e.button == 2)
         zoom = true;
     });
+    let lan = 0; // lăn chuột: đổi súng, mỗi cú lăn chỉ tính một lần
+    addEventListener('wheel', e => { if (choi() && e.timeStamp - lan > 250) { lan = e.timeStamp; goi('doi'); } }, {passive: true});
     addEventListener('mouseup', e => {
       if (e.button == 0 && toi())
         toi().bop = false;

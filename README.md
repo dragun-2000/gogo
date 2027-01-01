@@ -37,6 +37,7 @@ Chạy trong thư mục `game`:
 | `npm run test:flow` | Thử luồng vào xã, tạo nhân vật, vào phòng, đua, về xã |
 | `npm run test:shooter` | Thử màn chọn chế độ và đấu súng (khoảng nửa phút) |
 | `npm run test:nem-con` | Thử màn ném còn (khoảng một phút) |
+| `npm run test:shooter-rules` | Thử luật PickGunny (khoảng mười giây) |
 | `npm run test:shooter-online` | Thử đấu súng qua mạng (khoảng một phút) |
 | `npm run test:memory` | Đo bộ nhớ từng cảnh, báo hỏng nếu phình lại |
 | `npm run balance` | Đo độ khó Dễ, Vừa, Khó |

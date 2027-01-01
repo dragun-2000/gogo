@@ -1,12 +1,12 @@
-// Máy điều khiển: tìm địch, bắn từng loạt, núp khi yếu, chạy vào vòng bo, nhặt thùng, lần theo tiếng súng. Mỗi máy nghĩ khoảng 6 lần một giây.
+// Máy điều khiển: tìm địch, bắn từng loạt, núp khi yếu, bơm máu, cứu đồng đội gục, chạy vào vòng bo, nhặt đồ, lần theo tiếng súng. Mỗi máy nghĩ khoảng 6 lần một giây.
 // Việc liên quan tới ô tô ở bot-driver.js.
-import {SUNG} from './rules.js';
+import {sungCua} from './rules.js';
 import {TAM, cachTam} from './zone.js';
 import {ngoiXe, timXe} from './bot-driver.js';
 
 const goc = a => Math.atan2(Math.sin(a), Math.cos(a)), xa2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
-// Đi đâu bây giờ: vào vòng bo sắp tới, thùng tiếp tế, chỗ vừa có tiếng súng, hoặc lùng quanh
+// Đi đâu bây giờ: vào vòng bo sắp tới, túi cứu thương, thùng đạn dược, chỗ vừa có tiếng súng, hoặc lùng quanh
 function chonDen(van, khu, r) {
   const {bo} = van, R = bo.rSau, d = cachTam(r);
   const trong = (r0, r1) => { const g = Math.random() * 6.283, k = Math.sqrt(r0 * r0 + Math.random() * (r1 * r1 - r0 * r0)); return khu.cho(TAM.x + Math.sin(g) * k, TAM.z + Math.cos(g) * k); };
@@ -15,9 +15,11 @@ function chonDen(van, khu, r) {
     const g = Math.atan2(r.x - TAM.x, r.z - TAM.z) + (Math.random() - .5) * 1.4, k = R * (.35 + Math.random() * .45);
     return {...khu.cho(TAM.x + Math.sin(g) * k, TAM.z + Math.cos(g) * k), gap: true};
   }
-  if (r.giap < 15 || !r.bom) {
-    let tot = null, g = van.t < 70 ? 190 : 90; // đầu trận tản ra lục thùng quanh nhà, mỗi người một thùng
+  const yeu = r.mau < 75 && !r.kim;
+  if (yeu || r.giap < 15 || !r.bom || !r.kim) {
+    let tot = null, g = yeu || van.t < 70 ? 190 : 90; // đầu trận tản ra lục thùng quanh nhà, mỗi người một thùng
     for (const q of van.thung) {
+      if (q.k == 'sung' || (q.k == 'kim' ? r.kim : yeu || r.giap >= 15 && r.bom)) continue;
       if (van.ds.some(p => p != r && p.doi == r.doi && p.chet < 0 && p.nao.den?.q == q)) continue;
       const e = xa2(q, r);
       if (e < g && cachTam(q) < bo.r - 5 && q.cao < 20) { g = e; tot = q; }
@@ -49,8 +51,25 @@ function choNup(van, khu, r, q) {
   return null;
 }
 
+// đồng đội gục ở gần mà mình là người đứng gần nhất thì tới cứu
+function canCuu(van, r) {
+  let tot = null, g = 70;
+  for (const q of van.ds) {
+    if (q == r || q.doi != r.doi || q.chet >= 0 || q.guc < 0 || cachTam(q) > van.bo.r + 5) continue;
+    const d = xa2(q, r);
+    if (d < g && !van.ds.some(p => p != r && p.may && p.doi == r.doi && p.chet < 0 && p.guc < 0 && !p.xe && xa2(p, q) < d - 1)) { g = d; tot = q; }
+  }
+  return tot;
+}
+
 export function nghi(van, khu, r, dt) {
   const n = r.nao, {muc} = van;
+  if (r.guc >= 0) { // gục: nằm chờ đồng đội
+    r.bop = r.ngam = r.nhanh = false;
+    r.di[0] = r.di[1] = 0;
+    n.dich = n.nup = n.den = null;
+    return;
+  }
   n.cho = (n.cho ?? Math.random() * .16) - dt;
   if (n.ben == null)
     Object.assign(n, {thay: 0, loat: 0, ben: Math.random() < .5 ? -1 : 1, mm: 0, han: 0, het: 0});
@@ -61,8 +80,8 @@ export function nghi(van, khu, r, dt) {
     for (const q of van.ds) {
       if (q.doi == r.doi || q.chet >= 0)
         continue;
-      const d = xa2(q, r), a = Math.abs(goc(Math.atan2(q.x - r.x, q.z - r.z) - r.yaw)), e = d - (q == n.dich ? 8 : 0);
-      if (e > gan || a > 1.25 && d > 9 && r.yen > 1.2 || r.mu > .6)
+      const d = xa2(q, r), a = Math.abs(goc(Math.atan2(q.x - r.x, q.z - r.z) - r.yaw)), e = d - (q == n.dich ? 8 : 0) + (q.guc >= 0 ? 40 : 0); // địch đã gục thì để sau
+      if (e > gan || d > 85 || a > 1.25 && d > 9 && r.yen > 1.2 || r.mu > .6)
         continue;
       if (q != n.dich && !q.xe && q.cui > .5 && d > 26 && van.t - q.lucBan > 2 && !khu.tren(q.x, q.z) || !van.thay(r, q))
         continue;
@@ -77,7 +96,14 @@ export function nghi(van, khu, r, dt) {
       n.nup = null;
     }
     n.han -= .16;
-    n.o = n.den && xa2(n.den, r) < 2.5;
+    const nan = r.xe ? null : canCuu(van, r);
+    if (nan && n.den?.cuu != nan) Object.assign(n, {den: {x: nan.x, z: nan.z, cuu: nan}, han: 20, het: 0});
+    else if (!nan && n.den?.cuu) n.den = null;
+    n.o = n.den && xa2(n.den, r) < (n.den.cuu ? 1.3 : 2.5);
+    if (n.o && n.den.cuu) {
+      n.het = 0; // ở lại tới khi cứu xong; có tiếng súng gần thì thả khói che
+      if (r.khoi && !n.dich && van.tieng.some(q => q.r.doi != r.doi && van.t - q.t < 5 && xa2(q, r) < 90)) van.nemBom(r, true);
+    }
     const {bo} = van, ngoai = cachTam(r) > bo.r - 4;
     if (!n.den || n.han <= 0 || n.o && (n.het += .16) > (n.den.thung ? 0 : 2.2) || ngoai && !n.den.gap || bo.thu && cachTam(n.den) > bo.rSau) {
       n.den = chonDen(van, khu, r);
@@ -89,12 +115,13 @@ export function nghi(van, khu, r, dt) {
       n.mm = 2.5 + Math.random() * 3;
       n.ben = -n.ben;
     }
-    if (r.dan < SUNG[r.loai].bang * (n.dich ? .01 : .45))
+    if (r.dan < sungCua(r).bang * (n.dich ? .01 : .45))
       van.napDan(r);
-    if (n.dich && !r.xe && (r.mau < 45 || r.nap >= 0) && !(n.nup && xa2(n.nup, r) < 8))
+    if (r.kim && r.tiem < 0 && r.mau < 55 && (!n.dich || n.nup && xa2(n.nup, r) < .8)) van.tiem(r);
+    if (n.dich && !r.xe && (r.mau < 45 && r.kim || r.nap >= 0 || r.tiem >= 0) && !(n.nup && xa2(n.nup, r) < 8))
       n.nup = choNup(van, khu, r, n.dich);
-    if (r.mau > 70 && r.nap < 0) n.nup = null;
-    n.xe = r.xe ? null : timXe(van, khu, r, n);
+    if ((r.mau > 70 || !r.kim) && r.nap < 0 && r.tiem < 0) n.nup = null;
+    n.xe = r.xe || n.den.cuu ? null : timXe(van, khu, r, n);
     const di = n.xe || n.den;
     if (!r.xe && !(n.o && !n.xe))
       n.toi = khu.dan(r.x, r.z, di.x, di.z) || n.toi;
@@ -102,7 +129,7 @@ export function nghi(van, khu, r, dt) {
   if (r.xe && ngoiXe(van, khu, r, dt))
     return;
 
-  const q = n.dich?.chet < 0 ? n.dich : null, mat = van.mat(r), dung = n.o && !n.xe;
+  const q = n.dich?.chet < 0 ? n.dich : null, mat = van.mat(r), dung = n.o && !n.xe, tam = sungCua(r).xa; // tam: súng bắn gần thì phải áp sát, súng ngắm thì đứng xa
   let huongDi = null, k = 1;
   r.bop = false;
   if (q) {
@@ -119,27 +146,28 @@ export function nghi(van, khu, r, dt) {
     if (n.loat < -(.25 + d * .012))
       n.loat = d < 18 ? .8 + Math.random() * .5 : .25 + Math.random() * .35;
     r.bop = n.thay > muc.phan && Math.abs(dy) < .16 && n.loat > 0 && r.mu <= .3;
-    r.ngam = d > 25;
+    r.ngam = d > (tam > 200 ? 9 : 25);
     // ném bom khi địch ở tầm vừa
     if (r.bom && d > 9 && d < 24 && n.thay > 1.2 && Math.random() < dt * .16) {
       r.pitch = Math.max(-.1, Math.min(.35, (d - 12) * .022));
       van.nemBom(r);
     }
     const gap = cachTam(r) > van.bo.r - 3 && n.toi; // bo đang đuổi thì vừa chạy vừa bắn
-    const lui = r.mau < 35, xa = d > 38;
+    const lui = r.mau < 35 && r.kim > 0, xa = d > Math.min(38, tam * .5);
     if (gap) huongDi = Math.atan2(n.toi[0] - r.x, n.toi[1] - r.z);
+    else if (dung && n.den.cuu) huongDi = null; // đang cứu: đứng yên mà bắn trả
     else if (n.nup) {
       huongDi = xa2(n.nup, r) > .6 ? Math.atan2(n.nup.x - r.x, n.nup.z - r.z) : null;
       r.cuiMuon = huongDi == null;
     } else huongDi = lui ? f + Math.PI - n.ben * .5 : xa ? f + n.ben * .5 : f + n.ben * (d < 8 ? 1.9 : 1.35);
     k = gap || n.nup || r.nap >= 0 || lui ? 1 : xa ? .8 : .7;
-    if (!n.nup) r.cuiMuon = !gap && d > 14 && d < 45 && n.mm < 1.6 && !lui;
+    if (!n.nup) r.cuiMuon = dung && n.den.cuu ? true : !gap && d > 14 && d < 45 && n.mm < 1.6 && !lui;
     if (r.cuiMuon)
       k = 0;
   } else {
     r.ngam = false;
-    r.cuiMuon = false;
-    r.pitch += (0 - r.pitch) * Math.min(1, dt * 4);
+    r.cuiMuon = !!(dung && n.den.cuu);
+    r.pitch += ((r.nem >= 0 && r.nemKhoi ? -1 : 0) - r.pitch) * Math.min(1, dt * (r.nem >= 0 ? 12 : 4));
     if (n.toi && !dung)
       huongDi = Math.atan2(n.toi[0] - r.x, n.toi[1] - r.z);
     // vừa trúng đạn từ đâu thì quay về đó

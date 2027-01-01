@@ -4,10 +4,23 @@ Cảnh sát đấu trộm quanh ngã tư trung tâm, bán kính gần nửa cây
 
 ## Luật
 
-- Hai đội xuất phát ở hai đầu phố. **Mỗi người một mạng**, đội nào chết hết trước thì thua; cùng chết hết một lúc thì hòa. **Trận không có giờ kết thúc** (người dùng chốt 2026-12-30).
+- Hai đội xuất phát ở hai đầu phố. **Mỗi người một mạng**, đội nào không còn ai đứng trước thì thua; cùng lúc thì hòa. **Trận không có giờ kết thúc** (người dùng chốt 2026-12-30).
 - Vòng bo lấy ngã tư làm tâm, thu dần 480, 300, 170 rồi 110 m và đứng yên ở đó. Đứng ngoài thì mất máu, giáp không đỡ được. Bo đứng yên thì máy tự đi lùng địch còn sống. Máy đấu máy thường xong trong 2 tới 4 phút.
-- Yên 5 giây thì máu tự hồi. Chết rồi thì xem tiếp theo đồng đội còn sống, bấm để đổi người.
-- Mỗi đội một súng trường có ống ngắm và một loại bom. Đồ nhặt chỉ có thùng tiếp tế: đi ngang là nhận giáp, máu, bom. Đầu đợt bo thứ hai và ba thả dù một thùng lớn.
+- **Máu không tự hồi** (người dùng chốt 01/01/2027). Nhặt túi cứu thương được một ống máu, mang nhiều nhất ba ống. Bơm một ống mất 2,2 giây, được 50 máu; lúc bơm đi chậm, không bắn được, bấm lần nữa thì thôi.
+- **Hết máu thì gục**, chưa chết: bò được, không bắn được, 20 giây không ai cứu thì chết, địch bắn tiếp cũng chết. Đồng đội đứng yên bên cạnh 3 giây thì dậy với 40 máu. Không còn đồng đội nào đứng, hoặc gục ngoài vòng bo, thì chết luôn.
+- Chết rồi thì để lại súng và một túi cứu thương; xem tiếp theo đồng đội còn sống, bấm để đổi người.
+- Mang một súng dài và một súng lục, mỗi đội một loại bom, thêm lựu đạn khói. Khói che mắt cả người lẫn máy 13 giây, tự bắn cũng không xuyên qua.
+- Đồ nhặt: thùng vàng (giáp, bom, khói), túi cứu thương, súng nằm đất. Trước mặt mỗi đội có sẵn ba khẩu và hai túi. Đầu đợt bo thứ hai và ba thả dù thùng lớn kèm Mắt Ưng hoặc Trâu Rừng. Mỗi đợt bo thêm bốn túi cứu thương trong vòng; vòng đứng yên thì 25 giây lại thêm một túi, kéo hai đội ra tranh.
+
+| Súng | Hợp với | Hạ người đầy máu, trúng thân hết |
+|---|---|---|
+| Lôi Phong (cảnh sát), Hắc Hổ (trộm) | Mọi tầm, có ống ngắm | 0,9 giây |
+| Ong Vàng | Gần, chạy nhanh | 0,8 giây |
+| Hoa Cải | Sát mặt, mỗi phát tám viên | 2 phát |
+| Mắt Ưng | Rất xa, phải ngắm | 2 phát |
+| Trâu Rừng | Băng 80 viên, đi chậm | 0,7 giây |
+| Súng lục | Dự phòng khi hết đạn | 1,4 giây |
+
 - Mọi con số ở `src/shooter/rules.js`.
 
 ## Ô tô
@@ -27,6 +40,10 @@ Năm mẫu: U-oát, bán tải (4 chỗ), siêu xe mui trần Hỏa Long, Bão B
 | Bắn | chuột trái | tự bắn khi tâm chỉ trúng địch, hoặc nút Bắn |
 | Ống ngắm | giữ chuột phải | nút Ngắm, bấm bật, bấm tắt |
 | Lên, xuống xe | F | nút hiện ra khi lại gần xe |
+| Bơm máu | E | nút ống tiêm |
+| Bom, khói | G, T | nút Bom, nút Khói |
+| Đổi súng | Q, 1, 2, lăn chuột | nút Đổi súng |
+| Nhặt súng | F | nút hiện ra khi đứng cạnh |
 | Trên xe | WASD lái, Space phanh gấp, Q đổi ghế | cần trái, nút Phanh, nút Đổi ghế |
 | Bản đồ | M | chạm bản đồ nhỏ |
 
@@ -68,7 +85,7 @@ Cách hoạt động: máy chủ chạy đúng bộ luật `match.js` và quyế
 Người dùng chốt ngày 01/01/2027: **không có nút chọn đồ họa**, máy nào cũng dùng một mức nhẹ nhất. Ném còn dùng chung cách này.
 
 - `light-render.js`: `choNhe()` gọi trước khi dựng cảnh, thay phần tính ánh sáng của three.js bằng công thức gọn và chỉnh màu ngay lúc tô; `veNhe()` gọi sau khi dựng, đặt trời, sương, bóng đổ. Độ nét tự co giãn 5 bậc theo sức máy.
-- Khu đấu nạp trọn lúc còn màn tải (`giu` trong `main-online.js`, `lenCard` trong `village/baked/load.js`), vào trận không nạp gì thêm nên không khựng. Máy rất yếu (`SUC` = 2) vẫn nạp dần để đỡ tốn bộ nhớ.
+- Khu đấu nạp trọn lúc còn màn tải (`giu` trong `shooter/start-online.js`, `lenCard` trong `village/baked/load.js`), vào trận không nạp gì thêm nên không khựng. Máy rất yếu (`SUC` = 2) vẫn nạp dần để đỡ tốn bộ nhớ.
 - Khối lớn của xã chẻ thành ô 110 m (xa) và 60 m (gần). Ô nhỏ hơn thì tăng lệnh vẽ và chậm đi.
 - Lưới va chạm theo ô nửa mét nên lỗ đạn chỉ dán trên mặt đất; dán lên tường thì lơ lửng.
 - Đo: `node tools/tests/shooter-speed.mjs` (`--con` cho ném còn, `--dt` giả điện thoại). Phải để máy rảnh, việc khác chiếm card thì số tăng gấp mấy lần.
@@ -82,7 +99,9 @@ Cảnh phố thật làm nền, hai nhân vật đứng đó, bấm vào bên n�
 | Tệp | Việc |
 |---|---|
 | `index.js` | Nối mọi thứ, máy quay, menu |
-| `rules.js`, `match.js`, `zone.js`, `crates.js` | Con số; bắn, đạn, bom, thắng thua; vòng bo; thùng tiếp tế |
+| `rules.js`, `match.js`, `zone.js`, `supplies.js` | Con số; bắn, đạn, bom, khói, bơm máu, gục và cứu, thắng thua; vòng bo; đồ nhặt |
+| `gun-models.js`, `items-view.js` | Hình súng nhặt được và túi cứu thương, dựng bằng mã; đặt đồ nhặt và đám khói vào cảnh |
+| `crates.js` | Thùng tiếp tế, chỉ ném còn dùng |
 | `cars.js`, `car-size.js` | Lái, va chạm, ghế, nổ; kích thước và chỗ ngồi từng xe |
 | `car-models.js`, `super-cars.js`, `car-view.js` | Hình xe; đặt hình theo trận, khói, xác xe |
 | `bots.js`, `bot-driver.js` | Máy đi bộ và bắn; máy lái xe |
@@ -93,4 +112,4 @@ Cảnh phố thật làm nền, hai nhân vật đứng đó, bấm vào bên n�
 | `light-render.js` | Cách vẽ nhẹ (xem trên) |
 | `fighter-model.js`, `effects.js`, `road-view.js`, `sound.js` | Hình nhân vật (`src/models/fighters`), khói lửa và tường bo, đường đất, tiếng |
 
-Kiểm tra: `npm run test:shooter`, qua mạng thì `npm run test:shooter-online`.
+Kiểm tra: `npm run test:shooter-rules` (luật, mười giây), `npm run test:shooter`, qua mạng thì `npm run test:shooter-online`.

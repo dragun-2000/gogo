@@ -6,6 +6,7 @@ import {SUC} from '../graphics/device.js';
 import csURL from '../models/fighters/police.model';
 import tromURL from '../models/fighters/thief.model';
 import sungURL from '../models/fighters/weapons.model';
+import {NAM, themSung} from './gun-models.js';
 
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), QT = () => new T.Quaternion();
 const cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, em = x => (x = cl(x), x * x * (3 - 2 * x));
@@ -100,6 +101,7 @@ const napSung = async () => {
     g.setIndex(new T.BufferAttribute(mang(Uint16Array, k + '.i'), 1));
     ra[k] = g;
   }
+  themSung(ra);
   return {g: ra, m};
 };
 
@@ -152,6 +154,12 @@ export class DauSi {
     this.bones[b].add(s);
     s.position.set(...q.o).sub(this.d.heads[b]);
     truc(v3.set(...(q.x || [0, -1, 0])), g1.set(...(q.y || [0, 0, 1])), s.quaternion);
+  }
+  sungDai(s) { // đang mang khẩu dài nào: súng của đội, hoặc khẩu nhặt được
+    if (this.khau == s) return;
+    this.khau = s;
+    this.vk.dai.geometry = this.kho.sung.g[s + '-dai'];
+    this.mon = {...MON[this.loai], dai: NAM[s] || MON[s].dai};
   }
   chon(k) { // cầm món nào: dai, ngan
     if (this.cam == k) return;

@@ -44,7 +44,8 @@ export function banDo({$, khu, van}) {
       if (b.rSau > 0) tron(b.rSau, '#fff', 1.4, [5 * k, 4 * k]);
       x.setLineDash([]);
       const cham = (p, R, mau, vuong) => { x.beginPath(); vuong ? x.rect(X(p) - R * k, Y(p) - R * k, 2 * R * k, 2 * R * k) : x.arc(X(p), Y(p), R * k, 0, 6.283); x.fillStyle = mau; x.fill(); x.strokeStyle = '#111'; x.lineWidth = k; x.stroke(); };
-      for (const q of van.thung) cham(q, q.to ? 5 : 3, q.to ? '#ff4bd0' : '#ffd24a', true);
+      const cong = (p, R, mau) => { x.beginPath(); for (const [a, b] of [[R, R * .36], [R * .36, R]]) x.rect(X(p) - a * k, Y(p) - b * k, 2 * a * k, 2 * b * k); x.strokeStyle = '#111'; x.lineWidth = 2 * k; x.stroke(); x.fillStyle = mau; x.fill(); };
+      for (const q of van.thung) q.k == 'kim' ? cong(q, 4, '#3dff8f') : q.k == 'sung' ? cham(q, 2.2, '#fff') : cham(q, q.to ? 5 : 3, q.to ? '#ff4bd0' : '#ffd24a', true);
       for (const c of van.xe) if (c.chet < 0 && !c.ghe.some(q => q && q.doi != r.doi)) {
         x.save();
         x.translate(X(c), Y(c));
@@ -59,7 +60,7 @@ export function banDo({$, khu, van}) {
         x.restore();
       }
       for (const q of van.tieng) if (q.r.doi != r.doi && van.t - q.t < 1.6 && Math.hypot(q.x - r.x, q.z - r.z) < 170) cham(q, 3.6, '#ff2f22');
-      for (const q of van.ds) if (q != r && q.doi == r.doi && q.chet < 0) cham(q, 3.4, DOI[q.doi].mau);
+      for (const q of van.ds) if (q != r && q.doi == r.doi && q.chet < 0) q.guc >= 0 ? performance.now() % 700 < 450 && cong(q, 6, '#ff4a3a') : cham(q, 3.4, DOI[q.doi].mau);
       if (r.chet < 0) { // mình: mũi tên theo hướng nhìn
         x.save();
         x.translate(X(r), Y(r));

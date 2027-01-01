@@ -193,6 +193,7 @@ Thêm một mục vào `ANH_HUNG` trong `data/heroes.js`: tên, `mau` (áo và n
 - `tests/nem-con.mjs`: màn ném còn: từng đòn và chiêu, nút máy tính và điện thoại, bản web, trọn trận máy đấu máy; `--tran=12` để đo cân sức hai đội.
 - `nem-con-people/`: dựng và soi bốn nhân vật ném còn.
 - `tests/race-speed.mjs`: đo tốc độ vẽ của đường đua lúc cả đoàn cùng ra chiêu (`--man`, `--dt`, `--file` để so với bản khác), chỉ đo, không chấm.
+- `tests/shooter-rules.mjs`: luật PickGunny bằng mã, không cần trình duyệt: bơm máu, gục và cứu, đổi súng, khói, máy đấu máy.
 - `tests/shooter-speed.mjs`: đo tốc độ vẽ của đấu súng và ném còn (`--con`, `--dt`), chỉ đo, không chấm.
 - `tests/shooter-online.mjs`: đấu súng qua mạng: phòng, sẵn sàng, ghép nhanh, trận 8 người có độ trễ, nối lại, bấm thử trên trang thật.
 - `tests/speed.mjs`: đo lượng tải, thời gian vào và mili giây mỗi khung của bốn chế độ; `--ho-so` in hàm tốn thời gian.

@@ -4,7 +4,7 @@
 // Ghi kết quả thẳng vào `van` nên phần hình, tiếng, bảng tin ở index.js dùng y như khi đấu với máy.
 import {ketNoi} from '../network/connection.js';
 import {XE} from './car-size.js';
-import {BO, O_TO} from './rules.js';
+import {BO, KHAU, LOAI_DO, O_TO, SUNG} from './rules.js';
 import {boMoi} from './zone.js';
 import {apLenh, DT, goiLenh, moTran, PB_BAN, tronGoc} from './net-protocol.js';
 
@@ -65,9 +65,12 @@ export function noiMang({van, khu, bao, nho, nghe, khiVao}) {
       if (h.nhay) van.nhay(r);
       if (h.nap) van.napDan(r);
       if (h.bom) van.nemBom(r);
+      if (h.khoi) van.nemBom(r, true);
+      if (h.tiem) van.tiem(r);
+      if (h.doi) van.doiSung(r);
       van.motNhip(r, DT);
     });
-    Object.assign(h, {sau: giu(r), nap_: r.nap, dan_: r.dan, bom_: r.bom});
+    Object.assign(h, {sau: giu(r), nap_: r.nap, dan_: r.dan, bom_: r.bom, khoi_: r.khoi, danKhac_: r.danKhac, cam_: r.cam, sung_: r.sung, tiem_: r.tiem});
     cho.push(h);
     gom.push(h);
     if (cho.length > 150) cho.shift();
@@ -82,6 +85,10 @@ export function noiMang({van, khu, bao, nho, nghe, khiVao}) {
     const r = minh(), o = g.rieng, me = g.nguoi[r.id];
     r.mau = me.mau;
     r.giap = me.giap;
+    r.kim = me.kim;
+    r.cuu = me.cuu;
+    if (r.guc >= 0 != me.guc >= 0) Object.assign(r, {bop: false, nap: -1, nem: -1, tiem: -1});
+    r.guc = me.guc;
     if (!o) return;
     const veCu = laiXe(r) ? chep(r.xe, ['x', 'y', 'z', 'yaw']) : {x: r.x, y: r.y, z: r.z, yaw: 0};
     tra(r);
@@ -90,14 +97,22 @@ export function noiMang({van, khu, bao, nho, nghe, khiVao}) {
     const e = moc?.so == o.nhan ? moc : null;
     if (Math.abs(o.mu - r.mu) > .3) r.mu = o.mu;
     if (e) {
-      const d = me.dan - e.dan_, b = me.bom - e.bom_;
+      // nhặt súng là do máy chủ cho phép; đổi súng thì đã đoán trước, sai mới sửa
+      const khac = e.sung_ != me.sung || e.cam_ != me.cam;
       for (const q of [r, e, ...cho]) {
-        const [k, l] = q == r ? ['dan', 'bom'] : ['dan_', 'bom_'];
-        q[k] = Math.max(0, q[k] + d);
-        q[l] = Math.max(0, q[l] + b);
+        const k = q == r ? '' : '_';
+        if (khac) Object.assign(q, {['sung' + k]: me.sung, ['cam' + k]: me.cam});
       }
+      for (const m of ['dan', 'danKhac', 'bom', 'khoi']) {
+        const d = me[m] - e[m + '_'];
+        for (const q of [r, e, ...cho]) {
+          const k = q == r ? m : m + '_';
+          q[k] = khac && m.startsWith('dan') ? me[m] : Math.max(0, q[k] + d);
+        }
+      }
+      if (e.tiem_ < 0 != me.tiem < 0) r.tiem = me.tiem;
       if (e.nap_ < 0 != o.nap < 0) r.nap = o.nap;
-    } else Object.assign(r, {dan: me.dan, bom: me.bom, nap: o.nap});
+    } else Object.assign(r, {dan: me.dan, danKhac: me.danKhac, bom: me.bom, khoi: me.khoi, sung: me.sung, cam: me.cam, tiem: me.tiem, nap: o.nap});
     // lên, xuống, đổi ghế là do máy chủ cho phép
     const xe = me.xe < 0 ? null : layXe(me.xe, g), xeCu = r.xe, doi = xe != r.xe || xe && me.ghe != r.ghe;
     if (doi) {
@@ -185,7 +200,7 @@ export function noiMang({van, khu, bao, nho, nghe, khiVao}) {
         r.xe.ghe[r.ghe] = r;
         van.lamXe.dat(r);
       } else Object.assign(r, {x: lerp(A.x, B.x, k), y: lerp(A.y, B.y, k), z: lerp(A.z, B.z, k), h: lerp(A.h, B.h, k), vx: A.vx, vz: A.vz});
-      Object.assign(r, {cui: lerp(A.cui, B.cui, u), pitch: lerp(A.pitch, B.pitch, u), mau: A.mau, giap: A.giap, dan: A.dan, bom: A.bom, nap: A.nap, nem: A.nem, ngam: A.ngam, nhanh: A.nhanh, batTu: A.batTu ? 1 : 0});
+      Object.assign(r, {cui: lerp(A.cui, B.cui, u), pitch: lerp(A.pitch, B.pitch, u), mau: A.mau, giap: A.giap, dan: A.dan, bom: A.bom, nap: A.nap, nem: A.nem, sung: A.sung, cam: A.cam, danKhac: A.danKhac, khoi: A.khoi, kim: A.kim, tiem: A.tiem, guc: A.guc, cuu: A.cuu, nemKhoi: A.nemKhoi, ngam: A.ngam, nhanh: A.nhanh, batTu: A.batTu ? 1 : 0});
       if (r != toi) r.yaw = lerpGoc(A.yaw, B.yaw, u);
       r.giat = Math.max(0, r.giat - dt * 9);
     });
@@ -220,7 +235,7 @@ export function noiMang({van, khu, bao, nho, nghe, khiVao}) {
   };
 
   // ---- sự kiện: chuyện của mình thì báo ngay, chuyện của người khác đợi cho khớp hình
-  const cuaMinh = ([k, a, b]) => /^(dem|bo|thung|tha|trungxe)$/.test(k) || /^(trung|ha)$/.test(k) && (a == minh().id || b == minh().id) || k == 'nhat' && a == minh().id;
+  const cuaMinh = ([k, a, b]) => /^(dem|bo|thung|tha|trungxe)$/.test(k) || /^(trung|ha|guc|cuu)$/.test(k) && (a == minh().id || b == minh().id) || /^(nhat|tiemxong)$/.test(k) && a == minh().id;
   const lamSk = ([k, ...x]) => {
     const {ds} = van, r = ds[x[0]], toi = minh(), oto = id => van.xe.find(c => c.id == id), q = {x: x[0], y: x[1], z: x[2]};
     switch (k) {
@@ -234,14 +249,19 @@ export function noiMang({van, khu, bao, nho, nghe, khiVao}) {
       case 'trung': return bao({k, r, ai: ds[x[1]] || null, dau: !!x[2], st: x[3]});
       case 'ha': {
         const ai = ds[x[1]] || null;
-        if (r.chet < 0) { if (r.xe) r.xe.ghe[r.ghe] = null; Object.assign(r, {chet: 0, bop: false, xe: null, mau: 0}); }
+        if (r.chet < 0) { if (r.xe) r.xe.ghe[r.ghe] = null; Object.assign(r, {chet: 0, bop: false, xe: null, mau: 0, guc: -1, tiem: -1}); }
         if (ai && ai != r) { ai.ha++; van.ha[ai.doi]++; }
         return bao({k, r, ai, dau: !!x[2], sung: x[3], bo: !!x[4]});
       }
+      case 'guc': return bao({k, r, ai: ds[x[1]] || null, dau: !!x[2], sung: x[3]});
+      case 'cuu': return bao({k, r, ai: ds[x[1]] || null});
+      case 'tiem': case 'doi': return r != toi && bao({k, r}); // của mình thì đã kêu lúc bấm
+      case 'tiemxong': return bao({k, r});
+      case 'khoi': van.khoi = van.khoi.filter(c => van.t - c.t < 30); van.khoi.push({...q, t: van.t}); return bao({k, q});
       case 'trungxe': return r == toi && bao({k, r, c: oto(x[1])});
       case 'len': case 'xuong': { const c = oto(x[1]); return r != toi && c && bao({k, r, c}); } // của mình thì doiChieu báo
       case 'va': { const c = oto(x[0]); return c && c != laiXe(toi) && bao({k, c, manh: x[1]}); }
-      case 'nhat': return bao({k, r, q: {to: !!x[1]}});
+      case 'nhat': return bao({k, r, q: {to: !!x[1], k: LOAI_DO[x[2]], s: KHAU[x[3]]}});
       case 'bo': return bao({k, e: x[0], cuoi: !!x[1]});
       case 'no': return bao({k, q, choang: !!x[3]});
       case 'cham': return bao({k, q});
@@ -253,7 +273,10 @@ export function noiMang({van, khu, bao, nho, nghe, khiVao}) {
   const datThung = L => {
     const cu = [...van.thung];
     van.thung.length = 0;
-    for (const [x, y, z, cao, to] of L) van.thung.push(cu.find(q => q.x == x && q.z == z) || {x, y, z, cao, ...(to && {to: true})});
+    for (const [x, y, z, cao, to, k, s] of L) {
+      const m = {k: LOAI_DO[k], s: KHAU[s], dan: SUNG[KHAU[s]]?.bang};
+      van.thung.push(cu.find(q => q.x == x && q.z == z && q.k == m.k && q.s == m.s) || {x, y, z, cao, ...m, ...(to && {to: true})});
+    }
   };
 
   // ---- vào trận, hết trận

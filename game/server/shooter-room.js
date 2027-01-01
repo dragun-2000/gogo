@@ -1,6 +1,7 @@
 // Một phòng PickGunny: ghế ngồi, sẵn sàng, đội trưởng, và trận đấu. Máy chủ tính cả trận bằng đúng luật ở src/shooter/match.js,
 // máy người chơi chỉ gửi lên mình bấm gì. Không có máy đấu hộ: ai cũng là người thật.
 import {tranDau} from '../src/shooter/match.js';
+import {KHAU, LOAI_DO} from '../src/shooter/rules.js';
 import {apLenh, doiGhe, DT, goiRieng, goiTran, MOI_DOI, moLenh, NHIP_GUI, SO_GHE} from '../src/shooter/net-protocol.js';
 
 const GIU_GHE = 20; // rớt mạng ở phòng chờ: giữ ghế bấy nhiêu giây
@@ -105,7 +106,7 @@ export class PhongBan {
     const {van} = this;
     return {k: 'tran', minh: g.r.id, t: lam(van.t), ds: van.ds.map(r => ({doi: r.doi, ten: r.ten, ha: r.ha, chet: r.chet >= 0})), ha: van.ha, thung: this.dsThung(), nhan: g.r.nhan};
   }
-  dsThung() { return this.van.thung.map(q => [q.x, q.y, q.z, q.cao, q.to ? 1 : 0].map(lam)); }
+  dsThung() { return this.van.thung.map(q => [q.x, q.y, q.z, q.cao, q.to ? 1 : 0, LOAI_DO.indexOf(q.k), KHAU.indexOf(q.s)].map(lam)); }
   boTran(g) { // bỏ giữa chừng: nhân vật chết
     const {r} = g;
     g.r = null;
@@ -119,10 +120,14 @@ export class PhongBan {
     if (k === 'ban') return [k, e.r.id, ...d(e.den), (e.nguoi ? 1 : 0) | (e.trong ? 2 : 0)];
     if (k === 'trung') return e.bo ? [k, e.r.id, -1, 0] : [k, e.r.id, e.ai?.id ?? -1, e.dau ? 1 : 0, Math.round(e.st)];
     if (k === 'ha') return [k, e.r.id, e.ai?.id ?? -1, e.dau ? 1 : 0, e.sung, e.bo ? 1 : 0];
+    if (k === 'guc') return [k, e.r.id, e.ai?.id ?? -1, e.dau ? 1 : 0, e.sung];
+    if (k === 'cuu') return [k, e.r.id, e.ai.id];
+    if (k === 'tiem' || k === 'tiemxong' || k === 'doi') return [k, e.r.id];
+    if (k === 'khoi') return [k, ...d(e.q)];
     if (k === 'trungxe') return [k, e.r.id, e.c.id];
     if (k === 'len' || k === 'xuong') return [k, e.r.id, e.c.id];
     if (k === 'va') return [k, e.c.id, lam(e.manh)];
-    if (k === 'nhat') return [k, e.r.id, e.q.to ? 1 : 0];
+    if (k === 'nhat') return [k, e.r.id, e.q.to ? 1 : 0, LOAI_DO.indexOf(e.q.k), KHAU.indexOf(e.q.s)];
     if (k === 'bo') return [k, e.e, e.cuoi ? 1 : 0];
     if (k === 'no') return [k, ...d(e.q), e.choang ? 1 : 0];
     if (k === 'cham') return [k, ...d(e.q)];
@@ -161,6 +166,9 @@ export class PhongBan {
       if (h.nhay) van.nhay(r);
       if (h.nap) van.napDan(r);
       if (h.bom) van.nemBom(r);
+      if (h.khoi) van.nemBom(r, true);
+      if (h.tiem) van.tiem(r);
+      if (h.doi) van.doiSung(r);
       if (h.xe) van.lenXuong(r);
       if (h.ghe) van.doiGhe(r);
       van.motNhip(r, DT);
@@ -212,7 +220,7 @@ export class PhongBan {
   }
   phat() {
     const {van, tin} = this;
-    const thung = van.thung.map(q => q.x + ',' + q.z).join();
+    const thung = van.thung.map(q => [q.x, q.z, q.k, q.s] + '').join();
     if (thung !== this.thung) {
       this.thung = thung;
       tin.push(['thung', this.dsThung()]);

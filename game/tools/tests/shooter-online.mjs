@@ -73,7 +73,7 @@ class Nguoi {
     // dùng trí khôn của máy đấu, nhưng mọi việc phải đi qua nút bấm như người
     let bam = 0;
     const nut = k => () => { if (k != 'xe' || performance.now() - bam > 700) { net.lam(k); bam = performance.now(); } }, lamXe = Object.create(van.lamXe, {len: {value: nut('xe')}, xuong: {value: nut('xe')}});
-    this.nao = Object.create(van, {muc: {value: MUC.kho}, nhay: {value: nut('nhay')}, napDan: {value: nut('nap')}, nemBom: {value: nut('bom')}, doiGhe: {value: nut('ghe')}, lamXe: {value: lamXe}});
+    this.nao = Object.create(van, {muc: {value: MUC.kho}, nhay: {value: nut('nhay')}, napDan: {value: nut('nap')}, nemBom: {value: (r, khoi) => net.lam(khoi ? 'khoi' : 'bom')}, tiem: {value: nut('tiem')}, doiSung: {value: nut('doi')}, doiGhe: {value: nut('ghe')}, lamXe: {value: lamXe}});
     this.khu = khu;
     net.mo();
     this.cu = performance.now();
@@ -287,6 +287,32 @@ try {
   ok(new Set(N.map(p => p.net.phong.ma)).size == 1, 'tám người không cùng một phòng');
   ok(a.van.ds.filter(r => r.doi == 0).length == 4, 'hai đội không đều người');
   await den(() => N.every(p => p.van.pha == 'choi'), 5, 'đếm ngược xong');
+  // ai cũng phải thấy đúng đồ dưới đất và đúng súng của nhau như máy chủ
+  const thay = V => V.thung.map(q => `${q.k} ${q.s || ''}`).sort().join(), that = sb.phong.find(p => p.van).van;
+  {
+    await cho(400);
+    ok(that.thung.length > 20 && N.some(p => thay(p.van) == thay(that)), 'đồ nhặt trên máy người chơi khác máy chủ');
+    const d = that.ds[0];
+    {
+      Object.assign(d, {mau: 50, kim: 2, tiem: -1, nem: -1, batTu: 99});
+      that.thung.push({k: 'sung', s: 'mat-ung', dan: 4, x: d.x, y: d.y, z: d.z, cao: 0});
+      const p = N.find(p => p.van.toi.id == d.id);
+      p.tuLai = r => { r.di[0] = r.di[1] = 0; r.bop = false; };
+      await cho(500);
+      Object.assign(that.thung.at(-1), {x: d.x, z: d.z});
+      p.net.lam('xe');
+      await den(() => N.every(q => q.van.ds[d.id].sung == 'mat-ung'), 2, 'mọi máy thấy người ta nhặt Mắt Ưng');
+      p.net.lam('tiem');
+      await den(() => p.van.toi.kim == 1 && p.van.toi.mau > 90 && p.dem.tiemxong, 5, 'bơm máu qua mạng');
+      p.net.lam('khoi');
+      await den(() => N.every(q => q.van.khoi.length), 5, 'mọi máy thấy khói');
+      p.net.lam('doi');
+      await den(() => N.every(q => q.van.ds[d.id].cam == 'ngan'), 2, 'mọi máy thấy đổi súng lục');
+      p.net.lam('doi');
+      p.tuLai = null;
+      d.batTu = 0;
+    }
+  }
   for (const r of sb.phong.find(p => p.van).van.ds) Object.assign(r, ban.khu.cho(TAM.x + (r.i - 1.5) * 5, TAM.z + (r.doi ? -38 : 38)), {lucXe: 99}); // đứng hai bên ngã tư
   await cho(500);
   for (const p of N) p.net.lechNhat = p.net.soLech = p.giat = p.khungHinh = 0;

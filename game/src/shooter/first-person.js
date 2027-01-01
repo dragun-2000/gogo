@@ -49,9 +49,10 @@ export function tayCam({kho, cam, R, scene}) {
     ve(dt, r, ngam) {
       h = lay(r.loai);
       goc.visible = true;
+      h.sungDai(r.sung);
       h.chon(r.cam);
       for (const k of ['dai', 'ngan', 'bom']) h.vk[k].visible = h.vk[k].parent == h.root; // món đang đeo thì ở ngoài tầm mắt
-      h.dang({dt, vz: 0, vx: 0, pitch: 0, h: 0, giat: Math.max(0, r.giat), nap: r.nap, nem: r.nem, chet: -1, bom: false, cui: 0});
+      h.dang({dt, vz: 0, vx: 0, pitch: 0, h: 0, giat: Math.max(0, r.giat), nap: Math.max(r.nap, r.tiem), nem: r.nem, chet: -1, bom: false, cui: 0});
       if (h.tayBom) h.vk.bom.visible = true;
       const v = Math.hypot(r.vx, r.vz), chay = Math.min(1, v / 5) * (1 - ngam);
       nhun += dt * (4 + v * 1.5);

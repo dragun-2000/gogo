@@ -46,7 +46,7 @@ const KIEU = `
 #cd-app button{min-height:44px;padding:6px 16px}
 #cd-app button[hidden]{display:none}
 #cd #cd-cai{background:var(--vang);color:#2a1708;font-weight:600}
-#cd.ten #cd-hang,#cd.ten #cd-app{display:none}
+#cd.hoi-ten #cd-hang,#cd.hoi-ten #cd-app{display:none}
 #cd.nho #cd-hang{grid-template-columns:1fr}
 @media(orientation:portrait) and (max-width:700px){#cd-hang{grid-template-columns:1fr;gap:14px}#cd section:last-of-type{order:-1}#cd section>div{grid-auto-flow:row;grid-template-columns:1fr 1fr;gap:10px}#cd .the{min-height:clamp(104px,19vh,190px)}#cd .the#cd-dua{grid-column:1/-1;order:-1}#cd .the span{padding:9px 12px 11px}}
 @media(orientation:landscape) and (max-height:480px){#cd{padding-top:calc(8px + var(--at))}#cd h1{font-size:26px}#cd .the{min-height:54vh}#cd .the span{padding:8px 11px 10px}#cd .the b{font-size:17px}#cd .the small{font-size:13px}#cd-hang{margin-top:6px;gap:12px}#cd section>div{gap:8px}#cd section>h2{margin-bottom:5px;font-size:16px}}
@@ -128,7 +128,7 @@ ${chiTran ? '<button type="button" id="cd-dong">Ở lại xã</button>' : ''}</d
   $('.the').focus({preventScroll: true});
   // tới từ nút Chạy đua của bản một tệp hay đường dẫn bạn bè gửi: đã chọn chế độ rồi, chỉ còn hỏi tên
   if (DUA && !chiTran) {
-    e.classList.add('ten');
+    e.classList.add('hoi-ten');
     $('#cd-dua').click();
   }
 }

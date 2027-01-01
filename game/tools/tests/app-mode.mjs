@@ -38,6 +38,14 @@ try {
   await p.goi('Page.bringToFront'); // thẻ chưa được đưa lên trước thì trình duyệt từ chối toàn màn hình
   await p.goi('Page.navigate', {url: GOC + '/status'});
   await den(`location.pathname == '/status'`, 10, 'máy chủ trả lời');
+  // người mới mở thẳng đường dẫn phòng đua: ô tên hiện ra và phải nhận được cú chạm thật
+  await p.goi('Page.navigate', {url: GOC + '/#dua=1&m=1'});
+  await den(`document.querySelector('#cd form:not([hidden]) button')`, 20, 'ô tên của người mới');
+  await cho(300);
+  await bam('#cd form button');
+  await den(`sessionStorage['chaybay.ten'] && !document.getElementById('cd')`, 20, 'chạm Vào phòng thì vào được phòng đua');
+  await p.goi('Page.navigate', {url: GOC + '/status'});
+  await den(`location.pathname == '/status'`, 10, 'máy chủ trả lời');
   await p.chay(`sessionStorage['chaybay.ten'] = 'Minh'; sessionStorage['chaybay.dk'] = 1; 0`); // có tên thì mới vào thẳng phòng đua
   await p.goi('Page.navigate', {url: 'about:blank'});
   await p.goi('Page.navigate', {url: GOC + '/'});

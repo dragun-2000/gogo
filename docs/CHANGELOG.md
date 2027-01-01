@@ -2,6 +2,12 @@
 
 Việc đã làm, số đo và lý do chọn, mới ở trên. Mỗi mục ghi theo lúc nó được viết: các dòng "chờ duyệt", "chưa đưa lên web" có thể đã cũ. Việc còn dở hiện nay: `IN-PROGRESS.md`.
 
+## Đưa lên web, sửa nút "Vào phòng" (01/01/2027)
+
+- Đưa `fec4802` lên web trưa 01/01/2027 theo lời người dùng: màn chính mới, chiêu gọn, PickGunny và Ném Còn mới, cùng các phần đã có sẵn trên `develop`.
+- Kiểm trên trang thật thì lộ lỗi: người chưa có tên mở phòng đua, bấm "Vào phòng" không ăn. Ô tên dùng lớp `ten`, trùng nhãn tên nhân vật trong `style.css` (`pointer-events:none`). Nay là `hoi-ten`.
+- Các bài thử cũ điền sẵn tên nên không thấy. `tests/app-mode.mjs` nay chạm thật vào nút này.
+
 ## PickGunny và Ném Còn: nét hơn, dễ điều khiển hơn (01/01/2027)
 
 - Mờ vì cảnh chỉ vẽ 1066×600 rồi trình duyệt kéo giãn lên màn hình. Nay `shooter/sharpen.js` phóng to và làm rõ mép ở đúng số điểm ảnh của màn hình; ảnh biển hiệu cũng lấy bản rõ hơn. Trận đua dùng chung.

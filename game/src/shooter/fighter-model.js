@@ -54,7 +54,7 @@ const vien = (m, mau) => {
   m.onBeforeCompile = s => {
     s.uniforms.uVien = c;
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uVien;')
-      .replace('#include <opaque_fragment>', 'outgoingLight = outgoingLight * 1.12 + uVien * pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 3.5) * .17;\n#include <opaque_fragment>');
+      .replace('#include <opaque_fragment>', 'outgoingLight = outgoingLight * 1.25 + diffuseColor.rgb * .45 + uVien * pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 2.6) * .34;\n#include <opaque_fragment>');
   };
   m.customProgramCacheKey = () => 'vien';
   return m;

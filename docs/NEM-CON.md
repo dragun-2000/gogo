@@ -35,7 +35,9 @@ Máy tính: chuột trái ném, giữ chuột phải tụ lực, E bắt, 1 2 3 
 | `first-person.js`, `controls.js`, `hud.js`, `style.js`, `sound.js` | Tay trước mắt, phím và nút, bảng trên màn hình, tiếng |
 | `index.js` | Ghép tất cả, máy quay |
 
-Bản đồ, vật chắn, vòng bo, ô tô, bản đồ nhỏ lấy thẳng từ `src/shooter`. **Khi xóa phần súng phải giữ lại** những tệp `index.js`, `match.js`, `bots.js` và `rules.js` ở đây còn gọi tới: `arena`, `roads`, `ground`, `covers`, `cover-spots`, `road-view`, `zone`, `cars`, `car-size`, `car-view`, `crates`, `minimap`, `bot-driver`, `effects`, `style`, `rules`.
+Bản đồ, vật chắn, vòng bo, ô tô, bản đồ nhỏ lấy thẳng từ `src/shooter`. **Khi xóa phần súng phải giữ lại** những tệp `index.js`, `match.js`, `bots.js` và `rules.js` ở đây còn gọi tới: `arena`, `roads`, `ground`, `covers`, `cover-spots`, `road-view`, `zone`, `cars`, `car-size`, `car-view`, `crates`, `minimap`, `bot-driver`, `effects`, `style`, `rules`, `hud-common`, `icons`, `light-render`.
+
+Cách vẽ, màn vào chơi và cài đặt giống PickGunny (`SHOOTER.md`, mục Cách vẽ nhẹ). Màu nhân vật đứng ngoài khâu chỉnh màu của cảnh (`toneMapped: false` trong `toon.js`).
 
 ## Nhân vật
 

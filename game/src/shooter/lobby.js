@@ -2,58 +2,62 @@
 // Chỉ vẽ theo lời máy chủ (server/shooter-lobby.js, shooter-room.js), mọi luật nằm bên đó.
 import {docMa, doiGhe, MA_PHONG, SO_GHE} from './net-protocol.js';
 import {DOI} from './rules.js';
+import {hinh} from './icons.js';
 
 export const KIEU_SANH = `
-.bs-mh input[type=text]{width:100%;min-height:44px;padding:8px 12px;font:inherit;font-size:17px;color:#fff;border:1px solid var(--vien);border-radius:4px;background:rgba(0,0,0,.35);user-select:text;-webkit-user-select:text}
+.bs-mh input[type=text]{width:100%;min-height:44px;padding:8px 12px;font:inherit;font-size:17px;color:#fff;border:1px solid var(--net);border-radius:10px;background:rgba(255,255,255,.07);user-select:text;-webkit-user-select:text}
 .bs-mh label{display:block;font-size:15px;color:var(--mo)}
 .bs-mh label input{margin-top:4px}
 #bs-sanh .bs-hang.lon{margin-top:12px}
-#bs-sanh .bs-hang.lon button{flex:1 1 240px;padding:10px 14px;text-align:left;font-size:19px}
+#bs-sanh .bs-hang.lon button{flex:1 1 200px;min-height:62px;font:700 21px/1.1 var(--day)}#bs-sanh .bs-hang.lon .ic{width:28px;height:28px}
 .bs-mh button small{display:block;font-size:14px;font-weight:400;line-height:1.35}
-#bs-dangtim{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:12px;padding:12px 14px;border:1px solid var(--vang);border-radius:6px}
-#bs-dangtim b{font-size:19px;color:var(--vang)}
-#bs-dangtim span{flex:1 1 160px;height:10px;border-radius:5px;overflow:hidden;background:#3a3029}
-#bs-dangtim u{display:block;height:100%;background:var(--vang);transform-origin:0 0;transition:transform .3s}
+#bs-dangtim{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:12px;padding:12px 14px;border:1px solid var(--nhan);border-radius:12px}
+#bs-dangtim b{font:700 20px/1.1 var(--day);color:var(--nhan)}
+#bs-dangtim span{flex:1 1 160px;height:10px;border-radius:5px;overflow:hidden;background:rgba(255,255,255,.16)}
+#bs-dangtim u{display:block;height:100%;background:var(--nhan);transform-origin:0 0;transition:transform .3s}
 #bs-dangtim small{flex:1 0 100%;font-size:14px;color:var(--mo)}
 #bs-dangtim button{min-height:44px;padding:4px 18px}
 #bs-ds{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 #bs-ds button{padding:10px 12px;text-align:left;font-weight:600}
-#bs-ds b{display:block;font-size:20px;color:var(--vang)}
-#bs-ds em{display:block;font-style:normal;font-size:17px;font-variant-numeric:tabular-nums}
+#bs-ds b{display:flex;justify-content:space-between;font:700 22px/1.1 var(--day)}
+#bs-ds b small{font:600 14px/1.6 var(--chu);color:var(--mo)}
+#bs-ds em{display:flex;gap:3px;margin:7px 0 5px;color:var(--nhan)}
+#bs-ds em .ic{width:15px;height:17px}#bs-ds em .mat{color:#fff;opacity:.18}
+#bs-ds>button>small{color:var(--mo)}
 #bs-nhapma{display:flex;gap:8px;margin:10px 0 14px}
 #bs-nhapma input{flex:1;min-width:0;text-transform:uppercase}
 #bs-nhapma button{min-height:44px;padding:4px 18px;font-weight:600;white-space:nowrap}
 .bs-mh .bs-loi{min-height:1.5em;margin:10px 0;color:#ffb3a8}
-#bs-moi{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:12px;padding:10px 14px;border:1px solid var(--vien);border-radius:6px;background:var(--go)}
-#bs-moi b{font:700 clamp(28px,5vw,40px)/1 var(--tua);letter-spacing:.06em;color:#fff;user-select:text;-webkit-user-select:text}
+#bs-moi{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:12px;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.07)}
+#bs-moi b{font:700 clamp(30px,5vw,44px)/1 var(--day);letter-spacing:.05em;color:#fff;user-select:text;-webkit-user-select:text}
 #bs-moi span{flex:1 1 180px;font-size:15px;line-height:1.4;color:var(--mo)}
 #bs-moi button{min-height:44px;padding:4px 18px;font-weight:600}
 #bs-doi2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #bs-doi2 h3{margin:0 0 6px;font-size:17px}
 #bs-doi2 ul{margin:0;padding:0;list-style:none;display:grid;gap:5px}
-#bs-doi2 li{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center;min-height:44px;padding:5px 10px;border-radius:5px;background:rgba(255,255,255,.07);font-weight:600}
-#bs-doi2 li.trong{color:var(--mo);font-weight:400;background:none;border:1px dashed var(--vien)}
-#bs-doi2 li.toi{outline:2px solid var(--vang)}
+#bs-doi2 li{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center;min-height:44px;padding:5px 12px;border-radius:10px;background:rgba(255,255,255,.09);font-weight:600}
+#bs-doi2 li.trong{color:var(--mo);font-weight:400;background:none;border:1px dashed var(--net)}
+#bs-doi2 li.toi{outline:2px solid var(--nhan)}
 #bs-doi2 li span{flex:1 1 90px;min-width:0;overflow:hidden;text-overflow:ellipsis}
 #bs-doi2 li i{font-style:normal;font-size:14px;color:#ffcf8a}
 #bs-doi2 li.san i{color:#8fe07f}
-#bs-doi2 li em{flex:1 0 100%;font-style:normal;font-size:13px;font-weight:400;color:var(--vang)}
+#bs-doi2 li em{flex:1 0 100%;font-style:normal;font-size:13px;font-weight:600;color:var(--nhan)}
 #bs-doi2 li button{min-height:36px;padding:2px 10px;font-size:14px}
 #bs-vuong{margin:12px 0!important}
 .bs-mh button:disabled{opacity:.45}
-@media(orientation:landscape) and (max-height:480px){#bs-doi2 li{min-height:36px;padding:3px 8px}#bs-moi{padding:6px 12px;margin-bottom:8px}#bs-sanh .cuoi{position:static}#bs-sanh .bs-loi{min-height:0;margin:8px 0}#bs-sanh h2{font-size:24px;margin:0 0 4px}}
+@media(orientation:landscape) and (max-height:480px){#bs-doi2 li{min-height:33px;padding:2px 10px}#bs-doi2 li em{flex:none}#bs-doi2 h3{margin:0 0 3px}#bs-doi2 ul{gap:4px}#bs-moi{padding:3px 12px;margin-bottom:6px}#bs-moi b{font-size:26px}#bs-moi button{min-height:38px}#bs-vuong{margin:6px 0!important;font-size:14px}.bs-mh .bs-loi{min-height:0;margin:6px 0}.bs-mh .bs-loi:empty{margin:3px 0}#bs-sanh h2{display:none}#bs-sanh label{display:flex;align-items:center;gap:12px;white-space:nowrap}#bs-sanh .bs-hang.lon{margin-top:8px}#bs-sanh .bs-hang.lon button{min-height:48px}#bs-nhapma{margin:8px 0}#bs-ds em{margin:4px 0 2px}#bs-ds button{padding:7px 12px}}
 `;
 export const KHUNG_SANH = `
 <div id="bs-sanh" class="bs-mh" hidden><div><h2>Chơi với mọi người</h2>
-<label>Tên của bạn<input type="text" id="bs-tenmang" maxlength="14" autocomplete="off" spellcheck="false"></label>
-<div class="bs-hang lon"><button id="bs-tim" class="to">Ghép trận nhanh<small>Đủ 8 người đang tìm là vào trận luôn</small></button><button id="bs-tao">Tạo phòng<small>Bạn làm đội trưởng, gửi mã mời bạn bè</small></button></div>
+<label>Tên của bạn<input type="text" placeholder="Nhập tên" id="bs-tenmang" maxlength="14" autocomplete="off" spellcheck="false"></label>
+<div class="bs-hang lon"><button id="bs-tim" class="to">${hinh('nhanh')}Ghép trận nhanh</button><button id="bs-tao">${hinh('nhom')}Tạo phòng</button></div>
 <div id="bs-dangtim" hidden><b></b><span><u></u></span><button id="bs-thoitim">Thôi tìm</button><small></small></div>
 <p class="bs-loi" role="alert"></p>
-<h3 style="margin-top:0">Bốn phòng có sẵn</h3><div id="bs-ds"></div>
-<form id="bs-nhapma"><input type="text" maxlength="8" autocomplete="off" spellcheck="false" placeholder="Mã phòng, ví dụ TK01" aria-label="Mã phòng"><button>Vào phòng</button></form>
-<div class="bs-hang cuoi"><button id="bs-sanhra">Quay lại</button></div></div></div>
+<div id="bs-ds"></div>
+<form id="bs-nhapma"><input type="text" maxlength="8" autocomplete="off" spellcheck="false" placeholder="Mã phòng" aria-label="Mã phòng"><button>Vào phòng</button></form>
+<div class="bs-hang cuoi"><button id="bs-sanhra">${hinh('ve')}Quay lại</button></div></div></div>
 <div id="bs-phong" class="bs-mh" hidden><div>
-<div id="bs-moi"><b></b><span></span><button id="bs-chep">Mời bạn bè</button></div>
+<div id="bs-moi"><b></b><span></span><button id="bs-chep">${hinh('moi')} Mời bạn bè</button></div>
 <div id="bs-doi2"><section><h3></h3><ul></ul></section><section><h3></h3><ul></ul></section></div>
 <p id="bs-vuong" role="status"></p><p class="bs-loi" role="alert"></p>
 <div class="bs-hang cuoi"><button id="bs-san" class="to"></button><button id="bs-batdau" class="to">Bắt đầu</button><button id="bs-sang"></button><button id="bs-roi">Rời phòng</button></div></div></div>`;
@@ -96,6 +100,7 @@ export function sanhMang({$, net, nho, mo, man, quayVe}) {
     const b = el('button');
     b.type = 'button';
     b.append(el('b', ma), el('em'), el('small'));
+    b.firstChild.append(el('small'));
     b.onclick = () => vao(ma);
     $('bs-ds').append(b);
     return b;
@@ -105,8 +110,12 @@ export function sanhMang({$, net, nho, mo, man, quayVe}) {
     o.forEach((b, i) => {
       const p = ds?.d[i];
       b.disabled = !p || !net.noi || p.so >= SO_GHE;
-      b.children[1].textContent = p ? `${p.so}/${SO_GHE} người` : '…';
-      b.children[2].textContent = !p ? '' : p.pha == 'tran' ? TIN.tran : p.so ? p.so >= SO_GHE ? 'Đã đủ người' : `${TIN.cho}, đội trưởng ${p.chu}` : TIN.trong;
+      const n = p?.so || 0, t = !p ? '' : p.pha == 'tran' ? TIN.tran : n ? n >= SO_GHE ? 'Đã đủ người' : TIN.cho : TIN.trong;
+      b.children[0].lastChild.textContent = p ? `${n}/${SO_GHE}` : '…';
+      if (b.n !== n) b.children[1].innerHTML = Array.from({length: SO_GHE}, (_, i) => hinh('nguoi', i < n ? '' : 'mat')).join('');
+      b.n = n;
+      b.children[2].textContent = t;
+      b.setAttribute('aria-label', `Phòng ${MA_PHONG[i]}, ${n}/${SO_GHE} người, ${t}`);
     });
     dt.hidden = !net.tim;
     $('bs-tim').disabled = !net.noi || net.tim;
@@ -115,7 +124,7 @@ export function sanhMang({$, net, nho, mo, man, quayVe}) {
       const n = Math.min(SO_GHE, ds?.tim || 1);
       dt.children[0].textContent = `Đang tìm trận: ${n}/${SO_GHE} người`;
       dt.children[1].firstChild.style.transform = `scaleX(${n / SO_GHE})`;
-      dt.children[3].textContent = n >= SO_GHE && ds.hetPhong ? 'Đã đủ người, đang chờ một phòng trống.' : 'Cứ để màn này mở, đủ người là trận tự bắt đầu.';
+      dt.children[3].textContent = n >= SO_GHE && ds.hetPhong ? 'Đã đủ người, đang chờ một phòng trống.' : 'Đủ người là trận tự bắt đầu.';
     }
   };
 
@@ -136,7 +145,7 @@ export function sanhMang({$, net, nho, mo, man, quayVe}) {
     if (!p) return;
     const i = p.ghe.findIndex(g => g?.id == net.id), toi = p.ghe[i], laChu = p.chu == net.id, n = p.ghe.filter(Boolean).length;
     $('bs-moi').children[0].textContent = p.ma;
-    $('bs-moi').children[1].textContent = `Mã phòng. Trong phòng có ${n}/${SO_GHE} người.`;
+    $('bs-moi').children[1].textContent = `${n}/${SO_GHE} người`;
     [...$('bs-doi2').children].forEach((e, d) => {
       const L = p.ghe.filter((g, k) => doiGhe(k) == d);
       e.children[0].textContent = `${DOI[d].n} ${L.filter(Boolean).length}/${SO_GHE / 2}`;

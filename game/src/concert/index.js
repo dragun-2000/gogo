@@ -30,10 +30,8 @@ export const laDem = h => h >= LEN_DEN || h < TAT_DEN;
 
 export function demHoi(game) {
   const {$, R, HET, cam, scene, sky, sun, DP, INS, nho} = game, H = location.hash, WEB = !!$('chao');
-  if (game.chg != 1 || WEB && !game.xa) { // cảnh khác không có Ngã Ba, chỉ có nút đưa về
-    if (!WEB) nutMenu(() => { location.hash = 'c=1&tet=1'; location.reload(); });
+  if (game.chg != 1 || WEB && !game.xa || window.VE_NHE) // cảnh khác không có Ngã Ba; bộ vẽ nhẹ không vẽ được đêm hội: nút ở màn chính tải lại trang
     return;
-  }
   const xa = game.xa, dem = ngayDem(game), nhac = CO_NHAC ? nhacHoi(game) : null;
   let cho = null, pho = null, show = null, may = null, loa = null, dangDung = null, dangLen = false;
   let muon = null, tuDong = null, dich = 0, nhipDem = 0, lech = 0, quet = 0, dieu = null, muc = -1, luuNen = false, daVao = false, pho_ = null;
@@ -227,6 +225,7 @@ export function demHoi(game) {
   o.vao = async () => {
     if (o.xem) return;
     o.xem = true;
+    game.sanMenu?.tat();
     document.body.dataset.tet = 1;
     luuNen = game.imNen;
     game.imNen = true; // tiếng chim, tiếng gió và nhạc của xã nhường chỗ
@@ -256,7 +255,7 @@ export function demHoi(game) {
     hud.dong();
     if (!daVao) o.gui?.({k: 'tet', v: 0});
     Object.assign(cam, {near: .3, far: 12000});
-    if (xa) xa.veLai(); else { game.cX.visible = game.cD.visible = true; tat(true); game.cy0 = null; }
+    if (xa) xa.veLai(); else { game.cX.visible = game.cD.visible = true; tat(true); game.veMenu(); }
     veNut();
   };
   // tới đêm hội: đứng ở lối đi giữa đám đông, nhìn vào sân khấu; đang nhìn từ trên cao thì bay tới
@@ -331,9 +330,7 @@ export function demHoi(game) {
 }
 
 function nutMenu(khi) {
-  const b = document.createElement('button');
-  b.id = 'vao-tet';
-  b.textContent = 'Đêm hội Tết 2027';
-  b.onclick = khi;
-  document.getElementById('bd')?.before(b);
+  const b = document.getElementById('vao-tet'); // màn chính (ui/home) đặt sẵn nút này
+  if (b)
+    b.onclick = khi;
 }

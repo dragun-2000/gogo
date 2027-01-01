@@ -213,7 +213,7 @@ try {
   ok(await p.chay(`getComputedStyle(document.getElementById('xoay')).display`) === 'grid', 'cầm dọc mà không nhắc xoay');
   await anh('5-nhac-xoay');
   await bam('#xoayb');
-  ok(await p.chay(`getComputedStyle(document.getElementById('xoay')).display`) === 'none', 'bấm Vẫn chơi dọc mà lời nhắc còn đó');
+  ok(await p.chay(`getComputedStyle(document.getElementById('xoay')).display`) === 'none', 'bấm Chơi dọc mà lời nhắc còn đó');
   await anh('6-choi-doc');
   loi.push(...await p.chay('LOI'));
 } catch (e) {

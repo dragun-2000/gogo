@@ -117,7 +117,7 @@ const web = async b => { // bản web: từ màn chọn chế độ bấm vào, 
     await den(`!!document.getElementById('cd-con')`, 10, 'nút Ném còn ở màn chọn chế độ');
     await p.chay(`document.getElementById('cd-con').click()`);
     await den('!!window.G?.ban', 40, 'vào ném còn');
-    ok(await p.chay(`document.querySelector('#bs-menu h2').textContent == 'Đại Chiến Ném Còn'`), 'bấm Ném còn mà vào nhầm màn');
+    ok(await p.chay(`document.querySelector('#bs-menu h1').textContent == 'Đại Chiến Ném Còn'`), 'bấm Ném còn mà vào nhầm màn');
     const t = await p.chay(`performance.getEntriesByType('resource').map(q => q.name.split('/').pop()).join(' ')`);
     ok(/khudau-/.test(t) && !/village-|stage-[23]|\.hero|(^| )dat-/.test(t), 'ném còn tải cả dữ liệu tham quan: ' + t);
     console.log(`Bản web tải ${(await p.chay(`performance.getEntriesByType('resource').reduce((s, q) => s + q.encodedBodySize, 0) / 1e6`)).toFixed(1)} MB`);
@@ -149,6 +149,6 @@ const tran = async (b, muc, n, hat = 1) => { // máy đấu máy
 const viec = async f => { const b = await mo(1280, 720); try { await f(b); } catch (e) { loi.push(e.message); } finally { await b.dong(); } };
 const N = +doi('tran') || 0;
 if (N) await Promise.all(['de', 'vua', 'kho'].map(m => viec(b => tran(b, m, N))));
-else await Promise.all([viec(async b => { await chieu(b); await tran(b, 'vua', 1); }), viec(async b => { await choi(b, false); await choi(b, true); }), ...(doi('game') ? [] : [viec(web)])]);
+else await Promise.all([viec(async b => { await chieu(b); await tran(b, 'vua', 3); }), viec(async b => { await choi(b, false); await choi(b, true); }), ...(doi('game') ? [] : [viec(web)])]);
 console.log(loi.length ? 'HỎNG: ' + loi.join('\n') : 'Đạt');
 process.exit(loi.length ? 1 : 0);

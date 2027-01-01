@@ -6,10 +6,15 @@ export const exposure = {value: 1};
 // gọi khi đổi độ phơi sáng của cảnh, để phần bù luôn khớp
 export const setExposure = x => exposure.value = x;
 
+// Bộ vẽ nhẹ (shooter/light-render.js): không đi qua khâu chỉnh màu cuối nên màu đã vẽ ra thẳng màn hình. Gọi trước khi dựng vật liệu nào
+export let mauThang = false;
+export const dungMauThang = () => { mauThang = true; exposure.value = -1; };
+
 // đưa màu ngược qua khâu chỉnh màu để ra màn hình đúng như trong ảnh; phông màn chọn tướng cũng dùng
 export const PARS = `
 uniform float heroExposure;
 vec3 heroUntone(vec3 c){
+  if (heroExposure < 0.) return clamp(c, 0., 1.);
   c = clamp(c, 0.004, 0.93);
   c = mat3(0.643038, 0.059269, 0.005962, 0.311187, 0.931436, 0.063929, 0.045775, 0.009295, 0.930109) * c;
   c = clamp(c, 0.001, 0.96);
@@ -34,7 +39,7 @@ vec3 heroShine(vec3 c, vec3 n, vec3 v){
 
 // shine: 0 không có ánh kim, 1 chỉ đồ vàng, 2 cả vàng lẫn thép (vũ khí)
 export function heroMaterial(o, lift = 1, shine = 0) {
-  const m = new T.MeshStandardMaterial({roughness: .8, side: T.DoubleSide, ...o});
+  const m = new T.MeshStandardMaterial({roughness: .8, side: T.DoubleSide, toneMapped: !mauThang, ...o});
   m.onBeforeCompile = s => {
     s.uniforms.heroExposure = exposure;
     s.fragmentShader = s.fragmentShader

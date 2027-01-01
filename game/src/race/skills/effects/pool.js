@@ -10,6 +10,9 @@ import {HINH} from './index.js';
 import {KHI, tranh, raChieu, lucTrung, dangDinh, dangChay} from './aura.js';
 
 export function khoChieu(game) {
+  // Đường đua (bộ vẽ nhẹ): người dùng chốt ngày 01/01/2027 là hình chiêu phải đơn giản. Hình riêng chỉ còn vật cưỡi và lồng trói;
+  // vùng trúng, người bị chậm thì vẽ bằng dấu dưới đất ở skill-visuals.js. Trận pháp, linh tượng, sóng, hạt phủ thêm đều bỏ.
+  const GON = !!window.VE_NHE, coHinh = (c, phan) => !GON || phan == 'chay' || phan == 'dinh' && c.loai == 'giu';
   const {scene, P, W, huong, me, RC, R, HET} = game;
   const GAN = 48; // xa hơn chừng này thì hình đơn giản là đủ
   const TOI_DA = {nhe: [4, 3, 3][SUC], dep: [6, 4, 3][SUC]}; // chiêu của mình và chiêu nhắm vào mình luôn được xếp trước
@@ -22,13 +25,14 @@ export function khoChieu(game) {
   let hang = []; // hình dựng sẵn lúc đếm ngược: [chiêu, phần]
   let choAnh = []; // tranh chưa chép lên card đồ họa
   let nong = []; // hình đang vẽ thử
+  let doi = []; // hình chờ tải xong vật cưỡi rồi mới vẽ thử: thử lúc còn rỗng thì tới khi ra chiêu vẫn khựng
 
   const loaiHinh = (c, phan) => c.id + '/' + phan;
   const taoMoi = (c, phan) => {
     const k = c.kieu && soKieu(c.kieu, W), q = KHI[ANH_HUNG.find(a => a.chieu.includes(c)).id];
     const h = phan == 'ra' ? {G: new T.Group(), ve() {}} : HINH[c.id][phan](W * (k?.rong ?? 1), k?.dai, k?.bk, k?.tam);
     // lớp hình tu tiên phủ lên hình riêng của chiêu
-    const phu = phan == 'ra' ? raChieu(q, c.loai) : phan == 'don' ? lucTrung(q, c, k) : phan == 'dinh' ? dangDinh(q, c.loai) : dangChay(q);
+    const phu = GON ? new T.Group() : phan == 'ra' ? raChieu(q, c.loai) : phan == 'don' ? lucTrung(q, c, k) : phan == 'dinh' ? dangDinh(q, c.loai) : dangChay(q);
     const goc = h.G, veGoc = h.ve;
     if (phan == 'dinh')
       goc.scale.setScalar(PHONG[c.loai]);
@@ -38,7 +42,7 @@ export function khoChieu(game) {
     h.G.add(goc, phu);
     h.ve = (...o) => {
       veGoc(...o);
-      phu.userData.ve(...o);
+      phu.userData.ve?.(...o);
     };
     h.loai = loaiHinh(c, phan);
     h.G.visible = false;
@@ -46,7 +50,15 @@ export function khoChieu(game) {
     scene.add(h.G);
     return h;
   };
-  const lay = (c, phan) => ranh.get(loaiHinh(c, phan))?.pop() ?? taoMoi(c, phan);
+  const lay = (c, phan) => {
+    const i = doi.findIndex(h => h.loai == loaiHinh(c, phan));
+    return ranh.get(loaiHinh(c, phan))?.pop() ?? (i < 0 ? taoMoi(c, phan) : doi.splice(i, 1)[0]);
+  };
+  const dangTai = h => {
+    let co = false;
+    h.G.traverse(e => { co ||= e.userData.cho === true; });
+    return co;
+  };
   const cat = h => {
     h.G.visible = false;
     h.A = null;
@@ -67,8 +79,10 @@ export function khoChieu(game) {
         co.add(r.anh);
         for (const c of r.anh.chieu)
           for (const phan in HINH[c.id])
-            if (['don', 'dinh', 'chay'].includes(phan))
+            if (['don', 'dinh', 'chay'].includes(phan) && coHinh(c, phan))
               can(c, phan, phan == 'dinh' && c.loai == 'cham' ? 3 : 1); // làm chậm trúng nhiều người một lúc
+        if (GON)
+          continue;
         for (const k of [KHI[r.anh.id].anh, KHI[r.anh.id].giu, 'no', 'khoi', 'chem'])
           k && choAnh.push(tranh(k)); // nạp sẵn linh thú, kẻo chiêu đầu tiên chưa kịp hiện
         for (const c of r.anh.chieu)
@@ -76,10 +90,14 @@ export function khoChieu(game) {
       }
   };
   const dungMotCai = () => {
-    const x = hang.shift();
-    if (!x)
+    const x = hang.shift(), i = x ? -1 : doi.findIndex(h => !dangTai(h));
+    if (!x && i < 0)
       return;
-    const h = taoMoi(...x), L = [];
+    const h = x ? taoMoi(...x) : doi.splice(i, 1)[0], L = [];
+    if (x && dangTai(h)) {
+      doi.push(h);
+      return;
+    }
     h.G.traverse(e => {
       const g = e.geometry;
       L.push([e, e.visible, e.frustumCulled, g?.isInstancedBufferGeometry ? g.instanceCount : null]);
@@ -91,6 +109,8 @@ export function khoChieu(game) {
     h.G.position.copy(P(me.m, me.t, 0));
     h.G.scale.setScalar(1e-4);
     nong.push([h, L]);
+    if (GON && !x && game.pha == 'dem')
+      R.shadowMap.needsUpdate = true; // mã tô bóng của vật cưỡi cũng phải có sẵn
   };
   // Hình mới được vẽ thật một khung, nhỏ tới mức không thấy, để card đồ họa có sẵn mã tô, lưới và ảnh.
   // Chỉ gọi R.compile thì không đủ: nó làm mã cho màn hình, còn mức Vừa và Đẹp vẽ vào tấm đệm (post-processing.js).
@@ -220,6 +240,8 @@ export function khoChieu(game) {
         }
       }
     }
+    if (GON)
+      ds = ds.filter(d => coHinh(d.c, d.phan));
     ds.sort((a, b) => a.xa - b.xa);
     const co = new Set(); // một người ra chiêu có thể sinh hai vùng nhưng chỉ một trận pháp dưới chân
     ds = ds.filter(d => d.xa < GAN && !co.has(d.khoa) && co.add(d.khoa));
@@ -240,7 +262,7 @@ export function khoChieu(game) {
       if (!h)
         dung.set(d.khoa, h = lay(d.c, d.phan));
       h.G.visible = true;
-      DAY.v = d.xa < 0 ? giat ? .6 : 1 : day;
+      DAY.v = GON ? d.xa < 0 ? .5 : .3 : d.xa < 0 ? giat ? .6 : 1 : day;
       d.ve(h);
       da.add(d.khoa);
     }

@@ -125,8 +125,9 @@ export function chieuHinh({scene, cam, van, kho, cao}) {
     },
     cham(o, nguoi) { // còn chạm người hay tường
       const M_ = MAU[o.doi ? 'xanh' : 'do'];
-      them({l: 'sang', x: o.x, y: o.y, z: o.z, tl: .15, s: .4, s2: nguoi ? 1.5 : .8, c: M_[0], sang: 1.6});
-      toe(o, nguoi ? 16 : 7, nguoi ? 5 : 3, i => i % 3 ? {l: 'canh', c: mot(HOI), s: ra(.09, .17), s2: .08, tl: ra(.5, 1), g: 6} : {c: mot(HOI), s: .25, s2: ra(.7, 1.1), tl: ra(.35, .7), can: 4});
+      them({l: 'sang', x: o.x, y: o.y, z: o.z, tl: nguoi ? .22 : .15, s: .5, s2: nguoi ? 2.4 : .9, c: M_[0], sang: nguoi ? 2.2 : 1.6});
+      if (nguoi) toe(o, 9, 7, i => ({l: 'sang', c: i % 2 ? '#fff3c4' : M_[0], s: .2, s2: .02, tl: ra(.2, .42), g: 8, can: 1.5, sang: 2}));
+      toe(o, nguoi ? 22 : 7, nguoi ? 5.5 : 3, i => i % 3 ? {l: 'canh', c: mot(HOI), s: ra(.09, .17), s2: .08, tl: ra(.5, 1), g: 6} : {c: mot(HOI), s: .25, s2: ra(.7, 1.1), tl: ra(.35, .7), can: 4});
     },
     bat(r) {
       const o = {x: r.x + Math.sin(r.yaw) * .5, y: r.y + r.h + 1.4, z: r.z + Math.cos(r.yaw) * .5};

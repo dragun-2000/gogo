@@ -79,9 +79,9 @@ export function tranDau(game) {
     e.textContent = t;
     e.className = c;
     $('tb').prepend(e);
-    while ($('tb').children.length > 3)
+    while ($('tb').children.length > 2)
       $('tb').lastChild.remove();
-    setTimeout(() => e.remove(), 2600);
+    setTimeout(() => e.remove(), 1900);
   };
   game.bao = bao;
 

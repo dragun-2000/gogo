@@ -3,10 +3,10 @@
 import * as T from 'three';
 import {KHU_DAU} from '../data/tracks.js';
 import {DONGGOI} from '../graphics/mesh-packing.js';
-import {CHATLUONG} from '../graphics/quality.js';
+import {choNhe, veNhe} from './light-render.js';
 import {SUC, napXong} from '../graphics/device.js';
 import {napDauSi, DauSi} from './fighter-model.js';
-import {DOI, MUC, O_TO, SUNG} from './rules.js';
+import {BOM, DOI, MUC, O_TO, SUNG} from './rules.js';
 import {TAM, cachTam} from './zone.js';
 import {CUNG} from './roads.js';
 import {XE} from './car-size.js';
@@ -25,7 +25,10 @@ import {dieuKhien} from './controls.js';
 import {bangTin} from './hud.js';
 import {tayCam} from './first-person.js';
 import {ongNgam} from './scope.js';
-import {KHUNG, KIEU} from './style.js';
+import {KIEU, khungMan} from './style.js';
+import {hinh as ve_} from './icons.js';
+import {moCaiDat} from './hud-common.js';
+import {chupMon} from './weapon-pictures.js';
 import {noiMang} from './net.js';
 import {KHUNG_SANH, KIEU_SANH, sanhMang} from './lobby.js';
 
@@ -39,21 +42,8 @@ const WEB = () => !!$('chao'); // bản web có màn chào của phòng chờ
 
 // Nút vào chế độ này ở menu bản một người và ở xã bản web
 export function moCua() {
-  const chen = (cho, lop) => {
-    if ($('vao-ban'))
-      return;
-    const b = document.createElement('button');
-    b.id = 'vao-ban';
-    b.className = lop;
-    b.textContent = 'Đấu súng: PickGunny';
-    b.onclick = () => {
-      location.hash = 'c=1&ban=1';
-      location.reload();
-    };
-    cho(b);
-  };
-  if (!WEB())
-    return $('bd') && chen(b => $('bd').before(b), '');
+  if (!WEB()) // bản một tệp: nút nằm sẵn ở màn chính (ui/home)
+    return;
   // trong xã: nút chiến trường hỏi đấu súng hay chạy đua; đang có phòng thì mở lại phòng như cũ
   const xa = $('xa-tran');
   let qua = false;
@@ -76,12 +66,15 @@ export async function vaoBanSung(dungCanh, san) {
   document.body.classList.add('bs');
   // khung rỗng cho `vung`: có đủ bến xe, cây xăng, Điện Máy Xanh, đường trường mầm non (DATA3, cho Vòng Đông) mà không dựng cả xã
   delete window.DATA2;
+  choNhe();
   const canh = await dungCanh({chiMan: KHU_DAU, san, loi: CUNG.flatMap(c => c.q), vung: san ? null : {x0: 1, x1: 0, y0: 1, y1: 0}});
   const {TAI} = window, {nuoc, scene, cam, HET, R, sky, sun, INS, DP} = canh;
   const {P, duong} = duongPho(canh);
-  const doiCo = () => { R.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; };
+  const doiCo = () => { cam.aspect = innerWidth / innerHeight; CL?.co(); };
+  let CL = null;
   addEventListener('resize', doiCo);
   doiCo();
+  R.setSize(innerWidth, innerHeight);
   R.shadowMap.autoUpdate = false;
   sun.shadow.normalBias = .09;
 
@@ -99,14 +92,11 @@ export async function vaoBanSung(dungCanh, san) {
   const bs = document.createElement('div'), css = document.createElement('style');
   css.textContent = KIEU + KIEU_SANH;
   bs.id = 'bs';
-  bs.innerHTML = KHUNG + KHUNG_SANH;
+  bs.innerHTML = khungMan(SUNG, BOM) + KHUNG_SANH;
   document.head.append(css);
   document.body.append(bs);
   const camUng = matchMedia('(pointer:coarse)').matches;
   bs.classList.toggle('cam', camUng);
-  $('bs-cach').textContent = camUng
-    ? 'Ngón trái đặt đâu cũng được ở nửa màn hình bên trái để đi, đẩy hết lên trên để chạy nhanh. Ngón phải kéo để nhìn quanh. Tâm chỉ đúng địch thì súng tự bắn. Bấm Ngắm để nhìn qua ống ngắm, bấm lần nữa để thôi. Lại gần ô tô thì hiện nút lên xe, lái bằng cần trái. Chạm bản đồ nhỏ để phóng to.'
-    : 'W A S D để đi, chuột để nhìn và bắn, giữ chuột phải để nhìn qua ống ngắm. Shift chạy nhanh, Space nhảy, C núp, R nạp đạn, G ném bom, F lên xuống xe, Q đổi ghế, M bản đồ, Esc tạm dừng. Trên xe: W A S D để lái, Space phanh gấp.';
 
   const hieu = hieuUng({scene, cam}), am = amThanh({get: () => nho.get('bs.tat'), set: (k, v) => nho.set('bs.tat', v)});
   const hinh = new Map(); // người -> hình
@@ -136,12 +126,26 @@ export async function vaoBanSung(dungCanh, san) {
     const a = x - cam.position.x, b = z - cam.position.z, d = Math.hypot(a, b), r = xem();
     return [1 / (1 + d * d / 260), d < 1 ? 0 : (-Math.cos(r.yaw) * a + Math.sin(r.yaw) * b) / d * .8];
   };
-  const v0 = new T.Vector3(), v1 = new T.Vector3(), m0 = new T.Matrix4(), q0 = new T.Quaternion(), e0 = new T.Euler(), s1 = new T.Vector3(1, 1, 1), s2 = new T.Vector3();
+  const v0 = new T.Vector3(), v1 = new T.Vector3(), m0 = new T.Matrix4(), q0 = new T.Quaternion(), e0 = new T.Euler(), s1 = new T.Vector3(1, 1, 1), s2 = new T.Vector3(), v2 = new T.Vector3();
   const nongSung = r => {
     if (r == van.toi && nhapVai && !r.xe && tay.nong)
       return v0.copy(tay.nong);
     const h = hinh.get(r);
     return h.root.visible ? h.root.localToWorld(v0.copy(h.nong)) : v0.set(r.x, r.y + r.h + 1.35, r.z);
+  };
+  // hướng mặt tường chỗ đạn trúng: bắn thử thêm hai tia lệch một chút rồi dựng mặt phẳng qua ba điểm
+  const matTuong = (p, d) => {
+    v2.subVectors(d, p);
+    const L = v2.length();
+    v2.multiplyScalar(1 / L);
+    const o = [d.x - v2.x * .6, d.y - v2.y * .6, d.z - v2.z * .6], L3 = [[0, 0], [.06, 0], [0, .06]].map(([a, b]) => {
+      const x = v2.x + v2.z * a, y = v2.y + b, z = v2.z - v2.x * a, s = khu.tia(...o, x, y, z, 1.6);
+      return s < 1.5 ? new T.Vector3(o[0] + x * s, o[1] + y * s, o[2] + z * s) : null;
+    });
+    if (L3.some(q => !q)) return null;
+    const n = L3[1].sub(L3[0]).cross(L3[2].sub(L3[0])).normalize();
+    if (n.dot(v2) > 0) n.negate();
+    return n.dot(v2) < -.15 ? n : null;
   };
   let rung = 0;
   const bao = e => {
@@ -156,19 +160,23 @@ export async function vaoBanSung(dungCanh, san) {
           scene.add(h.root);
           hinh.set(r, h);
         }
+        hieu.xoaLo();
         bang.dem(3);
         break;
       }
       case 'dem':
         bang.dem(e.n);
         am.keu(e.n ? 'dem' : 'gianh', .8);
-        if (!e.n) bang.bao('Tiến về Ngã Ba. Bạn chỉ có một mạng');
+        if (!e.n) bang.bao('Tiến về Ngã Ba!', 1.6);
         break;
       case 'ban': {
         const p = nongSung(e.r), d = v1.set(e.den.x, e.den.y, e.den.z);
         hieu.vetDan(p, d, e.r.doi ? '#bcd9ff' : '#ffc890');
-        hieu.luaNong(p, e.r.doi ? .6 : 1);
-        if (!e.trong) hieu.trung(d, e.nguoi);
+        hieu.luaNong(p, e.r.doi ? .8 : 1.1);
+        const gan = d.distanceTo(cam.position) < 60, n = e.trong || e.nguoi || !gan ? null : matTuong(p, d);
+        if (!e.trong) hieu.trung(d, e.nguoi, n);
+        if (n && n.y > .8) hieu.loDan(d, n); // tường đo theo ô nửa mét nên lỗ đạn sẽ lơ lửng, chỉ dán trên mặt đất
+        hieu.voDan(p.addScaledVector(v2.subVectors(d, p).normalize(), -.55), e.r.yaw, e.r.y);
         am.keu(e.r.loai, ...(e.r == toi ? [.55, 0] : nghe(e.r.x, e.r.z)));
         if (e.r == toi) {
           const s = van.giatSung(e.r);
@@ -179,7 +187,7 @@ export async function vaoBanSung(dungCanh, san) {
       }
       case 'trung':
         if (e.ai == toi && e.r != toi) {
-          bang.trung(e.dau);
+          bang.trung(e.dau, e.st, e.r.mau <= 0);
           am.keu(e.dau ? 'dau' : 'trung');
         }
         if (e.r == toi) {
@@ -189,12 +197,12 @@ export async function vaoBanSung(dungCanh, san) {
         break;
       case 'ha':
         bang.tin(e);
-        if (e.ai == toi && e.r != toi) { am.keu('ha'); bang.bao(`Hạ ${e.r.ten}`, 1.3); }
+        if (e.ai == toi && e.r != toi) { am.keu('ha'); bang.haDich(e.r.ten); }
         if (e.r == toi) bang.bao(e.ai == toi ? 'Bạn dính bom của mình' : e.ai ? `${e.ai.ten} hạ bạn` : e.bo ? 'Bạn chết ngoài vòng bo' : 'Bạn đã chết', 2.5);
         break;
       case 'nap': if (e.r == toi) am.keu('nap'); break;
       case 'napxong': if (e.r == toi) am.keu('napxong'); break;
-      case 'trungxe': if (e.r == toi) { bang.trung(false); am.keu('trung', .7); } break;
+      case 'trungxe': if (e.r == toi) { bang.trung(false, e.st); am.keu('trung', .7); } break;
       case 'len':
         am.keu('cua', e.r == toi ? .9 : nghe(e.c.x, e.c.z)[0]);
         if (e.r == toi) { cu = null; toi.lucNhin = -9; if (!e.r.ghe) bang.bao(`Lái ${XE[e.c.k].n}`, 1.2); else bang.bao('Ngồi ghế khách: bắn được', 1.4); }
@@ -222,7 +230,7 @@ export async function vaoBanSung(dungCanh, san) {
         break;
     }
   };
-  const van = tranDau({khu, P, soMoiDoi: camUng || SUC ? 4 : 5, bao: e => van.im || bao(e)}); // van.im: net.js đang tính lại bước đi cũ, khỏi kêu lần nữa
+  const van = tranDau({khu, P, soMoiDoi: camUng || navigator.deviceMemory <= 4 ? 4 : 5, bao: e => van.im || bao(e)}); // van.im: net.js đang tính lại bước đi cũ, khỏi kêu lần nữa
   // chết rồi thì xem tiếp theo một đồng đội còn sống
   let ban = null;
   const xem = () => {
@@ -235,14 +243,17 @@ export async function vaoBanSung(dungCanh, san) {
     const L = van.ds.filter(q => q.doi == van.toi?.doi && q.chet < 0);
     if (L.length && van.toi.chet >= 1.5) { ban = L[(L.indexOf(ban) + 1) % L.length]; cu = null; }
   };
-  const bang = bangTin({$, cam: camUng, van}), ong = ongNgam({$, cam, van}), xeHinh = hinhOTo({scene, cam, van, hieu}), map = banDo({$, khu, van}), tay = tayCam({kho, cam, R, scene});
+  const anhMon = {};
+  const bang = bangTin({$, cam: camUng, van, anh: anhMon}), ong = ongNgam({$, cam, van}), xeHinh = hinhOTo({scene, cam, van, hieu}), map = banDo({$, khu, van}), tay = tayCam({kho, cam, R, scene});
   let nhapVai = nho.get('bs.goc') != 'vai';
-  van.giatSung = r => (r.doi ? .0060 : .0095) * (r.ngam ? .6 : 1) * (r.cui > .5 ? .75 : 1);
+  van.giatSung = r => (camUng ? .6 : .85) * (r.doi ? .0060 : .0095) * (r.ngam ? .6 : 1) * (r.cui > .5 ? .75 : 1);
 
   // ---- màn hình
+  const cai = moCaiDat($);
   let man = 'menu', henHet = 0, doi = +(nho.get('bs.doi') ?? 1), muc = nho.get('bs.muc') in MUC ? nho.get('bs.muc') : 'de', tuBan = nho.get('bs.tuban') != 0;
   const mo = k => {
     man = k;
+    cai(k);
     $('bs-menu').hidden = k != 'menu';
     $('bs-nghi').hidden = k != 'nghi';
     $('bs-het').hidden = k != 'het';
@@ -277,9 +288,9 @@ export async function vaoBanSung(dungCanh, san) {
   }});
   const sanh = sanhMang({$, net, nho, mo: k => mo(k), man: () => man, quayVe: () => mo('menu')});
   const nhanMang = co => { // chữ trên màn dừng và bảng kết quả
-    $('bs-nghi').querySelector('h2').textContent = co ? 'Trận vẫn đang chạy' : 'Đang tạm dừng';
-    $('bs-lai').textContent = co ? 'Về phòng' : 'Đấu lại';
-    $('bs-chon').textContent = co ? 'Rời phòng' : 'Đổi đội, đổi mức';
+    $('bs-nghi').querySelector('h2').textContent = co ? 'Trận vẫn đang chạy' : 'Tạm dừng';
+    $('bs-lai').innerHTML = co ? 'Về phòng' : ve_('nap') + 'Đấu lại';
+    $('bs-chon').textContent = co ? 'Rời phòng' : 'Về màn chính';
   };
   const dk = dieuKhien({$, canvas: R.domElement, van, cam: camUng, nho, choi: () => man == 'choi', dung: () => man == 'choi' && mo('nghi'), mo: am.mo, phongTo: () => map.doi(), xemTiep, lenh: k => net.dang && (net.lam(k), true)});
   const batDau = () => {
@@ -287,6 +298,10 @@ export async function vaoBanSung(dungCanh, san) {
     van.khach = false;
     nhanMang(false);
     van.moi(doi, MUC[muc]);
+    // vài trận đầu: hiện mấy phím chính trong lúc đếm ngược, quen rồi thì thôi
+    const lan = +nho.get('bs.lan') || 0;
+    $('bs-phim').hidden = camUng || lan >= 3;
+    nho.set('bs.lan', lan + 1);
     henHet = 0;
     cu = ban = null;
     $('bs-tin').textContent = $('bs-bao').textContent = '';
@@ -296,8 +311,10 @@ export async function vaoBanSung(dungCanh, san) {
   const danh = () => {
     document.querySelectorAll('#bs-phe button').forEach(b => b.setAttribute('aria-pressed', b.dataset.doi == doi));
     document.querySelectorAll('#bs-muc button').forEach(b => b.setAttribute('aria-pressed', b.dataset.muc == muc));
-    $('bs-tieng').textContent = am.tat ? 'Bật tiếng' : 'Tắt tiếng';
-    $('bs-tu').textContent = tuBan ? 'Tắt tự bắn' : 'Bật tự bắn';
+    $('bs-tieng').innerHTML = ve_(am.tat ? 'tat' : 'loa') + (am.tat ? 'Tiếng: tắt' : 'Tiếng: bật');
+    $('bs-tieng').setAttribute('aria-pressed', !am.tat);
+    $('bs-tu').innerHTML = ve_('dan') + (tuBan ? 'Tự bắn: bật' : 'Tự bắn: tắt');
+    $('bs-tu').setAttribute('aria-pressed', tuBan);
     $('bs-tu').hidden = !camUng;
     document.querySelectorAll('[data-goc]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.goc == 'mat') == nhapVai));
   };
@@ -308,7 +325,7 @@ export async function vaoBanSung(dungCanh, san) {
   $('bs-lai').onclick = () => van.khach ? net.phong ? mo('phong') : sanh.mo() : batDau();
   $('bs-mang').hidden = !coMang;
   $('bs-mang').onclick = () => { am.mo(); sanh.mo(); };
-  if (!camUng) $('bs-dung').textContent = 'Dừng (Esc)'; // chuột đang bị khóa thì không bấm nút được, phải biết phím
+  if (!camUng) $('bs-dung').insertAdjacentHTML('beforeend', '<kbd>Esc</kbd>'); // chuột đang bị khóa thì không bấm nút được, phải biết phím
   $('bs-dung').onclick = () => mo('nghi');
   $('bs-tiep').onclick = () => { mo('choi'); dk.khoa(); };
   $('bs-thoat').onclick = $('bs-chon').onclick = () => {
@@ -323,7 +340,8 @@ export async function vaoBanSung(dungCanh, san) {
   $('bs-tu').onclick = () => { tuBan = !tuBan; nho.set('bs.tuban', tuBan ? 1 : 0); danh(); };
   $('bs-nhay').value = dk.nhay;
   $('bs-nhay').oninput = e => { dk.nhay = +e.target.value; };
-  $('bs-ra').textContent = WEB() ? 'Đổi chế độ' : 'Về game chính';
+  $('bs-ra').title = WEB() ? 'Đổi chế độ' : 'Về game chính';
+  $('bs-ra').setAttribute('aria-label', $('bs-ra').title);
   $('bs-ra').onclick = () => { if (WEB()) return window.CHE_DO.ve(); location.hash = 'c=1'; location.reload(); };
   document.addEventListener('visibilitychange', () => document.hidden && man == 'choi' && mo('nghi'));
   danh();
@@ -331,25 +349,23 @@ export async function vaoBanSung(dungCanh, san) {
 
   await TAI.buoc('bs.gop', 'Thắp sáng khung cảnh');
   const DGC = san ? quanLy(san, {scene, R}) : DONGGOI({T, scene, IM: window.DBG.IM, P, INS, ms: KHU_DAU, themTuyen: duong.slice(1).flatMap(d => d.q.flatMap(p => [p.x, p.z])), truoc, tranh: canh.guong ? [canh.guong] : []});
-  // Điện thoại, máy yếu: chỉ vẽ tới 300 m, sương che chỗ hết hình. Địch xa nhất nhìn thấy cũng chỉ chừng 80 m nên không ảnh hưởng luật
-  if (camUng || SUC) {
-    cam.far = 300;
-    scene.fog.near = 70;
-    scene.fog.far = 285;
-    sky.scale.setScalar(.04);
-  }
-  // và bắt đầu từ mức đồ họa nhẹ, không chờ máy giật rồi mới hạ
-  const CL = CHATLUONG({R, sun, HET, TY: window.DBG.TY, DGC, nho: {get: k => nho.get(k == 'bac' ? 'bs.bac' : k) ?? (k == 'bac' && camUng ? 5 : null), set: (k, v) => nho.set(k == 'bac' ? 'bs.bac' : k, v)}});
+  // một mức hình duy nhất cho mọi máy, độ nét tự co giãn. Chỉ vẽ tới 300 m, sương che chỗ hết hình: địch xa nhất nhìn thấy cũng chỉ chừng 80 m nên không ảnh hưởng luật
+  CL = veNhe({canh, DGC, cam, camUng});
   // cho mỗi loại người đứng trong cảnh để card đồ họa chuẩn bị sẵn vật liệu
   const mau = DOI.map((d, i) => { const h = new DauSi(kho, d.k); h.chon('dai'); h.root.position.copy(P(1200, i * 2 - 1)); scene.add(h.root); return h; });
   const mauXe = Object.keys(XE).map((k, i) => { const e = xeHinh.mau(k); e.position.copy(P(1190 - i * 6, 0)); return e; });
-  await DGC.cho?.(san.mat, 220);
+  await DGC.cho?.(san.mat, SUC > 1 ? 220 : Infinity); // nạp trọn khu đấu một lần (main-online.js, `giu`), vào trận rồi không nạp gì nữa
+  DGC.lenCard?.(cam);
   DOI.forEach(d => { tay.lay(d.k).chon('dai'); });
   const donMau = DGC.mauThu?.();
   await HET.bienDich();
   await HET.napDan();
   donMau?.();
-  mau.forEach(h => h.bo());
+  CL.nhaAnh();
+  Object.assign(anhMon, chupMon(R, Object.fromEntries(DOI.flatMap(d => ['dai', 'bom'].map(k => [`${d.k}-${k}`, kho.sung.g[`${d.k}-${k}`]]))), kho.sung.m));
+  document.querySelectorAll('#bs [data-anh]').forEach(e => { e.src = anhMon[e.dataset.anh]; });
+  // hai người mẫu ở lại, đứng giữa phố làm nền cho màn vào chơi
+  const tuong = mau.map((h, i) => ({h, d: i, k: 0}));
   mauXe.forEach(e => scene.remove(e));
   for (let i = INS.length; i--;)
     if (!INS[i].parent)
@@ -359,18 +375,31 @@ export async function vaoBanSung(dungCanh, san) {
   let cu = null, tg = 0, shk = '', khung = 0, tren = null;
   const goc = a => Math.atan2(Math.sin(a), Math.cos(a));
   // Máy quay. Trên xe: sau xe, xoay tự do; thôi xoay nhìn thì tự về hướng xe chạy. Khách ngồi xe bấm ngắm thì nhìn từ mắt người.
+  const NEN_M = 1172, BEN = -1; // chỗ đứng của hai người mẫu dọc phố; BEN: bên nào trên màn hình là bên trái
   const NEN = new Set(['menu', 'sanh', 'phong']); // các màn lấy cảnh phố làm nền
+  // Cảnh nền: hai nhân vật đứng giữa phố nhìn về phía mình, người đang chọn bước lên trước; máy quay lắc rất nhẹ cho có chiều sâu
+  const canhNen = dt => {
+    const hep = innerWidth / innerHeight, x = kep(hep * .46, .62, .95);
+    cam.fov = 33;
+    cam.position.copy(P(NEN_M - 5.6, Math.sin(tg * .25) * .16, 1.32 + Math.sin(tg * .19) * .04));
+    cam.lookAt(v0.copy(P(NEN_M, 0, 1.02)));
+    cam.updateProjectionMatrix();
+    tay.an();
+    for (const q of tuong) {
+      q.k += ((q.d == doi ? 1 : 0) - q.k) * Math.min(1, dt * 6);
+      const g = q.h.root;
+      g.visible = man == 'menu';
+      if (!g.visible) continue;
+      g.position.copy(P(NEN_M - q.k * .55, (q.d ? 1 : -1) * BEN * x, 0));
+      v1.copy(cam.position);
+      g.rotation.y = Math.atan2(v1.x - g.position.x, v1.z - g.position.z) + (q.d ? .32 : -.42) * BEN * (1 - q.k * .5);
+      q.h.chon('dai');
+      q.h.dang({dt, vz: 0, vx: 0, pitch: -.42 + q.k * .16, h: 0, giat: 0, nap: -1, nem: -1, chet: -1, bom: true, cui: 0});
+    }
+  };
   const mayQuay = dt => {
     const r = xem();
-    if (NEN.has(man) || !r) { // lướt dọc phố làm nền cho menu
-      const m = 860 + (Math.sin(tg * .03) * .5 + .5) * 640;
-      cam.position.copy(P(m, 0, 4.2));
-      cam.lookAt(v0.copy(P(m + 16, 0, 1.6)));
-      cam.fov = 58;
-      tay.an();
-      cam.updateProjectionMatrix();
-      return;
-    }
+    if (NEN.has(man) || !r) return canhNen(dt);
     const minh = r == van.toi, chet = r.chet >= 0, xe = r.xe, lai = xe && !r.ghe, zoom = minh && r.ngam && !chet && !lai ? 1 : 0;
     if (minh && lai && van.t - (r.lucNhin ?? -9) > (camUng ? .4 : .6)) { // máy quay kéo về sau xe
       const k = Math.min(1, dt * 3.2);
@@ -425,24 +454,26 @@ export async function vaoBanSung(dungCanh, san) {
     r.nham = {x: o.x + a * d, y: o.y + sp * d, z: o.z + c2 * d};
     tren = n?.r || null;
   };
-  // giúp ngắm trên điện thoại: tâm ở gần địch thì tự nhích về phía địch
+  // giúp ngắm. Tâm đang nằm trên địch thì tay chậm lại cho khỏi trượt qua (cả chuột); điện thoại thì tâm còn tự nhích về phía địch và bám theo khi địch chạy
   const giupNgam = dt => {
     const r = van.toi;
-    if (!camUng || !r || r.chet >= 0 || tren || r.xe && !r.ghe)
+    dk.ham = tren ? camUng ? .55 : .75 : 1;
+    if (!camUng || !r || r.chet >= 0 || r.xe && !r.ghe)
       return;
     const o = van.mat(r);
-    let tot = null, g = .10 * Math.max(.45, dk.tiLe);
+    let tot = null, g = .15 * Math.max(.45, dk.tiLe);
     for (const q of van.ds) {
-      if (q.doi == r.doi || q.chet >= 0) continue;
+      if (q.doi == r.doi || q.chet >= 0 || tren && q != tren) continue;
       const a = q.x - o.x, b = q.z - o.z, d = Math.hypot(a, b), ly = Math.atan2(Math.sin(Math.atan2(a, b) - r.yaw), Math.cos(Math.atan2(a, b) - r.yaw)), lp = Math.atan2(q.y + q.h + 1.15 - q.cui * .3 - o.y, d) - r.pitch, l = Math.hypot(ly, lp);
       if (d < 60 && l < g && van.thay(r, q)) { g = l; tot = [ly, lp]; }
     }
     if (tot) {
       r.yaw += tot[0] * Math.min(1, dt * 5);
-      r.pitch += tot[1] * Math.min(1, dt * 5);
+      if (!tren) r.pitch += tot[1] * Math.min(1, dt * 5); // đã trúng người thì để yên cao thấp, cho nhắm đầu
     }
   };
   const veNguoi = dt => {
+    for (const q of tuong) q.h.root.visible = false;
     let n = 0;
     const toi = xem(), yaw = cu?.yaw ?? toi.yaw;
     for (const [r, h] of hinh) {
@@ -536,9 +567,9 @@ export async function vaoBanSung(dungCanh, san) {
     if (chay) {
       dk.nhip(van.toi, camUng && tuBan && !!tren && Math.hypot(tren.x - van.toi.x, tren.z - van.toi.z) < (van.toi.ngam ? 90 : 55));
       giupNgam(dt);
-      // điện thoại: rảnh tay thì tự nạp khi băng còn ít
+      // rảnh tay thì tự nạp khi băng còn ít
       vang = tren || van.toi.bop ? 0 : vang + dt;
-      if (camUng && vang > 2.5 && van.toi.dan < SUNG[van.toi.loai].bang * .4) net.dang ? net.lam('nap') : van.napDan(van.toi);
+      if (vang > 2.5 && van.toi.dan < SUNG[van.toi.loai].bang * .4) net.dang ? net.lam('nap') : van.napDan(van.toi);
     } else if (net.dang) { // mở màn dừng thì trận vẫn chạy, mình đứng yên
       const r = van.toi;
       r.di[0] = r.di[1] = 0;
@@ -560,7 +591,7 @@ export async function vaoBanSung(dungCanh, san) {
     const trong = !NEN.has(man) && van.ds.length;
     if (trong) {
       veNguoi(dt);
-      xeHinh.ve(dt, camUng || SUC ? 200 : 320);
+      xeHinh.ve(dt, 200);
       hieu.canh(van.bo, van.thung, tg);
       // tiếng máy: xe mình đang ngồi, không thì xe đang chạy gần nhất
       const r = xem(), c = r.xe || van.xe.filter(c => Math.abs(c.v) > 1).sort((a, b) => Math.hypot(a.x - r.x, a.z - r.z) - Math.hypot(b.x - r.x, b.z - r.z))[0];
@@ -568,7 +599,11 @@ export async function vaoBanSung(dungCanh, san) {
     } else {
       hieu.an();
       xeHinh.an();
-      bong.count = 0;
+      bong.count = man == 'menu' ? tuong.length : 0;
+      if (bong.count) {
+        tuong.forEach((q, i) => bong.setMatrixAt(i, m0.makeTranslation(q.h.root.position.x, q.h.root.position.y + .03, q.h.root.position.z)));
+        bong.instanceMatrix.needsUpdate = true;
+      }
       for (const h of hinh.values()) h.root.visible = false;
     }
     hieu.ve(man == 'nghi' && !net.dang ? 0 : dt);
@@ -598,7 +633,7 @@ export async function vaoBanSung(dungCanh, san) {
       veNhan();
     }
   };
-  window.G = {ban: {net, choChan, van, khu, P, map, xeHinh, xem, hinh, dk, cam, R, HET, CL, chan, kho, nhip, ve, mo, batDau, get man() { return man; }, get tren() { return tren; }, tay, set nhapVai(v) { nhapVai = v; }}, tick: nhip, ve, treo: false};
+  window.G = {ban: {net, hieu, choChan, van, khu, P, map, xeHinh, xem, hinh, dk, cam, R, HET, CL, chan, kho, nhip, ve, mo, batDau, get man() { return man; }, get tren() { return tren; }, tay, set nhapVai(v) { nhapVai = v; }}, tick: nhip, ve, treo: false};
   let last = performance.now(), nf = 0;
   (function f(now) {
     const ms = now - last, dt = kep(ms / 1e3, 0, .1);

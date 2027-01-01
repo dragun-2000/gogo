@@ -64,7 +64,7 @@ const may = http.createServer((req, res) => {
   const duong = (req.url || '/').split('?')[0];
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405).end(); return; }
   if (duong === '/status' || duong === '/tinh-trang') {
-    res.writeHead(200, {'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store'});
+    res.writeHead(200, {'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'access-control-allow-origin': '*'}); // game.html mở từ máy cũng đọc được số người
     res.end(JSON.stringify({
       dangNoi: noiDang.size, trongXa: tg.trongXa.length, xemTet: tg.tet.ng.size, pha: tg.phong.pha, trongPhong: tg.phong.nguoi.length, man: tg.phong.man,
       msMoiNhip: +(do_.nhip ? do_.ms / do_.nhip : 0).toFixed(3), treNhatMs: Math.round(do_.tre), ramMB: Math.round(process.memoryUsage().rss / 1e6), cpu: +phanTram().toFixed(1),

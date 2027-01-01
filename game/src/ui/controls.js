@@ -49,7 +49,7 @@ export function dieuKhien(game) {
         return;
       else if (e.code == 'Space' || e.code == 'ArrowUp' || e.code == 'KeyW') {
         e.preventDefault();
-        nhay(me);
+        bamNhay();
       } else if (/^(Digit|Numpad)[123]$/.test(e.code))
         tung(me, +e.code.slice(-1) - 1);
     },
@@ -138,19 +138,34 @@ export function dieuKhien(game) {
   for (const n of ['pointerup', 'pointercancel', 'lostpointercapture'])
     can.addEventListener(n, e => { if (e.pointerId === ngon) thaCan(); });
   $('cam').addEventListener('contextmenu', e => e.preventDefault());
-  $('nhay').addEventListener('pointerdown', e => {
-    e.preventDefault();
-    mo();
-    if (!game.dung)
-      nhay(me);
-  });
+  // Bấm nhảy sớm một chút, lúc chân chưa chạm đất: nhớ lại và nhảy ngay khi chạm đất, không nuốt mất lần bấm
+  let choNhay = 0;
+  const bamNhay = () => {
+    if (game.dung)
+      return;
+    nhay(me);
+    choNhay = me.h > .01 ? performance.now() + 220 : 0;
+  };
+  (function xem() {
+    if (choNhay && me.h <= 0) {
+      if (performance.now() < choNhay && !game.dung)
+        nhay(me);
+      choNhay = 0;
+    }
+    requestAnimationFrame(xem);
+  })();
+  for (const k of ['nhay', 'phai'])
+    $(k).addEventListener('pointerdown', e => {
+      e.preventDefault();
+      mo();
+      bamNhay();
+    });
 
   // ---- điện thoại chơi ngang
-  const doc = matchMedia('(orientation:portrait)');
   const lop = document.body.classList;
-  $('xoayb').onclick = () => lop.add('doc'); // máy không xoay được thì vẫn cho chơi dọc
-  // chơi một mình thì trận đứng chờ tới khi xoay máy
-  game.canXoay = () => !game.khach && doc.matches && lop.contains('ta') && !lop.contains('doc') && document.body.dataset.p == 'choi';
+  $('xoayb').onclick = () => { lop.add('doc'); game.nho.set('doc', 1); }; // máy không xoay được thì vẫn cho chơi dọc, lần sau khỏi hỏi
+  if (game.nho.get('doc') == 1)
+    lop.add('doc');
   // Chỉ gọi được ngay lúc người chơi vừa chạm. iPhone không cho trang web tự xoay, khi đó hiện lời nhắc.
   const ngang = async () => {
     if (!lop.contains('ta'))
@@ -194,7 +209,7 @@ export function dieuKhien(game) {
         };
       });
     for (const n of['fullscreenchange', 'webkitfullscreenchange'])
-      document.addEventListener(n, () => L.forEach(b => b.textContent = dangF() ? 'Thu nhỏ lại' : 'Toàn màn hình'));
+      document.addEventListener(n, () => L.forEach(b => { if (!b.firstElementChild) b.textContent = dangF() ? 'Thu nhỏ lại' : 'Toàn màn hình'; }));
   }
 
   Object.assign(game, {tam, veMenu, ngang});

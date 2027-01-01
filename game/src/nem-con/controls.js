@@ -2,14 +2,14 @@
 // phongTo: phóng to bản đồ; xemTiep: chết rồi thì chuyển sang xem đồng đội khác
 export function dieuKhien({$, canvas, van, cam, nho, choi, dung, mo, phongTo, xemTiep}) {
   const phim = new Set(), toi = () => van.toi;
-  let nhay = +nho.get('bs.nhay') || 10, zoom = false, tiLe = 1, can = null, ngonBan = false, ngonPhanh = false;
+  let nhay = +nho.get('bs.nhay') || 10, zoom = false, tiLe = 1, ham = 1, can = null, ngonBan = false, ngonPhanh = false;
   const song = () => choi() && toi()?.chet < 0;
   const xoay = (dx, dy, k) => {
     const r = toi();
     if (!choi() || !r)
       return;
     r.lucNhin = van.t; // vừa tự xoay nhìn thì máy quay sau xe khoan kéo về
-    k *= nhay / 10 * tiLe; // tụ lực thì góc nhìn hẹp lại, tay chậm theo
+    k *= nhay / 10 * tiLe * ham; // tụ lực thì góc nhìn hẹp lại, tay chậm theo
     r.yaw -= dx * k;
     r.pitch = Math.max(-1.1, Math.min(1.1, r.pitch - dy * k));
   };
@@ -110,7 +110,8 @@ export function dieuKhien({$, canvas, van, cam, nho, choi, dung, mo, phongTo, xe
         return datCan(e.clientX, e.clientY);
       if (!q)
         return;
-      xoay(e.clientX - q.x, e.clientY - q.y, .0056);
+      const a = e.clientX - q.x, b = e.clientY - q.y;
+      xoay(a, b, .0042 + Math.min(.0062, Math.hypot(a, b) * .00045)); // nhích chậm thì ngắm chuẩn, vuốt nhanh thì quay hẳn người
       q.x = e.clientX;
       q.y = e.clientY;
     };
@@ -144,6 +145,7 @@ export function dieuKhien({$, canvas, van, cam, nho, choi, dung, mo, phongTo, xe
     set nhay(v) { nhay = v; nho.set('bs.nhay', v); },
     get tiLe() { return tiLe; },
     set tiLe(v) { tiLe = v; },
+    set ham(v) { ham = v; }, // tay chậm lại khi tâm đang nằm trên địch
     // mỗi khung hình: ghi hướng đi. tuBan: tâm ngắm đang chỉ đúng địch và người chơi bật tự ném
     nhip(r, tuBan) {
       if (!r)
@@ -157,12 +159,12 @@ export function dieuKhien({$, canvas, van, cam, nho, choi, dung, mo, phongTo, xe
       const p = (...k) => k.some(c => phim.has(c)) ? 1 : 0;
       r.di[0] = p('KeyD', 'ArrowRight') - p('KeyA', 'ArrowLeft');
       r.di[1] = p('KeyW', 'ArrowUp') - p('KeyS', 'ArrowDown');
-      r.nhanh = !!p('ShiftLeft', 'ShiftRight');
+      r.nhanh = r.di[1] > 0 && !p('ShiftLeft', 'ShiftRight'); // tiến là chạy luôn, giữ Shift thì đi bộ
       r.phanh = !!r.xe && (!!p('Space') || ngonPhanh);
       if (can) {
         r.di[0] = can.v[0];
         r.di[1] = can.v[1];
-        r.nhanh = can.v[1] > .85;
+        r.nhanh = can.v[1] > .6;
         if (r.xe) { // lái xe: đẩy chếch vẫn đủ ga, gạt ngang vẫn chạy chậm để quẹo, giữa cần êm tay
           const [a, b] = can.v;
           r.di[0] = Math.sign(a) * Math.abs(a) ** 1.4;

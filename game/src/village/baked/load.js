@@ -49,7 +49,7 @@ export async function moSan(khu) {
   }
   for (const q of D.cay)
     if (q.o && Math.hypot(q.o[0] + D.coO / 2 - D.mat[0], q.o[1] + D.coO / 2 - D.mat[2]) < D.coO * .7 + 100) lay(tepCua(q.p)).catch(() => {});
-  const san = {D, khu, mat: new T.Vector3(...D.mat), lay, phan, tepCua, boTho, dangGiu: () => [...tho.keys()], cho: D.cho.map(q => ({...q, p: new T.Vector3(...q.p), n: new T.Vector3(...q.n)}))};
+  const san = {D, khu, mat: new T.Vector3(...D.mat), lay, phan, tepCua, boTho, boHet: () => tho.clear(), dangGiu: () => [...tho.keys()], cho: D.cho.map(q => ({...q, p: new T.Vector3(...q.p), n: new T.Vector3(...q.n)}))};
   // trang vẫn dựng địa hình trong lúc chờ các phần này; hỏng mạng thì napSan báo ra màn tải
   san.ve = (async () => {
     const [dat, cay, vat] = await Promise.all([khu ? [] : Promise.all(D.dat.map(q => phan(q.p))), Promise.all(D.cay.map(q => q.o ? null : phan(q.p))), Promise.all(D.phan.map((q, i) => D.ten[q[0]] == 'vat' ? phan(i).then(b => b.slice()) : null))]);
@@ -278,11 +278,38 @@ function thaMang() { this.array = null; }
 // để ngoài hàm `nap`: hàm con tạo trong đó sẽ giữ lại cả tệp thô
 const daLen = (e, l) => function () { this.array = null; e.len = l.frustumCulled = true; };
 
+// Chẻ một khối lớn thành các ô vuông `o` mét: ô khuất sau lưng hay ở xa thì khỏi vẽ, thay vì lúc nào cũng vẽ cả khối.
+// Các ô dùng chung đỉnh, chỉ khác danh sách tam giác. Tam giác xếp theo tầng chi tiết (`moc`) nên mỗi ô có `moc` riêng.
+// trong: hình tròn được đi lại {x, z, r}; ô nằm xa hơn tầm nhìn tính từ mép hình tròn thì bỏ hẳn.
+function che(a, moc, o, trong) {
+  const {position: p, index: I} = a, O = new Map(), het = Math.max(...moc);
+  let t = 0;
+  const doan = [...new Set(moc)].sort((x, y) => x - y); // hết mỗi đoạn là hết một tầng
+  for (let i = 0; i < het; i += 3) {
+    while (doan[t] <= i) t++;
+    const u = I[i] * 3, v = I[i + 1] * 3, w = I[i + 2] * 3, x = Math.floor((p[u] + p[v] + p[w]) / 3 / o), z = Math.floor((p[u + 2] + p[v + 2] + p[w + 2]) / 3 / o), k = x * 65536 + z;
+    let q = O.get(k);
+    if (!q) O.set(k, q = {L: [], den: new Int32Array(doan.length)});
+    q.L.push(I[i], I[i + 1], I[i + 2]);
+    q.den[t] = q.L.length;
+  }
+  const ra = [];
+  for (const q of O.values()) {
+    for (let j = 1; j < doan.length; j++) q.den[j] = Math.max(q.den[j], q.den[j - 1]);
+    const m = [1e9, 1e9, 1e9], M = [-1e9, -1e9, -1e9];
+    for (const i of q.L) for (let j = 0; j < 3; j++) { const v = p[i * 3 + j]; if (v < m[j]) m[j] = v; if (v > M[j]) M[j] = v; }
+    const c = m.map((v, j) => (v + M[j]) / 2), r = Math.hypot(M[0] - m[0], M[1] - m[1], M[2] - m[2]) / 2;
+    if (trong && Math.hypot(c[0] - trong.x, c[2] - trong.z) - r > trong.r) continue;
+    ra.push({index: new I.constructor(q.L), moc: moc.map(n => n ? q.den[doan.indexOf(n)] : 0), c: {x: c[0], y: c[1], z: c[2]}, r});
+  }
+  return ra;
+}
+
 // Thay cho DONGGOI: cùng cách ẩn hiện theo khoảng cách, chỉ khác là lưới chưa có thì nạp.
 export function quanLy(san, {scene, R}) {
   const {D, DP, phan, tepCua, boTho, giuVL, thaVL} = san;
   const KQ = []; // các lưới đang có mặt
-  let he = 1, heNap = 0, dang = 0, choNap = [], px = 1e9, py = 0, pz = 1e9, doi = 0;
+  let px_ = 0, pz_ = 0, he = 1, heNap = 0, dang = 0, choNap = [], px = 1e9, py = 0, pz = 1e9, doi = 0;
   const P = []; // một khối gốc tách thành phần xa và phần gần, mỗi phần nạp thả riêng
   for (const k of D.khoi) {
     const c = {x: k.o[0], y: k.o[1], z: k.o[2]}, r = k.o[3];
@@ -292,7 +319,9 @@ export function quanLy(san, {scene, R}) {
   for (const q of D.cay) // cỏ, bụi: trồng một lần, nhẹ nên khỏi thả
     if (q.o) P.push({cay: q, c: {x: q.o[0] + D.coO / 2, y: 0, z: q.o[1] + D.coO / 2}, r: D.coO * .71, q: [q.p], xa: q.xa, m: null, cho: 0});
   const {toi = Infinity, dat = Infinity} = san.khu || {};
-  const tam = e => Math.min(e.k?.f & 8 ? dat : toi, tamThay(e));
+  // khu đấu: mọi khối trong vòng được đi lại nạp một lần lúc còn màn tải rồi giữ luôn, giữa trận không nạp gì thêm nên không khựng
+  const {giu} = san.khu || {}, coDinh = giu ? new Set(P.filter(e => Math.hypot(e.c.x - giu.x, e.c.z - giu.z) - e.r < giu.r)) : null;
+  const tam = e => coDinh ? coDinh.has(e) ? 1e9 : -1e9 : Math.min(e.k?.f & 8 ? dat : toi, tamThay(e));
   const tamThay = e => e.cay || e.k.f & 8 ? e.xa : e.xa > 1e8 ? XA + LEN * Math.max(0, py - e.c.y) : e.xa * he;
   const can = new Map(); // tệp → còn mấy khối phải đọc từ nó
   const docXong = e => {
@@ -333,18 +362,32 @@ export function quanLy(san, {scene, R}) {
       them('aL', 4);
       if (a.index) g.setIndex(new T.BufferAttribute(a.index, 1));
       for (const t of [...Object.values(g.attributes), g.index]) t?.onUpload(thaMang);
-      g.boundingSphere = new T.Sphere(new T.Vector3(e.c.x, e.c.y, e.c.z), e.r + .1);
-      const l = new (e.moc ? T.Mesh : T.LineSegments)(g, m);
-      l.castShadow = !!(k.f & 1);
-      l.receiveShadow = !!(k.f & 2);
-      l.renderOrder = k.ro || 0;
-      l.matrixAutoUpdate = l.matrixWorldAutoUpdate = false;
-      // khối ngoài tầm nhìn vẫn cho qua khâu vẽ một lần, để lên card đồ họa rồi bỏ bản trong máy
-      e.len = l.frustumCulled = false;
-      (g.index || g.attributes.position).onUpload(daLen(e, l));
-      e.m = l;
+      const lam = (g, q) => { // q: cả khối, hoặc một ô đã chẻ
+        const {c, r} = q;
+        g.boundingSphere = new T.Sphere(new T.Vector3(c.x, c.y, c.z), r + .1);
+        const l = new (e.moc ? T.Mesh : T.LineSegments)(g, m);
+        l.castShadow = !!(k.f & 1);
+        l.receiveShadow = !!(k.f & 2);
+        l.renderOrder = k.ro || 0;
+        l.matrixAutoUpdate = l.matrixWorldAutoUpdate = false;
+        // khối ngoài tầm nhìn vẫn cho qua khâu vẽ một lần, để lên card đồ họa rồi bỏ bản trong máy
+        q.len = l.frustumCulled = false;
+        (g.index || g.attributes.position).onUpload(daLen(q, l));
+        q.m = l;
+        scene.add(l);
+        return q;
+      };
+      const {o} = san.khu || {}, co_ = q === k.A ? o?.[0] : o?.[1];
+      if (co_ && e.moc && a.index && a.index.length > 6000 && e.r > co_ * .75)
+        e.o = che(a, e.moc.map(n => Math.min(n, a.index.length)), co_, san.khu.trong).map(({index, moc, c, r}) => {
+          const u = new T.BufferGeometry();
+          for (const t in g.attributes) u.setAttribute(t, g.attributes[t]);
+          u.setIndex(new T.BufferAttribute(index, 1));
+          return lam(u, {k, moc, c, r});
+        });
+      if (e.o) e.m = {geometry: g};
+      else lam(g, e);
       hien(e, cach(e, px, pz) / he);
-      scene.add(l);
       KQ.push(e);
       e.hong = 0;
       doi = 1;
@@ -358,13 +401,20 @@ export function quanLy(san, {scene, R}) {
     docXong(e);
   };
   const bo = e => {
-    scene.remove(e.m);
-    e.m.geometry.dispose();
+    for (const q of e.o || [e]) {
+      scene.remove(q.m);
+      q.m.geometry.dispose();
+    }
+    e.o = null;
     e.m = null;
     KQ.splice(KQ.indexOf(e), 1);
     thaVL(e.k.v);
   };
   const hien = (e, d, that = d * he) => {
+    if (e.o) {
+      for (const q of e.o) hien(q, cach(q, px_, pz_) / he);
+      return;
+    }
     if (e.k.f & 8 && that > KQL.xaDat) { // đất ở xa đã có tấm thưa của region/far-view.js
       e.m.visible = false;
       return;
@@ -406,6 +456,8 @@ export function quanLy(san, {scene, R}) {
   const cap = p => {
     if (Math.hypot(p.x - px, p.y - py, p.z - pz) > 25 || he != heNap) xep(p);
     else if (!choNap.length && !dang && P.some(e => e.hong && e.hong < performance.now())) { for (const e of P) e.hong = 0; px = 1e9; }
+    px_ = p.x;
+    pz_ = p.z;
     chay(MO);
     if (doi && !dang) { doi = 0; R.shadowMap.needsUpdate = true; }
     for (const e of KQ) hien(e, cach(e, p.x, p.z) / he);
@@ -448,6 +500,26 @@ export function quanLy(san, {scene, R}) {
         choNap = [...con, ...choNap];
         await new Promise(r => setTimeout(r, 4));
       }
+    },
+    // Đưa mọi lưới đang có lên card ngay, kể cả lưới chưa lọt vào mắt lần nào: bản trong máy được nhả, tới lúc nhìn thấy cũng không khựng.
+    // Vẽ thử vào một ô 1 điểm ảnh, mỗi lưới đúng một tam giác.
+    lenCard(cam) {
+      const S = new T.Scene(), rt = new T.WebGLRenderTarget(1, 1), cu = R.getRenderTarget(), L = KQ.flatMap(e => e.o || (e.cay ? [] : [e])).filter(e => e.m?.isMesh);
+      S.overrideMaterial = new T.MeshBasicMaterial();
+      const giu = L.map(({m: {geometry: {drawRange: d}, visible}}) => [d.start, d.count, visible]);
+      for (const {m} of L) { m.geometry.setDrawRange(0, 3); m.visible = true; m.frustumCulled = false; }
+      S.children = L.map(e => e.m);
+      const bong = R.shadowMap.enabled;
+      R.shadowMap.enabled = false;
+      R.setRenderTarget(rt);
+      R.render(S, cam);
+      R.setRenderTarget(cu);
+      R.shadowMap.enabled = bong;
+      S.children = [];
+      L.forEach(({m}, i) => { const [a, n, v] = giu[i]; m.geometry.setDrawRange(a, n); m.visible = v; m.frustumCulled = true; });
+      S.overrideMaterial.dispose();
+      rt.dispose();
+      if (coDinh) san.boHet(); // khu đấu đã nạp trọn, không ai đọc tệp gốc nữa
     },
     get con() { return choNap.length + dang; },
     set he(v) { he = v; },

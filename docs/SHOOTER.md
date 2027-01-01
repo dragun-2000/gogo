@@ -1,6 +1,6 @@
 # Đấu súng "PickGunny"
 
-Cảnh sát đấu trộm quanh ngã tư trung tâm, bán kính gần nửa cây số. Máy tính 5 đấu 5, điện thoại 4 đấu 4. Hiện là một người chơi với máy, chưa đấu qua mạng. Bản đồ: `shooter-map.png`. Mẫu xe: `shooter-cars.png`.
+Cảnh sát đấu trộm quanh ngã tư trung tâm, bán kính gần nửa cây số. Máy tính 5 đấu 5, điện thoại 4 đấu 4. Đấu với máy, hoặc với người khác qua mạng ở bản web. Bản đồ: `shooter-map.png`. Mẫu xe: `shooter-cars.png`.
 
 ## Luật
 
@@ -30,7 +30,7 @@ Năm mẫu: U-oát, bán tải (4 chỗ), siêu xe mui trần Hỏa Long, Bão B
 | Trên xe | WASD lái, Space phanh gấp, Q đổi ghế | cần trái, nút Phanh, nút Đổi ghế |
 | Bản đồ | M | chạm bản đồ nhỏ |
 
-Góc nhìn đi bộ mặc định là nhập vai, đổi sang sau vai trong menu (nhớ ở khóa `bs.goc`). Trên xe luôn nhìn từ sau xe; người ngồi khách bấm ngắm thì vào ống ngắm.
+Góc nhìn đi bộ mặc định là nhập vai, đổi sang sau vai trong cài đặt (nhớ ở khóa `bs.goc`). Trên xe luôn nhìn từ sau xe; người ngồi khách bấm ngắm thì vào ống ngắm.
 
 ## Bản đồ
 
@@ -63,6 +63,20 @@ Cách hoạt động: máy chủ chạy đúng bộ luật `match.js` và quyế
 
 Đo ngày 31/12/2026, tám người máy, trễ 60 tới 90 ms một chiều: máy chủ 0,5 ms mỗi nhịp (được phép 20), mỗi người tải khoảng 6 KB/giây.
 
+## Cách vẽ nhẹ
+
+Người dùng chốt ngày 01/01/2027: **không có nút chọn đồ họa**, máy nào cũng dùng một mức nhẹ nhất. Ném còn dùng chung cách này.
+
+- `light-render.js`: `choNhe()` gọi trước khi dựng cảnh, thay phần tính ánh sáng của three.js bằng công thức gọn và chỉnh màu ngay lúc tô; `veNhe()` gọi sau khi dựng, đặt trời, sương, bóng đổ. Độ nét tự co giãn 5 bậc theo sức máy.
+- Khu đấu nạp trọn lúc còn màn tải (`giu` trong `main-online.js`, `lenCard` trong `village/baked/load.js`), vào trận không nạp gì thêm nên không khựng. Máy rất yếu (`SUC` = 2) vẫn nạp dần để đỡ tốn bộ nhớ.
+- Khối lớn của xã chẻ thành ô 110 m (xa) và 60 m (gần). Ô nhỏ hơn thì tăng lệnh vẽ và chậm đi.
+- Lưới va chạm theo ô nửa mét nên lỗ đạn chỉ dán trên mặt đất; dán lên tường thì lơ lửng.
+- Đo: `node tools/tests/shooter-speed.mjs` (`--con` cho ném còn, `--dt` giả điện thoại). Phải để máy rảnh, việc khác chiếm card thì số tăng gấp mấy lần.
+
+## Màn vào chơi
+
+Cảnh phố thật làm nền, hai nhân vật đứng đó, bấm vào bên nào là vào đội ấy. Thông tin chỉ còn hình vũ khí và vạch chỉ số. Góc nhìn, độ nhạy, tiếng, bảng phím nằm sau nút bánh răng. Ba trận đầu hiện mấy phím chính lúc đếm ngược (khóa `bs.lan`).
+
 ## Tệp trong `src/shooter`
 
 | Tệp | Việc |
@@ -75,6 +89,8 @@ Cách hoạt động: máy chủ chạy đúng bộ luật `match.js` và quyế
 | `arena.js`, `roads.js`, `ground.js`, `covers.js` | Tìm đường (lưới 2 m, riêng cho người và xe), mạng đường, nền, vật chắn |
 | `first-person.js`, `scope.js` | Tay cầm súng; ống ngắm |
 | `controls.js`, `hud.js`, `minimap.js`, `style.js` | Nút bấm, bảng thông tin, bản đồ nhỏ |
+| `hud-common.js`, `icons.js`, `weapon-pictures.js` | Bảng thông tin và cài đặt chung với ném còn; biểu tượng; ảnh vũ khí chụp từ hình 3D |
+| `light-render.js` | Cách vẽ nhẹ (xem trên) |
 | `fighter-model.js`, `effects.js`, `road-view.js`, `sound.js` | Hình nhân vật (`src/models/fighters`), khói lửa và tường bo, đường đất, tiếng |
 
 Kiểm tra: `npm run test:shooter`, qua mạng thì `npm run test:shooter-online`.

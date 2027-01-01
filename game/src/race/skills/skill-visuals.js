@@ -44,14 +44,29 @@ export function chieuHinh(game) {
     game.dm(e, p, ry, s, rz, rx);
   };
 
-  // Dải phủ mặt đường, uốn theo đường cong
+  // Dải phủ mặt đường, uốn theo đường cong: hai mép kẻ đậm để thấy rõ chỗ trống mà né
+  const soc = cv(64, 64, c => {
+    c.fillStyle = 'rgba(255,255,255,.34)';
+    c.fillRect(0, 0, 64, 64);
+    c.fillStyle = 'rgba(255,255,255,.3)';
+    for (const y of [-64, 0, 64]) {
+      c.beginPath();
+      c.moveTo(0, y); c.lineTo(64, y + 64); c.lineTo(64, y + 90); c.lineTo(0, y + 26);
+      c.fill();
+    }
+    c.fillStyle = '#fff';
+    c.fillRect(0, 0, 4, 64);
+    c.fillRect(60, 0, 4, 64);
+  });
+  soc.wrapT = T.RepeatWrapping;
   const DAI = [...Array(6)].map(() => {
     const n = 14, g = new T.BufferGeometry(), I = [];
     g.setAttribute('position', new T.BufferAttribute(new Float32Array(n * 6), 3));
+    g.setAttribute('uv', new T.BufferAttribute(Float32Array.from({length: n * 4}, (_, i) => i % 2 ? (i >> 2) * .9 : i % 4 ? 1 : 0), 2));
     for (let i = 0; i < n - 1; i++)
       I.push(i * 2, i * 2 + 1, i * 2 + 3, i * 2, i * 2 + 3, i * 2 + 2);
     g.setIndex(I);
-    const e = new T.Mesh(g, sang(satDat));
+    const e = new T.Mesh(g, sang({...satDat, map: soc}));
     e.frustumCulled = false;
     e.visible = false;
     e.renderOrder = 3;
@@ -96,7 +111,7 @@ export function chieuHinh(game) {
   const HUONG = new T.Vector3();
   const toeChieu = (q, c) => {
     const p = P(q.m, q.t, .8);
-    for (let i = 0; i < 14; i++)
+    for (let i = 0; i < 7; i++)
       hat(p.clone(), new T.Vector3(ra(-2, 2), ra(.2, 2.6), ra(-2, 2)), .17, .04, ra(.25, .5), c, true);
   };
 
@@ -149,11 +164,11 @@ export function chieuHinh(game) {
         p.needsUpdate = true;
         d.visible = true;
         d.material.color.set(c);
-        d.material.opacity = roi ? .2 * tat : .12 + .14 * Math.abs(Math.sin(x * 7));
+        d.material.opacity = roi ? .8 * tat : .3 + .4 * Math.abs(Math.sin(x * 7));
       }
       if (du)
         return;
-      for (let i = 0; i < 24; i++) {
+      for (let i = 0; i < 14; i++) {
         // vị trí rải đều theo số thứ tự, nhịp rơi lệch nhau
         const u = (i * .618) % 1, v = (i * .414) % 1, k = (game.tDua * 1.5 + i * .37) % 1;
         const y = 5 * (1 - k);
@@ -170,7 +185,7 @@ export function chieuHinh(game) {
         d.rotation.y = huong(e.m);
         d.scale.set(e.k.bk * 1.15 * k, 1, e.k.dai * 1.1 * k);
         d.material.color.set(c);
-        d.material.opacity = tat * .6;
+        d.material.opacity = tat * .85;
       }
       dat('vong', p, 0, e.k.bk * k, c, tat * (.6 + .3 * Math.sin(game.tg * 6)));
     }

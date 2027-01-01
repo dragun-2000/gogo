@@ -23,14 +23,14 @@ export const TRUNG_BOT = .7; // ném trúng một quả thì các chiêu hồi n
 /* Chiêu. hoi: giây hồi, cho: hồi sẵn lúc vào trận, da: giây lấy đà trước khi ra (địch thấy mà né) */
 export const CHIEU = {
   xanh: [
-    {k: 'gio', n: 'Còn Gió', hoi: 10, cho: 0, da: .32, st: 40, v: 88, ta: 'Bay thẳng, xuyên qua nhiều người'},
-    {k: 'sen', n: 'Khiên Sen', hoi: 16, cho: 0, da: .08, giay: 3, qua: 3, ta: 'Đỡ còn bay tới và hất trả lại'},
-    {k: 'suong', n: 'Màn Sương', hoi: 22, cho: 6, da: .22, giay: 6, r: 6, mau: 4, ta: 'Che mắt địch, đội mình đứng trong được hồi máu'}
+    {k: 'gio', n: 'Còn Gió', hoi: 10, cho: 0, da: .32, st: 40, v: 88, ta: 'Xuyên nhiều người'},
+    {k: 'sen', n: 'Khiên Sen', hoi: 16, cho: 0, da: .08, giay: 3, qua: 3, ta: 'Đỡ và hất trả'},
+    {k: 'suong', n: 'Màn Sương', hoi: 22, cho: 6, da: .22, giay: 6, r: 6, mau: 4, ta: 'Che mắt, hồi máu'}
   ],
   do: [
-    {k: 'phao', n: 'Pháo Hoa', hoi: 11, cho: 0, da: .26, st: 52, v: 32, roi: 11, r: 5, ta: 'Nổ bột màu, trúng mọi địch đứng gần'},
-    {k: 'doi', n: 'Còn Dội', hoi: 9, cho: 0, da: .16, st: 28, them: 10, nay: 4, v: 40, roi: 3, tim: 16, ta: 'Nảy tường tìm địch đang nấp, càng nảy càng đau'},
-    {k: 'mua', n: 'Mưa Còn', hoi: 26, cho: 10, da: .4, st: 17, r: 6, bao: 1.1, giay: 3, xa: 60, ta: 'Trút còn xuống một vùng, vòng đỏ báo trước'}
+    {k: 'phao', n: 'Pháo Hoa', hoi: 11, cho: 0, da: .26, st: 52, v: 32, roi: 11, r: 5, ta: 'Nổ trúng cả nhóm'},
+    {k: 'doi', n: 'Còn Dội', hoi: 9, cho: 0, da: .16, st: 28, them: 10, nay: 4, v: 40, roi: 3, tim: 16, ta: 'Nảy tìm địch nấp'},
+    {k: 'mua', n: 'Mưa Còn', hoi: 26, cho: 10, da: .4, st: 17, r: 6, bao: 1.1, giay: 3, xa: 60, ta: 'Trút xuống một vùng'}
   ]
 };
 

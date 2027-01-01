@@ -1,14 +1,12 @@
 // Tô bóng kiểu hoạt hình cho người chơi ném còn: mảng sáng tối chuyển mềm, vệt bóng trên tóc, ánh kim cho đồ vàng, viền màu đội; nét viền ngoài vẽ bằng lớp vỏ thứ hai.
-// Màu ra màn hình đúng như màu đã vẽ, không bị khâu chỉnh màu của cảnh làm gắt (PARS trong race/hero/hero-shading.js).
+// Màu ra màn hình đúng như màu đã vẽ: vật liệu đứng ngoài khâu chỉnh màu của cảnh (toneMapped = false).
 import * as T from 'three';
-import {PARS, exposure} from '../race/hero/hero-shading.js';
 
 // loai ở mỗi đỉnh: 0 vải, 1 da, 2 tóc, 3 kim loại
 // chibi: ảnh ghi hướng bề mặt lúc đứng yên (đỏ x, lục y, lam z), nhờ vậy lưới thưa mà nhìn vẫn tròn mịn
 export function sonHoatHinh(map, mauVien, chibi) {
-  const m = new T.MeshStandardMaterial({map, roughness: .8, side: T.DoubleSide}), vien = {value: new T.Color(mauVien)};
+  const m = new T.MeshStandardMaterial({map, roughness: .8, side: T.DoubleSide, toneMapped: false}), vien = {value: new T.Color(mauVien)};
   m.onBeforeCompile = s => {
-    s.uniforms.heroExposure = exposure;
     s.uniforms.uVien = vien;
     if (chibi) {
       s.uniforms.uHuong = {value: chibi};
@@ -19,7 +17,7 @@ export function sonHoatHinh(map, mauVien, chibi) {
     }
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 loai;\nvarying float vLoai;\nvarying float vCao;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLoai = loai.x * 4.25;\nvCao = position.y;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLoai;\nvarying float vCao;\nuniform vec3 uVien;' + PARS)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLoai;\nvarying float vCao;\nuniform vec3 uVien;')
       .replace('#include <opaque_fragment>', `
         vec3 hv = normalize(vViewPosition), hn = normalize(normal), hc = diffuseColor.rgb;
         #if NUM_DIR_LIGHTS > 0
@@ -68,7 +66,7 @@ export function sonHoatHinh(map, mauVien, chibi) {
         float hL = dot(reflectedLight.directDiffuse + reflectedLight.indirectDiffuse, vec3(.2126, .7152, .0722)) / max(dot(hc, vec3(.2126, .7152, .0722)), .004);
         ra *= mix(.86, 1., smoothstep(.10, .60, hL));
         if (!gl_FrontFacing) ra = hc * .10; // mặt trong váy
-        outgoingLight = heroUntone(ra);
+        outgoingLight = ra;
         #include <opaque_fragment>`);
   };
   if (chibi) m.defines = {...m.defines, CHIBI: 1};

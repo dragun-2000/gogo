@@ -60,7 +60,7 @@ function dungMot() {
   }).join('');
 
   let trang = doc('ui', 'page.html');
-  trang = thay(trang, '/*KIEU*/', '\n' + doc('ui', 'style.css'));
+  trang = thay(trang, '/*KIEU*/', '\n' + doc('ui', 'style.css') + doc('ui', 'home', 'style.css'));
   trang = thay(trang, '<!--MA-->', cacThe);
   trang = thay(trang, '<!--BAN-->', 'mot');
   trang = thay(trang, '<!--APP-->', '');

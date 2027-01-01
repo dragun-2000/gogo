@@ -231,7 +231,7 @@ export function noiMang({van, khu, bao, nho, nghe, khiVao}) {
         cu ? Object.assign(cu, {x: r.x, z: r.z, t: van.t}) : van.tieng.push({r, x: r.x, z: r.z, t: van.t});
         return bao({k, r, den: {x: x[1], y: x[2], z: x[3]}, nguoi: !!(x[4] & 1), trong: !!(x[4] & 2)});
       }
-      case 'trung': return bao({k, r, ai: ds[x[1]] || null, dau: !!x[2]});
+      case 'trung': return bao({k, r, ai: ds[x[1]] || null, dau: !!x[2], st: x[3]});
       case 'ha': {
         const ai = ds[x[1]] || null;
         if (r.chet < 0) { if (r.xe) r.xe.ghe[r.ghe] = null; Object.assign(r, {chet: 0, bop: false, xe: null, mau: 0}); }

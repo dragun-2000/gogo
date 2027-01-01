@@ -2,12 +2,13 @@
 // Tệp chỉ tải khi trong trận hoặc trong xã có người dùng tới. Cách làm ra tệp: docs/HEROES-3D.md.
 import * as T from 'three';
 import {SUC} from '../../../graphics/device.js';
-import {PARS, exposure, SHINE} from '../../hero/hero-shading.js';
+import {PARS, exposure, SHINE, mauThang} from '../../hero/hero-shading.js';
 
 // Tô sáng: màu lấy từ tranh, đồ vàng có ánh kim, thêm viền sáng quanh mình cho nổi khỏi nền.
 // q: {vien: màu viền, lua: 1 thì chỗ màu lửa tự sáng, da: nhuộm chỗ xám (da rồng), bom: nhuộm chỗ đỏ cam (bờm), bỏ trống thì giữ màu tranh}
 const linhM = (map, {vien = [.5, .45, .3], lua = 0, dam = 1, da, bom} = {}) => {
   const m = new T.MeshStandardMaterial({map, roughness: .75});
+  m.toneMapped = !mauThang;
   m.onBeforeCompile = s => {
     s.uniforms.heroExposure = exposure;
     s.uniforms.vien = {value: new T.Vector3(...vien)};
@@ -53,6 +54,7 @@ const nap = url => kho[url] ??= (async () => {
 export const linh = (url, o) => {
   const G = new T.Group();
   G.x = null;
+  G.userData.cho = true; // còn đang tải
   nap(url).then(({g, map, x}) => {
     const B = x.map(([ten, , a, b, c, goc]) => { const e = new T.Bone(); e.name = ten; e.p = [a, b, c]; e.goc = goc; return e; });
     x.forEach(([, cha], i) => {
@@ -67,7 +69,7 @@ export const linh = (url, o) => {
     e.frustumCulled = false;
     G.add(e);
     G.x = Object.fromEntries(B.map(b => [b.name, b]));
-  }).catch(() => {});
+  }).catch(() => {}).finally(() => { G.userData.cho = false; });
   return G;
 };
 

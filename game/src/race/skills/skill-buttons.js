@@ -37,6 +37,12 @@ export function nutChieu(game) {
     return `${hoa(c.ta)}. ${hoa(c.loai == 'giu' ? `người gần bạn nhất trong ${k.tam} m, trước hay sau,` : k.ai)} ${c.loai == 'giu' ? 'đứng yên' : `chậm ${Math.round((1 - L.he) * 100)}%`} ${String(L.giay).replace('.', ',')} giây. ${k.ne ? `Muốn thoát phải ${k.ne}` : 'Đã nhắm là trúng, chỉ khiên chắn được'}.${c.loai == 'cham' ? ' Không có ai trong phạm vi thì chiêu rơi trước mặt người gần nhất.' : ''}`;
   };
 
+  // màn chính chỉ cần nhìn là hiểu; phòng đua và màn tạo nhân vật của bản web thì nói đủ
+  const gonTa = c => {
+    const L = LOAI_CHIEU[c.loai], g = String(L.giay).replace('.', ',') + ' giây';
+    return c.loai == 'nhanh' ? `Nhanh thêm ${Math.round((L.he - 1) * 100)}%, ${g}` : c.loai == 'giu' ? `Trói người gần nhất ${g}` : `Chậm ${Math.round((1 - L.he) * 100)}%, ${g}`;
+  };
+
   const chonAnhHung = id => {
     const a = ANH_HUNG.find(q => q.id == id) || ANH_HUNG[0];
     ganAnhHung(me, a);
@@ -54,7 +60,8 @@ export function nutChieu(game) {
       h.alt = '';
       b.textContent = c.ten;
       l.textContent = `${LOAI_CHIEU[c.loai].ten}, hồi ${LOAI_CHIEU[c.loai].hoi} giây`;
-      p.textContent = moTa(c);
+      p.textContent = game.khach ? moTa(c) : gonTa(c);
+      e.title = game.khach ? '' : moTa(c);
       e.className = c.loai;
       e.append(h, b, l, p);
       $('mtc').append(e);

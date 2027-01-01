@@ -9,7 +9,6 @@ button:hover{background:#4a2817}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 [aria-pressed=true]{background:var(--vang);border-color:var(--vang);color:#2a1708}
 [aria-pressed=true]:hover{background:var(--vang)}
-footer{position:fixed;left:0;right:0;bottom:0;padding:3px 12px;font-size:11px;background:rgba(27,17,12,.8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:700px){button{padding:4px 8px}}
 
 /* màn tải (ui/loading): phủ kín mọi thứ. Chỉ động đậy bằng transform và opacity để vẫn mượt khi trang đang bận dựng cảnh */
@@ -68,29 +67,18 @@ body.ta{--k:1}
 
 /* menu */
 #menu,#kq,#dg{position:fixed;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(12px + var(--at)) calc(12px + var(--ar)) calc(12px + var(--ab)) calc(12px + var(--al));background:rgba(20,12,8,.6)}
-#menu{display:none}
-body[data-p=menu] #menu{display:flex}
 body[data-p=menu] .choi{display:none!important}
 #kq,#dg{display:flex}
 #kq[hidden],#dg[hidden],.choi[hidden],.ten[hidden],.tmh[hidden]{display:none!important}
-#hop,.hopn{margin:auto;width:min(800px,100%);background:linear-gradient(#2a1a12,var(--go));border:1px solid var(--vien);border-radius:6px;box-shadow:0 12px 50px rgba(0,0,0,.6);padding:20px 22px 0;display:grid;gap:14px}
-#hop h1{margin:0;font:700 32px/1.15 var(--tua);color:var(--vang)}
-#hop p,.hopn p{margin:0;color:var(--mo);font-size:16px;line-height:1.45}
-#ds{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.mn{text-align:left;display:grid;grid-template-columns:1fr auto;gap:0 10px;align-items:center;padding:8px 14px}
-.mn b{font-size:17px;line-height:1.25}
-.mn span{grid-row:2;font-weight:400;font-size:15px;opacity:.85}
-.mn em{font-style:normal;font-weight:600;font-size:15px;text-align:right;grid-row:1/3;grid-column:2}
-.mn em small{display:block;font-size:14px;font-weight:400}
+.hopn{margin:auto;width:min(800px,100%);background:linear-gradient(#2a1a12,var(--go));border:1px solid var(--vien);border-radius:6px;box-shadow:0 12px 50px rgba(0,0,0,.6);padding:20px 22px 0;display:grid;gap:14px}
+.hopn p{margin:0;color:var(--mo);font-size:16px;line-height:1.45}
 .pt{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:15px;line-height:1.25;color:var(--mo)}
 .pt div{display:grid;grid-template-columns:34px 1fr;gap:9px;align-items:center}
 .pt i{width:34px;height:34px;border-radius:6px;display:block;background-size:cover}
 .day2{position:sticky;bottom:calc(-12px - var(--ab));background:var(--go);display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 0 calc(16px + var(--ab));border-top:1px solid var(--gach)}
-#hop .day2 [data-kho]{min-width:76px}
-#bd,.chinh2{font-family:var(--tua)!important;font-weight:700!important;background:linear-gradient(#c93a27,#8c1713);border-color:#f3d592;color:#fff6df;box-shadow:inset 0 0 0 3px #7a120f,inset 0 0 0 4px rgba(243,213,146,.7);text-shadow:0 2px 3px rgba(0,0,0,.5)}
-#menu #bd,.chinh2{font-size:19px!important;padding:8px 28px}
-#bd{margin-left:auto}
-#bd:hover,.chinh2:hover{background:linear-gradient(#de4b33,#a31e18)}
+.chinh2{font-family:var(--tua)!important;font-weight:700!important;background:linear-gradient(#c93a27,#8c1713);border-color:#f3d592;color:#fff6df;box-shadow:inset 0 0 0 3px #7a120f,inset 0 0 0 4px rgba(243,213,146,.7);text-shadow:0 2px 3px rgba(0,0,0,.5)}
+.chinh2{font-size:19px!important;padding:8px 28px}
+.chinh2:hover{background:linear-gradient(#de4b33,#a31e18)}
 .hopn{width:min(560px,100%)}
 .hopn h2{margin:0;font:700 30px/1.2 var(--tua);color:var(--vang)}
 #kq table{border-collapse:collapse;width:100%;font-size:17px;font-variant-numeric:tabular-nums}
@@ -100,7 +88,10 @@ body[data-p=menu] .choi{display:none!important}
 /* bảng thông tin khi chạy */
 .choi{position:fixed;color:#fff;pointer-events:none;font-size:calc(16px*var(--k))}
 .choi button{pointer-events:auto}
-#bang{left:calc(12px + var(--al));top:calc(12px + var(--at));box-sizing:border-box;background:var(--dem);border:1px solid var(--vien);border-radius:6px;padding:.5em .9em .8em;display:grid;grid-template-columns:auto auto auto;gap:.1em 1.3em;align-items:center;font-variant-numeric:tabular-nums}
+#bang,#tph button,#tui>div{border-radius:12px!important}
+.o2 small{display:none!important}
+.dh[hidden]{display:none!important}
+#bang{left:calc(12px + var(--al));top:calc(12px + var(--at));box-sizing:border-box;background:var(--dem);border:1px solid var(--vien);border-radius:6px;padding:.3em .9em .7em;display:grid;grid-template-columns:auto auto auto;gap:.1em 1.3em;align-items:center;font-variant-numeric:tabular-nums}
 #tl{font-weight:700;font-size:1.35em;line-height:1;white-space:nowrap}
 #tl b{font-size:2em;color:var(--vang);font-family:var(--tua)}
 .o2 small{display:block;font-size:.94em;font-weight:600;color:var(--mo);line-height:1.3}
@@ -126,7 +117,7 @@ body[data-p=menu] .choi{display:none!important}
 #giua span{order:-1;font-size:1.5em;font-weight:700;background:var(--dem);border-radius:8px;padding:.1em .6em}
 #giua.xau b{color:#ffd9d2}
 #tb{left:50%;top:calc(16px + var(--at));transform:translateX(-50%);display:grid;gap:6px;justify-items:center;width:min(38vw,560px)}
-#tb div{background:var(--dem);border-radius:4px;padding:.35em .9em;font-size:1.1em;line-height:1.3;font-weight:600;text-align:center}
+#tb div{background:var(--dem);border-radius:99px;padding:.3em 1em;font-size:1em;box-shadow:0 3px 12px rgba(0,0,0,.3);line-height:1.3;font-weight:600;text-align:center}
 #tb .bien{background:#e0aa28;color:#241a08;font-size:1.35em;font-weight:700}
 #tb .tot{background:#1c6b3c}
 #tb .xau{background:#a02a24}
@@ -172,7 +163,6 @@ body[data-p=menu] .choi{display:none!important}
 #mtc b{font-size:1.07em;line-height:1.25;color:#fff}
 #mtc small{color:var(--vang);font-size:14px;line-height:1.25;padding-top:2px}
 #mtc p{margin:0;grid-column:2/-1}
-#hop #mtc p{font-size:inherit;line-height:inherit}
 @media(max-width:700px){#anh{grid-template-columns:repeat(4,1fr)}}
 @media(max-height:500px){#anh button{aspect-ratio:1}#anh b{font-size:12px}}
 #chieu{display:flex;left:50%;bottom:calc(36px + var(--ab));transform:translateX(-50%);gap:12px;--c:calc(68px*var(--k))}
@@ -192,7 +182,7 @@ body[data-p=menu] .choi{display:none!important}
 #chieu button:active{transform:scale(.94)}
 
 /* nút cảm ứng */
-body.ta{--nh:88px;--c:58px;--rc:100px;--cd:120px;--gx:calc(20px + var(--ar));--gy:calc(32px + var(--ab))}
+body.ta{--nh:96px;--c:64px;--rc:112px;--cd:128px;--gx:calc(20px + var(--ar));--gy:calc(32px + var(--ab))}
 @media(min-width:700px) and (min-height:700px){
   body.ta{--nh:124px;--c:84px;--rc:146px;--cd:172px;--gx:calc(36px + var(--ar));--gy:calc(48px + var(--ab))}
 }
@@ -213,6 +203,8 @@ body.ta{--nh:88px;--c:58px;--rc:100px;--cd:120px;--gx:calc(20px + var(--ar));--g
 #nhay{position:absolute;right:var(--gx);bottom:var(--gy);width:var(--nh);height:var(--nh);padding:0;border-radius:50%;font-size:calc(var(--nh)*.23);font-weight:700;color:#fff6df;background:radial-gradient(circle at 50% 35%,#d8472f,#8c1713);border:2px solid var(--vang);touch-action:none}
 #nhay:active{transform:scale(.94)}
 /* ba chiêu xếp vòng cung quanh nút Nhảy */
+/* chạm đâu ở nửa phải cũng là nhảy, khỏi phải nhìn nút */
+#phai{position:absolute;right:0;bottom:0;width:50%;height:72%;pointer-events:auto;touch-action:none}
 .ta #chieu{--c:inherit;display:block;left:auto;transform:none;right:calc(var(--gx) + var(--nh)/2);bottom:calc(var(--gy) + var(--nh)/2);width:0;height:0}
 .ta #chieu button{position:absolute;left:calc(var(--x)*var(--rc) - var(--c)/2);top:calc(var(--y)*var(--rc) - var(--c)/2)}
 .ta #chieu button:nth-child(1){--x:-1;--y:.08}
@@ -225,16 +217,19 @@ body.ta{--nh:88px;--c:58px;--rc:100px;--cd:120px;--gx:calc(20px + var(--ar));--g
 #xoay b{font-size:24px;line-height:1.25}
 #xoay p{margin:0;font-size:16px}
 #xoay button{min-height:48px;padding:8px 22px;font-size:16px;font-weight:600}
+/* cầm dọc vẫn chơi được: chỉ nhắc một dải nhỏ lúc đếm ngược, không chặn */
 @media(orientation:portrait){
-  .ta[data-p=choi]:not(.doc) #xoay{display:grid}
+  .ta[data-p=choi]:not(.doc) #xoay{display:grid;inset:auto 14px calc(36vh + var(--ab));padding:8px 8px 8px 14px;border-radius:14px;background:rgba(20,13,10,.82);animation:xoay-tan 6s both}
+  #xoay div{display:flex;align-items:center;gap:10px;max-width:none;text-align:left}
+  #xoay svg{width:34px;height:34px;flex:none}
+  #xoay b{flex:1;font-size:16px}
+  #xoay p{display:none}
+  @keyframes xoay-tan{0%,88%{opacity:1}100%{opacity:0;visibility:hidden}}
 }
 .ta #tui{left:calc(12px + var(--al));bottom:auto;top:calc(130px + var(--at));transform:none;flex-direction:column;align-items:start}
 @media(min-width:700px) and (min-height:700px){
   .ta #tui{top:calc(170px + var(--at))}
-  .ta #hop h1{font-size:36px}
-  .ta #hop p,.ta .hopn p,.ta .pt{font-size:19px}
-  .ta .mn b{font-size:20px}
-  .ta .mn span,.ta .mn em{font-size:17px}
+  .ta .hopn p,.ta .pt{font-size:19px}
   .ta #menu button,.ta #kq button,.ta #dg button{min-height:60px;font-size:19px}
   .ta #kq table{font-size:21px}
   .ta .hopn{width:min(680px,100%)}
@@ -260,14 +255,9 @@ body.ta{--nh:88px;--c:58px;--rc:100px;--cd:120px;--gx:calc(20px + var(--ar));--g
   #tb div{font-size:18px}
   .ta #tui{top:calc(200px + var(--at))}
   #giua{padding-bottom:26vh}
-  #hop,.hopn{padding:16px 16px 0;gap:12px}
-  #hop h1{font-size:26px}
-  #ds{grid-template-columns:1fr;gap:6px}
-  .mn span{display:none}
-  .mn em{grid-row:1}
+  .hopn{padding:16px 16px 0;gap:12px}
   .pt{grid-template-columns:1fr 1fr}
-  #hop .day2 [data-kho]{flex:1;min-width:0}
-  #menu #bd,.day2 .chinh2{flex:1 0 100%;order:-1;margin:0;min-height:54px}
+  .day2 .chinh2{flex:1 0 100%;order:-1;margin:0;min-height:54px}
   .day2 button{flex:1 1 auto}
 }
 @media(max-width:700px) and (max-height:700px) and (orientation:portrait){
@@ -281,14 +271,12 @@ body.ta{--nh:88px;--c:58px;--rc:100px;--cd:120px;--gx:calc(20px + var(--ar));--g
 @media(max-width:500px) and (min-height:501px){
   #tb div:nth-child(n+2){display:none}
   .nv span{display:none}
-  .nv.dh span{display:block;flex:0 0 100%;margin:0}
   .nv button{flex:1;padding-left:8px!important;padding-right:8px!important}
 }
 @media(max-width:350px){
   #bang{gap:.1em 7px}
   .o2 b{font-size:17px}
   .o2 span,.o2{font-size:14px}
-  #hop .day2 [data-kho],#hop .day2 .tmh{min-width:0;padding-left:9px;padding-right:9px;flex:1 0 auto}
 }
 
 /* điện thoại nằm ngang */
@@ -302,12 +290,8 @@ body.ta{--nh:88px;--c:58px;--rc:100px;--cd:120px;--gx:calc(20px + var(--ar));--g
   #tb div{font-size:16px}
   .ta #tui{top:calc(98px + var(--at));flex-direction:row}
   #giua{padding-bottom:6vh}
-  #hop,.hopn{padding-top:12px;gap:9px}
-  #hop h1,.hopn h2{font-size:22px}
-  #hop{width:min(900px,100%)}
-  .mn span{display:none}
-  .mn em{grid-row:1}
-  .mn b{font-size:16px}
+  .hopn{padding-top:12px;gap:9px}
+  .hopn h2{font-size:22px}
   #kq td{padding:3px 8px}
   #kq table{font-size:16px}
   .day2{padding:8px 0 calc(10px + var(--ab))}

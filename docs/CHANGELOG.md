@@ -2,6 +2,52 @@
 
 Việc đã làm, số đo và lý do chọn, mới ở trên. Mỗi mục ghi theo lúc nó được viết: các dòng "chờ duyệt", "chưa đưa lên web" có thể đã cũ. Việc còn dở hiện nay: `IN-PROGRESS.md`.
 
+## PickGunny và Ném Còn: nét hơn, dễ điều khiển hơn (01/01/2027)
+
+- Mờ vì cảnh chỉ vẽ 1066×600 rồi trình duyệt kéo giãn lên màn hình. Nay `shooter/sharpen.js` phóng to và làm rõ mép ở đúng số điểm ảnh của màn hình; ảnh biển hiệu cũng lấy bản rõ hơn. Trận đua dùng chung.
+- Giá phải trả ở 1920×1080, Intel UHD 730: thêm chừng 0,5 đến 1,3 ms mỗi khung, đo một lượt xen kẽ cũ và mới. Máy đuối thì game tự bớt nét sớm hơn trước (18,8 thay cho 21 ms). Chưa đo trên điện thoại thật.
+- Nhân vật PickGunny sáng hơn, có viền màu đội, dễ thấy từ xa.
+- Điều khiển: đẩy tới là chạy luôn (Shift thành đi bộ); tâm nằm trên địch thì tay chậm lại; điện thoại thì tâm bám theo địch, nhích chậm để ngắm, vuốt nhanh để quay người; súng giật nhẹ hơn; rảnh tay thì tự nạp đạn trên mọi máy.
+- Ảnh: `lam-lai-2027-01/net-hon.jpg`.
+
+## Lạc Hồng: màn chính mới, lối chơi với mọi người, chiêu gọn và hết khựng (01/01/2027)
+
+Người dùng chê màn chọn xấu, khó chọn, không thấy chỗ chơi với người khác, chiêu màu mè và chơi bị giật; muốn lấy điện thoại làm chính.
+
+Đo bằng `tests/race-speed.mjs`: cả đoàn chạy sát nhau, ra chiêu liên tục, 1280×720, Intel UHD 730, chạy xen kẽ bản cũ (mức Nhẹ) và mới. Đây là máy bàn, chưa phải điện thoại thật.
+
+| | Cũ | Mới |
+|---|---|---|
+| Phố trung tâm, một khung hình | 18,9 đến 20,0 ms | 16,0 |
+| Khung chậm nhất | 149 đến 239 ms | 30 |
+| Khung quá 33 ms | 3 đến 4 trong 480 | 0 |
+| Lệnh vẽ | 544 | 325 |
+| Số điểm ảnh | 896×503 | 1006×566, rồi làm nét lên 1280×720 |
+
+- Khựng là do vật cưỡi tải xong sau lúc dựng sẵn, nên card đồ họa biên dịch ngay khi ra chiêu. Nay đợi tải xong rồi vẽ thử lúc đếm ngược.
+- Chậm đều là do nhà và bụi cây xa hơn 400 m: chiếm hai phần ba số lệnh vẽ. Nay không vẽ nữa, mặt đất và núi vẫn vẽ.
+- Chiêu trong trận đua: bỏ trận pháp, linh tượng, sóng và hạt phủ. Còn dấu đỏ có mép rõ trên mặt đường, vòng dưới chân người sắp dính, vật cưỡi và lồng trói. Xã và màn chọn tướng giữ hình cũ.
+- Trận đua dùng chung bộ vẽ nhẹ với PickGunny, một mức cho mọi máy, bỏ nút đồ họa.
+- Màn chính (`ui/home`): tướng 3D đứng giữa, thẻ đường có ảnh, nút lớn "Đua với máy" và "Chơi với mọi người". Nút thứ hai mở trang web để vào phòng; cần có mạng.
+- Bản web: màn chọn chế độ là các thẻ ảnh, tên đã điền sẵn. Lúc đua: nút to hơn, chạm nửa phải màn hình là nhảy, bấm nhảy sớm vẫn được nhận. Cầm dọc chơi được luôn, chỉ nhắc nhỏ.
+
+## PickGunny và Ném Còn: nhẹ hơn, màn vào chơi mới (01/01/2027)
+
+Người dùng chê hình và hiệu ứng kém, bảng chọn rườm rà; muốn bỏ chọn đồ họa, mặc định mức nhẹ nhất. Máy đo: Intel UHD 730, 1280×720, 10 người cùng đánh, đo xen kẽ bản cũ và mới, lấy số giữa của ba lượt.
+
+| Một khung hình | PickGunny trước | sau | Ném Còn trước | sau |
+|---|---|---|---|---|
+| Ngã ba | 23,7 ms | 18,2 | 24,0 ms | 15,6 |
+| Phố bắc | 22,9 | 16,8 | 22,5 | 15,2 |
+| Phố nam | 23,7 | 19,5 | 25,6 | 19,5 |
+| Nhà trộm | 25,5 | 18,4 | 25,5 | 18,8 |
+| Đi dọc phố | 19,8 | 13,3 | 20,7 | 13,5 |
+
+- Số tam giác giảm hơn nửa (1,2 đến 1,35 triệu xuống 0,5 đến 0,6 triệu). Phần việc của bộ xử lý tăng chừng 1 ms mỗi khung. Cỡ điện thoại chưa có số sạch vì lúc đo máy bận.
+- Bỏ nút đồ họa. Màn vào chơi là cảnh phố thật với hai nhân vật; chữ hướng dẫn thay bằng hình và biểu tượng. Sảnh, phòng, cài đặt, tạm dừng, kết quả theo một kiểu.
+- Hiệu ứng mới: lửa nòng, tia lửa, vỏ đạn, vụ nổ, số sát thương, dấu hạ địch; ném còn trúng người lóe mạnh hơn.
+- `tests/nem-con.mjs` xét ba trận máy đấu máy thay vì một: một trận lẻ có thể chỉ hạ 3 người. 36 trận mỗi bản: số lần hạ 212 (mới) và 214 (cũ).
+
 ## Phim giới thiệu bản dọc: vẽ lại 14 địa điểm, thêm ba cảnh văn hóa (01/01/2027)
 
 - Người dùng chê các cảnh ngoài Thác Mây sơ sài. Nay mọi địa điểm đều là tranh vẽ theo đúng khung hình 3D của xã, rồi cho chuyển động; thêm bản nhà sàn, mâm cỗ, sạp chợ. Dài 2 phút 57 giây, nhạc viết dài thêm cho khớp.

@@ -36,6 +36,8 @@ const GIA_LAP = `(() => {
   };
   Storage.prototype.setItem = (k, v) => { giu(k) ? that.dat.call(sessionStorage, k, v) : nho[k] = String(v); };
   window.GIO_VN = 12; // luôn là ban ngày, tới giờ tối chạy kiểm tra vẫn ra như nhau (concert/index.js)
+  const that_ = performance.now.bind(performance);
+  window.thoiGianThat = that_; // đồng hồ thật, cho các bài đo tốc độ
   let gio = 0, hang = [];
   performance.now = () => gio;
   window.requestAnimationFrame = f => hang.push(f);

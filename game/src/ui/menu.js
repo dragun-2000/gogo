@@ -1,5 +1,6 @@
 // Menu chọn đường, mức khó, bật tắt tiếng
 import {MAN} from '../data/tracks.js';
+import {ANH_MAN} from './maps/index.js';
 
 
 export function menu(game) {
@@ -36,14 +37,13 @@ export function menu(game) {
     MAN.forEach((q, i) => {
       const b = document.createElement('button'), k = +nho.get('kl' + i + game.kho);
       b.className = 'mn' + (q.dai ? ' dai' : '');
+      b.style.setProperty('--a', `url("${ANH_MAN[i] || ANH_MAN[q.c == 2 ? 3 : 2]}")`);
       b.innerHTML = '<b></b><span></span><em></em>';
       b.children[0].textContent = q.n;
-      b.children[1].textContent = q.d;
-      b.children[2].textContent = (q.b - q.a >= 1000 ? ((q.b - q.a) / 1000).toFixed(1).replace('.', ',') + ' km' : (q.b - q.a) + ' m');
+      b.children[1].textContent = (q.b - q.a >= 1000 ? ((q.b - q.a) / 1000).toFixed(1).replace('.', ',') + ' km' : (q.b - q.a) + ' m');
       if (k) {
-        const z = document.createElement('small');
-        z.textContent = 'kỷ lục ' + gio(k);
-        b.children[2].append(z);
+        b.children[2].innerHTML = '<svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 3h10v2h4c0 4-1.500 6.500-4.600 7a5.500 5.500 0 0 1-3.400 2.700V18h3v3H8v-3h3v-3.300A5.500 5.500 0 0 1 7.600 12C4.500 11.500 3 9 3 5h4z"/></svg>';
+        b.children[2].append(gio(k));
       }
       b.setAttribute('aria-pressed', i == game.man);
       b.onclick = () => {

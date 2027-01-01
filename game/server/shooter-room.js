@@ -117,7 +117,7 @@ export class PhongBan {
   dich(e) {
     const {k} = e, d = q => [lam(q.x), lam(q.y), lam(q.z)];
     if (k === 'ban') return [k, e.r.id, ...d(e.den), (e.nguoi ? 1 : 0) | (e.trong ? 2 : 0)];
-    if (k === 'trung') return e.bo ? [k, e.r.id, -1, 0] : [k, e.r.id, e.ai?.id ?? -1, e.dau ? 1 : 0];
+    if (k === 'trung') return e.bo ? [k, e.r.id, -1, 0] : [k, e.r.id, e.ai?.id ?? -1, e.dau ? 1 : 0, Math.round(e.st)];
     if (k === 'ha') return [k, e.r.id, e.ai?.id ?? -1, e.dau ? 1 : 0, e.sung, e.bo ? 1 : 0];
     if (k === 'trungxe') return [k, e.r.id, e.c.id];
     if (k === 'len' || k === 'xuong') return [k, e.r.id, e.c.id];

@@ -6,7 +6,7 @@ import {HINH} from '../../race/skills/effects/index.js';
 import {KHI, tran, linh, cot, linhKhi, raChieu} from '../../race/skills/effects/aura.js';
 import {cv, chimLac} from '../../race/skills/effects/textures.js';
 import {TAU, K, S, nay} from '../../race/skills/effects/toolkit.js';
-import {PARS, exposure} from '../../race/hero/hero-shading.js';
+import {PARS, exposure, mauThang} from '../../race/hero/hero-shading.js';
 import {PHONG} from './backdrops/index.js';
 
 const BK_BUC = .93;
@@ -37,7 +37,7 @@ const matTrong = () => cv(1024, 1024, c => {
 
 const phongVe = () => {
   const m = new T.ShaderMaterial({
-    depthTest: false, depthWrite: false,
+    depthTest: false, depthWrite: false, toneMapped: !mauThang,
     uniforms: {A: {value: null}, B: {value: null}, k: {value: 1}, ti: {value: 1}, lech: {value: new T.Vector2()}, heroExposure: exposure},
     vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,1.,1.);}',
     fragmentShader: `varying vec2 v;uniform sampler2D A,B;uniform float k,ti;uniform vec2 lech;${PARS}

@@ -6,6 +6,7 @@ import {quanLy} from '../../village/baked/load.js';
 import * as T from 'three';
 import {NGHI} from '../../ui/idle-pause.js';
 import {CHATLUONG} from '../../graphics/quality.js';
+import {veNhe} from '../../shooter/light-render.js';
 
 
 export async function khoiDong(game) {
@@ -66,7 +67,15 @@ export async function khoiDong(game) {
   window.DGC = DGC;
   NGHI.gan(() => { if (game.pha == 'chay' && !game.dung)
     tam(true); } );
-  const CL = window.CL = /hq/.test(location.hash) ? null : CHATLUONG({R, sun, HET, TY: window.DBG.TY, DGC, nho});
+  const nhe = window.VE_NHE && veNhe({canh: game, DGC, cam: game.cam, camUng: matchMedia('(pointer:coarse)').matches, dua: true});
+  if (nhe) {
+    document.querySelector('.dh').hidden = true; // một mức cho mọi máy, không có gì để chọn
+    addEventListener('resize', nhe.co);
+    game.FG[0] = scene.fog.near;
+    game.FG[1] = scene.fog.far;
+    game.FG[2].copy(scene.fog.color);
+  }
+  const CL = window.CL = nhe || (/hq/.test(location.hash) ? null : CHATLUONG({R, sun, HET, TY: window.DBG.TY, DGC, nho}));
   await DGC.cho?.(game.san.mat, 300); // máy quay chưa tới chỗ người chơi, phải chờ đúng chỗ sẽ đứng
   const donMau = DGC.mauThu?.();
   await HET.bienDich();

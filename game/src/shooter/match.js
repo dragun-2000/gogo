@@ -89,6 +89,7 @@ export function tranDau({khu, P, soMoiDoi, bao}) {
   const dau = (r, st, ai, o = {}) => { // trúng đòn
     if (van.khach || r.chet >= 0 || r.batTu > 0 && !o.bo || van.pha != 'choi')
       return;
+    const st0 = st;
     if (!o.bo && r.giap > 0) { // giáp đỡ trước, trừ sát thương của vòng bo
       const g = Math.min(r.giap, st);
       r.giap -= g;
@@ -101,7 +102,7 @@ export function tranDau({khu, P, soMoiDoi, bao}) {
       r.tu = {x: ai.x, z: ai.z};
       r.keDanh = ai;
     }
-    bao({k: 'trung', r, ai, ...o});
+    bao({k: 'trung', r, ai, st: st0, ...o});
     if (r.mau > 0)
       return;
     r.mau = 0;

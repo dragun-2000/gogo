@@ -21,6 +21,7 @@ Mỗi lần mở trang chỉ dựng một cảnh, ghi trong địa chỉ (`#c=1`
 | `race/world/` | Bẫy, hộp quà, quân phục kích, cổng xuất phát và cổng đích |
 | `race/skills/` | Luật chiêu, nút chiêu, hình chiêu (`effects/`, mỗi anh hùng một tệp) |
 | `ui/` | Khung trang, kiểu dáng, bảng thông tin, nút bấm, menu |
+| `ui/home/` | Màn chính của bản một tệp: tướng 3D, chọn đường, nút vào các chế độ, nối sang trang chơi chung |
 | `ui/hero-select/` | Màn chọn tướng của bản web: `stage.js` là sân khấu 3D, `index.js` nối với bảng chọn, `backdrops/` là phông nền từng người |
 | `village/` | Bản web: đi lại trong xã, bản đồ nhỏ, bản đồ lớn. `village/region/` dựng phần xã nằm ngoài dải dọc đường Hồ Chí Minh. Xem `MAP.md` |
 | `village/music/` | Nhạc và tiếng nền lúc tham quan |
@@ -148,7 +149,9 @@ Thêm một mục vào `ANH_HUNG` trong `data/heroes.js`: tên, `mau` (áo và n
 - **Vải** chỉ tính đủ cho vài người gần máy quay nhất (`poseSheet`); người khác uốn theo công thức (`bayNhe`).
 - **Đất và nhà ở xa** gộp thành một tấm thưa hoặc ẩn đi. Thêm nhóm lưới mới trải khắp xã thì cho nó qua `far-view.js`, đừng để vẽ cả xã lúc đang đua.
 - **Đừng đọc cỡ trang (`innerWidth`, `getBoundingClientRect`) xen giữa các lần đổi kiểu dáng**: mỗi lần đọc là trình duyệt xếp lại cả trang.
-- Hình chiêu dựng sẵn dồn vào lúc đếm ngược (`dungMotCai` trong `effects/pool.js`).
+- Hình chiêu dựng sẵn dồn vào lúc đếm ngược (`dungMotCai` trong `effects/pool.js`). Vật cưỡi tải xong mới vẽ thử.
+- Trận đua, PickGunny, ném còn dùng bộ vẽ nhẹ `shooter/light-render.js` (`window.VE_NHE`): một mức, máy đuối thì tự bớt nét, `shooter/sharpen.js` phóng to có làm nét nên đừng bật khử răng cưa của canvas, đường đua không vẽ nhà cây xa hơn 400 m. Khi đó `pool.js` chỉ giữ vật cưỡi và lồng trói (`coHinh`), dấu báo còn lại ở `skill-visuals.js`; màu nhân vật đi thẳng ra màn hình (`mauThang` trong `hero-shading.js`).
+- Sửa `graphics/block-visibility.js` hay tệp cảnh thì xã dựng sẵn thành cũ, phải `npm run bake`.
 
 ## Giữ bộ nhớ thấp
 
@@ -189,6 +192,8 @@ Thêm một mục vào `ANH_HUNG` trong `data/heroes.js`: tên, `mau` (áo và n
 - `tests/shooter.mjs`: màn chọn chế độ, đấu súng, ống ngắm, lái xe, vòng bo, đường thông, nút điện thoại, trọn một trận máy đấu máy.
 - `tests/nem-con.mjs`: màn ném còn: từng đòn và chiêu, nút máy tính và điện thoại, bản web, trọn trận máy đấu máy; `--tran=12` để đo cân sức hai đội.
 - `nem-con-people/`: dựng và soi bốn nhân vật ném còn.
+- `tests/race-speed.mjs`: đo tốc độ vẽ của đường đua lúc cả đoàn cùng ra chiêu (`--man`, `--dt`, `--file` để so với bản khác), chỉ đo, không chấm.
+- `tests/shooter-speed.mjs`: đo tốc độ vẽ của đấu súng và ném còn (`--con`, `--dt`), chỉ đo, không chấm.
 - `tests/shooter-online.mjs`: đấu súng qua mạng: phòng, sẵn sàng, ghép nhanh, trận 8 người có độ trễ, nối lại, bấm thử trên trang thật.
 - `tests/speed.mjs`: đo lượng tải, thời gian vào và mili giây mỗi khung của bốn chế độ; `--ho-so` in hàm tốn thời gian.
 - `tests/flow.mjs`: luồng vào xã, vào phòng, đua, về xã.

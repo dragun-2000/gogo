@@ -11,7 +11,9 @@ const ghi = n => { try { n ? sessionStorage.setItem(KHOA, n) : sessionStorage.re
 export const LAN_SAP = window.LAN_SAP ??= doc();
 // history.state.ve: ui/loading đang tự tải lại vì hỏng WebGL. deviceMemory: trình duyệt báo số GB bộ nhớ của máy (Safari và Firefox không báo)
 const YEU = navigator.deviceMemory <= 4;
-export const SUC = Math.min(2, (matchMedia('(pointer:coarse)').matches ? 1 : 0) + (YEU ? 1 : 0) + (LAN_SAP || history.state?.ve ? 1 : 0));
+// đấu súng, ném còn: máy nào cũng dùng mức của điện thoại (shooter/light-render.js)
+const DAU_SUNG = /[#&]ban=1/.test(location.hash) ? 1 : 0;
+export const SUC = Math.min(2, Math.max(DAU_SUNG, (matchMedia('(pointer:coarse)').matches ? 1 : 0) + (YEU ? 1 : 0) + (LAN_SAP || history.state?.ve ? 1 : 0)));
 export const batDauNap = () => ghi(LAN_SAP + 1);
 export const napXong = () => {
   window.KHOE = 1;

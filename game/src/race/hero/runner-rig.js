@@ -3,6 +3,18 @@ import {HOI_SINH} from '../../data/tracks.js';
 import * as T from 'three';
 
 
+// Khiên: sáng ở viền, giữa trong suốt để vẫn nhìn rõ người bên trong
+const voKhien = () => {
+  const m = new T.MeshBasicMaterial({color: '#6fd0ff', transparent: true, opacity: .2, depthWrite: false, blending: T.AdditiveBlending, fog: false});
+  m.onBeforeCompile = s => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vN_, vV_;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvN_ = normalize(normalMatrix * position); vV_ = normalize(-mvPosition.xyz);');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vN_, vV_;')
+      .replace('#include <opaque_fragment>', 'float vien_ = pow(1. - abs(dot(normalize(vN_), normalize(vV_))), 2.2); diffuseColor.a *= .2 + vien_ * 2.6;\n#include <opaque_fragment>');
+  };
+  return m;
+};
+
 export function nguoiChay(game) {
   const {cy, scene, cl} = game;
 
@@ -38,7 +50,7 @@ export function nguoiChay(game) {
     }));
     cot.visible = false;
     scene.add(cot);
-    const kh = new T.Mesh(new T.IcosahedronGeometry(1.02, 2), new T.MeshBasicMaterial({color: '#5cc4ff', transparent: true, opacity: .2, depthWrite: false, wireframe: false, side: 2}));
+    const kh = new T.Mesh(new T.IcosahedronGeometry(1.02, 4), voKhien());
     kh.position.y = .95;
     kh.scale.set(.75, 1, .75);
     kh.visible = false;

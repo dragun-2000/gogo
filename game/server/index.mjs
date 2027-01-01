@@ -1,4 +1,4 @@
-// Máy chủ chơi chung: phát trang game, giữ xã chung, phòng đua (world.js) và bốn phòng bắn súng Shoot (shooter-lobby.js).
+// Máy chủ chơi chung: phát trang game, giữ xã chung, phòng đua (world.js) bốn phòng Shoot và bốn phòng Loạn 12 Linh Thú (shooter-lobby.js).
 //   node server/index.mjs            mở ở cổng 8090
 //   PORT=9000 node server/index.mjs  mở ở cổng khác
 import {createHash} from 'node:crypto';
@@ -14,6 +14,8 @@ import {DT} from '../src/network/protocol.js';
 import {TheGioi} from './world.js';
 import {dungKhu} from './shooter-map.js';
 import {SanhBan} from './shooter-lobby.js';
+import {PhongThu} from './spirit-room.js';
+import {MA_PHONG as MA_THU, PB_CON} from '../src/nem-con/net-protocol.js';
 import {batTay} from './ws.mjs';
 
 const CONG = +(process.env.PORT || 8090);
@@ -46,10 +48,10 @@ const nenDan = async () => {
 };
 
 const tg = new TheGioi();
-const khuBan = dungKhu(), sb = khuBan && new SanhBan({ban: khuBan});
+const khuBan = dungKhu(), sb = khuBan && new SanhBan({ban: khuBan}), st = khuBan && new SanhBan({ban: khuBan, Phong: PhongThu, cacMa: MA_THU, pb: PB_CON});
 if (!sb) console.warn('Trang này không có xã dựng sẵn nên không mở phòng bắn súng. Chạy: npm run bake');
 const noiDang = new Set();
-const do_ = {ms: 0, nhip: 0, tre: 0}, doBan = {ms: 0, nhip: 0, tre: 0};
+const do_ = {ms: 0, nhip: 0, tre: 0}, doBan = {ms: 0, nhip: 0, tre: 0}, doThu = {ms: 0, nhip: 0, tre: 0};
 
 // phần trăm một nhân máy đã dùng kể từ lần hỏi trước
 let cpuCu = process.cpuUsage(), cpuLuc = performance.now();
@@ -60,6 +62,8 @@ const phanTram = () => {
   return k;
 };
 
+const tinhTrang = (s, d) => s && {tim: s.tim.length, phong: s.phong.map(p => ({ma: p.ma, so: p.nguoi.length, pha: p.pha})), msMoiNhip: +(d.nhip ? d.ms / d.nhip : 0).toFixed(3), treNhatMs: Math.round(d.tre)};
+
 const may = http.createServer((req, res) => {
   const duong = (req.url || '/').split('?')[0];
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405).end(); return; }
@@ -68,7 +72,7 @@ const may = http.createServer((req, res) => {
     res.end(JSON.stringify({
       dangNoi: noiDang.size, trongXa: tg.trongXa.length, xemTet: tg.tet.ng.size, pha: tg.phong.pha, trongPhong: tg.phong.nguoi.length, man: tg.phong.man,
       msMoiNhip: +(do_.nhip ? do_.ms / do_.nhip : 0).toFixed(3), treNhatMs: Math.round(do_.tre), ramMB: Math.round(process.memoryUsage().rss / 1e6), cpu: +phanTram().toFixed(1),
-      ban: sb && {tim: sb.tim.length, phong: sb.phong.map(p => ({ma: p.ma, so: p.nguoi.length, pha: p.pha})), msMoiNhip: +(doBan.nhip ? doBan.ms / doBan.nhip : 0).toFixed(3), treNhatMs: Math.round(doBan.tre)}
+      ban: tinhTrang(sb, doBan), thu: tinhTrang(st, doThu)
     }));
     return;
   }
@@ -113,9 +117,9 @@ may.on('upgrade', (req, socket, dau) => {
     if (!x || typeof x != 'object') return noi.dong(1003);
     if (x.k === 'vao') {
       if (g) return;
-      if (x.ban) {
+      if (x.ban || x.con) {
         if (!sb) return noi.dong(1011);
-        nha = sb;
+        nha = x.con ? st : sb;
       }
       g = nha.vao(noi, x);
     } else if (g) nha.lenh(g, x);
@@ -127,7 +131,7 @@ may.on('upgrade', (req, socket, dau) => {
 });
 
 setInterval(() => { for (const n of noiDang) n.hoi(); }, 10000);
-setInterval(() => { tg.canh(); sb?.canh(); }, 200);
+setInterval(() => { tg.canh(); sb?.canh(); st?.canh(); }, 200);
 setInterval(() => tg.guiCho(), 100);
 
 // Vòng lặp trận: đồng hồ hệ thống không đều nên chạy bù cho đủ 50 nhịp mỗi giây
@@ -149,6 +153,7 @@ const chayTran = (dang, buoc, so) => {
 };
 chayTran(() => tg.phong.pha === 'dua', () => tg.phong.buoc(), do_);
 if (sb) chayTran(() => sb.dangDanh, () => sb.buoc(), doBan);
+if (st) chayTran(() => st.dangDanh, () => st.buoc(), doThu);
 
 may.on('error', e => {
   console.error(e.code === 'EADDRINUSE' ? `Cổng ${CONG} đang có chương trình khác dùng. Chọn cổng khác: đặt biến CONG.` : e.message);

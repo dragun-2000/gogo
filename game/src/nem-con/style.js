@@ -3,6 +3,7 @@ import {KIEU as KIEU_CHUNG, MAN_PHU, bangPhim, manChao, nutTay, thanhSo} from '.
 import {hinh} from '../shooter/icons.js';
 import {hinhChieu} from './hud.js';
 import {matThu} from './zodiac.js';
+import {khungSanh} from '../shooter/lobby.js';
 import {ANH, CHAN_DUNG} from '../ui/zodiac/index.js';
 
 export const KIEU = KIEU_CHUNG + `
@@ -52,6 +53,8 @@ export const KIEU = KIEU_CHUNG + `
 #nc-gio{display:flex;align-items:center;gap:7px;padding:3px 11px;border-radius:10px;background:var(--nen);font-weight:700;font-size:14px}
 #nc-gio svg{width:20px;height:20px}#nc-gio.ta{color:#7dff9a}#nc-gio.dich{color:#ff8a78}
 #bs.cam #nc-gio{font-size:12px;padding:2px 8px}#bs.cam #nc-gio svg{width:16px;height:16px}
+#bs.cam #bs-nut2{flex-direction:column-reverse}
+.nc-dich{position:absolute;left:0;top:0;width:13px;height:10px;background:#ff3b2b;clip-path:polygon(0 0,100% 0,50% 100%);filter:drop-shadow(0 0 1px #000)}
 #bs-tay [data-n=ngam].bat{outline:3px solid var(--nhan)}
 /* mặt thú con giáp: màu sáng trên nền tối của chính con đó */
 .cg{fill:var(--c);flex:none}.cg .n{fill:var(--t)}
@@ -90,11 +93,21 @@ export const KIEU = KIEU_CHUNG + `
 #bs #nc-nv button{display:grid;justify-items:center;gap:2px;width:clamp(58px,7.300vw,108px);padding:6px 2px;border:2px solid var(--net);background:rgba(13,17,24,.82);font-size:clamp(13px,1.300vw,16px);font-weight:700;line-height:1.1}
 #nc-nv small{font-size:clamp(10.500px,1vw,12.500px);font-weight:500;color:#c3ccd9}
 #bs #nc-nv [aria-pressed=true]{background:#fff;border-color:var(--nhan);color:#10151e}#nc-nv [aria-pressed=true] small{color:#3c4656}
+/* phòng chờ qua mạng: 12 con giáp, con nào có người chọn thì mờ đi và ghi tên người đó */
+#nc-chon{display:grid;grid-template-columns:repeat(12,1fr);gap:5px;margin:10px 0}
+#bs #nc-chon button{display:grid;justify-items:center;gap:1px;min-width:0;padding:4px 1px;border:2px solid var(--net);font-size:14px;font-weight:700;line-height:1.15}
+#nc-chon img{width:100%;max-width:50px;aspect-ratio:1;object-fit:cover;border-radius:8px}
+#nc-chon small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:500;color:var(--mo)}#nc-chon small:empty{display:none}
+#nc-chon button:disabled:not([aria-pressed=true]) img{filter:grayscale(1)}
+#bs #nc-chon [aria-pressed=true]{background:#fff;border-color:var(--nhan);color:#10151e;opacity:1}#nc-chon [aria-pressed=true] small{color:#3c4656}
+#bs-doi2 li img{width:26px;height:26px;object-fit:cover;border-radius:7px;flex:none}#bs-doi2 li{min-height:32px;padding-top:2px;padding-bottom:2px;flex-wrap:nowrap}#bs #bs-doi2 li em{flex:none}
+@media(max-width:620px){#nc-chon{grid-template-columns:repeat(6,1fr)}}
+@media(orientation:landscape) and (max-height:480px){#nc-chon{margin-top:6px;gap:3px}#nc-chon img{max-width:36px}#nc-chon small{display:none}#bs-doi2 li img{width:26px;height:26px}#bs-doi2 li{min-height:30px}}
 @media(max-height:480px){#nc-nv small{display:none}#bs #nc-the{gap:9px;max-width:38vw}#nc-the>img{width:92px}#nc-the{padding:8px 10px}#nc-the li{grid-template-columns:26px 1fr;gap:8px;font-size:13px}#bs #nc-the li .ic{width:26px;height:26px;padding:4px;border-radius:7px}#nc-the li small{font-size:11.500px;margin-top:0}#nc-the>div>p,#nc-the>p{margin:2px 0 4px;font-size:11.500px}#nc-the h2{font-size:19px}#nc-the ul{gap:3px}#nc-the li small{white-space:nowrap}#bs #nc-the{padding:6px 10px;top:calc(50px + var(--at))}#bs #nc-nv button{min-height:44px;padding:3px 2px}}
 `;
 
 const o = n => `<div class="nc-o" data-o="${n}"></div>`, nut = (n, h, t) => nutTay(n, 'c-' + h, t);
-const PHIM = bangPhim([['W A S D', 'Đi'], ['trai', 'Giữ rồi thả: ném'], ['phai', 'Giữ: ném bổng'], ['1 2 3', 'Giữ rồi thả: chiêu'], ['G', 'Đồ nghề'], ['Shift', 'Đi bộ'], ['Space', 'Nhảy'], ['C', 'Núp'], ['F', 'Lên xe'], ['Q', 'Đổi ghế'], ['M', 'Bản đồ']]);
+const PHIM = bangPhim([['W A S D', 'Đi'], ['trai', 'Giữ rồi thả: ném'], ['phai', 'Giữ: ném bổng'], ['1 2 3', 'Giữ rồi thả: chiêu'], ['G', 'Đồ nghề'], ['Shift', 'Đi bộ'], ['Space', 'Nhảy'], ['C', 'Ngồi trốn'], ['F', 'Lên xe'], ['Q', 'Đổi ghế'], ['V', 'Nhập vai, sau vai'], ['M', 'Bản đồ']]);
 const PHIM_NHANH = bangPhim([['W A S D', 'Đi'], ['trai', 'Giữ rồi thả: ném'], ['phai', 'Ném bổng'], ['1 2 3', 'Chiêu'], ['G', 'Đồ nghề']]);
 // thẻ của một nhân vật ở màn vào chơi
 export const theNhanVat = v => `<img src="${ANH[v.giap]}" alt=""><div><h2>${v.n}<small>${v.vai}</small></h2><p>${v.mau} máu, sát thương ${v.con.st}, nổ rộng ${String(v.con.r).replace('.', ',')} m</p><ul>${v.chieu.map(c => `<li>${hinhChieu(c.k)}<span>${c.n}<small>${c.ta}</small></span></li>`).join('')}</ul></div>`;
@@ -108,9 +121,9 @@ export const khungMan = NV => {
 <div id="bs-mau">${hinh('tim')}<b></b><div><span><u></u></span><span><u></u></span></div></div><div id="nc-con" role="img"><div></div><u></u></div>
 <div id="nc-chieu">${['c0', 'c1', 'c2', 'do'].map(o).join('')}</div>
 <div id="nc-tin"><div id="bs-tin"></div><div id="nc-ai"></div><div id="bs-ha"></div><div id="bs-bao" role="status"></div></div><div id="bs-dem"></div><div id="bs-phim" hidden>${PHIM_NHANH}</div>
-<div id="bs-tay" hidden><div id="bs-can"><i></i></div>${nut('ban', 'con', 'Ném')}${nut('ngam', 'bong', 'Ném bổng')}${nutTay('nhay', 'nhay', 'Nhảy')}<button data-n="c0"></button><button data-n="c1"></button><button data-n="c2"></button><button data-n="do"></button><div id="bs-doi"><button data-n="ghe" aria-label="Đổi ghế" hidden>${hinh('ghe')}</button></div></div>
-<div id="bs-nut2"><button id="bs-dung" aria-label="Dừng">${hinh('dung')}</button></div>
+<div id="bs-tay" hidden><div id="bs-can"><i></i></div>${nut('ban', 'con', 'Ném')}${nut('ngam', 'bong', 'Ném bổng')}${nutTay('nhay', 'nhay', 'Nhảy')}${nutTay('cui', 'cui', 'Ngồi')}<button data-n="c0"></button><button data-n="c1"></button><button data-n="c2"></button><button data-n="do"></button><div id="bs-doi"><button data-n="ghe" aria-label="Đổi ghế" hidden>${hinh('ghe')}</button></div></div>
+<div id="bs-nut2"><button id="nc-mat"></button><button id="bs-dung" aria-label="Dừng">${hinh('dung')}</button></div>
 </div>
-${manChao('Loạn 12 <b>Linh Thú</b>', [{d: 1, ten: 'Đội Xanh', than: ''}, {d: 0, ten: 'Đội Đỏ', than: ''}]).replace('<header>', `<div id="nc-the"></div><div id="nc-nv" role="group" aria-label="Chọn nhân vật">${Object.entries(NV).map(([k, v]) => `<button data-nv="${k}"><img src="${CHAN_DUNG[v.giap]}" alt="">${matThu(v.giap)}${v.n}<small>${v.vai}</small></button>`).join('')}</div><header>`)}
-${MAN_PHU(PHIM)}`;
+${manChao('Loạn 12 <b>Linh Thú</b>', [{d: 1, ten: 'Đội Xanh', than: ''}, {d: 0, ten: 'Đội Đỏ', than: ''}], `<button id="bs-mang" class="bs-lon" hidden>${hinh('nhom')}Chơi đội qua mạng</button>`).replace('<header>', `<div id="nc-the"></div><div id="nc-nv" role="group" aria-label="Chọn nhân vật">${Object.entries(NV).map(([k, v]) => `<button data-nv="${k}"><img src="${CHAN_DUNG[v.giap]}" alt="">${matThu(v.giap)}${v.n}<small>${v.vai}</small></button>`).join('')}</div><header>`)}
+${MAN_PHU(PHIM)}${khungSanh({nhanh: 'Vào phòng nhanh', them: `<div id="nc-chon" role="group" aria-label="Chọn con giáp">${Object.entries(NV).map(([k, v]) => `<button data-giap="${k}"><img src="${CHAN_DUNG[v.giap]}" alt=""><b>${v.n}</b><small></small></button>`).join('')}</div>`})}`;
 };

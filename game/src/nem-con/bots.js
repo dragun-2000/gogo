@@ -148,7 +148,7 @@ export function nghi(van, khu, r, dt) {
     Object.assign(n, {thay: 0, loat: 0, ben: Math.random() < .5 ? -1 : 1, mm: 0, han: 0, het: 0});
   if (n.cho <= 0) {
     n.cho += .16;
-    // địch gần nhất nhìn thấy được; phía sau lưng thì chỉ biết khi rất gần hoặc vừa bị ném trúng; núp trong cỏ ngoài đường thì khó thấy
+    // địch gần nhất nhìn thấy được; phía sau lưng thì chỉ biết khi rất gần hoặc vừa bị ném trúng; ngồi yên không đánh thì ngoài 13 m là khó thấy, giữa đường thì 28 m
     let tot = null, gan = 85;
     for (const q of van.ds) {
       if (q.doi == r.doi || q.chet >= 0)
@@ -156,7 +156,7 @@ export function nghi(van, khu, r, dt) {
       const d = xa2(q, r), a = Math.abs(goc(Math.atan2(q.x - r.x, q.z - r.z) - r.yaw)), e = d - (q == n.dich ? 8 : 0) - (1 - q.mau / q.mauToi) * 14 - (q.cham > 0 || q.choang > 0 ? 8 : 0); // dồn vào địch yếu, địch đang bị giữ chân
       if (e > gan || a > 1.25 && d > 9 && r.yen > 1.2)
         continue;
-      if (q != n.dich && !q.xe && q.cui > .5 && d > 26 && van.t - q.lucBan > 2 && !khu.tren(q.x, q.z) || !van.thay(r, q))
+      if (q != n.dich && !q.xe && q.cui > .5 && d > (khu.tren(q.x, q.z) ? 28 : 13) && van.t - q.lucBan > 2 || !van.thay(r, q))
         continue;
       gan = e;
       tot = q;

@@ -51,6 +51,8 @@ Năm mẫu: U-oát, bán tải (4 chỗ), siêu xe mui trần Hỏa Long, Bão B
 | Trên xe | WASD lái, Space phanh gấp, Q đổi ghế | cần trái, nút Phanh, nút Đổi ghế |
 | Bản đồ | M | chạm bản đồ nhỏ |
 
+Ngồi trốn: phím `C` hay nút Ngồi; ngồi yên 2 giây chưa bắn thì máy ở quá 13 m không thấy (giữa đường trống: 28 m).
+
 Góc nhìn đi bộ mặc định là nhập vai, đổi sang sau vai trong cài đặt (nhớ ở khóa `bs.goc`). Trên xe luôn nhìn từ sau xe; người ngồi khách bấm ngắm thì vào ống ngắm.
 
 ## Bản đồ

@@ -142,7 +142,7 @@ const choi = async (b, dt) => { // bấm nút thật như người chơi
   const cham = (n, id) => `document.querySelector('[data-n=${n}]').dispatchEvent(new PointerEvent('pointerdown', {pointerId: ${id}, bubbles: true})); chayKhung(2); document.querySelector('[data-n=${n}]').dispatchEvent(new PointerEvent('pointerup', {pointerId: ${id}, bubbles: true}));`;
   const phim = c => `dispatchEvent(new KeyboardEvent('keydown', {code: '${c}'})); chayKhung(2); dispatchEvent(new KeyboardEvent('keyup', {code: '${c}'}));`;
   await p.chay('dat(1); chayKhung(3); 0');
-  ok(await p.chay(DE(dt ? '#bs-tay [data-n], #bs-can, #bs-dung, #nc-con, #bs-mau, #bs-map' : '#nc-chieu, #nc-con, #bs-mau, #bs-map, #bs-dung, #nc-gio')), ten + ': nút hay bảng đè nhau hoặc lòi ra ngoài');
+  ok(await p.chay(DE(dt ? '#bs-tay [data-n], #bs-can, #bs-dung, #nc-mat, #nc-con, #bs-mau, #bs-map' : '#nc-chieu, #nc-con, #bs-mau, #bs-map, #bs-dung, #nc-gio')), ten + ': nút hay bảng đè nhau hoặc lòi ra ngoài');
   if (dt) {
     await p.chay('chayKhung(150); 0');
     ok(await p.chay('dich.mau < 100'), 'điện thoại: tâm chỉ đúng địch mà không tự dồn lực và ném trúng');
@@ -151,12 +151,18 @@ const choi = async (b, dt) => { // bấm nút thật như người chơi
     ok(await p.chay('toi.luc == 1 && toi.cam == 3'), 'điện thoại: tay còn giữ nút mà máy đã tự ném');
     await p.chay(`document.querySelector('[data-n=ban]').dispatchEvent(new PointerEvent('pointerup', {pointerId: 11, bubbles: true})); chayKhung(3); 0`);
   } else {
-    await p.chay(`document.querySelector('body>canvas').dispatchEvent(new MouseEvent('mousedown', {button: 0})); const l = G.ban.van.don.lucToi(toi, {x: dich.x, y: dich.y + .5, z: dich.z}); chayKhung(Math.ceil(l * 90) + 2); dispatchEvent(new MouseEvent('mouseup', {button: 0})); chayKhung(110); 0`);
+    await p.chay(`document.querySelector('body>canvas').dispatchEvent(new MouseEvent('mousedown', {button: 0})); const l = G.ban.van.don.lucToi(toi, {x: dich.x, y: dich.y + .5, z: dich.z}); chayKhung(Math.ceil(l * 75) + 2); dispatchEvent(new MouseEvent('mouseup', {button: 0})); chayKhung(110); 0`);
     ok(await p.chay('dich.mau < 100'), 'máy tính: giữ rồi thả chuột mà không ném trúng');
   }
   await p.chay(`dat(1); ${dt ? cham('c0', 5) : phim('Digit1')} chayKhung(20); 0`);
   ok(await p.chay('toi.chieu[0] > 5'), ten + ': bấm chiêu không ra');
-  await p.chay('dat(1); dich.x += 1e3; 0');
+  // nút ngồi trốn, nút đổi nhập vai và sau vai
+  await p.chay(`dat(1); ${dt ? cham('cui', 6) : phim('KeyC')} chayKhung(30); 0`);
+  ok(await p.chay('toi.cui > .8'), ten + ': bấm Ngồi mà không ngồi');
+  await p.chay(`${dt ? cham('cui', 6) : phim('KeyC')} chayKhung(30); window.lui0 = Math.hypot(G.ban.cam.position.x - toi.x, G.ban.cam.position.z - toi.z); ${dt ? "document.getElementById('nc-mat').click();" : phim('KeyV')} chayKhung(40); 0`);
+  ok(await p.chay('toi.cui < .2'), ten + ': bấm Ngồi lần nữa mà không đứng dậy');
+  ok(await p.chay('lui0 < .3 && Math.hypot(G.ban.cam.position.x - toi.x, G.ban.cam.position.z - toi.z) > 1'), ten + ': lúc đầu không phải nhập vai, hoặc đổi góc nhìn không ăn');
+  await p.chay(`document.getElementById('nc-mat').click(); dat(1); dich.x += 1e3; 0`);
   await p.chay(dt ? cham('ngam', 7) + `document.querySelector('[data-n=ban]').dispatchEvent(new PointerEvent('pointerdown', {pointerId: 9, bubbles: true})); 0` : `for (const button of [2, 0]) document.querySelector('body>canvas').dispatchEvent(new MouseEvent('mousedown', {button})); 0`);
   await p.chay('chayKhung(105); 0');
   ok(await p.chay('toi.luc == 1 && toi.ngam && G.ban.van.qua.length == 0'), ten + ': giữ nút mà lực không đầy, hoặc không ném bổng');

@@ -1,4 +1,4 @@
-// Sảnh Shoot: ai đang nối vào, bốn phòng có sẵn, hàng chờ ghép trận nhanh.
+// Sảnh đấu đội, dùng chung cho Shoot và Loạn 12 Linh Thú (spirit-room.js): ai đang nối vào, bốn phòng có sẵn, hàng chờ ghép trận nhanh.
 import {randomBytes} from 'node:crypto';
 import {docMa, MA_PHONG, PB_BAN, SO_GHE} from '../src/shooter/net-protocol.js';
 import {PhongBan} from './shooter-room.js';
@@ -7,14 +7,16 @@ import {sachTen} from './names.js';
 const QUEN = 60; // rớt mạng quá bấy nhiêu giây thì quên người đó
 
 export class SanhBan {
-  // ban: khu đấu từ shooter-map.js
-  constructor({ban, gio = () => performance.now() / 1000}) {
+  // ban: khu đấu từ shooter-map.js; Phong, cacMa: loại phòng và mã của các phòng có sẵn
+  constructor({ban, gio = () => performance.now() / 1000, Phong = PhongBan, cacMa = MA_PHONG, pb = PB_BAN}) {
+    this.pb = pb;
     this.gio = gio;
     this.ng = new Map(); // mã riêng → người chơi
     this.so = 0;
     this.tim = []; // đang tìm trận, ai bấm trước đứng trước
     this.doi = false;
-    this.phong = MA_PHONG.map(ma => new PhongBan({ma, ban, gio, khiDoi: () => { this.doi = true; }}));
+    this.cacMa = cacMa;
+    this.phong = cacMa.map(ma => new Phong({ma, ban, gio, khiDoi: () => { this.doi = true; }}));
   }
 
   vao(noi, x) {
@@ -28,7 +30,7 @@ export class SanhBan {
       this.ng.set(g.ve, g);
     }
     if (!g.phong || !g.ten) this.dangKy(g, x.ten);
-    noi.chu({k: 'chao', id: g.id, ve: g.ve, pb: PB_BAN, ten: g.ten, phong: g.phong?.ma || null});
+    noi.chu({k: 'chao', id: g.id, ve: g.ve, pb: this.pb, ten: g.ten, phong: g.phong?.ma || null});
     noi.chu(this.dsPhong());
     g.phong?.noiLai(g);
     return g;
@@ -59,13 +61,16 @@ export class SanhBan {
     if (x.k === 'roi') return this.roi(g);
     if (g.phong) return g.phong.lenh(g, x);
     if (x.k === 'vaophong') {
-      const p = this.phong.find(p => p.ma === docMa(x.ma));
+      const p = this.phong.find(p => p.ma === docMa(x.ma, this.cacMa));
       if (!p) return g.noi.chu({k: 'loi', t: 'Không có phòng nào mang mã này.'});
       this.vaoPhong(g, p);
     } else if (x.k === 'tao') {
       const p = this.phong.find(p => !p.nguoi.length && p.pha === 'cho');
       if (!p) return g.noi.chu({k: 'loi', t: 'Cả bốn phòng đều có người. Bạn vào một phòng còn chỗ hoặc bấm ghép trận nhanh nhé.'});
       this.vaoPhong(g, p);
+    } else if (x.k === 'tim' && this.phong[0].vaoNgay) { // không đợi đủ người: vào luôn phòng đang chờ đông nhất
+      const p = this.phong.filter(p => p.pha === 'cho' && p.nguoi.length < p.soGhe).sort((a, b) => b.nguoi.length - a.nguoi.length)[0] || this.phong.find(p => p.nguoi.length < p.soGhe);
+      p ? this.vaoPhong(g, p) : g.noi.chu({k: 'loi', t: 'Cả bốn phòng đều đủ người, bạn thử lại sau nhé.'});
     } else if (x.k === 'tim') {
       if (!this.tim.includes(g)) this.tim.push(g);
       this.doi = true;
@@ -74,7 +79,7 @@ export class SanhBan {
   }
   vaoPhong(g, p) {
     this.thoiTim(g);
-    if (!p.vao(g)) g.noi.chu({k: 'loi', t: `Phòng ${p.ma} đã đủ ${SO_GHE} người.`});
+    if (!p.vao(g)) g.noi.chu({k: 'loi', t: `Phòng ${p.ma} đã đủ ${p.soGhe} người.`});
   }
   roi(g) {
     this.thoiTim(g);

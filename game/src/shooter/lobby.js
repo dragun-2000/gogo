@@ -1,4 +1,4 @@
-// Sảnh và phòng chờ của Shoot qua mạng: bốn phòng có sẵn, tạo phòng, nhập mã, mời bạn, sẵn sàng, bắt đầu, ghép trận nhanh.
+// Sảnh và phòng chờ của Shoot và Loạn 12 Linh Thú (../nem-con) qua mạng: bốn phòng có sẵn, tạo phòng, nhập mã, mời bạn, sẵn sàng, bắt đầu, ghép trận nhanh.
 // Chỉ vẽ theo lời máy chủ (server/shooter-lobby.js, shooter-room.js), mọi luật nằm bên đó.
 import {docMa, doiGhe, MA_PHONG, SO_GHE} from './net-protocol.js';
 import {DOI} from './rules.js';
@@ -21,7 +21,7 @@ export const KIEU_SANH = `
 #bs-ds button{padding:10px 12px;text-align:left;font-weight:600}
 #bs-ds b{display:flex;justify-content:space-between;font:700 22px/1.1 var(--day)}
 #bs-ds b small{font:600 14px/1.6 var(--chu);color:var(--mo)}
-#bs-ds em{display:flex;gap:3px;margin:7px 0 5px;color:var(--nhan)}
+#bs-ds em{display:flex;flex-wrap:wrap;max-width:126px;gap:3px;margin:7px 0 5px;color:var(--nhan)}
 #bs-ds em .ic{width:15px;height:17px}#bs-ds em .mat{color:#fff;opacity:.18}
 #bs-ds>button>small{color:var(--mo)}
 #bs-nhapma{display:flex;gap:8px;margin:10px 0 14px}
@@ -47,10 +47,11 @@ export const KIEU_SANH = `
 .bs-mh button:disabled{opacity:.45}
 @media(orientation:landscape) and (max-height:480px){#bs-doi2 li{min-height:33px;padding:2px 10px}#bs-doi2 li em{flex:none}#bs-doi2 h3{margin:0 0 3px}#bs-doi2 ul{gap:4px}#bs-moi{padding:3px 12px;margin-bottom:6px}#bs-moi b{font-size:26px}#bs-moi button{min-height:38px}#bs-vuong{margin:6px 0!important;font-size:14px}.bs-mh .bs-loi{min-height:0;margin:6px 0}.bs-mh .bs-loi:empty{margin:3px 0}#bs-sanh h2{display:none}#bs-sanh label{display:flex;align-items:center;gap:12px;white-space:nowrap}#bs-sanh .bs-hang.lon{margin-top:8px}#bs-sanh .bs-hang.lon button{min-height:48px}#bs-nhapma{margin:8px 0}#bs-ds em{margin:4px 0 2px}#bs-ds button{padding:7px 12px}}
 `;
-export const KHUNG_SANH = `
+// nhanh: chữ trên nút vào nhanh; them: phần riêng của trò chơi, nằm trên hai đội ở phòng chờ
+export const khungSanh = ({nhanh = 'Ghép trận nhanh', them = ''} = {}) => `
 <div id="bs-sanh" class="bs-mh" hidden><div><h2>Chơi với mọi người</h2>
 <label>Tên của bạn<input type="text" placeholder="Nhập tên" id="bs-tenmang" maxlength="14" autocomplete="off" spellcheck="false"></label>
-<div class="bs-hang lon"><button id="bs-tim" class="to">${hinh('nhanh')}Ghép trận nhanh</button><button id="bs-tao">${hinh('nhom')}Tạo phòng</button></div>
+<div class="bs-hang lon"><button id="bs-tim" class="to">${hinh('nhanh')}${nhanh}</button><button id="bs-tao">${hinh('nhom')}Tạo phòng</button></div>
 <div id="bs-dangtim" hidden><b></b><span><u></u></span><button id="bs-thoitim">Thôi tìm</button><small></small></div>
 <p class="bs-loi" role="alert"></p>
 <div id="bs-ds"></div>
@@ -58,15 +59,16 @@ export const KHUNG_SANH = `
 <div class="bs-hang cuoi"><button id="bs-sanhra">${hinh('ve')}Quay lại</button></div></div></div>
 <div id="bs-phong" class="bs-mh" hidden><div>
 <div id="bs-moi"><b></b><span></span><button id="bs-chep">${hinh('moi')} Mời bạn bè</button></div>
-<div id="bs-doi2"><section><h3></h3><ul></ul></section><section><h3></h3><ul></ul></section></div>
+${them}<div id="bs-doi2"><section><h3></h3><ul></ul></section><section><h3></h3><ul></ul></section></div>
 <p id="bs-vuong" role="status"></p><p class="bs-loi" role="alert"></p>
 <div class="bs-hang cuoi"><button id="bs-san" class="to"></button><button id="bs-batdau" class="to">Bắt đầu</button><button id="bs-sang"></button><button id="bs-roi">Rời phòng</button></div></div></div>`;
 
 const TIN = {trong: 'Trống', cho: 'Đang chờ', tran: 'Đang đánh'};
 
-// mo(màn), man(): đổi và hỏi màn đang mở
-export function sanhMang({$, net, nho, mo, man, quayVe}) {
-  const phien = v => { try { return v === undefined ? sessionStorage.getItem('chaybay.banphong') : v ? sessionStorage.setItem('chaybay.banphong', v) : sessionStorage.removeItem('chaybay.banphong'); } catch { return null; } };
+// mo(màn), man(): đổi và hỏi màn đang mở. Mấy thứ riêng của trò chơi: cacMa, soGhe, doiCua(ghế), cacDoi, ten, duong: phần sau dấu # của đường dẫn mời,
+// kho: tên ngăn nhớ phòng, them: {dau(người): hình đứng trước tên, ve(net)}
+export function sanhMang({$, net, nho, mo, man, quayVe, cacMa = MA_PHONG, soGhe = SO_GHE, doiCua = doiGhe, cacDoi = DOI, tro = 'Shoot', duong = 'm=1&ban=1', kho = 'chaybay.banphong', them = null}) {
+  const phien = v => { try { return v === undefined ? sessionStorage.getItem(kho) : v ? sessionStorage.setItem(kho, v) : sessionStorage.removeItem(kho); } catch { return null; } };
   const ten = $('bs-tenmang'), oMa = $('bs-nhapma').firstElementChild, dt = $('bs-dangtim'), loi = [...document.querySelectorAll('#bs .bs-loi')];
   let henLoi = 0, sau = null; // sau: việc làm ngay khi nối xong
   const noi = (t, lau = 6) => {
@@ -96,7 +98,7 @@ export function sanhMang({$, net, nho, mo, man, quayVe}) {
     net.gui(ma ? {k: 'vaophong', ma} : {k: 'tao'});
   };
 
-  const o = MA_PHONG.map(ma => {
+  const o = cacMa.map(ma => {
     const b = el('button');
     b.type = 'button';
     b.append(el('b', ma), el('em'), el('small'));
@@ -109,28 +111,30 @@ export function sanhMang({$, net, nho, mo, man, quayVe}) {
     const {ds} = net;
     o.forEach((b, i) => {
       const p = ds?.d[i];
-      b.disabled = !p || !net.noi || p.so >= SO_GHE;
-      const n = p?.so || 0, t = !p ? '' : p.pha == 'tran' ? TIN.tran : n ? n >= SO_GHE ? 'Đã đủ người' : TIN.cho : TIN.trong;
-      b.children[0].lastChild.textContent = p ? `${n}/${SO_GHE}` : '…';
-      if (b.n !== n) b.children[1].innerHTML = Array.from({length: SO_GHE}, (_, i) => hinh('nguoi', i < n ? '' : 'mat')).join('');
+      b.disabled = !p || !net.noi || p.so >= soGhe;
+      const n = p?.so || 0, t = !p ? '' : p.pha == 'tran' ? TIN.tran : n ? n >= soGhe ? 'Đã đủ người' : TIN.cho : TIN.trong;
+      b.children[0].lastChild.textContent = p ? `${n}/${soGhe}` : '…';
+      if (b.n !== n) b.children[1].innerHTML = Array.from({length: soGhe}, (_, i) => hinh('nguoi', i < n ? '' : 'mat')).join('');
       b.n = n;
       b.children[2].textContent = t;
-      b.setAttribute('aria-label', `Phòng ${MA_PHONG[i]}, ${n}/${SO_GHE} người, ${t}`);
+      b.setAttribute('aria-label', `Phòng ${cacMa[i]}, ${n}/${soGhe} người, ${t}`);
     });
     dt.hidden = !net.tim;
     $('bs-tim').disabled = !net.noi || net.tim;
     $('bs-tao').disabled = !net.noi;
     if (net.tim) {
-      const n = Math.min(SO_GHE, ds?.tim || 1);
-      dt.children[0].textContent = `Đang tìm trận: ${n}/${SO_GHE} người`;
-      dt.children[1].firstChild.style.transform = `scaleX(${n / SO_GHE})`;
-      dt.children[3].textContent = n >= SO_GHE && ds.hetPhong ? 'Đã đủ người, đang chờ một phòng trống.' : 'Đủ người là trận tự bắt đầu.';
+      const n = Math.min(soGhe, ds?.tim || 1);
+      dt.children[0].textContent = `Đang tìm trận: ${n}/${soGhe} người`;
+      dt.children[1].firstChild.style.transform = `scaleX(${n / soGhe})`;
+      dt.children[3].textContent = n >= soGhe && ds.hetPhong ? 'Đã đủ người, đang chờ một phòng trống.' : 'Đủ người là trận tự bắt đầu.';
     }
   };
 
   const veHang = (g, toiLaChu, chu) => {
     if (!g) return el('li', 'Chỗ trống', 'trong');
     const li = el('li', null, (g.san ? 'san' : '') + (g.id == net.id ? ' toi' : ''));
+    const d = them?.dau(g);
+    if (d) li.append(d);
     li.append(el('span', g.ten), el('i', g.mat ? 'Mất mạng' : g.danh ? 'Đang đánh' : g.san ? 'Sẵn sàng' : 'Chưa sẵn sàng'));
     if (toiLaChu && g.id != net.id && !g.danh && !g.san) {
       const b = el('button', 'Mời ra');
@@ -145,11 +149,11 @@ export function sanhMang({$, net, nho, mo, man, quayVe}) {
     if (!p) return;
     const i = p.ghe.findIndex(g => g?.id == net.id), toi = p.ghe[i], laChu = p.chu == net.id, n = p.ghe.filter(Boolean).length;
     $('bs-moi').children[0].textContent = p.ma;
-    $('bs-moi').children[1].textContent = `${n}/${SO_GHE} người`;
+    $('bs-moi').children[1].textContent = `${n}/${soGhe} người`;
     [...$('bs-doi2').children].forEach((e, d) => {
-      const L = p.ghe.filter((g, k) => doiGhe(k) == d);
-      e.children[0].textContent = `${DOI[d].n} ${L.filter(Boolean).length}/${SO_GHE / 2}`;
-      e.children[0].style.color = DOI[d].mau;
+      const L = p.ghe.filter((g, k) => doiCua(k) == d);
+      e.children[0].textContent = `${cacDoi[d].n} ${L.filter(Boolean).length}/${soGhe / 2}`;
+      e.children[0].style.color = cacDoi[d].mau;
       e.children[1].replaceChildren(...L.map(g => veHang(g, laChu, p.chu)));
     });
     const tran = p.pha == 'tran';
@@ -159,11 +163,12 @@ export function sanhMang({$, net, nho, mo, man, quayVe}) {
     $('bs-san').disabled = $('bs-sang').disabled = !!toi?.danh;
     $('bs-batdau').hidden = !laChu;
     $('bs-batdau').disabled = !!p.vuong;
-    $('bs-sang').textContent = `Sang ${DOI[1 - doiGhe(Math.max(0, i))].n}`;
+    $('bs-sang').textContent = `Sang ${cacDoi[1 - doiCua(Math.max(0, i))].n}`;
+    them?.ve(net);
   };
 
   const chep = async () => {
-    const {ma} = net.phong, u = `${location.origin}${location.pathname}#m=1&ban=1&phong=${ma}`, t = `Vào đấu Shoot với mình, phòng ${ma}: ${u}`;
+    const {ma} = net.phong, u = `${location.origin}${location.pathname}#${duong}&phong=${ma}`, t = `Vào đấu ${tro} với mình, phòng ${ma}: ${u}`;
     if (matchMedia('(pointer:coarse)').matches && navigator.share)
       try { return await navigator.share({text: t}); } catch (e) { if (e.name == 'AbortError') return; }
     try {
@@ -177,8 +182,8 @@ export function sanhMang({$, net, nho, mo, man, quayVe}) {
   $('bs-tao').onclick = () => vao();
   $('bs-nhapma').onsubmit = e => {
     e.preventDefault();
-    const ma = docMa(oMa.value);
-    ma ? vao(ma) : noi(`Mã phòng gồm ${MA_PHONG.join(', ')}.`);
+    const ma = docMa(oMa.value, cacMa);
+    ma ? vao(ma) : noi(`Mã phòng gồm ${cacMa.join(', ')}.`);
   };
   $('bs-sanhra').onclick = () => { if (net.tim) $('bs-thoitim').onclick(); quayVe(); };
   $('bs-san').onclick = () => net.gui({k: 'san', v: !net.phong.ghe.find(g => g?.id == net.id)?.san});
@@ -204,7 +209,7 @@ export function sanhMang({$, net, nho, mo, man, quayVe}) {
     },
     // có đường dẫn mời, hoặc vừa tải lại trang khi đang ở trong phòng
     tuMo() {
-      const ma = docMa(/[#&]phong=(\w+)/.exec(location.hash)?.[1]), cu = phien();
+      const ma = docMa(/[#&]phong=(\w+)/.exec(location.hash)?.[1], cacMa), cu = phien();
       if (cu) this.mo();
       else if (ma) this.mo(ma);
     },

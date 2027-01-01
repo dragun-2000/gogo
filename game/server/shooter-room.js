@@ -1,4 +1,4 @@
-// Một phòng Shoot: ghế ngồi, sẵn sàng, đội trưởng, và trận đấu. Máy chủ tính cả trận bằng đúng luật ở src/shooter/match.js,
+// Một phòng Shoot (spirit-room.js kế thừa cho Loạn 12 Linh Thú): ghế ngồi, sẵn sàng, đội trưởng, và trận đấu. Máy chủ tính cả trận bằng đúng luật ở src/shooter/match.js,
 // máy người chơi chỉ gửi lên mình bấm gì. Không có máy đấu hộ: ai cũng là người thật.
 import {tranDau} from '../src/shooter/match.js';
 import {KHAU, LOAI_DO} from '../src/shooter/rules.js';
@@ -12,11 +12,39 @@ const lam = x => Math.round(x * 100) / 100, lerp = (a, b, t) => a + (b - a) * t;
 export class PhongBan {
   constructor({ma, ban, gio, khiDoi}) {
     Object.assign(this, {ma, ban, gio, khiDoi});
-    this.ghe = Array(SO_GHE).fill(null);
+    this.ghe = Array(this.soGhe).fill(null);
     this.chu = null; // đội trưởng: người vào trước nhất
     this.pha = 'cho'; // cho → tran → cho
     this.van = null;
   }
+
+  // ---- chỗ riêng của từng trò
+  get soGhe() { return SO_GHE; }
+  doiCua(i) { return doiGhe(i); }
+  themGhe() { return null; } // gửi thêm gì về mỗi người trong phòng
+  nhanGhe() {} // vừa có người ngồi vào
+  taoVan(khu, P, bao) { return tranDau({khu, P, soMoiDoi: MOI_DOI, bao}); }
+  moiVan(van, L) { van.moi(0, null, L); }
+  moGoi(d) { return moLenh(d); }
+  dungYen(r) { Object.assign(r, {nhanh: false, bop: false, ngam: false, phanh: true}); }
+  lamLenh(r, h) {
+    const {van} = this;
+    apLenh(r, h);
+    if (h.nhay) van.nhay(r);
+    if (h.nap) van.napDan(r);
+    if (h.bom) van.nemBom(r);
+    if (h.khoi) van.nemBom(r, true);
+    if (h.tiem) van.tiem(r);
+    if (h.doi) van.doiSung(r);
+    if (h.xe) van.lenXuong(r);
+    if (h.ghe) van.doiGhe(r);
+  }
+  sauNhip() {
+    if (this.van.pha === 'choi') this.ghiCu();
+    for (const q of this.van.bom) q.id ??= this.soBom = (this.soBom + 1) % 256;
+  }
+  goiChung(het) { return goiTran(this.van, this.nhoXe, het); }
+  goiMinh(chung, r) { return goiRieng(chung, r, r.nhan); }
 
   get nguoi() { return this.ghe.filter(Boolean); }
   gui(x, tran) { // tran: chỉ người đang đánh, không gửi người ngồi chờ trận sau
@@ -25,14 +53,15 @@ export class PhongBan {
   }
 
   // ---- vào, ra
-  gheTrong(d) { const i = this.ghe.findIndex((g, k) => !g && doiGhe(k) === d); return i < 0 ? null : i; }
+  gheTrong(d) { const i = this.ghe.findIndex((g, k) => !g && this.doiCua(k) === d); return i < 0 ? null : i; }
   // Vào đội đang ít người hơn. Trả false nếu phòng đã đủ
   vao(g, doi) {
-    const so = [0, 1].map(d => this.ghe.filter((q, k) => q && doiGhe(k) === d).length), it = doi ?? (so[1] < so[0] ? 1 : 0);
+    const so = [0, 1].map(d => this.ghe.filter((q, k) => q && this.doiCua(k) === d).length), it = doi ?? (so[1] < so[0] ? 1 : 0);
     const i = this.gheTrong(it) ?? this.gheTrong(1 - it);
     if (i === null) return false;
     this.ghe[i] = g;
     Object.assign(g, {phong: this, san: false, r: null, vaoLuc: this.gio()});
+    this.nhanGhe(g);
     this.chu ??= g;
     this.baoPhong();
     return true;
@@ -53,7 +82,7 @@ export class PhongBan {
       g.san = !!x.v;
       this.baoPhong();
     } else if (x.k === 'doi' && !g.r) {
-      const i = this.ghe.indexOf(g), j = this.gheTrong(1 - doiGhe(i));
+      const i = this.ghe.indexOf(g), j = this.gheTrong(1 - this.doiCua(i));
       if (j === null) return g.noi.chu({k: 'loi', t: 'Đội bên kia đã đủ người.'});
       this.ghe[i] = null;
       this.ghe[j] = g;
@@ -75,14 +104,14 @@ export class PhongBan {
     if (this.pha !== 'cho') return 'Trận trước chưa xong.';
     const chua = this.nguoi.filter(g => !g.san || !g.noi);
     if (this.nguoi.length < 2) return 'Cần ít nhất hai người.';
-    if ([0, 1].some(d => !this.ghe.some((g, i) => g && doiGhe(i) === d))) return 'Mỗi đội cần ít nhất một người.';
+    if ([0, 1].some(d => !this.ghe.some((g, i) => g && this.doiCua(i) === d))) return 'Mỗi đội cần ít nhất một người.';
     if (chua.length) return `Còn chờ ${chua.map(g => g.ten).join(', ')} sẵn sàng.`;
     return '';
   }
   baoPhong() {
     this.gui({
       k: 'phong', ma: this.ma, pha: this.pha, chu: this.chu?.id, vuong: this.vuong(),
-      ghe: this.ghe.map(g => g && {id: g.id, ten: g.ten, san: g.san, mat: !g.noi, danh: !!g.r})
+      ghe: this.ghe.map(g => g && {id: g.id, ten: g.ten, san: g.san, mat: !g.noi, danh: !!g.r, ...this.themGhe(g)})
     });
     this.khiDoi();
   }
@@ -90,9 +119,9 @@ export class PhongBan {
   // ---- trận
   vaoTran() {
     const {khu, P} = this.ban, tin = this.tin = [], N = this.nguoi;
-    this.van = tranDau({khu: Object.create(khu, {vuong: {value: null, writable: true}}), P, soMoiDoi: MOI_DOI, bao: e => { const x = this.dich(e); x && tin.push(x); }});
+    this.van = this.taoVan(Object.create(khu, {vuong: {value: null, writable: true}}), P, e => { const x = this.dich(e); x && tin.push(x); });
     const {van} = this;
-    van.moi(0, null, this.ghe.flatMap((g, i) => g ? [{doi: doiGhe(i), ten: g.ten}] : []));
+    this.moiVan(van, this.ghe.flatMap((g, i) => g ? [{doi: this.doiCua(i), ten: g.ten, ...this.themGhe(g)}] : []));
     N.forEach((g, i) => { g.r = van.ds[i]; Object.assign(g.r, {g, lenh: [], nhan: 0, quy: .3, im: 0, xem: 0}); });
     van.theoLenh = r => this.theoLenh(r);
     van.lui = r => this.lui(r);
@@ -104,7 +133,7 @@ export class PhongBan {
   // Đủ để dựng lại trận từ đầu, dùng cả khi nối lại giữa chừng
   tinTran(g) {
     const {van} = this;
-    return {k: 'tran', minh: g.r.id, t: lam(van.t), ds: van.ds.map(r => ({doi: r.doi, ten: r.ten, ha: r.ha, chet: r.chet >= 0})), ha: van.ha, thung: this.dsThung(), nhan: g.r.nhan};
+    return {k: 'tran', minh: g.r.id, t: lam(van.t), ds: van.ds.map(r => ({doi: r.doi, ten: r.ten, nv: r.nv, ha: r.ha, chet: r.chet >= 0})), ha: van.ha, thung: this.dsThung(), nhan: g.r.nhan};
   }
   dsThung() { return this.van.thung.map(q => [q.x, q.y, q.z, q.cao, q.to ? 1 : 0, LOAI_DO.indexOf(q.k), KHAU.indexOf(q.s)].map(lam)); }
   boTran(g) { // bỏ giữa chừng: nhân vật chết
@@ -137,7 +166,7 @@ export class PhongBan {
   }
 
   nhi(g, d) {
-    const {r} = g, x = r && moLenh(d);
+    const {r} = g, x = r && this.moGoi(d);
     if (!x) return;
     // số thứ tự phải liền nhau; máy người chơi vừa nối lại thì bắt đầu từ số mới
     x.L.forEach((h, i) => { h.so = x.so + i; });
@@ -153,7 +182,7 @@ export class PhongBan {
     r.quy = Math.min(.5, r.quy + DT * 1.02);
     if (r.lenh.length) r.im = 0;
     else if ((r.im += DT) > .3 && r.quy >= DT) { // im lặng quá lâu: đứng yên, thôi bắn
-      Object.assign(r, {nhanh: false, bop: false, ngam: false, phanh: true});
+      this.dungYen(r);
       r.di[0] = r.di[1] = 0;
       r.quy -= DT;
       van.motNhip(r, DT);
@@ -162,15 +191,7 @@ export class PhongBan {
       const h = r.lenh.shift();
       r.quy -= DT;
       r.nhan = h.so;
-      apLenh(r, h);
-      if (h.nhay) van.nhay(r);
-      if (h.nap) van.napDan(r);
-      if (h.bom) van.nemBom(r);
-      if (h.khoi) van.nemBom(r, true);
-      if (h.tiem) van.tiem(r);
-      if (h.doi) van.doiSung(r);
-      if (h.xe) van.lenXuong(r);
-      if (h.ghe) van.doiGhe(r);
+      this.lamLenh(r, h);
       van.motNhip(r, DT);
       if (van.pha !== 'choi') break;
     }
@@ -213,8 +234,7 @@ export class PhongBan {
       if (r.bo && r.chet < 0 && van.pha === 'choi') { r.batTu = 0; van.dau(r, 1e6, null, {bo: true, sung: 'Bỏ trận'}); }
     }
     van.nhip(DT);
-    if (van.pha === 'choi') this.ghiCu();
-    for (const q of van.bom) q.id ??= this.soBom = (this.soBom + 1) % 256;
+    this.sauNhip();
     if (++this.nhip % NHIP_GUI === 0 || van.pha === 'xong') this.phat();
     if (van.pha === 'xong') this.het();
   }
@@ -229,8 +249,8 @@ export class PhongBan {
       this.gui({k: 'sk', t: lam(van.t), d: tin}, true);
       tin.length = 0;
     }
-    const chung = goiTran(van, this.nhoXe, this.nhip % (NHIP_GUI * 10) === 0);
-    for (const g of this.nguoi) if (g.r && g.noi) g.noi.nhi(g.r.chet < 0 ? goiRieng(chung, g.r, g.r.nhan) : chung);
+    const chung = this.goiChung(this.nhip % (NHIP_GUI * 10) === 0);
+    for (const g of this.nguoi) if (g.r && g.noi) g.noi.nhi(g.r.chet < 0 ? this.goiMinh(chung, g.r) : chung);
   }
   het() {
     const {van} = this;

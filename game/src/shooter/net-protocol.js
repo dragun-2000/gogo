@@ -6,9 +6,9 @@ export const MA_PHONG = ['TK01', 'TK02', 'TK03', 'TK04']; // bốn phòng luôn 
 export const SO_GHE = 8, MOI_DOI = SO_GHE / 2; // ghế 0..3 là Đội Hổ, 4..7 là Đội Sấm
 export const doiGhe = i => i < MOI_DOI ? 0 : 1;
 // gõ "tk1", "1", "TK 01" đều hiểu là TK01; không đúng phòng nào thì null
-export const docMa = s => {
-  const n = +/^(?:TK)?0*([1-9])$/.exec(String(s ?? '').toUpperCase().replace(/[^A-Z0-9]/g, ''))?.[1];
-  return MA_PHONG[n - 1] || null;
+export const docMa = (s, cacMa = MA_PHONG) => {
+  const n = +/^(?:[A-Z]{2})?0*([1-9])$/.exec(String(s ?? '').toUpperCase().replace(/[^A-Z0-9]/g, ''))?.[1];
+  return cacMa[n - 1] || null;
 };
 export const DT = .02; // một nhịp: 50 nhịp mỗi giây, cả hai bên
 export const NHIP_GUI = 3; // cứ 3 nhịp máy chủ gửi hình trận một lần
@@ -74,7 +74,7 @@ const DAU = 16, NGUOI = 35, XE = 22, BOM_ = 14, RIENG = 45, LAI = 44;
 const LAI_ = ['x', 'z', 'y', 'yaw', 'v', 'be', 'vuong', 'ngua', 'nghieng', 'lan', 'va'], RIENG_ = ['x', 'z', 'y', 'h', 'vx', 'vz', 'vy', 'cui', 'nap', 'mu'];
 const phan = (x, n = 254) => x < 0 ? 0 : 1 + Math.round(kep(x, 0, 1) * n); // 0: không có, 1..255: từ đầu tới cuối
 
-const goiXe = c => {
+export const goiXe = c => {
   const v = new DataView(new ArrayBuffer(XE));
   v.setUint8(0, c.id);
   v.setUint8(1, Math.ceil(kep(c.mau / O_TO[c.k].mau, 0, 1) * 255));
@@ -158,6 +158,13 @@ export function goiRieng(chung, r, nhan) {
   if (lai) LAI_.forEach((k, i) => v.setFloat32(p + i * 4, lai[k]));
   return ra;
 }
+export const moXe = (v, p) => {
+  const f = q => v.getFloat32(q);
+  return {
+    id: v.getUint8(p), mau: v.getUint8(p + 1) / 255, chet: v.getUint8(p + 2) ? (v.getUint8(p + 2) - 1) / 4 : -1, be: v.getInt8(p + 3) / 127, x: f(p + 4), y: f(p + 8), z: f(p + 12),
+    yaw: v.getInt16(p + 16) / GOC, v: v.getInt16(p + 18) / 500, ngua: v.getInt8(p + 20) / 200, nghieng: v.getInt8(p + 21) / 200
+  };
+};
 export function moTran(buf) {
   const v = new DataView(buf), f = p => v.getFloat32(p), n = v.getUint8(DAU);
   const g = {pha: v.getUint8(1) ? 'choi' : 'dem', t: f(2), bo: {i: v.getUint8(6), thu: !!v.getUint8(7), con: f(8), r: f(12)}, nguoi: [], xe: new Map(), bom: []};
@@ -177,10 +184,7 @@ export function moTran(buf) {
   const nx = v.getUint8(p + 2);
   p += 3;
   for (let i = 0; i < nx; i++, p += XE)
-    g.xe.set(v.getUint8(p), {
-      mau: v.getUint8(p + 1) / 255, chet: v.getUint8(p + 2) ? (v.getUint8(p + 2) - 1) / 4 : -1, be: v.getInt8(p + 3) / 127, x: f(p + 4), y: f(p + 8), z: f(p + 12),
-      yaw: v.getInt16(p + 16) / GOC, v: v.getInt16(p + 18) / 500, ngua: v.getInt8(p + 20) / 200, nghieng: v.getInt8(p + 21) / 200
-    });
+    g.xe.set(v.getUint8(p), moXe(v, p));
   const nb = v.getUint8(p++);
   for (let i = 0; i < nb; i++, p += BOM_)
     g.bom.push({id: v.getUint8(p), r: v.getUint8(p + 1) & 127, hoa: v.getUint8(p + 1) > 127, x: f(p + 2), y: f(p + 6), z: f(p + 10)});

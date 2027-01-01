@@ -6,6 +6,7 @@ import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import fs from 'node:fs';
 import http from 'node:http';
+import {DAY, dem, mangCham} from './slow-net.mjs';
 import {batTay} from '../../server/ws.mjs';
 import {SanhBan} from '../../server/shooter-lobby.js';
 import {dungKhu} from '../../server/shooter-map.js';
@@ -40,24 +41,7 @@ if (PHAN != 'tran') {
   setInterval(() => { for (; ke < performance.now(); ke += 20) { const t = performance.now(); sb.buoc(); if (sb.dangDanh) { so.ms += performance.now() - t; so.nhip++; } } }, 5);
 }
 
-// đường truyền chậm và rung, giữ đúng thứ tự như thật
-let byteVe = 0;
-const That = globalThis.WebSocket, DAY = []; // DAY: mọi đường dây đã mở, theo thứ tự
-globalThis.WebSocket = class {
-  constructor(u) {
-    DAY.push(this);
-    const w = this.w = new That(u), hang = f => { let ke = 0; const doi = []; return x => { ke = Math.max(ke, performance.now() + TRE + Math.random() * RUNG); doi.push(x); setTimeout(() => f(doi.shift()), ke - performance.now()); }; }; // hẹn giờ có thể tới lộn, nên luôn lấy tin gửi trước
-    w.binaryType = 'arraybuffer';
-    this.di = hang(x => w.readyState == 1 && w.send(x));
-    const ve = hang(e => this.onmessage?.(e));
-    w.onopen = () => this.onopen?.();
-    w.onmessage = e => { byteVe += e.data.byteLength ?? Buffer.byteLength(e.data); ve(e); };
-    w.onclose = e => this.onclose?.(e);
-  }
-  get readyState() { return this.w.readyState; }
-  send(x) { this.di(x); }
-  close() { this.w.close(); }
-};
+mangCham(TRE, RUNG);
 globalThis.location = {origin: `http://localhost:${CONG}`, protocol: 'http:', hash: ''};
 const {noiMang} = await import('../../src/shooter/net.js');
 
@@ -327,13 +311,13 @@ try {
   await cho(500);
   for (const p of N) p.net.lechNhat = p.net.soLech = p.giat = p.khungHinh = 0;
   for (const p of N) p.vetGiat = null;
-  byteVe = 0;
+  dem.ve = 0;
   const t0 = performance.now(), song = p => p.van.ds.map(r => r.chet < 0 ? 1 : 0).join('');
   while (performance.now() - t0 < DANH * 1000 && !N[0].tin.some(x => x.k == 'kq')) await cho(100);
   const giay = (performance.now() - t0) / 1000;
   const tong = k => N.reduce((s, p) => s + (p.dem[k] || 0), 0);
   const giat = N.reduce((s, p) => s + p.giat, 0), khung = N.reduce((s, p) => s + p.khungHinh, 0);
-  console.log(`Tám người, trễ ${TRE}+${RUNG} ms một chiều, ${giay | 0} giây: máy chủ ${(so.ms / so.nhip).toFixed(3)} ms mỗi nhịp; mỗi người tải ${(byteVe / 8 / giay / 1000).toFixed(1)} KB/giây`);
+  console.log(`Tám người, trễ ${TRE}+${RUNG} ms một chiều, ${giay | 0} giây: máy chủ ${(so.ms / so.nhip).toFixed(3)} ms mỗi nhịp; mỗi người tải ${(dem.ve / 8 / giay / 1000).toFixed(1)} KB/giây`);
   console.log(`  bắn ${a.dem.ban || 0} tiếng nghe ở một máy, trúng ${tong('trung') / 8 | 0}, hạ ${a.dem.ha || 0}; giật ${giat}/${khung} khung; đoán lệch xa nhất ${N.map(p => (p.net.lechNhat || 0).toFixed(1)).join(' ')} m, ${N.map(p => p.net.soLech || 0).join(' ')} lần`);
   ok(N.some(p => p.trung), 'không ai bắn trúng ai');
   ok(giat < khung * .005, `đi lại bị giật ${giat} trên ${khung} khung hình: ` + N.flatMap(p => p.vetGiat || []).slice(0, 20).join('; '));

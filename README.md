@@ -41,6 +41,7 @@ Chạy trong thư mục `game`:
 | `npm run test:nem-con` | Thử màn ném còn (khoảng một phút) |
 | `npm run test:shooter-rules` | Thử luật Shoot (khoảng mười giây) |
 | `npm run test:mouse` | Thử chuột của Shoot trên máy tính (khoảng nửa phút) |
+| `npm run test:nem-con-online` | Thử Loạn 12 Linh Thú qua mạng (khoảng một phút) |
 | `npm run test:shooter-online` | Thử đấu súng qua mạng (khoảng một phút) |
 | `npm run test:memory` | Đo bộ nhớ từng cảnh, báo hỏng nếu phình lại |
 | `npm run balance` | Đo độ khó Dễ, Vừa, Khó |

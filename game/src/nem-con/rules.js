@@ -14,7 +14,7 @@ export const HOI_MAU = {cho: 6, moi: 12, toi: .5};
 /* Ném: giữ để dồn lực, thả để ném. Đủ TU_LUC giây thì lực đầy. Góc ném đi theo chuột lên xuống từng độ một: góc nhìn + GOC (ném thường) hoặc GOC_BONG (ném bổng, qua được mái nhà).
    Chỗ rơi chỉ do góc, lực và gió quyết định, không phải do tâm ngắm chỉ vào đâu.
    Quả nào cũng rơi nhanh ROI mét mỗi giây bình phương; bay càng lâu càng đau: thêm BAY_LAU phần sau BAY_DAY giây */
-export const TU_LUC = 1.5, GOC = .55, GOC_BONG = 1.08, ROI = 20, V0 = 9, BAY_LAU = .4, BAY_DAY = 2.2, TO_CON = .28;
+export const TU_LUC = 1.25, GOC = .62, GOC_BONG = 1.08, ROI = 20, V0 = 9, BAY_LAU = .4, BAY_DAY = 2.2, TO_CON = .28;
 export const TRUNG_NGUOI = 1.25; // trúng ngay vào người thay vì nổ bên cạnh
 export const LOI = .25, MEP = .2; // trong LOI phần bán kính tính từ tâm thì ăn trọn sát thương, ra xa giảm dần, tới mép còn MEP phần
 export const KHUAT = .35;        // có tường hay vật chắn che giữa mình và chỗ nổ
@@ -24,8 +24,9 @@ export const CHAM = .5;          // đang bị chậm thì còn bấy nhiêu ph�
 // Gió đổi mỗi `doi` giây, đẩy mọi quả còn bay cầu vồng. Cấp 0 tới 5, mỗi cấp `moi` mét mỗi giây bình phương
 export const GIO = {doi: 18, cap: 5, moi: .55};
 
-// Hứng: đầy 100 thì ra được chiêu lớn. Đánh trúng, chịu đòn, cứu người, bắt còn, ném lọt vòng đều thêm hứng
-export const HUNG = {danh: .5, chiu: .3, cuu: .5, vong: 40, dong: 20};
+// Hứng: đầy 100 thì ra được chiêu lớn. Tự đầy `tu` mỗi giây; đánh trúng, chịu đòn, cứu người, ném lọt vòng thì thêm. Linh thú đánh chỉ được tính `thu` phần, kẻo chiêu lớn gọi ngay chiêu lớn
+export const HUNG = {tu: 2.3, danh: .9, chiu: .6, cuu: .8, thu: .3, vong: 50, dong: 25};
+export const NHIN = .05; // lúc đầu, lúc xuống xe: nhìn hơi ngẩng lên, tâm nằm trên mặt đường chứ không cắm xuống đất
 
 /* Cây còn: cột tre treo vòng tròn. Ném còn lọt vòng thì cả đội được hồi `mau` máu, thêm hứng và chuộc một người bị loại về. Mỗi người chỉ được chuộc một lần.
    cho: các cây đứng ở mét nào dọc phố; cao: tâm vòng; r: nửa bề rộng vòng */

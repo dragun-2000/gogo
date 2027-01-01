@@ -9,6 +9,8 @@ import m1 from '../maps/1.webp';
 import m2 from '../maps/2.webp';
 import m3 from '../maps/3.webp';
 import m4 from '../maps/4.webp';
+import anhBan from '../maps/shooter.webp';
+import anhCon from '../maps/nem-con.webp';
 import anhLop from '../maps/classroom.webp';
 import {baiTrongDiaChi} from '../../learn/lessons/index.js';
 
@@ -22,12 +24,12 @@ const TEP = .3; // phần thanh dành cho việc tải dữ liệu, còn lại l
 const MEO = {
   con: [
     'Mỗi trận chỉ có một mạng. Đội nào hết người trước thì thua.',
-    cham ? 'Thấy còn bay tới thì bấm nút Bắt: bắt được, quả ném trả đau gần gấp đôi.' : 'Thấy còn bay tới thì bấm E để bắt: bắt được, quả ném trả đau gần gấp đôi.',
-    'Tụ lực đầy rồi mới ném thì còn bay nhanh hơn và đau thêm tám phần.',
     'Quả còn bay mất một lúc mới tới. Địch đang chạy thì ném đón trước mặt.',
-    'Đội Xanh có Khiên Sen hất trả còn. Đội Đỏ có Còn Dội nảy vào sau tường.',
-    'Thấy vòng đỏ dưới chân thì chạy ngay, Mưa Còn sắp trút xuống.',
-    'Ném trúng địch thì các chiêu hồi nhanh hơn. Nhặt thùng tiếp tế thì hồi hết.'
+    cham ? 'Chạm nút Ngồi để trốn: ngồi yên ở xa thì địch khó thấy.' : 'Bấm C để ngồi trốn: ngồi yên ở xa thì địch khó thấy.',
+    'Vòng sáng dưới đất là chỗ còn sắp rơi. Thấy dưới chân thì chạy ngay.',
+    'Đánh trúng địch thì chiêu cuối mau đầy. Đầy rồi thì gọi linh thú ra trận.',
+    'Linh thú bị ném trúng nhiều thì tan sớm.',
+    'Ném lọt vòng trên cây còn thì cả đội hồi máu và chuộc được một bạn.'
   ],
   ban: [
     'Mỗi trận chỉ có một mạng. Đội nào chết hết trước thì thua.',
@@ -86,6 +88,7 @@ const ve = (i, dua) => {
     $('tai-loai').textContent = CON ? 'Đội Xanh và Đội Đỏ' : 'Đội Sấm và Đội Hổ';
     $('tai-ten').textContent = CON ? 'Loạn 12 Linh Thú' : 'Shoot';
     $('tai-ta').textContent = 'Ngã Ba sinh tử';
+    $('tai-anh').style.backgroundImage = `url("${CON ? anhCon : anhBan}")`;
   }
   const truong = !dua && !BAN && truongTrongDiaChi();
   if (truong) {

@@ -1,6 +1,7 @@
-// Trận ném còn với máy: đi lại, vòng bo, xe, thùng, thắng thua giống Shoot (../shooter/match.js); đòn ném, chiêu, gió, cây còn ở throws.js.
+// Trận ném còn, với máy hoặc qua mạng (net.js, server/spirit-room.js): đi lại, vòng bo, xe, thùng, thắng thua giống Shoot (../shooter/match.js); đòn ném, chiêu, gió, cây còn ở throws.js.
+// Máy người chơi qua mạng đặt `van.khach`: chỉ tính trước phần của mình, trúng hay chết do máy chủ báo; `van.im`: đang tính lại chuyện cũ, khỏi kêu.
 // Không đụng tới màn hình; phần hình nghe qua `bao(sự kiện)`.
-import {BO, BAT_TU, CHAM, COT, DOI, G, HOI_MAU, NV, TOC, TOC_NGAM, TOC_NHANH, VJ} from './rules.js';
+import {BO, BAT_TU, CHAM, COT, DOI, G, HOI_MAU, NHIN, NV, TOC, TOC_NGAM, TOC_NHANH, VJ} from './rules.js';
 import {TAM, boMoi, cachTam, nhipBo} from '../shooter/zone.js';
 import {BAI_XE, NHA as NHA_SUNG} from '../shooter/roads.js';
 
@@ -29,9 +30,9 @@ const doiHinh = (n, toi) => {
 };
 const NGOI = .39; // ngồi xe thì thấp xuống bấy nhiêu
 
-export function tranDau({khu, P, soMoiDoi, bao}) {
-  const {nen, dung, tia} = khu, ds = [];
-  const van = {ds, bo: boMoi(), ha: [0, 0], xong: -1, t: 0, pha: 'cho', qua: [], vung: [], thu: [], tieng: [], cot: [], gio: {x: 0, z: 0, cap: 0, con: 0}, muc: null, toi: null};
+export function tranDau({khu, P, soMoiDoi, bao: bao_}) {
+  const {nen, dung, tia} = khu, ds = [], bao = e => van.im || bao_(e);
+  const van = {ds, bo: boMoi(), ha: [0, 0], xong: -1, t: 0, pha: 'cho', qua: [], vung: [], thu: [], tieng: [], cot: [], gio: {x: 0, z: 0, cap: 0, con: 0}, muc: null, toi: null, khach: false, im: false, theoLenh: null};
   const xe = oTo({khu, van, bao, P, bai: BAI}), te = tiepTe({khu, van, bao: e => { if (e.k == 'nhat') don.dayTui(e.r); bao(e); }});
   const con = van.con = d => ds.reduce((n, r) => n + (r.doi == d && r.chet < 0 ? 1 : 0), 0);
 
@@ -41,7 +42,7 @@ export function tranDau({khu, P, soMoiDoi, bao}) {
     const a = P(NHA[r.doi] + (r.i - 2) * 2.2 * (r.doi ? 1 : -1), (r.i % 2 ? 1 : -1) * 1.6), p = khu.cho(a.x, a.z);
     Object.assign(r, {
       x: p.x, z: p.z, xCu: p.x, zCu: p.z, y: nen.cao(p.x, p.z) ?? 0, h: 0, vy: 0, vx: 0, vz: 0, mau: NV[r.nv].mau, mauToi: NV[r.nv].mau, giap: 0, chet: -1, batTu: BAT_TU, cui: 0, cuiMuon: false,
-      yaw: Math.atan2(TAM.x - p.x, TAM.z - p.z), pitch: 0, hoi: 0, giat: 0, tan: 0, luc: 0, nap: -1, dan: NV[r.nv].con.tui, bom: 0, khien: 0, khienQua: 0, da: null, chieu: [0, 0, 0], hung: 0,
+      yaw: Math.atan2(TAM.x - p.x, TAM.z - p.z), pitch: r.may ? 0 : NHIN, hoi: 0, giat: 0, tan: 0, luc: 0, nap: -1, dan: NV[r.nv].con.tui, bom: 0, khien: 0, khienQua: 0, da: null, chieu: [0, 0, 0], hung: 0,
       cam: -1, giu: -1, giuLau: 0, lucMuon: null, boNem: r.may, boThoi: false, cham: 0, choang: 0, hetChoang: 0, dup: 0, hang: 0, cuoi: null, sap: null, do: null, daChuoc: false,
       yen: 99, di: [0, 0], nhanh: false, ngam: false, bop: false, phanh: false, xe: null, ghe: 0, lucXe: -99, lucBan: -99, nham: null, nao: {}
     });
@@ -53,19 +54,22 @@ export function tranDau({khu, P, soMoiDoi, bao}) {
     Object.assign(r, {...p, xCu: p.x, zCu: p.z, y: nen.cao(p.x, p.z) ?? c.goc, ha, st, mau: r.mauToi * COT.lai, batTu: 3, daChuoc: true});
     bao({k: 'chuoc', r});
   };
-  van.moi = (doi, muc, nv = 'ot') => {
+  // mang: {ds: [{doi, ten, nv}], minh: số thứ tự của mình}, chỉ có khi chơi qua mạng
+  van.moi = (doi, muc, nv = 'ot', mang = null) => {
     const hai = doiHinh(soMoiDoi, nv), hinh = doi ? [hai[1], hai[0]] : hai;
     ds.length = van.qua.length = van.vung.length = van.thu.length = van.tieng.length = 0;
     Object.assign(van, {bo: boMoi(), ha: [0, 0], xong: -1, t: 0, pha: 'dem', dem: 3, muc, hen: 0, ket: ''});
     for (const c of van.cot) c.hoi = 0;
     don.doiGio();
     let i = 0;
-    for (let k = 0; k < soMoiDoi; k++)
+    const dem = [0, 0];
+    for (const q of mang?.ds || []) ds.push({i: dem[q.doi]++, id: i++, doi: q.doi, loai: DOI[q.doi].k, nv: q.nv, may: false, mang: true, ten: q.ten, ha: 0, st: 0});
+    if (!mang) for (let k = 0; k < soMoiDoi; k++)
       for (const d of [doi, 1 - doi]) {
         const toi = !i;
         ds.push({i: k, id: i++, doi: d, loai: DOI[d].k, nv: hinh[d][k], may: !toi, ten: toi ? 'Bạn' : NV[hinh[d][k]].n, ha: 0, st: 0});
       }
-    van.toi = ds[0];
+    van.toi = ds[mang?.minh ?? 0];
     ds.forEach(sinh);
     xe.moi();
     te.moi();
@@ -113,7 +117,7 @@ export function tranDau({khu, P, soMoiDoi, bao}) {
     return !v || v.xe == q.xe;
   };
   const dau = (r, st, ai, o = {}) => { // trúng đòn
-    if (r.chet >= 0 || r.batTu > 0 && !o.bo || van.pha != 'choi')
+    if (van.khach || r.chet >= 0 || r.batTu > 0 && !o.bo || van.pha != 'choi')
       return;
     const st0 = st;
     if (!o.bo && r.giap > 0) { // giáp đỡ trước, trừ sát thương của vòng bo
@@ -216,10 +220,18 @@ export function tranDau({khu, P, soMoiDoi, bao}) {
   const nhipNguoi = (r, dt) => {
     r.batTu = Math.max(0, r.batTu - dt);
     r.yen += dt;
-    if (r.yen > HOI_MAU.cho && r.mau < r.mauToi * HOI_MAU.toi)
+    if (!van.khach && r.yen > HOI_MAU.cho && r.mau < r.mauToi * HOI_MAU.toi)
       r.mau = Math.min(r.mauToi * HOI_MAU.toi, r.mau + HOI_MAU.moi * dt);
     don.nhipNguoi(r, dt);
-    if (!r.xe && !r.cuoi) buoc(r, dt);
+    if (!r.xe && !r.cuoi) {
+      buoc(r, dt);
+      if (r.mang) xe.chamNguoi(r);
+    }
+  };
+  // Chơi qua mạng: một nhịp của riêng một người, máy chủ và máy người chơi cùng gọi
+  van.motNhip = (r, dt) => {
+    if (r.xe && !r.ghe) xe.chayXe(r.xe, dt);
+    if (r.chet < 0) nhipNguoi(r, dt);
   };
   // vòng bo: thu dần, nửa giây trừ máu người đứng ngoài một lần
   const nhipVong = dt => {
@@ -255,7 +267,7 @@ export function tranDau({khu, P, soMoiDoi, bao}) {
       else if (r.may && r.choang <= 0) nghi(van, khu, r, dt);
     xe.nhip(dt);
     for (const r of ds)
-      if (r.chet < 0) nhipNguoi(r, dt);
+      if (r.chet < 0) r.mang ? van.theoLenh(r, dt) : nhipNguoi(r, dt);
     don.nhip(dt);
     te.nhip(dt);
     nhipVong(dt);

@@ -188,7 +188,8 @@ Thêm một mục vào `ANH_HUNG` trong `data/heroes.js`: tên, `mau` (áo và n
 
 - `build.mjs`: dựng game. Thêm `--readable` để mã không bị nén khi dò lỗi.
 - `bake-village.mjs`: dựng sẵn xã cho bản web, bảng kê ở `map/village-baked.json`.
-- `tests/view.mjs`: chụp trong game từ đúng chỗ đứng của một ảnh đường phố để so với ảnh thật.
+- `tests/view.mjs`: chụp trong game từ đúng chỗ đứng của một ảnh đường phố để so với ảnh thật (`--rong=` bề ngang ảnh).
+- `map-covers.mjs`, `map-covers.py`: chụp ảnh nền màn tải và thẻ chọn chế độ ở Ngã Ba và các đường đua, rồi đổi ra `src/ui/maps/*.webp`. Ảnh nào ra đen thì chụp lại riêng ảnh đó.
 - `tests/memory.mjs`: đo bộ nhớ từng cảnh, báo hỏng nếu phình.
 - `tests/tracks.mjs` (cả 7 đường), `skills.mjs` (từng chiêu), `balance.mjs` (độ khó): chạy ẩn Edge hoặc Chrome.
 - `tests/shooter.mjs`: màn chọn chế độ, đấu súng, ống ngắm, lái xe, vòng bo, đường thông, nút điện thoại, trọn một trận máy đấu máy.
@@ -199,6 +200,7 @@ Thêm một mục vào `ANH_HUNG` trong `data/heroes.js`: tên, `mau` (áo và n
 - `tests/shooter-rules.mjs`: luật Shoot bằng mã, không cần trình duyệt: bơm máu, gục và cứu, đổi súng, khói, máy đấu máy.
 - `tests/mouse.mjs`: chuột của đấu súng và ném còn (`--con`) trên máy tính.
 - `tests/shooter-speed.mjs`: đo tốc độ vẽ của đấu súng và ném còn (`--con`, `--dt`, `--cham=4` ép máy chậm, `--soi` tìm hàm nặng), chỉ đo, không chấm.
+- `tests/nem-con-online.mjs`: Loạn 12 Linh Thú qua mạng: phòng, con giáp không trùng, trận 12 người có độ trễ, trang thật. `tests/slow-net.mjs`: đường truyền chậm giả, dùng chung.
 - `tests/shooter-online.mjs`: đấu súng qua mạng: phòng, sẵn sàng, ghép nhanh, trận 8 người có độ trễ, nối lại, bấm thử trên trang thật.
 - `tests/speed.mjs`: đo lượng tải, thời gian vào và mili giây mỗi khung của bốn chế độ; `--ho-so` in hàm tốn thời gian.
 - `tests/flow.mjs`: luồng vào xã, vào phòng, đua, về xã.

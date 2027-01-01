@@ -32,7 +32,7 @@ import {hinh as ve_} from './icons.js';
 import {moCaiDat} from './hud-common.js';
 import {chupMon} from './weapon-pictures.js';
 import {noiMang} from './net.js';
-import {KHUNG_SANH, KIEU_SANH, sanhMang} from './lobby.js';
+import {khungSanh, KIEU_SANH, sanhMang} from './lobby.js';
 
 export const BAN = /[#&]ban=1/.test(location.hash);
 const $ = id => document.getElementById(id), kep = (x, a, b) => x < a ? a : x > b ? b : x;
@@ -73,7 +73,7 @@ export async function vaoBanSung(dungCanh, san) {
   const bs = document.createElement('div'), css = document.createElement('style');
   css.textContent = KIEU + KIEU_SANH;
   bs.id = 'bs';
-  bs.innerHTML = khungMan(SUNG, BOM) + KHUNG_SANH;
+  bs.innerHTML = khungMan(SUNG, BOM) + khungSanh();
   document.head.append(css);
   document.body.append(bs);
   const camUng = matchMedia('(pointer:coarse)').matches;

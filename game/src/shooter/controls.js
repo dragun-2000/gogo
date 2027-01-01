@@ -70,7 +70,7 @@ export function dieuKhien({$, canvas, van, cam, nho, choi, dung, mo, phongTo, xe
 
   $('bs-xe').onclick = () => goi('xe');
   $('bs-map').onclick = phongTo;
-  const nutNgam = document.querySelector('#bs-tay [data-n=ngam]');
+  const nutNgam = document.querySelector('#bs-tay [data-n=ngam]'), nutCui = document.querySelector('#bs-tay [data-n=cui]');
   // ---- cảm ứng: nửa trái là cần đi lại, chỗ còn lại kéo để nhìn; giữ nút Bắn mà kéo thì vẫn xoay được
   if (cam) {
     $('bs-nhin').hidden = $('bs-tay').hidden = false;
@@ -150,7 +150,7 @@ export function dieuKhien({$, canvas, van, cam, nho, choi, dung, mo, phongTo, xe
       if (!r)
         return;
       if (cam)
-        nutNgam.classList.toggle('bat', zoom);
+        nutNgam.classList.toggle('bat', zoom), nutCui.classList.toggle('bat', r.cuiMuon && !r.xe);
       if (r.chet >= 0) {
         if (cam) zoom = false;
         return;

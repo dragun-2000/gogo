@@ -15,6 +15,7 @@ export function linhThu({khu, van, danh, no, hat, hoiMau, choang, bao}) {
     for (const r of van.ds) {
       if (!dich(o)(r)) continue;
       const d = xa2(r, p), e = d - (1 - r.mau / r.mauToi) * 6 - (r.cham > 0 || r.choang > 0 ? 3 : 0) - (r == o.den_ ? 4 : 0) + (o.da.get(r) || 0) * 3;
+      if (r.cui > .5 && d > 10 && van.t - r.lucBan > 2) continue; // ngồi trốn thì linh thú ở xa không đánh hơi thấy
       if (d < xa && e < g && (!thay || d < 9 || khu.thay({x: p.x, y: (p.y ?? 0) + 1.2, z: p.z}, van.nguc(r)))) { g = e; tot = r; }
     }
     return tot;

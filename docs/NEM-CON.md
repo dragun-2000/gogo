@@ -2,9 +2,25 @@
 
 Tên cũ: Đại Chiến Ném Còn. Người dùng đổi tên ngày 01/01/2027; mã và tệp vẫn gọi là `nem-con`.
 
-Đi lại và sinh tồn như PUBG Mobile, đòn đánh như Gunny. Cùng bản đồ, vòng bo, ô tô, thùng tiếp tế với Shoot (`SHOOTER.md`). Hiện chỉ **đấu với máy** (6 đấu 6 trên mọi máy, 12 con giáp không trùng), chưa chơi qua mạng.
+Đi lại và sinh tồn như PUBG Mobile, đòn đánh như Gunny. Cùng bản đồ, vòng bo, ô tô, thùng tiếp tế với Shoot (`SHOOTER.md`). 6 đấu 6, 12 con giáp không trùng: **đấu với máy**, hoặc **hai đội người thật qua mạng** (bản web).
 
 Vào từ nút "Loạn 12 Linh Thú" ở màn chọn chế độ, hoặc địa chỉ `#m=1&ban=1&con=1`. `ban=1` để tải đúng phần bản đồ của khu đấu, `con=1` để chọn màn này.
+
+## Chơi đội qua mạng
+
+- Nút "Chơi đội qua mạng" ở màn vào chơi. Bốn phòng có sẵn `LT01` tới `LT04`, mỗi phòng 12 ghế, mỗi đội 6. "Vào phòng nhanh" đưa tới phòng đang chờ đông nhất. Đường dẫn mời: `#m=1&ban=1&con=1&phong=LT01`.
+- Cả phòng không ai trùng con giáp: vào phòng thì giữ con hay chơi nếu còn trống, không thì nhận con trống đầu tiên; bấm hàng 12 con để đổi trước khi bấm Sẵn sàng.
+- Không có máy lấp chỗ trống. Mỗi đội có ít nhất một người là đánh được.
+- Máy chủ là trọng tài: trúng, máu, linh thú, chuộc bạn đều do máy chủ tính. Máy người chơi đoán trước phần đi lại và quả còn mình ném cho khỏi thấy trễ.
+- Đường ngắm vẽ trọn cho mọi người, như mức Dễ.
+- Mã: `src/nem-con/net-protocol.js` (gói tin), `src/nem-con/net.js` (máy người chơi), `server/spirit-room.js` (phòng). Phòng chờ, ghế, nối lại dùng chung với Shoot. Đổi cách gửi thì tăng `PB_CON`. Thử: `npm run test:nem-con-online`.
+
+## Góc nhìn, ngồi trốn
+
+- Mặc định **nhập vai** (nhìn từ mắt nhân vật). Phím `V` hay nút góc phải trên để đổi sang sau vai; nhớ ở khóa `nc.goc2`.
+- Lúc đầu và lúc xuống xe nhìn hơi ngẩng lên (`NHIN`), góc ném cộng thêm `GOC`, nên nhìn thẳng mà dồn đủ lực là ném xa nhất. Trên điện thoại, hết địch trước mặt thì góc nhìn tự ngẩng lại.
+- Địch đang nhìn thấy có dấu đỏ trên đầu (9 tới 140 m). Núp sau tường thì không hiện.
+- **Ngồi trốn**: phím `C` hay nút Ngồi. Ngồi yên, 2 giây chưa đánh: quá 13 m thì mất dấu đỏ và máy không thấy (giữa đường trống: máy thấy tới 28 m), linh thú quá 10 m không đánh hơi được.
 
 ## Vì sao làm lại (01/01/2027)
 
@@ -21,19 +37,19 @@ Bốn điều bản mới phải giữ:
 
 Mọi con số ở `src/nem-con/rules.js`.
 
-- **Ném**: chỗ rơi chỉ do góc, lực và gió, không phải do tâm ngắm chỉ vào đâu. Giữ nút lâu thì lực mạnh, 1,5 giây là đầy. Chuột lên một độ thì góc ném lên đúng một độ. Dưới thanh lực ghi số góc và số lực để nhớ mà ném lại; vạch trắng là lực của lần trước. Ngẩng cao thì máy quay ngẩng ít hơn góc ném, nên vẫn thấy chỗ rơi. Trên điện thoại, tay giữ nút thì lực theo tay; chỉ khi bật tự ném và không có ngón nào giữ nút thì máy mới tự canh lực. Giữ thêm nút **Ném bổng** để qua tường, qua mái nhà.
+- **Ném**: chỗ rơi chỉ do góc, lực và gió, không phải do tâm ngắm chỉ vào đâu. Giữ nút lâu thì lực mạnh, 1,25 giây là đầy. Chuột lên một độ thì góc ném lên đúng một độ. Dưới thanh lực ghi số góc và số lực để nhớ mà ném lại; vạch trắng là lực của lần trước. Ngẩng cao thì máy quay ngẩng ít hơn góc ném, nên vẫn thấy chỗ rơi. Trên điện thoại, tay giữ nút thì lực theo tay; chỉ khi bật tự ném và không có ngón nào giữ nút thì máy mới tự canh lực. Giữ thêm nút **Ném bổng** để qua tường, qua mái nhà.
 - **Bay lâu đau hơn**, nhiều nhất thêm bốn phần mười. Ném bổng đau hơn nhưng địch có thời gian chạy.
 - **Nổ cả vùng**, còn thường 3,9 tới 5,1 m, chiêu tới 10,7 m. Càng gần tâm càng đau: trong một phần tư bán kính đầu ăn trọn, ra xa giảm dần, tới mép còn 20%. Có vật chắn che giữa thì còn 35%: chỗ nấp vẫn đỡ đòn nhưng không còn an toàn hẳn. Trúng ngay vào người thì thêm một phần tư. Không trúng đồng đội.
 - **Gió** đổi mỗi 18 giây, từ lặng tới cấp 5. Cấp 5 đẩy quả ném 25 m lệch chừng 2 m. Đường ngắm: mức Dễ vẽ trọn và đã tính gió; mức Vừa vẽ trọn nhưng không tính gió; mức Khó chỉ vẽ nửa đầu.
 - **Vòng đỏ dưới đất** báo chỗ còn của địch sắp rơi, lòng vòng đầy dần tới lúc nổ. Ai cũng né được nếu chịu nhìn.
 - **Đòn nối**: địch đang chậm hay choáng thì ăn đau thêm một phần tư (số vàng).
-- **Hứng**: đánh trúng, chịu đòn, cứu người, ném lọt vòng đều thêm hứng. Đủ 100 thì ra chiêu lớn. Chiêu lớn không có giờ hồi.
+- **Hứng**: tự đầy 2,3 mỗi giây; đánh trúng, chịu đòn, cứu người, ném lọt vòng thì thêm. Linh thú đánh trúng chỉ tính ba phần mười, kẻo chiêu lớn gọi ngay chiêu lớn. Đủ 100 thì ra chiêu lớn. Chiêu lớn không có giờ hồi.
 - **Lấy còn**: máy tự làm khi hết còn hoặc rảnh tay 1,2 giây. Bắt còn và nút lấy còn đã bỏ theo lời người dùng (01/01/2027).
 - **Máu** chỉ tự hồi tới một nửa. Muốn đầy phải nhờ Mùi, bánh chưng, Hợi, thùng tiếp tế hay cây còn.
 
 ### Cây còn
 
-Ba cột tre treo vòng trên phố: một ở Ngã Ba, hai ở hai bên cách chừng 95 m. Mở từ giây 20. Ném lọt vòng (cao 7 m, rộng 2,5 m) thì cả đội hồi 30 máu, người ném thêm 40 hứng, đồng đội thêm 20, và **chuộc một người đã bị loại**, hiện ra dưới gốc cây với sáu phần mười máu. Mỗi người chỉ được chuộc một lần. Cây nghỉ 40 giây, hai đội dùng chung.
+Ba cột tre treo vòng trên phố: một ở Ngã Ba, hai ở hai bên cách chừng 95 m. Mở từ giây 20. Ném lọt vòng (cao 7 m, rộng 2,5 m) thì cả đội hồi 30 máu, người ném thêm 50 hứng, đồng đội thêm 25, và **chuộc một người đã bị loại**, hiện ra dưới gốc cây với sáu phần mười máu. Mỗi người chỉ được chuộc một lần. Cây nghỉ 40 giây, hai đội dùng chung.
 
 Đây là chỗ lật kèo và là lý do để rời chỗ nấp: muốn cứu bạn thì phải ra đứng giữa phố mà canh lực.
 

@@ -12,6 +12,7 @@
     "test": "node tools/tests/tracks.mjs && node tools/tests/skills.mjs",
     "test:shooter": "node tools/tests/shooter.mjs",
     "test:nem-con": "node tools/tests/nem-con.mjs",
+    "test:nem-con-online": "node tools/tests/nem-con-online.mjs",
     "test:shooter-rules": "node tools/tests/shooter-rules.mjs",
     "test:mouse": "node tools/tests/mouse.mjs",
     "test:shooter-online": "node tools/tests/shooter-online.mjs",

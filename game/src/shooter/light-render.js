@@ -2,6 +2,7 @@
 // Vật liệu của xã giữ nguyên, chỉ thay phần tính ánh sáng bên trong three.js bằng công thức gọn (một mặt trời, trời và đất hắt sáng, phản chiếu tính bằng công thức),
 // kèm chỉnh màu ngay trong lúc tô nên không cần ảnh hậu kỳ. Mỗi chế độ là một lần tải trang nên không ảnh hưởng tới đua và tham quan.
 import * as T from 'three';
+import {SUC} from '../graphics/device.js';
 import {canvasGon, phongNet} from './sharpen.js';
 
 // màu trời, đất hắt lên vật; tone chung của cả chế độ: nắng chiều vàng ấm, bóng râm xanh lạnh
@@ -159,8 +160,8 @@ export function veNhe({canh, DGC, cam, camUng, dua}) {
   sun.shadow.map?.dispose();
   sun.shadow.map = null;
   scene.fog.color.set(dua ? '#c3cfd6' : '#d9c3a0');
-  scene.fog.near = dua ? 90 : 45;
-  scene.fog.far = dua ? 1700 : 290;
+  scene.fog.near = dua ? 90 : SUC ? 85 : 120; // khu đấu: trong tầm giao tranh phải nhìn rõ người, sương chỉ để che chỗ hết cảnh
+  scene.fog.far = dua ? 1700 : SUC ? 250 : 300;
   if (!dua) {
     cam.far = 300;
     sky.scale.setScalar(.04);

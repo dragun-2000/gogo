@@ -2,6 +2,18 @@
 
 Việc đã làm, số đo và lý do chọn, mới ở trên. Mỗi mục ghi theo lúc nó được viết: các dòng "chờ duyệt", "chưa đưa lên web" có thể đã cũ. Việc còn dở hiện nay: `IN-PROGRESS.md`.
 
+## Loạn 12 Linh Thú: chơi đội qua mạng, nhập vai, chiêu cuối nhanh hơn, nhìn xa rõ (01/01/2027)
+
+Theo lời người dùng, đưa lên web cùng ngày.
+
+- **Chơi đội qua mạng**: bốn phòng `LT01` tới `LT04`, hai đội 6 người thật, 12 con giáp không trùng. Thử với 12 người máy có độ trễ 60 tới 90 ms: không giật khung nào, máy chủ 0,7 ms mỗi nhịp, mỗi người tải 13 KB mỗi giây. Chưa thử với nhiều người thật.
+- **Chiêu cuối**: bản cũ trung bình 169 giây mới đầy lần đầu, 16 trên 36 người hết trận chưa dùng được. Nay tự đầy theo thời gian và đánh trúng được nhiều hơn: 43 giây, ai cũng dùng được (đo 3 trận máy đấu máy mỗi bản).
+- **Góc nhìn**: lúc đầu hơi ngẩng lên; khi dồn lực máy quay không cúi xuống nữa; góc ném sẵn cao hơn 4 độ; dồn đầy lực còn 1,25 giây thay vì 1,5.
+- **Nhập vai** là mặc định, đổi bằng phím `V` hay nút góc phải trên.
+- **Nhìn xa**: cảnh mờ là do sương bắt đầu từ 45 m, che cả trong tầm đánh nhau. Đẩy ra 120 m (điện thoại 85 m), chung cho Shoot. Không vẽ thêm gì nên không nặng hơn. Thêm dấu đỏ trên đầu địch đang nhìn thấy.
+- **Nút ngồi trốn** ở cả hai game (phím `C`): máy và linh thú ở xa khó thấy người ngồi yên.
+- **Ảnh nền** chụp lại ở Ngã Ba, 1600x900 thay vì 800x450; màn tải của Shoot và Loạn 12 Linh Thú dùng ảnh riêng; viết lại mẹo chơi đã cũ.
+
 ## Loạn 12 Linh Thú: 12 người, chiêu cuối là linh thú, nhẹ cho điện thoại (01/01/2027)
 
 Người dùng muốn 12 con giáp không trùng, mỗi bên 6 người, chiêu cân bằng và khôn hơn, chiêu cuối là linh thú, bớt hiệu ứng nặng; rồi đổi tên game từ "Đại Chiến Ném Còn".

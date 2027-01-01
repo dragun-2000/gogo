@@ -17,7 +17,7 @@ const CONG = 18000 + process.pid % 1000, mang = process.argv.includes('--online'
 const mc = mang && spawn(process.execPath, [path.join(GOC, 'game/server/index.mjs')], {env: {...process.env, PORT: CONG}, stdio: ['ignore', 'pipe', 'inherit']});
 if (mc)
   await new Promise((r, hong) => { mc.stdout.once('data', r); mc.once('exit', () => hong(Error('máy chủ không mở được'))); });
-const b = await mo(1024, 768);
+const [RONG, CAO] = (process.argv.find(a => a.startsWith('--rong='))?.slice(7) || '1024x768').split('x').map(Number), b = await mo(RONG, CAO); // --rong=1920x1080
 try {
   const p = await b.tab();
   await p.vao(mang ? `http://localhost:${CONG}/#xa=1` : pathToFileURL(path.join(GOC, 'game.html')).href + '#c=1');

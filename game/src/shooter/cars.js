@@ -374,7 +374,7 @@ export function oTo({khu, van, bao, P, bai = BAI_XE}) {
         if (L[i].chet > XE_MOI) {
           const b = L[i].bai;
           L.splice(i, 1);
-          const c = xeMoi(BAI_XE[b], b);
+          const c = xeMoi(bai[b], b);
           if (cachTam(c) < van.bo.r) { L.push(c); bao({k: 'xemoi', c}); }
         }
     }

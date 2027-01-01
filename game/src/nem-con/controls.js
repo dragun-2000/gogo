@@ -1,8 +1,8 @@
 // Bàn phím, chuột và cảm ứng của màn ném còn. Ghi thẳng ý muốn vào người chơi `toi()`.
-// phongTo: phóng to bản đồ; xemTiep: chết rồi thì chuyển sang xem đồng đội khác
+// lenh(k): chơi qua mạng thì việc này đi theo nhịp gửi lên máy chủ, trả về true; phongTo: phóng to bản đồ; doiGoc: đổi nhập vai và sau vai; xemTiep: chết rồi thì chuyển sang xem đồng đội khác
 import {chuot} from '../shooter/mouse.js';
 
-export function dieuKhien({$, canvas, van, cam, nho, choi, dung, mo, phongTo, xemTiep}) {
+export function dieuKhien({$, canvas, van, cam, nho, choi, dung, mo, phongTo, xemTiep, lenh, doiGoc}) {
   const phim = new Set(), toi = () => van.toi;
   let nhay = +nho.get('bs.nhay') || 10, zoom = false, tiLe = 1, ham = 1, can = null, ngonBan = false, ngonPhanh = false, chiTu = false; // chiTu: máy đang dồn lực giùm, chưa có ngón nào giữ nút
   const song = () => choi() && toi()?.chet < 0;
@@ -22,7 +22,8 @@ export function dieuKhien({$, canvas, van, cam, nho, choi, dung, mo, phongTo, xe
     cui: r => { r.cuiMuon = !r.cuiMuon; },
     ngam: () => { zoom = !zoom; }
   };
-  const goi = k => { if (song()) lam[k](toi()); };
+  const QUA_MANG = {nhay: 1, do: 1, xe: 1, ghe: 1};
+  const goi = k => { if (song() && !(k in QUA_MANG && lenh?.(k))) lam[k](toi()); };
 
   const PHIM = {Space: 'nhay', KeyQ: 'ghe', Digit1: 'c0', Digit2: 'c1', Digit3: 'c2', Numpad1: 'c0', Numpad2: 'c1', Numpad3: 'c2', KeyG: 'do', Digit4: 'do', KeyC: 'cui', KeyF: 'xe'};
   addEventListener('keydown', e => {
@@ -37,6 +38,8 @@ export function dieuKhien({$, canvas, van, cam, nho, choi, dung, mo, phongTo, xe
     phim.add(e.code);
     if (e.code == 'KeyM')
       return phongTo();
+    if (e.code == 'KeyV')
+      return doiGoc();
     PHIM[e.code] && goi(PHIM[e.code]);
   });
   addEventListener('keyup', e => { phim.delete(e.code); if (/^c\d/.test(PHIM[e.code])) giu(-1); });
@@ -61,7 +64,8 @@ export function dieuKhien({$, canvas, van, cam, nho, choi, dung, mo, phongTo, xe
 
   $('bs-xe').onclick = () => goi('xe');
   $('bs-map').onclick = phongTo;
-  const nutNgam = document.querySelector('#bs-tay [data-n=ngam]');
+  $('nc-mat').onclick = doiGoc;
+  const nutNgam = document.querySelector('#bs-tay [data-n=ngam]'), nutCui = document.querySelector('#bs-tay [data-n=cui]');
   // ---- cảm ứng: nửa trái là cần đi lại, chỗ còn lại kéo để nhìn; giữ nút Ném mà kéo thì vẫn xoay được
   if (cam) {
     $('bs-nhin').hidden = $('bs-tay').hidden = false;
@@ -144,7 +148,7 @@ export function dieuKhien({$, canvas, van, cam, nho, choi, dung, mo, phongTo, xe
       if (!r)
         return;
       if (cam)
-        nutNgam.classList.toggle('bat', zoom);
+        nutNgam.classList.toggle('bat', zoom), nutCui.classList.toggle('bat', r.cuiMuon && !r.xe);
       if (r.chet >= 0) {
         if (cam) zoom = false;
         return;

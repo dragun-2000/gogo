@@ -1,4 +1,4 @@
-// Màn "Đại Chiến Ném Còn": cùng bản đồ, vòng bo, ô tô với Shoot (../shooter), nhưng đánh bằng còn bay cầu vồng, tám nhân vật, gió và cây còn. Đấu với máy.
+// Màn "Đại Chiến Ném Còn": cùng bản đồ, vòng bo, ô tô với Shoot (../shooter), nhưng đánh bằng còn bay cầu vồng, tám nhân vật, gió và cây còn. Đấu với máy, hoặc hai đội người thật qua mạng (net.js, máy chủ: server/spirit-room.js).
 // Vào bằng địa chỉ có `ban=1&con=1`: `ban=1` để tải đúng phần bản đồ của khu đấu, `con=1` để chọn màn này. Tài liệu: docs/NEM-CON.md.
 // Những phần dùng chung với Shoot lấy thẳng từ ../shooter; xóa phần súng sau này thì giữ lại các tệp được nhắc tới ở đây.
 import * as T from 'three';
@@ -7,7 +7,7 @@ import {DONGGOI} from '../graphics/mesh-packing.js';
 import {choNhe, veNhe} from '../shooter/light-render.js';
 import {SUC, napXong} from '../graphics/device.js';
 import {napNguoiNem, NguoiNem, dangNguoi} from './fighter.js';
-import {DO, DOI, MUC, NV, O_TO} from './rules.js';
+import {DO, DOI, MUC, NHIN, NV, O_TO} from './rules.js';
 import {TAM, cachTam} from '../shooter/zone.js';
 import {CUNG} from '../shooter/roads.js';
 import {XE} from '../shooter/car-size.js';
@@ -30,6 +30,10 @@ import {moCaiDat} from '../shooter/hud-common.js';
 import {hinh as ve_} from '../shooter/icons.js';
 import {tayCam} from './first-person.js';
 import {KIEU, khungMan, theNhanVat} from './style.js';
+import {noiMang} from './net.js';
+import {doiGhe, MA_PHONG, SO_GHE} from './net-protocol.js';
+import {KIEU_SANH, sanhMang} from '../shooter/lobby.js';
+import {CHAN_DUNG} from '../ui/zodiac/index.js';
 import {GIAP, matThu} from './zodiac.js';
 
 export const CON_ = /[#&]con=1/.test(location.hash);
@@ -69,7 +73,7 @@ export async function vaoNemCon(dungCanh, san) {
   delete window.HEROES;
 
   const bs = document.createElement('div'), css = document.createElement('style');
-  css.textContent = KIEU;
+  css.textContent = KIEU_SANH + KIEU;
   bs.id = 'bs';
   bs.innerHTML = khungMan(NV);
   document.head.append(css);
@@ -198,7 +202,7 @@ export async function vaoNemCon(dungCanh, san) {
         am.keu('cua', e.r == toi ? .9 : nghe(e.c.x, e.c.z)[0]);
         if (e.r == toi) { cu = null; toi.lucNhin = -9; if (!e.r.ghe) bang.bao(`Lái ${XE[e.c.k].n}`, 1.2); else bang.bao('Ghế khách: ném được còn', 1.4); }
         break;
-      case 'xuong': am.keu('cua', e.r == toi ? .9 : nghe(e.c.x, e.c.z)[0]); if (e.r == toi) cu = null; break;
+      case 'xuong': am.keu('cua', e.r == toi ? .9 : nghe(e.c.x, e.c.z)[0]); if (e.r == toi) { cu = null; e.r.pitch = NHIN; } break;
       case 'va': { const [to, lech] = nghe(e.c.x, e.c.z); am.keu('va', Math.min(1, to * 1.6) * kep(e.manh / 12, .3, 1), lech); if (toi.xe == e.c) rung = Math.max(rung, .4); break; }
       case 'nhat': if (e.r == toi) { am.keu('nhat'); bang.bao(toi.do ? `Có ${DO[toi.do].n}` : 'Đầy giáp', 1.2); } break;
       case 'tha': am.keu('gianh', .6); bang.bao('Thùng lớn đang thả dù'); break;
@@ -229,20 +233,22 @@ export async function vaoNemCon(dungCanh, san) {
     if (L.length && van.toi.chet >= 1.5) { ban = L[(L.indexOf(ban) + 1) % L.length]; cu = null; }
   };
   const bang = bangTin({$, cam: camUng, van}), xeHinh = hinhOTo({scene, cam, van, hieu}), map = banDo({$, khu, van}), tay = tayCam({kho, cam, R, scene});
-  let nhapVai = nho.get('nc.goc') == 'mat'; // mặc định nhìn từ sau vai cho thấy rõ đường còn bay
+  let nhapVai = nho.get('nc.goc2') != 'vai'; // mặc định nhập vai: nhìn từ mắt nhân vật; phím V hay nút con mắt để đổi
 
   // ---- màn hình
   const cai = moCaiDat($);
   let man = 'menu', henHet = 0, doi = +(nho.get('bs.doi') ?? 1), muc = nho.get('bs.muc') in MUC ? nho.get('bs.muc') : 'de', tuBan = nho.get('bs.tuban') != 0, nv = nho.get('nc.nv') in NV ? nho.get('nc.nv') : 'ot';
-  const tuong = [];
+  const tuong = [], NEN = new Set(['menu', 'sanh', 'phong']); // NEN: các màn lấy cảnh phố làm nền
   let datTuong = false;
   const mo = k => {
     man = k;
-    if (k == 'menu') doiTuong();
+    if (NEN.has(k)) doiTuong();
     cai(k);
     $('bs-menu').hidden = k != 'menu';
     $('bs-nghi').hidden = k != 'nghi';
     $('bs-het').hidden = k != 'het';
+    $('bs-sanh').hidden = k != 'sanh';
+    $('bs-phong').hidden = k != 'phong';
     $('bs-choi').hidden = k != 'choi' && k != 'nghi';
     document.body.classList.toggle('choi', k == 'choi');
     bs.classList.toggle('choi', k == 'choi');
@@ -253,9 +259,51 @@ export async function vaoNemCon(dungCanh, san) {
     if (k != 'choi')
       document.pointerLockElement && document.exitPointerLock();
   };
-  const dk = dieuKhien({$, canvas: R.domElement, van, cam: camUng, nho, choi: () => man == 'choi', dung: () => man == 'choi' && mo('nghi'), mo: am.mo, phongTo: () => map.doi(), xemTiep});
+  // ---- chơi đội qua mạng: bản web có xã dựng sẵn mới có, vì máy chủ dùng đúng bản đồ đó
+  const coMang = WEB() && !!canh.san?.ban;
+  const net = noiMang({van, khu, bao, nho, nghe: x => {
+    if (x.k == 'mat' && net.dang) bang.bao('Mất mạng, đang nối lại', 30);
+    if (x.k == 'chao' && net.dang) bang.bao('Đã nối lại', 1.5);
+    if (x.k == 'chao' && !x.phong && van.khach && ['choi', 'nghi'].includes(man) && van.pha != 'xong') sanh.mo(); // trận đã xong trong lúc mất mạng
+    sanh.nghe(x);
+  }, khiVao() {
+    henHet = 0;
+    cu = ban = null;
+    $('bs-tin').textContent = $('bs-bao').textContent = '';
+    $('bs-phim').hidden = true;
+    nhanMang(true);
+    mo('choi');
+    dk.khoa();
+  }});
+  let phongCu = null;
+  const sanh = sanhMang({
+    $, net, nho, mo: k => mo(k), man: () => man, quayVe: () => mo('menu'), cacMa: MA_PHONG, soGhe: SO_GHE, doiCua: doiGhe, cacDoi: DOI, tro: 'Loạn 12 Linh Thú', duong: 'm=1&ban=1&con=1', kho: 'chaybay.conphong',
+    them: {
+      dau(g) { const e = new Image(); e.src = CHAN_DUNG[NV[g.nv].giap]; e.alt = NV[g.nv].n; return e; },
+      ve({phong, id}) {
+        const toi = phong.ghe.find(g => g?.id == id);
+        if (!toi) return;
+        if (phongCu != phong.ma) { phongCu = phong.ma; if (toi.nv != nv && !phong.ghe.some(g => g?.nv == nv)) net.gui({k: 'nv', nv}); } // mới vào phòng: xin đúng con mình hay chơi
+        document.querySelectorAll('#nc-chon button').forEach(b => {
+          const g = phong.ghe.find(g => g?.nv == b.dataset.giap);
+          b.setAttribute('aria-pressed', g == toi);
+          b.disabled = !!g || toi.danh;
+          b.lastChild.textContent = g ? g == toi ? 'Bạn' : g.ten : '';
+        });
+      }
+    }
+  });
+  document.querySelectorAll('#nc-chon button').forEach(b => b.onclick = () => { nv = b.dataset.giap; nho.set('nc.nv', nv); net.gui({k: 'nv', nv}); danh(); });
+  const nhanMang = co => { // chữ trên màn dừng và bảng kết quả
+    $('bs-nghi').querySelector('h2').textContent = co ? 'Trận vẫn đang chạy' : 'Tạm dừng';
+    $('bs-lai').innerHTML = co ? 'Về phòng' : ve_('nap') + 'Đấu lại';
+    $('bs-chon').textContent = co ? 'Rời phòng' : 'Về màn chính';
+  };
+  const dk = dieuKhien({$, canvas: R.domElement, van, cam: camUng, nho, choi: () => man == 'choi', dung: () => man == 'choi' && mo('nghi'), mo: am.mo, phongTo: () => map.doi(), xemTiep, doiGoc: () => { nhapVai = !nhapVai; nho.set('nc.goc2', nhapVai ? 'mat' : 'vai'); danh(); }, lenh: k => net.dang && (net.lam(k), true)});
   const batDau = () => {
     am.mo();
+    van.khach = false;
+    nhanMang(false);
     van.moi(doi, MUC[muc], nv);
     // vài trận đầu: hiện mấy phím chính trong lúc đếm ngược, quen rồi thì thôi
     const lan = +nho.get('nc.lan') || 0;
@@ -293,22 +341,29 @@ export async function vaoNemCon(dungCanh, san) {
     $('bs-tu').setAttribute('aria-pressed', tuBan);
     $('bs-tu').hidden = !camUng;
     document.querySelectorAll('[data-goc]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.goc == 'mat') == nhapVai));
+    $('nc-mat').innerHTML = ve_(nhapVai ? 'vai' : 'mat');
+    $('nc-mat').title = $('nc-mat').ariaLabel = nhapVai ? 'Nhìn sau vai (V)' : 'Nhập vai (V)';
   };
   document.querySelectorAll('#nc-nv button').forEach(b => b.onclick = () => { nv = b.dataset.nv; nho.set('nc.nv', nv); danh(); });
   document.querySelectorAll('#bs-phe button').forEach(b => b.onclick = () => { doi = +b.dataset.doi; nho.set('bs.doi', doi); danh(); });
   document.querySelectorAll('#bs-muc button').forEach(b => b.onclick = () => { muc = b.dataset.muc; nho.set('bs.muc', muc); danh(); });
-  document.querySelectorAll('[data-goc]').forEach(b => b.onclick = () => { nhapVai = b.dataset.goc == 'mat'; nho.set('nc.goc', b.dataset.goc); danh(); });
+  document.querySelectorAll('[data-goc]').forEach(b => b.onclick = () => { nhapVai = b.dataset.goc == 'mat'; nho.set('nc.goc2', b.dataset.goc); danh(); });
   $('bs-vao').onclick = batDau;
-  $('bs-lai').onclick = batDau;
-  $('bs-lai').innerHTML = ve_('nap') + 'Đấu lại';
-  $('bs-chon').textContent = 'Về màn chính';
+  $('bs-lai').onclick = () => van.khach ? net.phong ? mo('phong') : sanh.mo() : batDau();
+  nhanMang(false);
+  $('bs-mang').hidden = !coMang;
+  $('bs-mang').onclick = () => { am.mo(); sanh.mo(); };
   if (!camUng) $('bs-dung').insertAdjacentHTML('beforeend', '<kbd>Esc</kbd>'); // chuột đang bị khóa thì không bấm nút được, phải biết phím
   $('bs-dung').onclick = () => mo('nghi');
   $('bs-tiep').onclick = () => { mo('choi'); dk.khoa(); };
   $('bs-thoat').onclick = $('bs-chon').onclick = () => {
     van.pha = 'cho';
     henHet = 0;
-    mo('menu');
+    if (!van.khach) return mo('menu');
+    net.dang = false; // máy chủ nhận lời rời phòng thì tính là bỏ trận
+    phongCu = null;
+    net.gui({k: 'roi'});
+    sanh.mo();
   };
   $('bs-tieng').onclick = () => { am.doi(); danh(); };
   $('bs-tu').onclick = () => { tuBan = !tuBan; nho.set('bs.tuban', tuBan ? 1 : 0); danh(); };
@@ -362,7 +417,6 @@ export async function vaoNemCon(dungCanh, san) {
   let cu = null, tg = 0, shk = '', khung = 0, tren = null;
   const goc = a => Math.atan2(Math.sin(a), Math.cos(a));
   // Máy quay. Trên xe: sau xe, xoay tự do; thôi xoay nhìn thì tự về hướng xe chạy. 
-  const NEN = new Set(['menu']); // màn lấy cảnh phố làm nền
   // Cảnh nền: hai nhân vật đứng giữa phố nhìn về phía mình, người đang chọn bước lên quay còn
   const NEN_M = 1172;
   const canhNen = dt => {
@@ -376,7 +430,7 @@ export async function vaoNemCon(dungCanh, san) {
     for (const q of tuong) {
       q.k += ((q.d == doi ? 1 : 0) - q.k) * Math.min(1, dt * 6);
       const g = q.h.root;
-      g.visible = man == 'menu';
+      g.visible = NEN.has(man);
       if (!g.visible) continue;
       q.h.thua(false);
       g.position.copy(P(NEN_M - q.k * .55, (q.d ? -1 : 1) * x, 0));
@@ -404,7 +458,7 @@ export async function vaoNemCon(dungCanh, san) {
     cu.y += (r.y + r.h - cu.y) * Math.min(1, dt * 20);
     if (Math.abs(cu.y - r.y - r.h) > 2) cu.y = r.y + r.h;
     // đang dồn lực thì máy quay ngẩng ít hơn góc ném, để ném cao vẫn thấy chỗ rơi
-    const cui = chet ? -.5 : xe ? cu.pitch - .06 : minh && nhapVai ? cu.pitch : cu.pitch * (1 - .65 * cu.z) - .1 * cu.z, cp = Math.cos(cui), sp = Math.sin(cui), s = Math.sin(cu.yaw), c = Math.cos(cu.yaw);
+    const cui = chet ? -.5 : xe ? cu.pitch - .06 : minh && nhapVai ? cu.pitch : cu.pitch * (1 - .65 * cu.z) + .02 * cu.z, cp = Math.cos(cui), sp = Math.sin(cui), s = Math.sin(cu.yaw), c = Math.cos(cu.yaw);
     const mat = minh && !chet && !xe && nhapVai;
     if (mat) {
       cam.position.set(r.x, cu.y + (xe ? 1.28 : 1.60 - r.cui * .37), r.z);
@@ -461,7 +515,7 @@ export async function vaoNemCon(dungCanh, san) {
     if (tot) {
       r.yaw += tot[0] * Math.min(1, dt * 5);
       if (!tren && r.cam < 0) r.pitch += tot[1] * Math.min(1, dt * 5); // đã trúng người thì để yên cao thấp, cho nhắm đầu
-    }
+    } else if (r.cam < 0 && r.pitch < NHIN && van.t - (r.lucNhin ?? -9) > 1.2) r.pitch += (NHIN - r.pitch) * Math.min(1, dt * 2); // hết địch, tay không vuốt: ngẩng lên lại để quả sau ném xa được
   };
   // địch gần hướng nhìn nhất, để tự ném trên điện thoại và để tô đỏ vòng ngắm
   const dichGan = r => {
@@ -479,9 +533,9 @@ export async function vaoNemCon(dungCanh, san) {
   };
   // đường ngắm: mức Dễ vẽ trọn và đã tính gió; mức Vừa vẽ trọn, không tính gió; mức Khó chỉ vẽ nửa đầu
   const veNgam = () => {
-    const r = van.toi, e = man == 'choi' && van.pha == 'choi' ? van.don.xemTruoc(r, muc == 'de') : null;
+    const r = van.toi, e = man == 'choi' && van.pha == 'choi' ? van.don.xemTruoc(r, van.khach || muc == 'de') : null;
     if (e) e.trung = van.ds.some(q => q.doi != r.doi && q.chet < 0 && Math.hypot(q.x - e.den.x, q.z - e.den.z) < e.r && van.thay(r, q));
-    chieuVe.ngam(e, muc == 'kho' ? .5 : 1);
+    chieuVe.ngam(e, muc == 'kho' && !van.khach ? .5 : 1); // qua mạng thì ai cũng thấy đường ngắm như mức Dễ
   };
   const veNguoi = dt => {
     let n = 0, nv_ = 0;
@@ -521,9 +575,27 @@ export async function vaoNemCon(dungCanh, san) {
     bong.instanceMatrix.needsUpdate = vongDoi.instanceMatrix.needsUpdate = vongDoi.instanceColor.needsUpdate = true;
   };
   // tên đồng đội và mốc chỉ đường: vào vòng bo, hoặc thùng lớn đang thả
-  const nhan = [];
+  const nhan = [], moc = [];
+  // dấu trên đầu địch đang nhìn thấy, cho dễ nhận ra ở xa. Núp sau tường hay ngồi trốn thì không hiện
+  const veMoc = r => {
+    let n = 0;
+    for (const q of van.ds) {
+      if (q.doi == r.doi || q.chet >= 0) continue;
+      const d = Math.hypot(q.x - r.x, q.z - r.z);
+      if ((khung + q.id) % 8 == 0) q.lo = d > 9 && d < 140 && !(q.cui > .5 && d > 13 && van.t - q.lucBan > 2) && van.thay(r, q);
+      if (!q.lo) continue;
+      v0.set(q.x, q.y + q.h + (q.xe ? 1.6 : 1.75 - q.cui * .2), q.z).project(cam);
+      if (v0.z > 1 || Math.abs(v0.x) > 1 || Math.abs(v0.y) > 1) continue;
+      const e = moc[n] ??= $('bs-nhan').appendChild(Object.assign(document.createElement('i'), {className: 'nc-dich'}));
+      n++;
+      e.hidden = false;
+      e.style.transform = `translate(${(v0.x * .5 + .5) * innerWidth}px,${(-v0.y * .5 + .5) * innerHeight}px) translate(-50%,-100%)`;
+    }
+    for (; n < moc.length; n++) moc[n].hidden = true;
+  };
   const veNhan = () => {
     const r = xem(), L = van.ds.filter(q => q != r && q.doi == r.doi && q.chet < 0);
+    veMoc(r);
     while (nhan.length < L.length) {
       const e = document.createElement('div');
       e.className = 'bs-ten';
@@ -583,10 +655,18 @@ export async function vaoNemCon(dungCanh, san) {
       giupNgam(dt);
       // rảnh tay thì tự lấy còn mới cho đầy túi
       vang = tren || van.toi.bop ? 0 : vang + dt;
-      if (vang > 1.2) van.don.lay(van.toi);
-      van.nhip(dt);
+      if (vang > 1.2 && van.toi.dan < NV[van.toi.nv].con.tui && van.toi.nap < 0) net.dang ? net.lam('nap') : van.don.lay(van.toi);
+    } else if (net.dang) { // mở màn dừng thì trận vẫn chạy, mình đứng yên
+      const r = van.toi;
+      r.di[0] = r.di[1] = 0;
+      r.bop = r.nhanh = r.ngam = false;
+      r.giu = -1;
+      r.boNem = true;
+      r.phanh = !!r.xe;
     }
-    if (chay && henHet > 0 && (henHet -= dt) <= 0) {
+    if (net.dang) net.nhip(dt);
+    else if (chay) van.nhip(dt);
+    if ((chay || van.khach) && henHet > 0 && (henHet -= dt) <= 0) {
       bang.het(van.xong);
       mo('het');
     }
@@ -610,7 +690,7 @@ export async function vaoNemCon(dungCanh, san) {
       hieu.an();
       xeHinh.an();
       vongDoi.count = 0;
-      bong.count = man == 'menu' ? tuong.length : 0;
+      bong.count = NEN.has(man) ? tuong.length : 0;
       if (bong.count) {
         tuong.forEach((q, i) => bong.setMatrixAt(i, m0.makeTranslation(q.h.root.position.x, q.h.root.position.y + .03, q.h.root.position.z)));
         bong.instanceMatrix.needsUpdate = true;
@@ -618,9 +698,9 @@ export async function vaoNemCon(dungCanh, san) {
       for (const h of hinh.values()) h.root.visible = false;
     }
     veNgam();
-    hieu.ve(man == 'nghi' ? 0 : dt);
-    chieuVe.ve(man == 'nghi' ? 0 : dt, !!trong, nhapVai ? van.toi : null);
-    thuVe.ve(man == 'nghi' ? 0 : dt, !!trong);
+    hieu.ve(dt);
+    chieuVe.ve(dt, !!trong, nhapVai ? van.toi : null);
+    thuVe.ve(dt, !!trong);
     sky.position.copy(cam.position);
     sky.rotation.y = 1.1;
     const p = cam.position, z = 24;
@@ -646,22 +726,23 @@ export async function vaoNemCon(dungCanh, san) {
       veNhan();
     }
   };
-  window.G = {ban: {hieu, chieuVe, choChan, van, khu, P, map, xeHinh, xem, hinh, dk, cam, R, HET, CL, chan, kho, nhip, ve, mo, batDau, get man() { return man; }, get tren() { return tren; }, tay, set nhapVai(v) { nhapVai = v; }}, tick: nhip, ve, treo: false};
+  window.G = {ban: {net, hieu, chieuVe, choChan, van, khu, P, map, xeHinh, xem, hinh, dk, cam, R, HET, CL, chan, kho, nhip, ve, mo, batDau, get man() { return man; }, get tren() { return tren; }, tay, set nhapVai(v) { nhapVai = v; }}, tick: nhip, ve, treo: false};
   let last = performance.now(), nf = 0;
   (function f(now) {
     const ms = now - last, dt = kep(ms / 1e3, 0, .1);
     last = now;
     if (!window.G.treo && !document.hidden) {
-      if (man != 'nghi' || nf % 6 == 0) {
+      if (man != 'nghi' || net.dang || nf % 6 == 0) {
         CL.do(ms);
         nhip(dt);
-        ve(man == 'nghi' ? 0 : dt);
+        ve(man == 'nghi' && !net.dang ? 0 : dt);
       }
     }
     if (++nf == 4) {
       window.ready = window.ready2 = 1;
       setTimeout(napXong, 20000);
       TAI.xong();
+      if (coMang) sanh.tuMo();
     }
     requestAnimationFrame(f);
   })(last);

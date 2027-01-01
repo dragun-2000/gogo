@@ -3,11 +3,14 @@
 // Dựng cảnh làm trang đứng hình, nên thanh, ảnh nền và mẹo chơi đều chạy bằng transform, opacity: trình duyệt tự vẽ tiếp được.
 import {MAN} from '../../data/tracks.js';
 import {MAC_DINH} from './default-times.js';
+import {truongTrongDiaChi} from '../../village/region/schools.js';
 import m0 from '../maps/0.webp';
 import m1 from '../maps/1.webp';
 import m2 from '../maps/2.webp';
 import m3 from '../maps/3.webp';
 import m4 from '../maps/4.webp';
+import anhLop from '../maps/classroom.webp';
+import {baiTrongDiaChi} from '../../learn/lessons/index.js';
 
 const ANH = window.ANH_MAN = {0: m0, 1: m1, 2: m2, 3: m3, 4: m4}; // phòng chiến trường dùng lại (ui/maps/index.js)
 const $ = id => document.getElementById(id), hash = new URLSearchParams(location.hash.slice(1));
@@ -34,6 +37,12 @@ const MEO = {
     'Đứng sau rào chắn hay ô tô: đạn không xuyên qua được.',
     'Bắn trúng đầu mạnh gấp đôi.',
     'Năm giây không trúng đạn thì máu tự hồi.'
+  ],
+  hoc: [
+    'Bi làm đúng từng chữ em nói. Nói nhầm thì vui lắm đấy!',
+    'Nghe chưa rõ? Bấm hình con rùa để cô nói chậm.',
+    'Sai không bị trừ điểm. Cứ thử!',
+    'Nói to theo cô, từ mới sẽ nhớ lâu hơn.'
   ],
   xa: [
     cham ? 'Chạm nút Bay để cưỡi vật bay, rồi Bay cao để vượt qua mái nhà.' : 'Bấm 3 để cưỡi vật bay, rồi bấm Space để vượt qua mái nhà.',
@@ -72,11 +81,24 @@ const ve = (i, dua) => {
   $('tai-loai').textContent = dua ? 'Ra chiến trường' : 'Đang vào';
   $('tai-ten').textContent = dua ? q.n : 'Xã Thạch Quảng';
   $('tai-ta').textContent = dua ? q.d : 'Ngã Ba, chợ, núi và Thác Mây, đi đâu cũng được';
-  const L = MEO[CON ? 'con' : BAN ? 'ban' : dua ? 'dua' : 'xa'], dau = Math.floor(Date.now() / 1000) % L.length;
+  const L = MEO[/[#&]bai=/.test(location.hash) ? 'hoc' : CON ? 'con' : BAN ? 'ban' : dua ? 'dua' : 'xa'], dau = Math.floor(Date.now() / 1000) % L.length;
   if (BAN) {
     $('tai-loai').textContent = CON ? 'Đội Xanh và Đội Đỏ' : 'Đội Sấm và Đội Hổ';
-    $('tai-ten').textContent = CON ? 'Đại Chiến Ném Còn' : 'Shoot';
+    $('tai-ten').textContent = CON ? 'Loạn 12 Linh Thú' : 'Shoot';
     $('tai-ta').textContent = 'Ngã Ba sinh tử';
+  }
+  const truong = !dua && !BAN && truongTrongDiaChi();
+  if (truong) {
+    $('tai-loai').textContent = 'Đang tới';
+    $('tai-ten').textContent = truong.n;
+    $('tai-ta').textContent = truong.lop;
+  }
+  const bai = baiTrongDiaChi();
+  if (bai) {
+    $('tai-loai').textContent = `Tiếng Anh ${bai.lop.toLowerCase()}`;
+    $('tai-ten').textContent = bai.ten;
+    $('tai-ta').textContent = bai.taVi;
+    $('tai-anh').style.backgroundImage = `url("${anhLop}")`;
   }
   $('tai-meo').textContent = '';
   L.forEach((_, k) => {

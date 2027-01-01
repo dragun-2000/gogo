@@ -2,6 +2,46 @@
 
 Việc đã làm, số đo và lý do chọn, mới ở trên. Mỗi mục ghi theo lúc nó được viết: các dòng "chờ duyệt", "chưa đưa lên web" có thể đã cũ. Việc còn dở hiện nay: `IN-PROGRESS.md`.
 
+## Loạn 12 Linh Thú: 12 người, chiêu cuối là linh thú, nhẹ cho điện thoại (01/01/2027)
+
+Người dùng muốn 12 con giáp không trùng, mỗi bên 6 người, chiêu cân bằng và khôn hơn, chiêu cuối là linh thú, bớt hiệu ứng nặng; rồi đổi tên game từ "Đại Chiến Ném Còn".
+
+- Thêm Tý, Ngọ, Tuất, Hợi. Hình trong trận là 12 mô hình con giáp mới; màu đội ở viền người, vòng chân và quả còn.
+- Chiêu cuối của cả 12 con là linh thú (`spirits.js`, `spirit-view.js`). Dựng thêm chuột, trâu, hổ, khỉ bằng mã.
+- Bỏ Mưa Còn, Gọi Gió, Pháo Tép, Xoáy Nước, Màn Sương, Hội Xuân, Dậm Đất, Bão Còn. Choáng có 1,6 giây miễn sau mỗi lần.
+- Máy để dành linh thú cho lúc trúng đông hoặc địch yếu, dồn đòn vào địch yếu, biết né linh thú.
+- **Hai đội xuất phát lệch**: Đội Đỏ gần Ngã Ba hơn 62 m nên thắng 51 trên 72 trận. Cho cách đều thì 144 trận sau là 68 và 76.
+- Điện thoại: bớt hạt khói còn bốn phần mười, bỏ sương và mưa, nhà cách quá 200 m không vẽ (bớt khoảng một phần tư lệnh vẽ), người ở xa cử động thưa hơn. Ảnh trong mô hình nén lại (`shrink-images.py`): màn này tải 20 MB thay vì 26 MB.
+- Đo giả lập điện thoại trên máy tính, 12 người đứng gần, linh thú ra liên tục: 46 tới 60 hình mỗi giây; ép bộ xử lý chậm bốn lần còn 29 tới 33. 12 người chỉ tốn thêm chừng 1,5 ms so với 1 người. **Chưa thử điện thoại thật.**
+- Bài đo bộ nhớ: mức cho phép của Cảnh 3 lên 180 MB, vì trang một tệp `game.html` nay ôm thêm 21 MB mô hình; bản web không bị.
+
+## Ném còn theo con giáp: nhìn là biết chiêu của ai (01/01/2027)
+
+Người dùng muốn giao diện chiêu theo 12 con giáp, đẹp và dễ nhận ra ai tung chiêu, và ảnh từng nhân vật ở màn chọn.
+
+- Mỗi con giáp một màu, một mặt thú trên nút chiêu, quả còn, dấu trên đất, vùng, thẻ báo chiêu. Chi tiết và kế hoạch ghép mô hình 3D: `NEM-CON.md`.
+- Tám nhân vật đổi tên theo con giáp; Thìn thành nam theo tranh. Chiêu và số liệu giữ nguyên. Hình 3D trong trận vẫn là bốn người cũ.
+- Màn chọn: 12 ảnh chân dung và cả người cắt từ tranh của người dùng; hai người mẫu dời sang phải nhường chỗ cho thẻ.
+- Bài thử Mưa Còn trước chỉ thử một lượt nên đạt hay hỏng là do may rủi (địch đứng yên vẫn khoảng một phần tư không trúng quả nào); nay lấy trung bình 12 lượt: 24 sát thương.
+
+## Ném còn: canh góc và lực như Gunny, còn to, nổ rộng (01/01/2027)
+
+Người dùng muốn chỗ rơi do sức ném và góc chuột quyết định, quả còn to, nổ rộng hơn, trúng gần mất nhiều máu hơn.
+
+- Góc ném theo chuột từng độ một (trước là 0,9). Đầy lực 1,5 giây (trước 1 giây) cho dễ canh. Màn hình ghi số góc và lực; lúc dồn lực máy quay ngẩng ít hơn góc ném để vẫn thấy chỗ rơi.
+- Quả còn vẽ to gấp 1,3 tới 2 lần, thân còn dày gấp đôi. Bán kính nổ thêm một phần ba, vùng để lại thêm một phần năm, sát thương ghi trong bảng thêm một phần năm.
+- Sát thương theo khoảng cách dốc hơn: lõi một phần tư bán kính ăn trọn, mép còn 20% (trước 45%).
+- Lỗi sửa luôn: trên điện thoại, tay giữ nút ném mà có địch trước mặt thì máy tự thả ở lực nó tính.
+
+## Ném còn làm lại luật: đi như PUBG, đánh như Gunny (01/01/2027)
+
+Người dùng thấy ném còn giống bắn súng thông thường; muốn chiêu bay và trúng diện rộng như Gunny, nhiều nhân vật hơn, mỗi bên ít nhất bốn người. Hình nhân vật làm sau.
+
+- Luật, tám nhân vật, chiến thuật và lý do: `NEM-CON.md`. Mã: viết lại `throws.js`, `rules.js`, phần đánh của `bots.js`, màn vào chơi.
+- Lỗi cũ sửa luôn: vạch đỏ báo hướng bị đánh chỉ ngược trái phải (cả Shoot); nút chiêu trên điện thoại bị nền trắng che nửa trên.
+- Đo 96 trận: hai đội 47 và 49, tám nhân vật 45 tới 53%. Lần đo đầu báo Đỏ thắng 32 trên 48, hóa ra do người chơi thế chỗ luôn là Ớt Hiểm ở Đội Xanh.
+- Bài thử chuột (`test:mouse`) lúc đạt lúc hỏng, Shoot cũng vậy; nghi do chuột thật của máy lẫn vào lúc chạy, chưa chắc.
+
 ## Tạm ẩn Đêm hội Tết, bỏ nút ngày đêm (01/01/2027)
 
 - Theo lời người dùng: chế độ này quá lag nên tạm ẩn. Công tắc `CO_HOI` ở `game/src/concert/on.js`, đổi thành `true` là có lại. Địa chỉ cũ `#xa=1&tet=1` thì vào xã như thường.
@@ -35,6 +75,17 @@ Người dùng thấy phim 2 phút 57 giây quá chậm, thiếu điện ảnh; 
 - Hai cú máy mới trong game: `pho` chạy sát đường dưới hàng cờ, `troixuong` lao từ trời xuống Ngã Ba.
 - Nhạc: "The Old Ways Know" của MoonpetalMedia trên Pixabay, giọng nữ hát tiếng Anh, tác giả ghi là làm bằng AI. Giấy phép Pixabay cho dùng trong phim nhưng cấm phát tán riêng tệp nhạc, nên tệp nhạc không lên git. Chưa tìm được bài tiếng Việt có lời vừa hay vừa chắc được phép dùng.
 
+## Bài học mẫu lớp 3 "My school things" (01/01/2027)
+
+Theo lời người dùng "Làm bài mẫu". Vào từ Học tập, Tiểu học, hoặc `#bai=lop3-do-dung`.
+
+- Chơi trọn sáu bước của `ENGLISH-GAMES.md` mục 5: gió lùa, chạm nghe tên, nhặt theo lời, ghép câu sai khiến nghé Bi, cho và hỏi mượn bạn Lan, đóng dấu.
+- Lớp học là căn phòng riêng dựng bằng mã, không tải bản đồ xã, không nối máy chủ. Cả trang và bài tải chừng 130 tới 200 KB. Cảnh 115 nghìn tam giác, 394 lần vẽ (tính cả bóng đổ).
+- Giọng đọc lấy của trình duyệt. Giọng hỏng hay không có thì chữ tự hiện. Chưa có tệp thu giọng người thật.
+- Khung chữ nằm dưới; điện thoại xoay ngang thì nằm bên phải, không thì cảnh chỉ còn một dải.
+- Bài thử `npm run test:learn` chơi cả bài ở ba cỡ màn hình, có cố ý làm sai. Nó bắt được lỗi bấm nút lúc nhân vật còn đang nói thì mất lượt.
+- Bút mực lúc đầu giống hệt bút chì, đã làm lại có nắp và cài túi.
+
 ## PickGunny trên máy tính: chuột đi đúng theo tay; tên hai đội mới (01/01/2027)
 
 Người dùng thấy chơi bằng điện thoại thì được, còn máy tính thì chuột không mượt, khó ngắm, không theo tay. Phần chuột gom về `shooter/mouse.js`, Ném Còn dùng chung.
@@ -58,6 +109,14 @@ Người dùng thấy chết quá nhanh, muốn nhiều vũ khí, nhiều cách 
 - Súng mới dựng bằng mã nên không tải thêm tệp nào. Chơi mạng dùng gói tin mới (`PB_BAN` = 2).
 - Ném Còn giữ luật cũ, máu vẫn tự hồi.
 - Bài thử mới `npm run test:shooter-rules`.
+
+## Trang chọn ba thể loại, bốn trường học (01/01/2027)
+
+- Mở web chỉ hỏi Tham quan, Học tập hay Giải trí. Học tập hỏi tiếp trường, Giải trí hỏi tiếp trò. Trước khi chọn xong không tải bản đồ hay mã 3D nào. Nút Quay lại của trình duyệt dùng được.
+- Bốn trường ở trung tâm xã theo lời người dùng: `village/region/schools.js`. Vị trí THCS Thạch Quảng, Tiểu học lấy trên Google Maps; THPT dời từ mặt đường vào dãy nhà. THCS, THPT mới là khối nhà theo ảnh vệ tinh. Không phải dựng lại xã.
+- Mỗi trò một gói mã: dạo xã 536 KB, PickGunny và Ném còn 408 KB, trước đây chung 610 KB.
+- Đã thử tách phần chung bằng `splitting` của esbuild rồi bỏ: mã chạy kiểu module là nghiêm ngặt, một chỗ gán vào thuộc tính chỉ đọc thành lỗi làm PickGunny không mở được. Bài `shooter-online` bắt được.
+- Bài thử mới `npm run test:home`.
 
 ## Đưa lên web, sửa nút "Vào phòng" (01/01/2027)
 

@@ -27,7 +27,8 @@ Mỗi lần mở trang chỉ dựng một cảnh, ghi trong địa chỉ (`#c=1`
 | `village/sound-panel.js` | Bảng âm thanh lúc tham quan |
 | `shooter/` | Chế độ đấu súng. Xem `SHOOTER.md` |
 | `concert/` | Đêm hội Tết ở Ngã Ba: ngày đêm, sân khấu, đi hội ngay trong xã, màn xem, nhạc. Xem `CONCERT.md` |
-| `nem-con/` | Màn ném còn, dùng chung bản đồ với `shooter/`. Xem `NEM-CON.md` |
+| `learn/` | Phần Học tập: lớp học, nhân vật, luật bài học, sổ học tập; nội dung từng bài ở `learn/lessons/`. Xem `ENGLISH-GAMES.md` mục 11 |
+| `nem-con/` | Loạn 12 Linh Thú (ném còn), dùng chung bản đồ với `shooter/`. Xem `NEM-CON.md` |
 | `network/` | Chơi chung: dữ liệu gửi qua mạng, phòng chờ. Máy chủ nằm ở `game/server/`. Xem `MULTIPLAYER.md` |
 | `data/` | Bảy đường chạy, ba mức khó, dữ liệu bản đồ |
 | `models/heroes/` | Tám nhân vật 3D và bộ động tác chung, đã đóng gói |
@@ -98,7 +99,8 @@ Mỗi lần mở trang chỉ dựng một cảnh, ghi trong địa chỉ (`#c=1`
 | Thác Mây trong xã | `scenes/stage-1/may-waterfall.js` (ghép cảnh 2 vào cảnh 1); đổi gốc toạ độ: `scenes/common/graft.js` |
 | Bến xe, cây xăng Dũng Thủy, Điện Máy Xanh, nhà mái vòm, sân bóng, uỷ ban Thạch Lâm trong xã | danh sách, san phẳng đất, đồ dùng chung: `scenes/stage-1/real-places.js`; nhà: `market-shops.js`, `bus-station.js`, `lane-office.js` |
 | Sông, suối trong xã: lòng sông, mặt nước, bờ cát, cây ven bờ | `village/region/data.js` (`tamSong`), `ground.js`, `index.js` (`oBo`) |
-| Màn chọn chế độ | `ui/loading/modes.js` |
+| Trang chọn: ba thể loại, bốn trường, các trò | `ui/loading/modes.js`; trường và chỗ đứng: `village/region/schools.js` |
+| Mã tải riêng từng chế độ | `main-online.js` (xã, đua), `main-shooter.js`, `main-nem-con.js`, `main-learn.js` (bài học); chọn gói ở `ui/loading/online.js` |
 | Chơi trọn màn hình trên điện thoại (chạm là mở), lời nhắc thêm vào màn hình chính | `ui/loading/app-mode.js`; khai báo app: `khaiBaoApp` trong `tools/build.mjs`; biểu tượng: `ui/app/`, vẽ lại bằng `node tools/make-app-icons.mjs` |
 | Bảng âm thanh trong xã | `village/sound-panel.js` |
 | Màn chào, tạo nhân vật, phòng | `network/lobby.*`; luồng: `FLOW.md` |
@@ -190,12 +192,13 @@ Thêm một mục vào `ANH_HUNG` trong `data/heroes.js`: tên, `mau` (áo và n
 - `tests/memory.mjs`: đo bộ nhớ từng cảnh, báo hỏng nếu phình.
 - `tests/tracks.mjs` (cả 7 đường), `skills.mjs` (từng chiêu), `balance.mjs` (độ khó): chạy ẩn Edge hoặc Chrome.
 - `tests/shooter.mjs`: màn chọn chế độ, đấu súng, ống ngắm, lái xe, vòng bo, đường thông, nút điện thoại, trọn một trận máy đấu máy.
-- `tests/nem-con.mjs`: màn ném còn: từng đòn và chiêu, nút máy tính và điện thoại, bản web, trọn trận máy đấu máy; `--tran=12` để đo cân sức hai đội.
-- `nem-con-people/`: dựng và soi bốn nhân vật ném còn.
+- `tests/nem-con.mjs`: màn ném còn: từng đòn, 24 chiêu và 12 linh thú, cây còn, nút máy tính và điện thoại, bản web, trọn trận máy đấu máy; `--tran=12` để đo cân sức hai đội và 12 con giáp.
+- `nem-con-people/`: dựng và soi bốn nhân vật ném còn và 12 con giáp (`zodiac*.js`); `crop-portraits.py` cắt ảnh chọn nhân vật ra `src/ui/zodiac/`; `shrink-images.py` nén ảnh trong mô hình, chạy sau khi đóng gói lại.
+- `nem-con-shots.mjs`: chụp màn chọn và từng chiêu ném còn để duyệt hình.
 - `tests/race-speed.mjs`: đo tốc độ vẽ của đường đua lúc cả đoàn cùng ra chiêu (`--man`, `--dt`, `--file` để so với bản khác), chỉ đo, không chấm.
 - `tests/shooter-rules.mjs`: luật Shoot bằng mã, không cần trình duyệt: bơm máu, gục và cứu, đổi súng, khói, máy đấu máy.
 - `tests/mouse.mjs`: chuột của đấu súng và ném còn (`--con`) trên máy tính.
-- `tests/shooter-speed.mjs`: đo tốc độ vẽ của đấu súng và ném còn (`--con`, `--dt`), chỉ đo, không chấm.
+- `tests/shooter-speed.mjs`: đo tốc độ vẽ của đấu súng và ném còn (`--con`, `--dt`, `--cham=4` ép máy chậm, `--soi` tìm hàm nặng), chỉ đo, không chấm.
 - `tests/shooter-online.mjs`: đấu súng qua mạng: phòng, sẵn sàng, ghép nhanh, trận 8 người có độ trễ, nối lại, bấm thử trên trang thật.
 - `tests/speed.mjs`: đo lượng tải, thời gian vào và mili giây mỗi khung của bốn chế độ; `--ho-so` in hàm tốn thời gian.
 - `tests/flow.mjs`: luồng vào xã, vào phòng, đua, về xã.

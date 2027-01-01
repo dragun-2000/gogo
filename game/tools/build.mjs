@@ -115,14 +115,17 @@ function dungMang() {
     data[k] = ghi(k, 'json', gon(doc('data', k + '.json')));
   for (const [id, f] of TEP_ANH_HUNG)
     hero[id] = ghi(f.slice(0, -5), 'hero', dongHero(JSON.parse(doc('models', 'heroes', f))));
-  const [ma] = ghi('main', 'js', goi('main-online.js')), xa = docXa(); // xã dựng sẵn
+  const xa = docXa(); // xã dựng sẵn
+  // Mã game: mỗi chế độ một gói riêng, ui/loading/online.js chọn đúng gói. Không dùng `splitting` để tách phần chung:
+  // nó buộc mã chạy kiểu module (nghiêm ngặt), chỗ gán vào thuộc tính chỉ đọc đang bị bỏ qua sẽ thành lỗi, Shoot không mở được
+  const ma = {xa: ghi('main', 'js', goi('main-online.js'))[0], ban: ghi('shooter', 'js', goi('main-shooter.js'))[0], con: ghi('nem-con', 'js', goi('main-nem-con.js'))[0], hoc: ghi('learn', 'js', goi('main-learn.js'))[0]};
 
   let trang = doc('ui', 'page.html');
   trang = thay(trang, '/*KIEU*/', '\n' + doc('ui', 'style.css') + doc('network', 'lobby.css'));
-  trang = thay(trang, '<!--MA-->', doc('network', 'lobby.html') + `<script defer src="${ma}" onerror="TAI.hong(Error('Không tải được mã game'))"></script>`);
+  trang = thay(trang, '<!--MA-->', doc('network', 'lobby.html'));
   trang = thay(trang, '<!--BAN-->', 'mang');
   trang = thay(trang, '<!--APP-->', khaiBaoApp(ghi));
-  trang = thay(trang, '<!--TAI-->', the(`window.BANG=${JSON.stringify({data, hero, ...(xa && {xa})})};` + goi('ui', 'loading', 'online.js')));
+  trang = thay(trang, '<!--TAI-->', the(`window.BANG=${JSON.stringify({ma, data, hero, ...(xa && {xa})})};` + goi('ui', 'loading', 'online.js')));
   // bản dựng cũ: chỉ dọn tệp đúng kiểu tên của mình
   for (const q of Object.values(xa || {}))
     dung_.add(path.basename(q[0]));

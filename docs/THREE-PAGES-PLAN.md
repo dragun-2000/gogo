@@ -1,6 +1,6 @@
 # Thiết kế ba trang: Tham quan, Giải trí, Học tập
 
-Ghi ngày 01/01/2027. **Chờ người dùng duyệt, chưa sửa dòng mã nào.**
+Ghi ngày 01/01/2027. **Đã làm (01/01/2027, chưa đưa lên web): trang chọn ba thể loại, bốn trường ở trung tâm xã, mỗi trò một gói mã.** Phần còn lại chờ duyệt.
 
 ## 1. Chốt ý chính
 
@@ -19,7 +19,7 @@ Ghi ngày 01/01/2027. **Chờ người dùng duyệt, chưa sửa dòng mã nào
 | Chat | Lời chúc ở đêm hội Tết, có lọc chữ tục, link, số điện thoại | Chat thường ngày, chữ trên đầu, chặn và báo xấu |
 | Trò chơi | Chạy đua, PickGunny, Ném còn, đêm hội Tết | Đua chỉ có một phòng 8 người; Ném còn chưa chơi qua mạng |
 | Trường học | Mầm non và Tiểu học dựng theo ảnh; có dựng THCS Thạch Lâm | THPT Thạch Thành IV mới có tên và vị trí; chưa trường nào có lớp học bên trong để vào |
-| Học tập | Chưa có gì | Bài học, giọng đọc, tiến độ |
+| Học tập | Một bài mẫu lớp 3 | Thêm bài, giọng người thật |
 
 Đo ngày 01/01/2027, trình duyệt máy tính 1280×720, lần vào đầu tiên:
 
@@ -51,6 +51,7 @@ Số giây đo trên máy này, không tính mạng chậm. Bản đồ chiếm 
 | Giải trí | `/giai-tri`, `/giai-tri/dua`, `/pickgunny`, `/nem-con` | Danh sách phòng trước, chọn trò rồi mới tải trò đó |
 | Học tập | `/hoc-tap`, `/hoc-tap/tieu-hoc/lop-3/bai-1` | Một lớp học và một bài |
 
+- **Đang dùng:** một trang chọn duy nhất, lựa chọn nằm sau dấu #: `#hoc`, `#choi`, `#xa=1&noi=thcs`... (`ui/loading/modes.js`). Địa chỉ đẹp như bảng trên để sau, không cần cho việc tải riêng.
 - Địa chỉ cũ (`#xa=1`, `#m=1&ban=1`...) tự chuyển sang địa chỉ mới, để đường dẫn đã gửi bạn bè không hỏng.
 - Điện thoại cầm dọc: ba thẻ xếp dọc. Một chạm là vào.
 - `game.html` chơi không cần mạng giữ nguyên, không có Học tập và chat.
@@ -87,6 +88,8 @@ Chat gửi riêng khi có người nói, không đi kèm gói vị trí, nên h�
 
 ## 6. Trang Học tập: Tiếng Anh
 
+**Nội dung và trò chơi cho từng cấp: `ENGLISH-GAMES.md`.** Mục này giữ phần khung và kỹ thuật; chỗ nào khác nhau thì theo tệp kia.
+
 ### Hành trình
 
 Người học có một **Sổ học tập**. Mỗi bài xong được một con dấu; đủ dấu thì làm một nhiệm vụ ngoài xã và lên lớp. Vào đúng cấp của mình ngay, không bắt học lại từ mầm non.
@@ -95,7 +98,7 @@ Người học có một **Sổ học tập**. Mỗi bài xong được một co
 |---|---|---|---|
 | Mầm non (4 tới 5 tuổi) | Mầm non Thạch Quảng | Màu, số, con vật, chào hỏi | Không cần đọc chữ. Cô nói, bé chạm vào đồ vật hoặc làm theo. Học cùng bố mẹ, 3 phút |
 | Tiểu học | Tiểu học Thạch Quảng | Đồ dùng, gia đình, trường lớp, thời gian. Hướng tới bậc 1 (A1) | Nhặt đồ theo lời, xếp câu, hỏi đáp ngắn, 5 tới 7 phút |
-| THCS | THCS Thạch Lâm, hoặc trường người dùng chọn | Kể chuyện, chỉ đường, mua bán. Hướng tới bậc 2 (A2) | Đóng vai, tìm đồ, làm theo cặp, 8 tới 10 phút |
+| THCS | THCS Thạch Quảng | Kể chuyện, chỉ đường, mua bán. Hướng tới bậc 2 (A2) | Đóng vai, tìm đồ, làm theo cặp, 8 tới 10 phút |
 | THPT | THPT Thạch Thành IV | Giới thiệu quê hương, nghề nghiệp, ôn thi. Hướng tới bậc 3 (B1) | Làm hướng dẫn viên, tranh luận, luyện đề, 10 tới 15 phút |
 
 Danh sách bài phải đối chiếu với chương trình của Bộ và được một giáo viên tiếng Anh duyệt. Không chép sách giáo khoa vì có bản quyền. Quyết định 2371/QĐ-TTg đặt mục tiêu dạy tiếng Anh bắt buộc từ lớp 1 trong giai đoạn 2025 tới 2030, nên bài lớp 1 và 2 cũng cần có.
@@ -151,7 +154,7 @@ Mỗi đợt dùng được ngay và được duyệt riêng. Lên web thì hỏ
 
 | Đợt | Làm gì | Xong khi |
 |---|---|---|
-| 1. Tách trang | Trang chủ ba thẻ, ba địa chỉ, chia gói mã, đường dẫn cũ vẫn chạy | Mọi bài thử cũ đạt; Tham quan không tải mã bắn súng |
+| 1. Tách trang (**xong**) | Trang chọn ba thẻ, bốn trường, mỗi trò một gói mã, đường dẫn cũ vẫn chạy | Mọi bài thử cũ đạt; Tham quan không tải mã bắn súng |
 | 2. Chat | Bong bóng, câu sẵn, biểu cảm, lọc, ẩn, báo xấu | Bài thử 100 người cùng nói không làm hụt hình; thử hai điện thoại thật |
 | 3. Bài học mẫu | Một lớp Tiểu học, bài "My school things" đủ sáu bước | 3 tới 5 em học thử, tự làm hết bài không cần người lớn chỉ |
 | 4. Tải nhẹ | Thứ tự tải mới, chia ảnh theo khu, chia "Xã 2, Xã 3" | Đạt đích ở mục 7, hình không kém bản cũ |
@@ -173,8 +176,8 @@ Mỗi đợt dùng được ngay và được duyệt riêng. Lên web thì hỏ
 
 1. Đồng ý thứ tự ở mục 8, làm bài học mẫu Tiểu học trước?
 2. Chat mặc định chỉ câu sẵn, hay cho gõ tự do ngay?
-3. Cấp THCS dùng trường nào? Bản đồ chỉ có THCS Thạch Lâm, cách Ngã Ba gần 6 km. Trung tâm xã có trường THCS khác thì cho biết tên và vị trí.
-4. Có ảnh cổng, sân, lớp học của các trường không? Cần nhất là THPT Thạch Thành IV.
+3. ~~Cấp THCS dùng trường nào?~~ Người dùng chốt 01/01/2027: cả bốn trường ở trung tâm xã. THCS Thạch Quảng lấy vị trí trên Google Maps.
+4. Có ảnh cổng, sân, lớp học của các trường không? Cần nhất là THCS Thạch Quảng và THPT Thạch Thành IV: trong game mới là khối nhà đọc trên ảnh vệ tinh, chưa có cổng và biển.
 5. Có giáo viên tiếng Anh nào duyệt bài giúp không?
 
 ## Nguồn

@@ -4,8 +4,9 @@ import * as T from 'three';
 
 // loai ở mỗi đỉnh: 0 vải, 1 da, 2 tóc, 3 kim loại
 // chibi: ảnh ghi hướng bề mặt lúc đứng yên (đỏ x, lục y, lam z), nhờ vậy lưới thưa mà nhìn vẫn tròn mịn
-export function sonHoatHinh(map, mauVien, chibi) {
+export function sonHoatHinh(map, mauVien, chibi, vienDoi) { // vienDoi: áo không mang màu đội, viền sáng phải mang thay (đổi màu qua userData.vien)
   const m = new T.MeshStandardMaterial({map, roughness: .8, side: T.DoubleSide, toneMapped: false}), vien = {value: new T.Color(mauVien)};
+  m.userData.vien = vien;
   m.onBeforeCompile = s => {
     s.uniforms.uVien = vien;
     if (chibi) {
@@ -58,6 +59,9 @@ export function sonHoatHinh(map, mauVien, chibi) {
         float rim = 1. - max(dot(hn, hv), 0.);
         #ifdef CHIBI
           vec3 mv = mix(vec3(.20), hc, .5) * (1. - .6 * toc); // viền sáng theo màu vải, không nhuộm xanh
+          #ifdef VIEN_DOI
+            mv = mix(mv, uVien, .75);
+          #endif
         #else
           vec3 mv = mix(vec3(.20), uVien * .55, .6);
         #endif
@@ -70,6 +74,7 @@ export function sonHoatHinh(map, mauVien, chibi) {
         #include <opaque_fragment>`);
   };
   if (chibi) m.defines = {...m.defines, CHIBI: 1};
-  m.customProgramCacheKey = () => 'hoathinh' + (chibi ? 1 : 0);
+  if (vienDoi) m.defines = {...m.defines, VIEN_DOI: 1};
+  m.customProgramCacheKey = () => 'hoathinh' + (chibi ? 1 : 0) + (vienDoi ? 1 : 0);
   return m;
 }

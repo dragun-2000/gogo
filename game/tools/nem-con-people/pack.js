@@ -4,8 +4,9 @@
 import * as THREE from 'three';
 import {MeshoptSimplifier as MS} from 'three/addons/libs/meshopt_simplifier.module.js';
 import {cl,ss,mix,no,mesh} from './sdf.js';
-import {chibi,AI} from './chibi.js';
-const Q=new URLSearchParams(location.search),gui=(t,b)=>fetch('/'+t,{method:'POST',body:b}),log=t=>gui('log',t);
+import {chibi,AI as AI_NEM} from './chibi.js';
+import {conGiap,AI as AI_GIAP,VAT,TEP} from './zodiac.js'; // thêm bo=giap: mười hai con giáp, ra src/models/zodiac
+const Q=new URLSearchParams(location.search),gui=(t,b)=>fetch('/'+t,{method:'POST',body:b}),log=t=>gui('log',t),GIAP=Q.get('bo')==='giap',nan=GIAP?conGiap:chibi,AI=GIAP?[...AI_GIAP,...VAT]:AI_NEM;
 addEventListener('error',e=>gui('loi',e.message+' '+e.filename+':'+e.lineno));addEventListener('unhandledrejection',e=>gui('loi',''+(e.reason?.stack||e.reason)));
 const nghi=()=>new Promise(r=>setTimeout(r)),V=(...a)=>new THREE.Vector3(...a);
 export const XUONG=['Hips','Spine','Neck','Head','LeftShoulder','LeftArm','LeftForeArm','LeftHand','RightShoulder','RightArm','RightForeArm','RightHand','LeftUpLeg','LeftLeg','LeftFoot','RightUpLeg','RightLeg','RightFoot'],CHA=[-1,0,1,2,1,4,5,6,1,8,9,10,0,12,13,0,15,16];
@@ -15,13 +16,16 @@ const dong=async(ten,dau,khoi)=>{const L=[];let n=0;dau.khoi={};for(const[k,b0]o
 const anh=(w,h,d,q,W=w)=>new Promise(r=>{let c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').putImageData(new ImageData(d,w,h),0,0);if(W<w){const e=document.createElement('canvas'),g=e.getContext('2d');e.width=e.height=W;g.imageSmoothingQuality='high';g.drawImage(c,0,0,W,W);c=e}c.toBlob(r,'image/webp',q)});
 const fb=(x,y,z)=>no(x,y,z)*.5+no(x*2.1+3,y*2.1+3,z*2.1+3)*.3+no(x*4.3+7,y*4.3+7,z*4.3+7)*.2;
 
-async function nhanVat(loai){const t0=performance.now(),n=await chibi(loai),{parts,hip,knee,ank,sh}=n;
+async function nhanVat(loai){const t0=performance.now(),n=await nan(loai),{parts,hip,knee,ank,sh}=n;
  const K=parts.length,F=parts.map(p=>p.f),B=parts.flatMap(p=>[p.lo[0]-.06,p.lo[1]-.06,p.lo[2]-.06,p.hi[0]+.06,p.hi[1]+.06,p.hi[2]+.06]);let gan=0;
  const D=(x,y,z)=>{let d=1;gan=0;for(let i=0,b=0;i<K;i++,b+=6){if(x<B[b]||y<B[b+1]||z<B[b+2]||x>B[b+3]||y>B[b+4]||z>B[b+5])continue;const e=F[i](x,y,z);if(e<d){d=e;gan=i}}return d};
  const huong=(x,y,z,e)=>{const a=D(x+e,y,z)-D(x-e,y,z),b=D(x,y+e,z)-D(x,y-e,z),c=D(x,y,z+e)-D(x,y,z-e),l=Math.hypot(a,b,c)||1;return[a/l,b/l,c/l]};
  // mỗi phần dựng lưới riêng, rút riêng theo sai số, bỏ mặt nằm khuất trong phần khác
  await MS.ready;const PV=[],PN=[],T=[],TP=[];let vo=0;
- const Dkhac=(q,x,y,z)=>{let d=1;for(let i=0,b=0;i<K;i++,b+=6){if(i===q||parts[i].ten==='trong'||x<B[b]||y<B[b+1]||z<B[b+2]||x>B[b+3]||y>B[b+4]||z>B[b+5])continue;const e=F[i](x,y,z);if(e<d)d=e}return d};
+ // con giáp: chỉ coi là khuất khi phần che cử động y như phần bị che, không thì lúc chạy, giơ tay sẽ lộ lỗ
+ const wO=(p,x,y,z)=>typeof p.w==='function'?p.w(x,y,z):{[{dau:3,than:1,hong:0}[p.w]??(p.w.startsWith('ban')?(x>0?7:11):p.w==='giay'?(x>0?14:17):20)]:1};
+ const cung=(q,i,x,y,z)=>{const a=wO(parts[q],x,y,z),b=wO(parts[i],x,y,z);let s=0;for(const k of new Set([...Object.keys(a),...Object.keys(b)]))s+=Math.abs((a[k]||0)-(b[k]||0));return s<.3};
+ const Dkhac=(q,x,y,z)=>{let d=1;for(let i=0,b=0;i<K;i++,b+=6){if(i===q||parts[i].ten==='trong'||x<B[b]||y<B[b+1]||z<B[b+2]||x>B[b+3]||y>B[b+4]||z>B[b+5])continue;const e=F[i](x,y,z);if(e<d&&(!GIAP||e>-.004||cung(q,i,x,y,z)))d=e}return d};
  for(let q=0;q<K;q++){const p=parts[q],g=mesh(p.f,p.lo,p.hi,p.h),P=g.attributes.position.array,N=g.attributes.normal.array;if(!g.index.count){await log('RỖNG '+p.ten);continue}
   const ti=MS.getScale(P,3),[I]=MS.simplifyWithAttributes(new Uint32Array(g.index.array),P,3,N,3,[...Array(3)].map(()=>(n.chibi?.0016:.0035)/ti),null,0,p.sai*Math.min(p.tha||9,+Q.get('sai')||2.6)/ti /* tha: phần phải uốn hay có mép thêu thì không rút quá mức này */,[]);
   const map=new Map(),khuat=new Map(),dat=i=>{let v=map.get(i);if(v===undefined){v=vo++;map.set(i,v);PV.push(P[i*3],P[i*3+1],P[i*3+2]);PN.push(N[i*3],N[i*3+1],N[i*3+2]);khuat.set(i,Dkhac(q,P[i*3],P[i*3+1],P[i*3+2])<-.007)}return v};let n0=T.length;
@@ -32,7 +36,7 @@ async function nhanVat(loai){const t0=performance.now(),n=await chibi(loai),{par
  // chia mảng: lan từ mặt lớn nhất sang mặt kề còn cùng hướng; mặt trước của đầu là một mảng duy nhất cho nét vẽ liền
  const canh=new Map();T.forEach((t,i)=>{for(let k=0;k<3;k++){const a=t[k],b=t[(k+1)%3],q=a<b?a*4194304+b:b*4194304+a;canh.has(q)?canh.get(q).push(i):canh.set(q,[i])}});const ke=T.map(()=>[]);for(const L of canh.values())for(const a of L)for(const b of L)a!==b&&ke[a].push(b);
  const M=new Int32Array(nt).fill(-1),MG=[];
- {const L=[];T.forEach((t,i)=>{if(parts[TP[i]].matTruoc&&FN[i].n.z>.12&&t.every(v=>P0[v*3+2]>.02)){L.push(i);M[i]=0}});MG.push({L,n:V(0,0,1),co:1})}
+ {const L=[];T.forEach((t,i)=>{if(parts[TP[i]].matTruoc&&FN[i].n.z>.12&&t.every(v=>P0[v*3+2]>.02)){L.push(i);M[i]=0}});if(L.length)MG.push({L,n:V(0,0,1),co:1})}
  for(const s of[...T.keys()].sort((a,b)=>FN[b].s-FN[a].s)){if(M[s]>=0)continue;const id=MG.length,L=[s],tb=FN[s].n.clone().multiplyScalar(FN[s].s);M[s]=id;for(let q=0;q<L.length;q++)for(const k of ke[L[q]]){if(M[k]>=0)continue;const N=tb.clone().normalize();if(FN[k].n.dot(N)<.45||FN[k].n.dot(FN[s].n)<.30)continue;M[k]=id;L.push(k);tb.addScaledVector(FN[k].n,FN[k].s)}MG.push({L,n:tb.normalize()})}
  // trải phẳng, xoay cho gọn, xếp vào ảnh
  const KT=+Q.get('mau')||1536;for(const m of MG){const N=m.n,U0=Math.abs(N.y)>.9?V(1,0,0):V(0,1,0).cross(N).normalize();U0.addScaledVector(N,-U0.dot(N)).normalize();const V0=N.clone().cross(U0),vs=[...new Set(m.L.flatMap(i=>T[i]))];let best=null;for(let k=0;k<18;k++){const a=k/18*Math.PI/2,U=U0.clone().multiplyScalar(Math.cos(a)).addScaledVector(V0,Math.sin(a)),R=N.clone().cross(U);let x0=9,x1=-9,y0=9,y1=-9;for(const i of vs){const p=V(...pt(i)),x=p.dot(U),y=p.dot(R);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}const s=(x1-x0)*(y1-y0);if(!best||s<best.s)best={s,U,R,x0,y0,w:x1-x0,h:y1-y0}}
@@ -85,9 +89,9 @@ async function nhanVat(loai){const t0=performance.now(),n=await chibi(loai),{par
  const kh={p:Int16Array.from(pos,v=>Math.round(v*16000)),n:Int8Array.from(nor.flatMap((v,i)=>i%3===2?[v,0]:[v]),v=>Math.round(v*127)),u:Uint16Array.from(uv,v=>Math.round(v*65535)),j:J,w:Wt,c:Uint8Array.from(pid.flatMap(q=>[parts[q].loai*60,0,0,0])),i:Uint16Array.from(idx),map:await anh(KT,KT,mau,.92)};
  if(huongAnh)kh.huong=await anh(KN,KN,huongAnh,+Q.get('ch')||.93,+Q.get('huong')||KN>>1);
  // lưới thưa cho người đứng xa và cho điện thoại: dùng chung đỉnh, chỉ khác dãy tam giác
- {const P=Float32Array.from(pos),N=Float32Array.from(nor.flatMap((v,i)=>i%3===2?[v,uv[(i-2)/3*2]*4,uv[(i-2)/3*2+1]*4]:[v])),dich=Math.round((+Q.get('thua')||9000)*3),[I2,e]=MS.simplifyWithAttributes(new Uint32Array(idx),P,3,N,5,[.02,.02,.02,.05,.05],null,dich,.05,[]);
+ {const P=Float32Array.from(pos),N=Float32Array.from(nor.flatMap((v,i)=>i%3===2?[v,uv[(i-2)/3*2]*4,uv[(i-2)/3*2+1]*4]:[v])),dich=Math.min(Math.round((+Q.get('thua')||9000)*3),Math.floor(idx.length/3*.6)*3),[I2,e]=MS.simplifyWithAttributes(new Uint32Array(idx),P,3,N,5,[.02,.02,.02,.05,.05],null,dich,.05,[]);
   kh.i2=Uint16Array.from(I2);await log(`${loai}: lưới thưa ${I2.length/3} tam giác, lệch ${(e*MS.getScale(P,3)*1000).toFixed(1)} mm`)}
- const by=await dong(loai+'.model',{nv,nt,heads:heads.map(h=>h.map(v=>+v.toFixed(4))),parent:cha,bones:XUONG,mem:nm,tayK:n.tayK,banTo:n.banTo,vayDai:n.vayDai,chibi:n.chibi,quaTo:n.quaTo,vaiY:SY,sung:n.sung.m.elements.map(v=>+v.toFixed(5)),tay:n.tay.m.elements.map(v=>+v.toFixed(5))},kh);
+ const by=await dong((GIAP?TEP[loai]:loai)+'.model',{nv,nt,heads:heads.map(h=>h.map(v=>+v.toFixed(4))),...(GIAP?{motMat:1}:{}),parent:cha,bones:XUONG,mem:nm,tayK:n.tayK,banTo:n.banTo,vayDai:n.vayDai,chibi:n.chibi,quaTo:n.quaTo,vaiY:SY,sung:n.sung.m.elements.map(v=>+v.toFixed(5)),tay:n.tay.m.elements.map(v=>+v.toFixed(5))},kh);
  await log(`${loai}: xong ${nv} đỉnh, ${nt} tam giác, ${Math.round(by/1024)} KB, ${Math.round((performance.now()-t0)/1000)} giây`)}
 
 (async()=>{for(const a of(Q.get('ai')||AI.join()).split(','))await nhanVat(a);await gui('xong','')})();

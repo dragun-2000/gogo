@@ -291,8 +291,9 @@ export function xa(game, {noi, khiCong}) {
     const r = rN(x, -z, 60), q = VV?.ganDuong(x, -z, 900), g = game.ghep, r3 = g?.c3.rN(x - g.dx, -z - g.dy, 120);
     // nơi gần chỗ chọn nhất, vì có nơi chỉ cách nhau hơn chục mét
     const xaNoi = n => Math.hypot(n.x - x, n.y + z), noi = VV?.noi.filter(n => xaNoi(n) < 30).sort((a, b) => xaNoi(a) - xaNoi(b))[0];
-    if (noi?.dung && trong(noi.dung[0], -noi.dung[1]) && !vuong(noi.dung[0], -noi.dung[1])) {
-      const [a, b, c, d] = noi.dung;
+    const cho = noi?.dung || noi?.dungO;
+    if (cho && trong(cho[0], -cho[1]) && !vuong(cho[0], -cho[1])) {
+      const [a, b, c, d] = cho;
       p = {x: a, z: -b, huong: Math.atan2(c, -d)};
     } else if (thac?.trongKhu(x, -z)) { // Thác Mây: đứng trên cầu tre nhìn lên thác
       const {dung} = thac;

@@ -42,27 +42,6 @@ const nho = {
 };
 const WEB = () => !!$('chao'); // bản web có màn chào của phòng chờ
 
-// Nút vào chế độ này ở menu bản một người và ở xã bản web
-export function moCua() {
-  if (!WEB()) // bản một tệp: nút nằm sẵn ở màn chính (ui/home)
-    return;
-  // trong xã: nút chiến trường hỏi đấu súng hay chạy đua; đang có phòng thì mở lại phòng như cũ
-  const xa = $('xa-tran');
-  let qua = false;
-  xa?.addEventListener('click', e => {
-    if (qua || xa.textContent != 'Tham gia chiến trường')
-      return;
-    e.stopImmediatePropagation();
-    xa.blur();
-    window.CHE_DO.chon({chiTran: true, khiDua() { qua = true; xa.click(); qua = false; }});
-  }, true);
-  const d = document.createElement('button');
-  d.id = 'xa-doi';
-  d.textContent = 'Đổi chế độ';
-  d.onclick = window.CHE_DO.ve;
-  $('xa-trai')?.append(d);
-}
-
 // san: xã dựng sẵn (bản web), có thì chỉ nạp khu quanh phố; không có thì tự dựng đoạn phố
 export async function vaoBanSung(dungCanh, san) {
   document.body.classList.add('bs');

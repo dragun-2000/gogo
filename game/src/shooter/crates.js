@@ -40,7 +40,7 @@ export function tiepTe({khu, van, bao}) {
           continue;
         const g = THUNG[q.to ? 'to' : 'nho'];
         r.giap = Math.max(r.giap, g.giap);
-        r.mau = Math.min(100, r.mau + g.mau);
+        r.mau = Math.min(r.mauToi, r.mau + g.mau);
         r.bom = Math.max(r.bom, g.bom);
         L.splice(i, 1);
         bao({k: 'nhat', r, q});

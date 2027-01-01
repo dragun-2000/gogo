@@ -9,7 +9,8 @@ Ghi ngày 01/01/2027. Chỉ giữ việc còn mở. Việc đã xong, số đo v
 
 ## Chờ người dùng quyết
 
-- **Chia web thành ba trang Tham quan, Giải trí, Học tập** (01/01/2027): đã viết thiết kế và kế hoạch ở `THREE-PAGES-PLAN.md`, chưa sửa mã. Chờ người dùng duyệt và trả lời năm câu ở mục 10.
+- **Chia web thành ba trang Tham quan, Học tập, Giải trí** (01/01/2027): đã làm trang chọn, bốn trường ở trung tâm xã và gói mã riêng từng trò; **chưa đưa lên web**, chưa thử điện thoại thật. Chat chưa làm. Kế hoạch: `THREE-PAGES-PLAN.md`.
+- **Học tiếng Anh bằng trò chơi cho bốn cấp** (01/01/2027): nội dung ở `ENGLISH-GAMES.md`. **Bài mẫu lớp 3 "My school things" đã chơi được trọn bài**, chưa đưa lên web, chưa thử điện thoại thật và với trẻ em thật. Chờ người dùng chơi thử rồi mới làm bài tiếp; cần giáo viên tiếng Anh rà chủ đề theo lớp, cần ảnh THCS Thạch Quảng và THPT Thạch Thành IV.
 - **Lạc Hồng: màn chính mới, nút "Chơi với mọi người", chiêu gọn, hết khựng** (01/01/2027): xong, đã đưa lên web trưa 01/01/2027 theo lời người dùng. Chờ người dùng chơi thử; chưa thử điện thoại thật.
 - **PickGunny nét hơn trên máy tính, súng rocket Hỏa Tiễn** (01/01/2027): xong, người dùng cho đưa lên web để duyệt. Tên game đổi từ PickGunny thành **Shoot** theo lời người dùng cùng ngày; mục cũ giữ tên cũ. Chữ ký "Pickgunny" trên phim là tên tác giả, không đổi.
 - **PickGunny luật mới** (01/01/2027): máu không tự hồi, túi cứu thương, gục và cứu, khói, bảy khẩu súng. Làm xong, đưa lên web chiều 01/01/2027 theo lời người dùng. Chờ người dùng chơi thử xem độ khó đã vừa chưa; chưa thử điện thoại thật.
@@ -22,6 +23,7 @@ Ghi ngày 01/01/2027. Chỉ giữ việc còn mở. Việc đã xong, số đo v
 - **Nhà thờ Giáo điểm Thạch Quảng** và nhà xung quanh: dựng xong ngày 31/12/2026, chờ người dùng xem. Đã đưa lên web chiều 31/12/2026. Cần ảnh hai bên hông, cổng và nhà xứ để thay phần đang đoán.
 - **Tiệm nail Trang Hyn** ở đầu ngõ vào nhà thờ: dựng xong ngày 31/12/2026, chờ người dùng xem. Cần ảnh mặt tiền và biển thật để thay biển hiệu, đồ trong tiệm đang đoán.
 - **Màn ném còn** (`NEM-CON.md`): làm xong ngày 31/12/2026, chờ người dùng chơi thử. Đã đưa lên web chiều 31/12/2026, chưa chơi qua mạng, chưa thử điện thoại thật. Người dùng ưng thì xóa phần súng (giữ các tệp dùng chung).
+- **Loạn 12 Linh Thú** (tên cũ Đại Chiến Ném Còn, `NEM-CON.md`): 6 đấu 6 với máy, 12 con giáp không trùng, chiêu cuối là linh thú. Người dùng cho đưa lên web ngày 01/01/2027. Chờ người dùng chơi thử trên điện thoại thật; mặt lưng mô hình là phần đoán; chưa chơi qua mạng.
 - **Nhân vật chibi cho ném còn**: người dùng đã duyệt mẫu ngày 31/12/2026; bốn người đã vào game. Chờ người dùng chơi thử. Đã đưa lên web chiều 31/12/2026.
 - **Bản nhẹ hơn** (nén sẵn lúc dựng, tám anh hùng chỉ tải khi tạo nhân vật, tấm vẽ 32 bit): làm xong ngày 31/12/2026, đạt cả mười bài kiểm tra, đưa lên web tối 31/12/2026 theo lời người dùng. Chưa thử trên iPhone thật.
 - Lần deploy sau: vẫn phải hỏi trước.

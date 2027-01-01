@@ -19,7 +19,7 @@ const CAC = [ // tên, trang, phần sau #, mức cho phép (MB), chờ tới kh
   ['Ném còn', `http://localhost:${CONG}/`, '#m=1&ban=1&con=1', 130],
   ['Cảnh 1', mot, '#c=1', 280],
   ['Cảnh 2', mot, '#c=2', 230],
-  ['Cảnh 3', mot, '#c=3', 130],
+  ['Cảnh 3', mot, '#c=3', 180], // trang một tệp ôm luôn 12 con giáp và linh thú (21 MB) dù cảnh này không dùng; bản web không có phần đó
 ];
 let hong = 0;
 const do_ = async ([ten, tep, h, muc, cho]) => {

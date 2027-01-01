@@ -50,8 +50,9 @@ export function amThanh(nho) {
     sen: (o, t) => [392, 523, 659, 988].forEach((f, i) => am(o, t + i * .05, .7, .16, f, f)),
     suong: (o, t) => { nhieu(o, t, 1.1, .7, 'lowpass', 1600, 260); am(o, t, .9, .10, 330, 247); },
     phao: (o, t) => { nhieu(o, t, .7, 1.2, 'lowpass', 3200, 160); am(o, t, .28, 1.0, 130, 42); for (let i = 0; i < 6; i++) nhieu(o, t + .12 + i * .06, .05, .35, 'highpass', 3000, 5000); },
+    no: (o, t) => { nhieu(o, t, .3, .8, 'lowpass', 2200, 180); am(o, t, .16, .7, 150, 55); },
     doi: (o, t) => { am(o, t, .10, .5, 240, 520, 'triangle'); nhieu(o, t, .06, .4, 'bandpass', 1200, 700, 3); },
-    mua: (o, t) => { for (let i = 0; i < 4; i++) am(o, t + i * .16, .16, .6, 150, 70); nhieu(o, t, .8, .3, 'bandpass', 700, 1800, 2); },
+    trong: (o, t) => { for (let i = 0; i < 3; i++) { am(o, t + i * .13, .28, .9, 140, 52); nhieu(o, t + i * .13, .08, .4, 'lowpass', 1200, 200); } }, // trống gọi linh thú
     roi: (o, t) => { am(o, t, .08, .35, 170, 80); nhieu(o, t, .07, .25, 'lowpass', 1400, 300); },
     bat: (o, t) => { nhieu(o, t, .05, .7, 'lowpass', 1500, 400); am(o, t + .02, .18, .35, 784, 1175, 'triangle'); am(o, t + .10, .28, .3, 1175, 1568, 'triangle'); },
     do_: (o, t) => { am(o, t, .5, .35, 988, 990); am(o, t, .35, .25, 1480, 1470); nhieu(o, t, .05, .5, 'highpass', 2500, 4000); },

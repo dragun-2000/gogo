@@ -49,6 +49,8 @@ export function tayCam({kho, cam, R, scene}) {
     an() { goc.visible = false; },
     ve(dt, r) {
       h = lay(dangNguoi(r));
+      const c = kho.qua[r.loai];
+      if (h.qua.geometry != c.g) Object.assign(h.qua, {geometry: c.g, material: c.m}); // quả còn theo màu đội
       goc.visible = true;
       goc.scale.setScalar(TO / h.d.tayK); // tay ngắn hơn thì phóng cho vừa khung nhìn
       h.dang({dt, vz: 0, vx: 0, pitch: 0, h: 0, giat: r.giat, nap: r.nap, luc: r.luc, bat: r.bat, khien: r.khien, da: r.da?.c.k, chet: -1, dan: r.dan, cui: 0, mat: true});

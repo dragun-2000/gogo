@@ -1,37 +1,145 @@
-# Màn "Đại Chiến Ném Còn"
+# Loạn 12 Linh Thú
 
-Cùng bản đồ, vòng bo, ô tô, thùng tiếp tế, một mạng mỗi người như Shoot (`SHOOTER.md`); thay súng bằng quả còn và chiêu thức, thay nhân vật bằng Đội Xanh và Đội Đỏ. Hiện chỉ **đấu với máy** (5 đấu 5, điện thoại 4 đấu 4), chưa chơi qua mạng.
+Tên cũ: Đại Chiến Ném Còn. Người dùng đổi tên ngày 01/01/2027; mã và tệp vẫn gọi là `nem-con`.
 
-Vào từ nút "Ném còn" ở màn chọn chế độ, nút "Đại Chiến Ném Còn" ở menu bản một người, hoặc địa chỉ `#m=1&ban=1&con=1`. `ban=1` để tải đúng phần bản đồ của khu đấu, `con=1` để chọn màn này.
+Đi lại và sinh tồn như PUBG Mobile, đòn đánh như Gunny. Cùng bản đồ, vòng bo, ô tô, thùng tiếp tế với Shoot (`SHOOTER.md`). Hiện chỉ **đấu với máy** (6 đấu 6 trên mọi máy, 12 con giáp không trùng), chưa chơi qua mạng.
 
-## Đòn đánh
+Vào từ nút "Loạn 12 Linh Thú" ở màn chọn chế độ, hoặc địa chỉ `#m=1&ban=1&con=1`. `ban=1` để tải đúng phần bản đồ của khu đấu, `con=1` để chọn màn này.
+
+## Vì sao làm lại (01/01/2027)
+
+Người dùng thấy bản đầu giống bắn súng thông thường. Lý do: còn bay gần như thẳng 48 m mỗi giây và chỉ trúng khi chạm người, nên chỉ là khẩu súng bắn chậm; cả đội chung ba chiêu; vật chắn là an toàn tuyệt đối; không có gì trên bản đồ để tranh ngoài mạng người.
+
+Bốn điều bản mới phải giữ:
+
+1. **Canh lực, không canh tâm.** Giữ để dồn lực, thả để ném, còn bay cầu vồng theo gió.
+2. **Đánh vào chỗ đất, không đánh vào người.** Quả nào cũng nổ cả vùng; đứng chụm là thua, đứng yên là chết.
+3. **Mỗi người một việc.** Mười hai con giáp, mỗi con một việc, chiêu nối được với nhau.
+4. **Ném còn phải có cây còn.** Ném lọt vòng là chuộc được bạn về.
+
+## Luật
 
 Mọi con số ở `src/nem-con/rules.js`.
 
-| | Đội Xanh | Đội Đỏ |
+- **Ném**: chỗ rơi chỉ do góc, lực và gió, không phải do tâm ngắm chỉ vào đâu. Giữ nút lâu thì lực mạnh, 1,5 giây là đầy. Chuột lên một độ thì góc ném lên đúng một độ. Dưới thanh lực ghi số góc và số lực để nhớ mà ném lại; vạch trắng là lực của lần trước. Ngẩng cao thì máy quay ngẩng ít hơn góc ném, nên vẫn thấy chỗ rơi. Trên điện thoại, tay giữ nút thì lực theo tay; chỉ khi bật tự ném và không có ngón nào giữ nút thì máy mới tự canh lực. Giữ thêm nút **Ném bổng** để qua tường, qua mái nhà.
+- **Bay lâu đau hơn**, nhiều nhất thêm bốn phần mười. Ném bổng đau hơn nhưng địch có thời gian chạy.
+- **Nổ cả vùng**, còn thường 3,9 tới 5,1 m, chiêu tới 10,7 m. Càng gần tâm càng đau: trong một phần tư bán kính đầu ăn trọn, ra xa giảm dần, tới mép còn 20%. Có vật chắn che giữa thì còn 35%: chỗ nấp vẫn đỡ đòn nhưng không còn an toàn hẳn. Trúng ngay vào người thì thêm một phần tư. Không trúng đồng đội.
+- **Gió** đổi mỗi 18 giây, từ lặng tới cấp 5. Cấp 5 đẩy quả ném 25 m lệch chừng 2 m. Đường ngắm: mức Dễ vẽ trọn và đã tính gió; mức Vừa vẽ trọn nhưng không tính gió; mức Khó chỉ vẽ nửa đầu.
+- **Vòng đỏ dưới đất** báo chỗ còn của địch sắp rơi, lòng vòng đầy dần tới lúc nổ. Ai cũng né được nếu chịu nhìn.
+- **Đòn nối**: địch đang chậm hay choáng thì ăn đau thêm một phần tư (số vàng).
+- **Hứng**: đánh trúng, chịu đòn, cứu người, bắt còn, ném lọt vòng đều thêm hứng. Đủ 100 thì ra chiêu lớn. Chiêu lớn không có giờ hồi.
+- **Bắt còn**: giơ tay nửa giây. Bắt được còn thường thì đầy túi, thêm 15 hứng, quả kế tiếp đau gấp rưỡi. Không bắt được chiêu.
+- **Máu** chỉ tự hồi tới một nửa. Muốn đầy phải nhờ Mùi, bánh chưng, Hợi, thùng tiếp tế hay cây còn.
+
+### Cây còn
+
+Ba cột tre treo vòng trên phố: một ở Ngã Ba, hai ở hai bên cách chừng 95 m. Mở từ giây 20. Ném lọt vòng (cao 7 m, rộng 2,5 m) thì cả đội hồi 30 máu, người ném thêm 40 hứng, đồng đội thêm 20, và **chuộc một người đã bị loại**, hiện ra dưới gốc cây với sáu phần mười máu. Mỗi người chỉ được chuộc một lần. Cây nghỉ 40 giây, hai đội dùng chung.
+
+Đây là chỗ lật kèo và là lý do để rời chỗ nấp: muốn cứu bạn thì phải ra đứng giữa phố mà canh lực.
+
+### Đồ nghề
+
+Nhặt thùng thì được giáp, đầy túi, hồi hai chiêu thường và một món đồ nghề. Mang một món một lúc.
+
+| Món | Việc |
+|---|---|
+| Ném Ba | Quả kế tiếp thành ba quả |
+| Còn To | Quả kế tiếp nổ rộng gấp rưỡi |
+| Bánh Chưng | Hồi 50 máu |
+| Cánh Diều | Bay tới chỗ tâm chỉ |
+| Lọng Giấy | Vòm chặn còn 4 giây |
+
+## Mười hai con giáp
+
+Một trận đủ 12 con, không trùng. Năm nhóm việc, mỗi nhóm chia đôi cho hai đội (`VIEC` trong `match.js`), nên đội nào cũng có người cứu, đỡ, khống chế, sát thương và cơ động. Chọn con nào thì con cùng việc sang đội kia.
+
+| Con | Vai | Chiêu 1 | Chiêu 2 | Linh thú (chiêu cuối) |
+|---|---|---|---|---|
+| Dần | Phá đội hình | Pháo Hoa | Thảm Lửa | Hổ Vồ: nhảy vồ hai lần, nổ rộng |
+| Thìn | Ném xa | Còn Gió | Sao Băng | Rồng Lướt: bay xuyên mọi thứ |
+| Dậu | Ném dồn | Chùm Ba | Còn Dội | Gà Chọi: hai con đuổi mổ |
+| Tý | Quấy rối | Thỏi Vàng | Nẫng Chiêu | Đàn Chuột: ba con đuổi cắn, làm chậm |
+| Tỵ | Khống chế | Vũng Bùn | Sóng Đẩy | Rắn Quấn: đuổi, choáng từng nhịp |
+| Mão | Gài bẫy | Còn Mai Phục | Trống Hội | Thỏ Dậm: nhảy bốn cú, choáng |
+| Mùi | Cứu đồng đội | Còn Lá Thuốc | Vườn Hoa | Dê Húc: mỗi cú hồi máu cho bạn yếu nhất |
+| Hợi | Nuôi quân | Kẹo Lạc | Mâm Cỗ | Heo Ủn: ủn địch, chạy qua bạn thì hồi máu |
+| Sửu | Đỡ đòn | Khiên Sen | Lọng Che | Trâu Húc: phóng thẳng, hất và choáng |
+| Tuất | Canh giữ | Gầm Vang | Giữ Nhà | Chó Săn: đuổi nhanh nhất, làm chậm |
+| Thân | Cơ động | Cưỡi Còn | Ném Đúp | Khỉ Quậy: chiêu của địch hồi chậm |
+| Ngọ | Xung phong | Phi Nước Đại | Vó Ngựa | Ngựa Xông: ba con càn ngang phố |
+
+Tên trong mã: `ot` Dần, `co` Thìn, `ga` Dậu, `rai` Tỵ, `meo` Mão, `nai` Mùi, `trau` Sửu, `soc` Thân, `chuot` Tý, `ngua` Ngọ, `cho` Tuất, `heo` Hợi.
+
+### Linh thú
+
+Luật ở `spirits.js`, hình ở `spirit-view.js`, số ở mục `thu` của chiêu thứ ba trong `rules.js`. Ba kiểu:
+
+- `lao`: phóng thẳng, hơi bẻ lái, húc mỗi người một lần. Né: bước ngang.
+- `san`: tự tìm đường đuổi địch gần, yếu hoặc đang chậm; cắn `can` miếng rồi tan. Né: chạy, hoặc ném nổ nó.
+- `vo`: nhảy vào chỗ địch, chỗ đáp có vòng đỏ báo trước. Né: ra khỏi vòng.
+
+Linh thú có máu, còn nổ trúng thì tan sớm; gặp Lọng Che của địch cũng tan. Vừa hết choáng thì 1,6 giây sau mới choáng lại được, để không ai bị giữ chân mãi.
+
+Đã bỏ vì thừa hoặc nặng máy: Mưa Còn, Gọi Gió, Pháo Tép, Xoáy Nước, Màn Sương, Hội Xuân, Dậm Đất, Bão Còn.
+
+Chiêu ném: **giữ nút chiêu để nhắm, thả để ném; chạm nhanh thì tự ném tới chỗ tâm chỉ**. Chiêu tại chỗ và linh thú thì bấm là ra.
+
+Thêm chiêu mới thường chỉ cần khai trong `NV` ở `rules.js`. Thêm hình nút `c-<k>` ở `hud.js` (linh thú tự lấy mặt thú). Con vật mới: thêm vào `DO`, `TEP` trong `tools/nem-con-people/zodiac.js`, đóng gói, khai trong `CON` ở `spirit-view.js`.
+
+## Nhận ra chiêu của ai
+
+Mỗi con giáp một màu và một mặt thú (`zodiac.js`, đủ 12 con). Không chỉ dựa vào màu: chỗ nào cũng có mặt thú. Viền ngoài huy hiệu vẫn là màu đội, vòng đỏ báo chỗ rơi của địch giữ nguyên.
+
+| Lúc | Thấy gì |
+|---|---|
+| Bắt đầu ra chiêu | Huy hiệu bật trên đầu, dấu dưới chân, thẻ trên màn hình ghi tên người và tên chiêu |
+| Quả còn đang bay | Huy hiệu bay theo, dải lụa và tia sáng màu con giáp; trong vòng báo có mặt thú |
+| Nổ | Bụi một màu con giáp, dấu in trên đất hơn một giây |
+| Vùng để lại (lửa, bùn, hoa, lọng) | Dấu trên đất và huy hiệu lơ lửng tới khi hết |
+| Đang có Khiên Sen, Ném Đúp | Dấu dưới chân |
+| Trúng mình | Thẻ đổi nền đỏ, ghi "trúng bạn" |
+
+Còn thường không mang dấu cho đỡ rối. Bẫy của địch chỉ lộ dấu khi lại gần 7 m, như cũ. Thẻ: chiêu lớn của ai cũng báo, chiêu thường chỉ báo của địch trong 45 m, nhiều nhất ba thẻ. `seals.js` vẽ tất cả dấu bằng hai lệnh vẽ.
+
+Ảnh ở màn chọn cắt từ tờ tranh của người dùng (`docs/con-giap/mau/12-con-giap.webp`) bằng `tools/nem-con-people/crop-portraits.py`, ra `src/ui/zodiac/`: đủ 12 con.
+
+## Chiến thuật
+
+Các bộ nối đáng tập:
+
+| Bộ | Cách đánh | Khắc bởi |
 |---|---|---|
-| Ném thường | Còn Chàm: ném dồn hơn, 7 quả một túi | Còn Lửa Hội: đau hơn, 6 quả một túi |
-| Chiêu 1 | Còn Gió: bay thẳng, xuyên nhiều người, hất lùi | Pháo Hoa: nổ bột màu, trúng cả vùng 5 m |
-| Chiêu 2 | Khiên Sen: đỡ 3 quả và hất trả về người ném | Còn Dội: nảy tường tối đa 4 lần, tự tìm địch, càng nảy càng đau |
-| Chiêu 3 | Màn Sương: địch không nhìn xuyên được, đội mình đứng trong thì hồi máu | Mưa Còn: vòng đỏ báo trước 1,1 giây rồi trút còn xuống |
+| Giữ chân rồi nổ | Rắn Quấn hoặc Chó Săn bám địch, cả đội ném vào đó | Lọng Che, ném nổ linh thú |
+| Bùn lửa | Vũng Bùn, rồi Thảm Lửa chồng lên | Phi Nước Đại (gỡ chậm), Sóng Đẩy |
+| Đẩy vào bẫy | Gài Còn Mai Phục sau chỗ nấp, rồi Sóng Đẩy | Đứng xa vật chắn |
+| Trống mở màn | Trống Hội, cả đội ném bổng cùng lúc | Tản ra trên 10 m |
+| Lùa đàn | Ngựa Xông hay Trâu Húc ép địch dạt sang bên, Pháo Hoa chờ sẵn | Tản ra hai bên đường |
+| Chuộc bạn | Lọng Che quanh cây còn, một người ném vòng | Pháo Hoa xuống gốc cây |
 
-- Quả còn bay mất thời gian và rơi dần, nên phải ném đón đầu và địch có thể né.
-- **Tụ lực** 0,8 giây: bay nhanh hơn và đau hơn tám phần mười.
-- **Bắt còn**: giơ tay nửa giây. Bắt được thì đầy túi, chiêu hồi nhanh thêm 3 giây, quả kế tiếp là Còn Trả Lễ đau gấp 1,8. Không bắt được Còn Gió và Pháo Hoa.
-- Ném trúng thì chiêu hồi nhanh hơn 0,7 giây. Nhặt thùng tiếp tế thì đầy túi và hồi hết chiêu.
-- Người lái xe không ném được, khách ngồi cùng thì ném được nhưng không ra chiêu.
+Nhịp một trận:
 
-Máy tính: chuột trái ném, giữ chuột phải tụ lực, E bắt, 1 2 3 chiêu, R lấy còn; còn lại như Shoot. Điện thoại: tâm chỉ đúng địch thì tự ném.
+1. **0 tới 30 giây**: tản ra lấy thùng, chọn đồ nghề. Chưa ai có chiêu lớn.
+2. **Vòng một, hai**: dò nhau bằng ném bổng, tích hứng, giành cây còn gần nhà.
+3. **Có người bị loại**: bên đông hơn giữ cây còn, bên thiếu phải dụ địch ra rồi chuộc bạn.
+4. **Vòng cuối**: chỗ đứng hẹp nên chiêu vùng mạnh nhất; đội còn giữ hứng cho chiêu lớn thường thắng.
+
+## Phím
+
+Máy tính: giữ rồi thả chuột trái để ném, giữ chuột phải để ném bổng, 1 2 3 chiêu, E bắt, G đồ nghề, R lấy còn; còn lại như Shoot. Mặc định nhìn từ sau vai cho thấy đường bay, đổi được ở Cài đặt.
+
+Điện thoại: giữ nút Ném rồi thả. Bật **Tự ném** (mặc định) thì chỉ cần quay về phía địch, máy tự dồn đúng lực rồi thả; nút Ném bổng chạm một lần là bật, chạm nữa là tắt.
 
 ## Tệp trong `src/nem-con`
 
 | Tệp | Việc |
 |---|---|
-| `rules.js` | Số liệu hai đội, chiêu, độ khéo của máy |
-| `match.js`, `throws.js` | Trận đấu; ném, bắt, chiêu, quả còn bay. Không đụng tới hình |
-| `bots.js` | Máy: ném đón đầu, tụ lực, bắt, ra chiêu |
+| `rules.js` | Số liệu nhân vật, chiêu, gió, hứng, cây còn, đồ nghề, độ khéo của máy; công thức tính lực |
+| `match.js`, `throws.js` | Trận đấu, đội hình, chuộc người; dồn lực, đường bay, nổ, chiêu, vùng, cây còn. Không đụng tới hình |
+| `spirits.js`, `spirit-view.js` | Linh thú: luật đuổi, húc, vồ; hình |
+| `bots.js` | Máy: tính lực, bù gió, né chỗ sắp rơi, ra chiêu theo vai, ném vòng chuộc bạn |
+| `effects.js` | Đường ngắm, vòng báo, vùng, cây còn, nổ |
+| `zodiac.js`, `seals.js` | Màu và mặt thú 12 con giáp; dấu trên đất và huy hiệu trong cảnh |
 | `fighter.js`, `ball.js` | Nhân vật và dáng đứng; quả còn |
-| `effects.js` | Vệt lụa, cánh hoa, bột màu, khiên, sương, vòng báo, đèn trời |
 | `first-person.js`, `controls.js`, `hud.js`, `style.js`, `sound.js` | Tay trước mắt, phím và nút, bảng trên màn hình, tiếng |
 | `index.js` | Ghép tất cả, máy quay |
 
@@ -40,6 +148,10 @@ Bản đồ, vật chắn, vòng bo, ô tô, bản đồ nhỏ lấy thẳng t�
 Cách vẽ, màn vào chơi và cài đặt giống Shoot (`SHOOTER.md`, mục Cách vẽ nhẹ). Màu nhân vật đứng ngoài khâu chỉnh màu của cảnh (`toneMapped: false` trong `toon.js`).
 
 ## Nhân vật
+
+**Trong trận dùng 12 mô hình con giáp** ở `src/models/zodiac/`, dựng từ bộ ảnh của người dùng bằng `tools/nem-con-people/zodiac*.js`; mặt lưng là phần đoán. Áo theo con giáp nên màu đội nằm ở viền người, vòng dưới chân và quả còn trên tay. Điện thoại dùng lưới thưa, ảnh nhỏ hơn.
+
+Bốn người cũ dưới đây chỉ còn dùng ở đêm hội Tết.
 
 Bốn người chibi: `xanh-nam`, `xanh-nu`, `do-nam`, `do-nu`. Người dùng duyệt ngày 31/12/2026. **Một dáng chung**, người khác chỉ đổi màu và quần áo. Ảnh: `docs/nem-con/16-bon-nhan-vat.png`, trong trận `17-trong-tran.png`; so với mẫu của người dùng: `13-so-voi-mau-ban-moi.png`.
 
@@ -60,4 +172,8 @@ node tools/nem-con-people/capture.mjs look.js "nen=dfe6ee&goc=truoc,sau,ngang" <
 
 ## Kiểm tra
 
-`npm run test:nem-con` (chừng một phút). Đo cân sức hai đội: `node tools/tests/nem-con.mjs --tran=12`. Ngày 31/12/2026, 72 trận ở ba mức: Đỏ thắng 40, Xanh 32, số lần hạ 210 và 217. **Bản đồ khu phố đổi thì đo lại**: cũng bộ số cũ từng hòa 18 đều, sau khi bản đồ đổi thì Xanh thắng 26 trên 36.
+`npm run test:nem-con` (dưới một phút). Đo cân sức: `node tools/tests/nem-con.mjs --tran=32` (chừng ba phút); mỗi trận đổi đội và đổi nhân vật của người chơi, vì để cố định thì số bị lệch.
+
+Ngày 01/01/2027, bản 12 linh thú, 36 trận máy đấu máy ở ba mức: Đỏ 20, Xanh 16, mỗi trận chừng 3 phút; từng con thắng 39 tới 61% (36 lượt mỗi con nên sai số chừng 8%). Hai đội phải xuất phát cách Ngã Ba như nhau (`LUI` trong `match.js`): lệch 62 m là một bên thắng 7 trên 10. Đây là số của máy chơi, người thật có thể khác. **Bản đồ khu phố đổi thì đo lại.**
+
+Ảnh: `docs/nem-con/18-luat-moi-ngam.png`, `19-chon-nhan-vat.png` (bản trước con giáp), `20-chon-con-giap.png`, `21-chieu-con-giap.png` (bản trước linh thú), `22-linh-thu.png`, `23-linh-thu-dien-thoai.png`. Chụp lại: `node tools/nem-con-shots.mjs <thư mục> chon,ot:2,rai:2 [--dt]`.

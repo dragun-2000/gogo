@@ -46,7 +46,7 @@ Hỏi người dùng trước khi tải. Xong thì chạy `run.py kiem-tra`, r�
 **Đã thử tới đâu trên Ubuntu:** cài đủ thư viện và vẽ tranh (cả vẽ lại từ tranh có sẵn) đã chạy được trên Ubuntu 24.04, i7-6700T, 31 GB RAM: tranh 1024x1024 mất 7 đến 8 phút. Dựng khối bằng TripoSG trên Ubuntu CHƯA thử.
 - Máy thiếu `python3.12-venv` mà không có quyền sudo: `python3.12 -m venv --without-pip DIR` rồi `python3.12 -m pip --python DIR/bin/python install -U pip`.
 - Kết quả vẽ có thể khác đôi chút giữa các máy dù cùng số `--seed`.
-- Có card NVIDIA: các tệp ở đây đang ép chạy CPU. Muốn dùng card phải cài torch bản CUDA và sửa `draw.py`, `make-mesh.py`, `low-memory-run.py`; khi đó có thể cân nhắc mô hình mạnh hơn (Hunyuan3D, TRELLIS), đọc giấy phép trước.
+- Có card NVIDIA: các tệp ở đây đang ép chạy CPU. Muốn dùng card phải cài torch bản CUDA và sửa `draw.py`, `make-mesh.py`, `low-memory-run.py`; khi đó có thể cân nhắc mô hình mạnh hơn (Hunyuan3D, TRELLIS), đọc giấy phép trước. TRELLIS.2: xem `docs/TRELLIS2.md`.
 - Biến môi trường: `V3D_HOME` nơi cài công cụ, `CAN_GB` bộ nhớ trống tối thiểu mới chạy (4.5), `SAN_GB` ngưỡng tự dừng (0.6), `LUONG` số luồng CPU, `NOI_GOI` nơi ghi tệp .model, `GAME` thư mục game khi soi, `TAM` nơi để ảnh soi.
 
 ## Dựng một linh sủng

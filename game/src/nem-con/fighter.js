@@ -4,22 +4,31 @@ import * as T from 'three';
 import {SUC} from '../graphics/device.js';
 import {quaCon} from './ball.js';
 import {sonHoatHinh} from './toon.js';
-import xanhNam from '../models/nem-con/xanh-nam.model';
-import xanhNu from '../models/nem-con/xanh-nu.model';
-import doNam from '../models/nem-con/do-nam.model';
-import doNu from '../models/nem-con/do-nu.model';
+import {NV} from './rules.js';
+import ty from '../models/zodiac/mouse.model';
+import suu from '../models/zodiac/ox.model';
+import dan from '../models/zodiac/tiger.model';
+import mao from '../models/zodiac/rabbit.model';
+import thin from '../models/zodiac/dragon.model';
+import ti from '../models/zodiac/snake.model';
+import ngo from '../models/zodiac/horse.model';
+import mui from '../models/zodiac/goat.model';
+import than from '../models/zodiac/monkey.model';
+import dau from '../models/zodiac/rooster.model';
+import tuat from '../models/zodiac/dog.model';
+import hoi from '../models/zodiac/pig.model';
 
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), QT = () => new T.Quaternion();
 const cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, em = x => (x = cl(x), x * x * (3 - 2 * x));
 const X = V(1, 0, 0), Y = V(0, 1, 0), Z = V(0, 0, 1);
 
-const doc = async url => {
+const doc = async (url, nho) => { // nho: con vật nhỏ, trên điện thoại ảnh chỉ cần nửa cỡ
   const b = await (await fetch(url)).arrayBuffer(), n = new DataView(b).getUint32(0, true), goc = 4 + n;
   const h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n)));
   const mang = (C, k) => new C(b.slice(goc + h.khoi[k][0], goc + h.khoi[k][0] + h.khoi[k][1]));
   const anh = async k => {
     const im = await createImageBitmap(new Blob([mang(Uint8Array, k)], {type: 'image/webp'}), {
-      premultiplyAlpha: 'none', colorSpaceConversion: 'none', ...(SUC && {resizeWidth: k == 'huong' ? 512 : 768, resizeHeight: k == 'huong' ? 512 : 768, resizeQuality: 'high'})
+      premultiplyAlpha: 'none', colorSpaceConversion: 'none', ...(SUC && {resizeWidth: (k == 'huong' ? 256 : 512) >> nho, resizeHeight: (k == 'huong' ? 256 : 512) >> nho, resizeQuality: 'high'})
     });
     const t = new T.Texture(im);
     t.flipY = false;
@@ -34,8 +43,8 @@ const doc = async url => {
 // dáng dựng cao 1,48 m; vào game phóng lên 1,73 m cho vừa cửa nhà, ô tô
 const CO = 1.17, CO_XE = .78; // CO_XE: ngồi ô tô thu nhỏ lại cho đầu khỏi chọc nóc
 
-export const napNguoi = async (url, mau) => {
-  const {h, mang, anh} = await doc(url), g = new T.BufferGeometry();
+export const napNguoi = async (url, mau, nho = false) => {
+  const {h, mang, anh} = await doc(url, nho), g = new T.BufferGeometry();
   const dat = (k, a, n, c) => g.setAttribute(k, new T.BufferAttribute(a, n, c));
   dat('position', Float32Array.from(mang(Int16Array, 'p'), x => x / 16000 * CO), 3);
   dat('normal', mang(Int8Array, 'n'), 4, true); // số thứ tư bỏ không, cho thẳng hàng 4 byte
@@ -47,22 +56,25 @@ export const napNguoi = async (url, mau) => {
   const thua = new T.BufferGeometry(); // lưới thưa: chung đỉnh, ít tam giác
   for (const k in g.attributes) thua.setAttribute(k, g.attributes[k]);
   thua.setIndex(new T.BufferAttribute(mang(Uint16Array, 'i2'), 1));
-  const m = sonHoatHinh(await anh('map'), mau, await anh('huong'));
+  const anhMau = await anh('map'), anhHuong = await anh('huong');
+  const dungM = () => { const m = sonHoatHinh(anhMau, mau, anhHuong, h.motMat); if (h.motMat) m.side = T.FrontSide; return m; }; // hình toàn khối kín: vẽ cả mặt trong thì lúc vải uốn sẽ lộ vệt đen
+  const m = dungM();
   const heads = h.heads.map(p => V(...p).multiplyScalar(CO));
-  return {g, thua, m, mem: h.mem || 0, quaTo: h.quaTo * CO, cao: h.heads[0][1] * CO / .93, // cao: chân dài bằng mấy phần người thật
+  return {g, thua, m, dungM, mem: h.mem || 0, quaTo: h.quaTo * CO, cao: h.heads[0][1] * CO / .93, // cao: chân dài bằng mấy phần người thật
     tayK: h.tayK * CO, vai: h.vaiY * CO, banTo: h.banTo * CO, heads, parent: h.parent, bones: h.bones, sung: QT().setFromRotationMatrix(new T.Matrix4().fromArray(h.sung)), tay: QT().setFromRotationMatrix(new T.Matrix4().fromArray(h.tay)),
     inv: heads.map(p => new T.Matrix4().makeTranslation(-p.x, -p.y, -p.z))};
 };
 
 // HEROES.motions là gói động tác chung của các anh hùng
 export async function napNguoiNem(motions) {
-  const L = await Promise.all([[xanhNam, '#3d9bff'], [xanhNu, '#3d9bff'], [doNam, '#ff6a26'], [doNu, '#ff6a26']].map(q => napNguoi(...q)));
+  const L = Object.fromEntries(await Promise.all(Object.entries({ty, suu, dan, mao, thin, ti, ngo, mui, than, dau, tuat, hoi}).map(async ([k, url]) => [k, await napNguoi(url, '#3d9bff')])));
   const c = motions.clip.run, b = Uint8Array.from(atob(c.q), k => k.charCodeAt(0));
   const run = {n: c.n, y: c.y, q: Float32Array.from(new Int16Array(b.buffer), x => x / 32767)};
-  return {'xanh-nam': L[0], 'xanh-nu': L[1], 'do-nam': L[2], 'do-nu': L[3], qua: {xanh: quaCon('xanh'), do: quaCon('do')}, run, thuTu: motions.bones};
+  return {...L, qua: {xanh: quaCon('xanh'), do: quaCon('do')}, run, thuTu: motions.bones};
 }
-// người thứ i của một đội: nam nữ xen kẽ
-export const dangNguoi = r => `${r.loai}-${(r.i + r.doi) % 2 ? 'nam' : 'nu'}`;
+// Hình theo con giáp của nhân vật. Áo không có màu đội nên viền sáng quanh người tô màu đội (toMau), dưới chân có vòng màu đội (index.js)
+export const dangNguoi = r => NV[r.nv].giap;
+const VIEN = {xanh: '#3d9bff', do: '#ff6a26'};
 
 const HIP = 0, SP = 1, NE = 2, HD = 3, CHAN = [12, 13, 14, 15, 16, 17];
 const q0 = QT(), q1 = QT(), q2 = QT(), qh = QT(), v0 = V(), v1 = V(), v2 = V(), v3 = V(), m0 = new T.Matrix4();
@@ -83,11 +95,12 @@ const DANG = {
   phao: {P: [-.36, 1.78, -.12, 1.8, 0], T: [.20, 1.50, .42, .9, -.2], than: -.6},
   doi: {P: [-.48, 1.22, -.10, .4, -.3], T: [.18, 1.34, .44, .4, -.2], than: -.75},
   sen: {P: [-.12, 1.12, .36, .9, .4], T: [.12, 1.12, .36, .9, -.4], than: 0},
-  suong: {P: [-.44, 1.58, .20, 1.5, -.3], T: [.44, 1.58, .20, 1.5, .3], than: 0},
+  // chiêu không có dáng riêng thì mượn dáng gần giống (THAY)
   mua: {P: [-.24, 1.92, .04, 1.65, 0], T: [.24, 1.92, .04, 1.65, 0], than: 0},
   lay: {P: [-.23, .97, .10, -.7, .1], T: [.22, 1.20, .30, .6, -.3], than: -.05},
   mung: {P: [-.36, 1.86, .06, 1.6, 0], T: [.36, 1.84, .06, 1.6, 0], than: 0}
 };
+const THAY = {trong: 'mua', sao: 'mua', long: 'sen', dup: 'sen', phi: 'sen', sua: 'sen', giu: 'sen', mam: 'sen', song: 'phao', lua: 'phao', chum: 'doi', keo: 'doi', vo: 'doi', ...Object.fromEntries(Object.values(NV).map(v => [v.chieu[2].k, 'mua']))}; // gọi linh thú: giơ hai tay
 // nhìn từ trong mắt: tay đưa lên cao và ra trước hơn cho lọt vào khung hình
 const DANG_MAT = {
   nghi: {P: [-.25, 1.30, .50, .75, .25], T: [.27, 1.30, .46, .55, -.35], than: 0},
@@ -100,8 +113,9 @@ const DANG_MAT = {
 };
 
 export class NguoiNem {
-  constructor(kho, ai) {
+  constructor(kho, ai, doi) { // ai: con giáp; cả trận mỗi con một người nên vật liệu tô thẳng màu đội
     const d = kho[ai];
+    if (doi) d.m.userData.vien.value.set(VIEN[doi]);
     Object.assign(this, {kho, d, ai, root: new T.Group(), pha: Math.random() * 9, di: 0, xoayChan: 0, than: -.12, tP: V(-.27, 1.19, .27), tT: V(.25, 1.12, .25), qP: QT(), qT: QT(), quay: 0, xuong: 0});
     this.bones = d.heads.map((h, i) => {
       const b = new T.Bone(), p = d.parent[i];
@@ -117,7 +131,7 @@ export class NguoiNem {
     this.thua(SUC);
     this.lac = Array.from({length: d.mem}, () => [0, 0, 0, 0]); // xương mềm: góc trước sau, vận tốc, góc ngang, vận tốc
     this.w = d.heads.map(QT);
-    const c = kho.qua[ai.split('-')[0]];
+    const c = kho.qua[doi || 'xanh'];
     this.qua = new T.Mesh(c.g, c.m); // quả còn trên tay
     this.qua.frustumCulled = false;
     this.root.add(this.qua);
@@ -135,7 +149,7 @@ export class NguoiNem {
     const {d, w, bones, kho: {run, thuTu}} = this, H = d.heads, dt = Math.min(.1, s.dt), k = 1 - Math.exp(-dt * 12), cui = s.cui || 0;
     const v = Math.hypot(s.vx, s.vz), chay = this.di += ((v > .3 ? cl(v / 3.2) : 0) - this.di) * k;
     // tay đang làm gì
-    const BO = s.mat ? DANG_MAT : DANG, L = n => BO[n] || BO.tu;
+    const BO = s.mat ? DANG_MAT : DANG, L = n => BO[n] || BO[THAY[n]] || BO.tu;
     let D = L('nghi'), nhanh = 13;
     if (s.mung) D = DANG.mung;
     else if (s.giat > .62) { D = L('vung'); nhanh = 45; }
@@ -227,7 +241,7 @@ export class NguoiNem {
     w[8].copy(w[SP]);
     // quả còn: đứng yên thì nằm trên nắm tay; tụ lực thì cầm cuống quay tròn, càng đầy càng nhanh
     const Q = this.qua, tu = s.luc > 0 && s.giat <= .12;
-    Q.visible = !s.lai && !(s.khien > 0) && !(s.bat > 0) && s.dan > 0 && s.giat <= .12 && !(s.nap >= 0 && s.nap < .7) && s.chet < 0 && !s.mung && s.da != 'sen' && s.da != 'suong';
+    Q.visible = !s.lai && !(s.khien > 0) && !(s.bat > 0) && s.dan > 0 && s.giat <= .12 && !(s.nap >= 0 && s.nap < .7) && s.chet < 0 && !s.mung && THAY[s.da] != 'sen' && s.da != 'sen' && THAY[s.da] != 'mua';
     Q.scale.setScalar((s.mat ? .72 : 1) * d.quaTo); // sát mắt thì quả còn thu nhỏ cho khỏi che đường
     this.quay += dt * (tu ? 9 + 13 * s.luc : 0);
     this.xuong += ((tu ? 1 : 0) - this.xuong) * kt;

@@ -1,5 +1,5 @@
 // Đo sức vẽ của đấu súng lúc đông người: máy tính mất bao lâu, card đồ họa mất bao lâu, mấy lệnh vẽ, có khung nào khựng không. Chỉ đo, không chấm đạt hay hỏng.
-//   node tools/tests/shooter-speed.mjs [--anh=THƯ_MỤC] [--dt] [--rong=1280x720]     --dt: giả điện thoại; --con: đo ném còn; --anh: chụp từng chỗ đứng
+//   node tools/tests/shooter-speed.mjs [--anh=THƯ_MỤC] [--dt] [--rong=1280x720]     --dt: giả điện thoại; --con: đo ném còn, cứ hai giây bốn linh thú ra một lượt; --cham=4: CPU chậm đi bốn lần, cỡ điện thoại tầm trung; --anh: chụp từng chỗ đứng; --soi: hàm nào ngốn nhất
 import {spawn} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,6 +19,7 @@ try {
     await p.goi('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 5});
     await p.goi('Emulation.setDeviceMetricsOverride', {width: W, height: H, deviceScaleFactor: 2, mobile: true});
   }
+  if (co('cham')) await p.goi('Emulation.setCPUThrottlingRate', {rate: +co('cham')});
   await p.vao(`http://localhost:${CONG}/#m=1&ban=1${process.argv.includes('--con') ? '&con=1' : ''}`);
   await p.chay('chayKhung(30); 0');
   console.log(await p.chay(`(() => { const g = G.ban.R.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return g.getParameter(e.UNMASKED_RENDERER_WEBGL) + ', ' + G.ban.R.domElement.width + 'x' + G.ban.R.domElement.height; })()`));
@@ -33,8 +34,22 @@ try {
       const o = q == r ? khu.cho(a.x, a.z) : (() => { const c = P(${m} + 9 + (i * 7 % 23), ${t} + (i % 5 - 2) * 2.1); return khu.cho(c.x, c.z); })();
       Object.assign(q, {x: o.x, z: o.z, y: khu.nen.cao(o.x, o.z) ?? 0, may: false, di: [0, 0], batTu: 0, mau: 1e9, yaw: Math.atan2(h.x - a.x, h.z - a.z) + (q == r ? 0 : Math.PI + i), bop: q != r});
     });
-    window.giu = () => { for (const q of van.ds) { q.dan = 30; q.mau = 1e9; if (q != r) q.yaw += .02; } };
+    window.giu = () => { for (const q of van.ds) { q.dan = 30; q.mau = 1e9; if (q != r) q.yaw += .02; } if (van.thu && (window.dem_ = (window.dem_ || 0) + 1) % 120 == 1) { const L = [...van.ds].sort(() => Math.random() - .5).slice(0, 4); for (const q of L) { const d = van.ds.find(e => e.doi != q.doi); q.hung = 100; q.choang = 0; q.nham = {x: d.x, y: d.y + 1, z: d.z}; van.don.raChieu(q, 2); } } if (van.thu && window.dem_ % 20 == 5) { const q = van.ds[window.dem_ / 20 % van.ds.length | 0]; van.don.no({x: q.x, y: q.y + .5, z: q.z}, 1 - q.doi, van.ds.find(e => e.doi != q.doi), {st: 1, r: 6}, ''); } };
   })()`;
+  if (process.argv.includes('--soi')) { // hàm nào ngốn thời gian nhất, gộp theo tên
+    await p.chay(dat(1180, 0) + '; 0');
+    for (let i = 0; i < 25; i++) { await p.chay('giu(); chayKhung(4); 0'); await new Promise(r => setTimeout(r, 120)); }
+    await p.goi('Profiler.enable'); await p.goi('Profiler.setSamplingInterval', {interval: 200}); await p.goi('Profiler.start');
+    await p.chay('for (let i = 0; i < 400; i++) { giu(); chayKhung(1); } 0');
+    const {profile: f} = await p.goi('Profiler.stop'), M = new Map(f.nodes.map(n => [n.id, n])), K = {}, T = {};
+    f.samples.forEach((id, i) => { const n = M.get(id), g = (n.callFrame.functionName || '?') + ':' + n.callFrame.lineNumber + ':' + n.callFrame.columnNumber; K[g] = (K[g] || 0) + f.timeDeltas[i]; });
+    const cong = n => { n.tong = (n.hitCount || 0) + (n.children || []).reduce((a, c) => a + cong(M.get(c)), 0); return n.tong; }; cong(f.nodes[0]);
+    for (const n of f.nodes) { const g = (n.callFrame.functionName || '?') + ':' + n.callFrame.columnNumber; T[g] = (T[g] || 0) + n.tong; }
+    const ms = f.samples.length / 400 * .2 / f.samples.length;
+    console.log('Riêng:\n' + Object.entries(K).sort((a, b) => b[1] - a[1]).slice(0, 22).map(([k, v]) => `  ${(v / 4e5).toFixed(2)} ms  ${k}`).join('\n'));
+    console.log('Cả phần gọi tiếp:\n' + Object.entries(T).sort((a, b) => b[1] - a[1]).slice(0, 40).map(([k, v]) => `  ${(v * ms).toFixed(2)} ms  ${k}`).join('\n'));
+    await b.dong(); process.exit(0);
+  }
   for (const [ten, m, t] of [['nga-ba', 1180, 0], ['pho-bac', 1330, 1], ['pho-nam', 980, -1], ['nha-trom', 760, 0]]) {
     await p.chay(dat(m, t) + '; 0');
     for (let i = 0; i < 25; i++) { await p.chay('giu(); chayKhung(4); 0'); await new Promise(r => setTimeout(r, 120)); } // chờ khu này nạp xong

@@ -7,7 +7,7 @@ import {cachTam} from './zone.js';
 
 const kep = (x, a, b) => x < a ? a : x > b ? b : x, goc = a => Math.atan2(Math.sin(a), Math.cos(a));
 
-export function oTo({khu, van, bao, P}) {
+export function oTo({khu, van, bao, P, bai = BAI_XE}) {
   const {nen} = khu, L = van.xe = [];
   // các điểm trên mép xe, theo khung xe (x sang trái, z tới trước)
   const MEP = {};
@@ -354,7 +354,7 @@ export function oTo({khu, van, bao, P}) {
       lai(c, dt);
       for (const r of c.ghe) if (r) dat(r);
     },
-    moi() { L.length = 0; BAI_XE.forEach((g, i) => L.push(xeMoi(g, i))); },
+    moi() { L.length = 0; bai.forEach((g, i) => L.push(xeMoi(g, i))); },
     nhip(dt) {
       for (const c of L) {
         if (c.chet >= 0) {

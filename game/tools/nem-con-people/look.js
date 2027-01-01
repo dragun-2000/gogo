@@ -2,6 +2,10 @@
 import * as T from 'three';
 import motions from '../../src/models/heroes/motions.json';
 import {napNguoi, napNguoiNem, NguoiNem} from '../../src/nem-con/fighter.js';
+import xanhNam from '../../src/models/nem-con/xanh-nam.model';
+import xanhNu from '../../src/models/nem-con/xanh-nu.model';
+import doNam from '../../src/models/nem-con/do-nam.model';
+import doNu from '../../src/models/nem-con/do-nu.model';
 import {setExposure} from '../../src/race/hero/hero-shading.js';
 const gui = (t, b) => fetch('/' + t, {method: 'POST', body: b}), Q = new URLSearchParams(location.search);
 addEventListener('error', e => gui('loi', e.message + ' ' + e.lineno));
@@ -27,6 +31,7 @@ addEventListener('unhandledrejection', e => gui('loi', '' + (e.reason?.stack || 
   s.add(f);
   const chup = async ten => { R.render(s, cam); await gui('tep/' + ten + '.png', await new Promise(r => R.domElement.toBlob(r, 'image/png'))); };
   const kho = await napNguoiNem(motions);
+  for (const [k, u] of Object.entries({'xanh-nam': xanhNam, 'xanh-nu': xanhNu, 'do-nam': doNam, 'do-nu': doNu})) kho[k] = await napNguoi(u, '#3d9bff');
   for (const k of (Q.get('duyet') || '').split(',').filter(k => k)) kho[k] = await napNguoi('/duyet/' + k + '.model', '#3d9bff'); // bản chờ duyệt nằm trong duyet/
   const ai = (Q.get('ai') || Object.keys(kho).filter(k => k.includes('-')).join()).split(','), goc = (Q.get('goc') || 'truoc,sau,mat,dang').split(',');
   let nguoiCuoi;

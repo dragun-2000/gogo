@@ -16,7 +16,7 @@ Game chạy đua 3D trên trình duyệt: tám anh hùng tưởng tượng chạ
 | `game/` | Toàn bộ mã nguồn game và công cụ |
 | `art-source/` | Ảnh mẫu và nguồn hình 3D: nằm ở nhánh `nguon-hinh`, lấy về bằng `npm run art-source` |
 | `.claude/skills/` | Cách dựng hình 3D và công cụ, Claude tự nhận |
-| `docs/` | `STRUCTURE.md`: sửa gì ở đâu. `HEROES-3D.md`: cách dựng nhân vật 3D. `HERO-PLAN.md`: kế hoạch ban đầu cho 14 anh hùng. `SHOOTER.md`: đấu súng. `NEM-CON.md`: màn ném còn. `MULTIPLAYER.md`: bản chơi nhiều người. `FLOW.md`: luồng vào xã, vào phòng. `MAP.md`: bản đồ xã. `TEST-PLAN.md`, `DEPLOYMENT.md`: thử bản v1.0.0 rồi triển khai |
+| `docs/` | `STRUCTURE.md`: sửa gì ở đâu. `HEROES-3D.md`: cách dựng nhân vật 3D. `TRELLIS2.md`: ghi chép về TRELLIS.2, chưa chạy thử. `HERO-PLAN.md`: kế hoạch ban đầu cho 14 anh hùng. `SHOOTER.md`: đấu súng. `NEM-CON.md`: màn ném còn. `MULTIPLAYER.md`: bản chơi nhiều người. `FLOW.md`: luồng vào xã, vào phòng. `MAP.md`: bản đồ xã. `TEST-PLAN.md`, `DEPLOYMENT.md`: thử bản v1.0.0 rồi triển khai |
 
 ## Sửa game
 
@@ -34,6 +34,8 @@ Chạy trong thư mục `game`:
 | `npm run test:online` | Cho 8 người máy đua một trận qua mạng (khoảng 2,5 phút) |
 | `npm run test:mobile` | Thử chơi chung trên điện thoại giả lập: thêm bớt máy, xoay ngang, cần điều khiển (khoảng nửa phút) |
 | `npm run test:app` | Thử chơi trọn màn hình trên điện thoại giả lập và khai báo app (khoảng 10 giây) |
+| `npm run test:learn` | Chơi trọn bài học mẫu ở ba cỡ màn hình (khoảng một phút) |
+| `npm run test:home` | Thử trang chọn: ba thể loại, bốn trường, chỉ tải phần đã chọn (khoảng một phút) |
 | `npm run test:flow` | Thử luồng vào xã, tạo nhân vật, vào phòng, đua, về xã |
 | `npm run test:shooter` | Thử màn chọn chế độ và đấu súng (khoảng nửa phút) |
 | `npm run test:nem-con` | Thử màn ném còn (khoảng một phút) |

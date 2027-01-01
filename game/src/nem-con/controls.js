@@ -4,7 +4,7 @@ import {chuot} from '../shooter/mouse.js';
 
 export function dieuKhien({$, canvas, van, cam, nho, choi, dung, mo, phongTo, xemTiep}) {
   const phim = new Set(), toi = () => van.toi;
-  let nhay = +nho.get('bs.nhay') || 10, zoom = false, tiLe = 1, ham = 1, can = null, ngonBan = false, ngonPhanh = false;
+  let nhay = +nho.get('bs.nhay') || 10, zoom = false, tiLe = 1, ham = 1, can = null, ngonBan = false, ngonPhanh = false, chiTu = false; // chiTu: máy đang dồn lực giùm, chưa có ngón nào giữ nút
   const song = () => choi() && toi()?.chet < 0;
   const xoay = (dx, dy, k) => {
     const r = toi();
@@ -15,15 +15,16 @@ export function dieuKhien({$, canvas, van, cam, nho, choi, dung, mo, phongTo, xe
     r.yaw -= dx * k;
     r.pitch = Math.max(-1.1, Math.min(1.1, r.pitch - dy * k));
   };
-  const ra = (r, i) => van.don.raChieu(r, i);
+  // nút chiêu: giữ để nhắm, thả để ném; chạm nhanh thì tự ném tới chỗ tâm chỉ
+  const giu = i => { const r = toi(); if (r) { if (i >= 0) { if (song()) { r.giu = i; r.boNem = false; } } else r.giu = -1; } };
   const lam = {
-    nhay: r => van.nhay(r), nap: r => van.don.lay(r), bat: r => van.don.batCon(r), c0: r => ra(r, 0), c1: r => ra(r, 1), c2: r => ra(r, 2), xe: r => van.lenXuong(r), ghe: r => van.doiGhe(r),
+    nhay: r => van.nhay(r), nap: r => van.don.lay(r), bat: r => van.don.batCon(r), c0: () => giu(0), c1: () => giu(1), c2: () => giu(2), do: r => van.don.dungDo(r), xe: r => van.lenXuong(r), ghe: r => van.doiGhe(r),
     cui: r => { r.cuiMuon = !r.cuiMuon; },
     ngam: () => { zoom = !zoom; }
   };
   const goi = k => { if (song()) lam[k](toi()); };
 
-  const PHIM = {Space: 'nhay', KeyR: 'nap', KeyQ: 'ghe', KeyE: 'bat', Digit1: 'c0', Digit2: 'c1', Digit3: 'c2', Numpad1: 'c0', Numpad2: 'c1', Numpad3: 'c2', KeyC: 'cui', KeyF: 'xe'};
+  const PHIM = {Space: 'nhay', KeyR: 'nap', KeyQ: 'ghe', KeyE: 'bat', Digit1: 'c0', Digit2: 'c1', Digit3: 'c2', Numpad1: 'c0', Numpad2: 'c1', Numpad3: 'c2', KeyG: 'do', Digit4: 'do', KeyC: 'cui', KeyF: 'xe'};
   addEventListener('keydown', e => {
     if (e.code == 'Escape' || e.code == 'KeyP')
       return choi() && dung();
@@ -38,8 +39,8 @@ export function dieuKhien({$, canvas, van, cam, nho, choi, dung, mo, phongTo, xe
       return phongTo();
     PHIM[e.code] && goi(PHIM[e.code]);
   });
-  addEventListener('keyup', e => phim.delete(e.code));
-  addEventListener('blur', () => { phim.clear(); toi() && (toi().bop = false); });
+  addEventListener('keyup', e => { phim.delete(e.code); if (/^c\d/.test(PHIM[e.code])) giu(-1); });
+  addEventListener('blur', () => { phim.clear(); const r = toi(); r && Object.assign(r, {bop: false, giu: -1, cam: -1, luc: 0}); });
 
   // ---- chuột: mouse.js
   const ch = !cam && chuot({canvas, choi, dung, xoay,
@@ -113,6 +114,8 @@ export function dieuKhien({$, canvas, van, cam, nho, choi, dung, mo, phongTo, xe
         q.nut.classList.remove('an');
         if (q.nut.dataset.n == 'ban')
           ngonBan = false;
+        if (/^c\d/.test(q.nut.dataset.n))
+          giu(-1);
         if (q.nut.dataset.n == 'nhay')
           ngonPhanh = false;
       }
@@ -129,12 +132,13 @@ export function dieuKhien({$, canvas, van, cam, nho, choi, dung, mo, phongTo, xe
 
   return {
     khoa() { ch && ch.khoa(); },
+    get giuNem() { return ngonBan; },
     get nhay() { return nhay; },
     set nhay(v) { nhay = v; nho.set('bs.nhay', v); },
     get tiLe() { return tiLe; },
     set tiLe(v) { tiLe = v; },
     set ham(v) { ham = v; }, // tay chậm lại khi tâm đang nằm trên địch
-    // mỗi khung hình: ghi hướng đi. tuBan: tâm ngắm đang chỉ đúng địch và người chơi bật tự ném
+    // mỗi khung hình: ghi hướng đi. tuBan: có địch trước mặt và người chơi bật tự ném, máy giữ nút giùm
     nhip(r, tuBan) {
       ch && ch.nhip();
       if (!r)
@@ -161,10 +165,11 @@ export function dieuKhien({$, canvas, van, cam, nho, choi, dung, mo, phongTo, xe
         }
       }
       r.ngam = zoom;
-      if (cam)
+      if (cam) {
+        r.boNem = chiTu && !ngonBan && !tuBan; // mất dấu địch giữa chừng thì thôi, không ném bừa
         r.bop = ngonBan || tuBan;
-      else if (tuBan)
-        r.bop = true;
+        if (r.cam < 0 || ngonBan) chiTu = !ngonBan;
+      } else r.boNem = false;
     }
   };
 }

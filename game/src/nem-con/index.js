@@ -1,4 +1,4 @@
-// Màn "Đại Chiến Ném Còn": cùng bản đồ, vòng bo, ô tô, luật thắng thua với Shoot (../shooter), chỉ khác nhân vật và đòn đánh. Đấu với máy.
+// Màn "Đại Chiến Ném Còn": cùng bản đồ, vòng bo, ô tô với Shoot (../shooter), nhưng đánh bằng còn bay cầu vồng, tám nhân vật, gió và cây còn. Đấu với máy.
 // Vào bằng địa chỉ có `ban=1&con=1`: `ban=1` để tải đúng phần bản đồ của khu đấu, `con=1` để chọn màn này. Tài liệu: docs/NEM-CON.md.
 // Những phần dùng chung với Shoot lấy thẳng từ ../shooter; xóa phần súng sau này thì giữ lại các tệp được nhắc tới ở đây.
 import * as T from 'three';
@@ -7,7 +7,7 @@ import {DONGGOI} from '../graphics/mesh-packing.js';
 import {choNhe, veNhe} from '../shooter/light-render.js';
 import {SUC, napXong} from '../graphics/device.js';
 import {napNguoiNem, NguoiNem, dangNguoi} from './fighter.js';
-import {CHIEU, CON, DOI, MUC, O_TO} from './rules.js';
+import {DO, DOI, MUC, NV, O_TO} from './rules.js';
 import {TAM, cachTam} from '../shooter/zone.js';
 import {CUNG} from '../shooter/roads.js';
 import {XE} from '../shooter/car-size.js';
@@ -21,14 +21,16 @@ import {matDuongMoi} from '../shooter/road-view.js';
 import {hinhOTo} from '../shooter/car-view.js';
 import {banDo} from '../shooter/minimap.js';
 import {khuDau} from '../shooter/arena.js';
-import {tranDau} from './match.js';
+import {hinhLinhThu, napLinhThu} from './spirit-view.js';
+import {doiThu, tranDau} from './match.js';
 import {amThanh} from './sound.js';
 import {dieuKhien} from './controls.js';
 import {bangTin} from './hud.js';
 import {moCaiDat} from '../shooter/hud-common.js';
 import {hinh as ve_} from '../shooter/icons.js';
 import {tayCam} from './first-person.js';
-import {KIEU, khungMan} from './style.js';
+import {KIEU, khungMan, theNhanVat} from './style.js';
+import {GIAP, matThu} from './zodiac.js';
 
 export const CON_ = /[#&]con=1/.test(location.hash);
 const $ = id => document.getElementById(id), kep = (x, a, b) => x < a ? a : x > b ? b : x;
@@ -63,13 +65,13 @@ export async function vaoNemCon(dungCanh, san) {
   const khu = khuDau({nen, duong});
 
   await TAI.buoc('bs.nguoi', 'Gọi hai đội ra sân');
-  const kho = await napNguoiNem(window.HEROES.motions);
+  const [kho, khoThu] = await Promise.all([napNguoiNem(window.HEROES.motions), napLinhThu()]);
   delete window.HEROES;
 
   const bs = document.createElement('div'), css = document.createElement('style');
   css.textContent = KIEU;
   bs.id = 'bs';
-  bs.innerHTML = khungMan(CON, CHIEU);
+  bs.innerHTML = khungMan(NV);
   document.head.append(css);
   document.body.append(bs);
   const camUng = matchMedia('(pointer:coarse)').matches;
@@ -90,6 +92,11 @@ export async function vaoNemCon(dungCanh, san) {
   const bong = new T.InstancedMesh(new T.PlaneGeometry(1.25, 1.25).rotateX(-Math.PI / 2), bongM, 24);
   bong.frustumCulled = false;
   scene.add(bong);
+  // vòng màu đội dưới chân: áo con giáp không mang màu đội nên nhìn vòng này để biết bạn hay địch
+  const vongDoi = new T.InstancedMesh(new T.RingGeometry(.5, .62, 28).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({transparent: true, opacity: .85, depthWrite: false, toneMapped: false}), 12), mauDoi = DOI.map(d => new T.Color(d.k == 'do' ? '#ff4a2a' : '#2f8fff'));
+  vongDoi.setColorAt(0, mauDoi[0]);
+  vongDoi.frustumCulled = false;
+  scene.add(vongDoi);
   // ---- nghe trận đấu
   const nghe = (x, z) => { // độ lớn và bên trái phải của một tiếng
     const a = x - cam.position.x, b = z - cam.position.z, d = Math.hypot(a, b), r = xem();
@@ -104,8 +111,10 @@ export async function vaoNemCon(dungCanh, san) {
         for (const h of hinh.values()) h.bo();
         hinh.clear();
         chieuVe.don();
+        bang.donThe();
+        thuVe.don();
         for (const r of van.ds) {
-          const h = new NguoiNem(kho, dangNguoi(r));
+          const h = new NguoiNem(kho, dangNguoi(r), r.loai);
           scene.add(h.root);
           hinh.set(r, h);
         }
@@ -120,7 +129,7 @@ export async function vaoNemCon(dungCanh, san) {
       case 'nem': {
         const [to, lech] = e.r == toi ? [.6, 0] : nghe(e.r.x, e.r.z);
         chieuVe.nem(e.q);
-        if (e.q.loai == 'thuong' || e.q.loai == 'le') am.keu(e.q.luc > .6 || e.q.loai == 'le' ? 'nang' : 'nem', to, lech);
+        am.keu(e.q.loai == 'gio' ? 'gio' : e.q.luc > .6 || e.q.loai != 'thuong' ? 'nang' : 'nem', to, lech);
         break;
       }
       case 'gio': if (e.r == toi) am.keu('buoc', .8); break;
@@ -133,24 +142,46 @@ export async function vaoNemCon(dungCanh, san) {
         break;
       }
       case 'do': chieuVe.dO(e.q); am.keu('do_', ...(e.r == toi ? [.9, 0] : nghe(e.q.x, e.q.z))); break;
+      case 'da': { // bắt đầu ra chiêu: báo sớm để ai cũng kịp nhìn ra là của ai
+        const lon = e.c == NV[e.r.nv].chieu[2];
+        chieuVe.raChieu(e.r, lon);
+        if (e.r != toi && (lon || e.r.doi != toi.doi && Math.hypot(e.r.x - toi.x, e.r.z - toi.z) < 45)) bang.baoChieu(e.r, e.c.n);
+        break;
+      }
       case 'chieu': {
         const [to, lech] = e.r == toi ? [.9, 0] : nghe(e.r.x, e.r.z);
-        if (e.c.k == 'suong') chieuVe.suong(e.r);
-        am.keu({gio: 'gio', sen: 'sen', suong: 'suong', phao: 'nang', doi: 'nang', mua: 'nang'}[e.c.k], to, lech);
+        if (e.c.lam) am.keu('sen', to, lech);
+        if (e.c.thu) am.keu('trong', Math.min(1, to * 1.8), lech);
         if (e.r == toi) bang.bao(e.c.n, .9);
         break;
       }
-      case 'phao': {
-        const [to, lech] = nghe(e.q.x, e.q.z);
-        chieuVe.phao(e.q, e.r);
-        am.keu('phao', Math.min(1, to * 1.8), lech);
-        rung = Math.max(rung, to * .5);
+      case 'bung': {
+        const [to, lech] = nghe(e.x, e.z), lon = e.r > 6.5;
+        chieuVe.no(e);
+        am.keu(lon ? 'phao' : 'no', Math.min(1, to * (lon ? 1.8 : 1.3)), lech);
+        rung = Math.max(rung, to * (lon ? .5 : .15));
         break;
       }
+      case 'vung': chieuVe.vung(e.s); if (e.s.k != 'min') am.keu('suong', ...nghe(e.s.x, e.s.z)); break;
+      case 'can': chieuVe.can(e.o, e.r); am.keu('roi', ...nghe(e.r.x, e.r.z)); break;
+      case 'tan': chieuVe.tan(e.o); break;
+      case 'chan': chieuVe.chan(e.q); am.keu('do_', ...nghe(e.q.x, e.q.z)); break;
+      case 'hung': if (e.r == toi) { bang.bao(`Đủ hứng: ${NV[toi.nv].chieu[2].n}`, 1.6); am.keu('gianh', .5); } break;
+      case 'hoi': if (e.n > 3) { chieuVe.hoi(e.r); if (e.r == toi) am.keu('nhat', .5); } break;
+      case 'choang': if (e.r == toi) bang.bao('Choáng!', 1); break;
+      case 'nhom': if (e.ai == toi) bang.bao(`Trúng ${e.so} người!`, 1.2); break;
+      case 'doigio': am.keu('gio', .25); break;
+      case 'vong': {
+        const ta = e.r.doi == toi.doi;
+        chieuVe.vong(e.cot);
+        am.keu(ta ? 'gianh' : 'mat', .8);
+        bang.bao(`${e.r == toi ? 'Bạn' : e.r.ten} ném lọt vòng!` + (e.ve ? ` ${e.ve == toi ? 'Bạn' : e.ve.ten} được chuộc về` : ''), 2.4);
+        break;
+      }
+      case 'chuoc': if (e.r == toi) cu = ban = null; break;
+      case 'dungdo': if (e.r == toi) bang.bao(DO[e.do].n, 1); am.keu('nhat', ...(e.r == toi ? [.8, 0] : nghe(e.r.x, e.r.z))); break;
       case 'nay': chieuVe.nay(e.q); am.keu('doi', ...nghe(e.q.x, e.q.z)); break;
-      case 'cham': chieuVe.cham(e.q, e.r); am.keu('roi', nghe(e.q.x, e.q.z)[0] * .7, nghe(e.q.x, e.q.z)[1]); break;
-      case 'mua': am.keu('mua', Math.min(1, nghe(e.m.x, e.m.z)[0] * 1.6), nghe(e.m.x, e.m.z)[1]); break;
-      case 'roi': chieuVe.roi(e.x, e.y, e.z, e.m); if (Math.random() < .5) am.keu('roi', nghe(e.x, e.z)[0] * .8, nghe(e.x, e.z)[1]); break;
+      case 'cham': chieuVe.cham(e.q, e.r); if (e.r) am.keu('roi', nghe(e.q.x, e.q.z)[0] * .7, nghe(e.q.x, e.q.z)[1]); break;
       case 'trung':
         if (e.ai == toi && e.r != toi) {
           bang.trung(e.dau, e.st, e.r.mau <= 0);
@@ -159,6 +190,7 @@ export async function vaoNemCon(dungCanh, san) {
         if (e.r == toi) {
           am.keu('dinh');
           if (e.ai) bang.biBan(Math.atan2(e.ai.x - toi.x, e.ai.z - toi.z));
+          if (e.ai && e.ai != toi && NV[e.ai.nv].chieu.some(c => c.n == e.sung)) bang.baoChieu(e.ai, e.sung, true);
         }
         break;
       case 'ha':
@@ -166,6 +198,7 @@ export async function vaoNemCon(dungCanh, san) {
         chieuVe.loai(e.r);
         if (e.ai == toi && e.r != toi) { am.keu('ha'); bang.haDich(e.r.ten); }
         if (e.r == toi) bang.bao(e.ai ? `${e.ai.ten} loại bạn` : e.bo ? 'Bạn bị loại ngoài vòng bo' : 'Bạn đã bị loại', 2.5);
+        else if (e.r.doi == toi.doi && !e.r.daChuoc && toi.chet < 0) bang.bao(`${e.r.ten} bị loại. Ném lọt vòng cây còn để chuộc về`, 2.6);
         break;
       case 'nap': if (e.r == toi) am.keu('nap'); break;
       case 'napxong': if (e.r == toi) am.keu('napxong'); break;
@@ -176,7 +209,7 @@ export async function vaoNemCon(dungCanh, san) {
         break;
       case 'xuong': am.keu('cua', e.r == toi ? .9 : nghe(e.c.x, e.c.z)[0]); if (e.r == toi) cu = null; break;
       case 'va': { const [to, lech] = nghe(e.c.x, e.c.z); am.keu('va', Math.min(1, to * 1.6) * kep(e.manh / 12, .3, 1), lech); if (toi.xe == e.c) rung = Math.max(rung, .4); break; }
-      case 'nhat': if (e.r == toi) { am.keu('nhat'); bang.bao(e.q.to ? 'Đầy giáp, đầy máu' : 'Đầy giáp', 1.2); } break;
+      case 'nhat': if (e.r == toi) { am.keu('nhat'); bang.bao(toi.do ? `Có ${DO[toi.do].n}` : 'Đầy giáp', 1.2); } break;
       case 'tha': am.keu('gianh', .6); bang.bao('Thùng lớn đang thả dù'); break;
       case 'bo':
         am.keu(e.e == 'thu' ? 'bo' : 'dem', .8);
@@ -188,7 +221,9 @@ export async function vaoNemCon(dungCanh, san) {
         break;
     }
   };
-  const van = tranDau({khu, P, soMoiDoi: camUng || navigator.deviceMemory <= 4 ? 4 : 5, bao});
+  const van = tranDau({khu, P, soMoiDoi: 6, // đủ 12 con giáp, không ai trùng ai
+     bao});
+  const thuVe = hinhLinhThu({scene, kho: khoThu, van});
   const chieuVe = chieuHinh({scene, cam, van, kho, cao: nen.cao});
   // bị loại rồi thì xem tiếp theo một đồng đội còn sống
   let ban = null;
@@ -203,13 +238,16 @@ export async function vaoNemCon(dungCanh, san) {
     if (L.length && van.toi.chet >= 1.5) { ban = L[(L.indexOf(ban) + 1) % L.length]; cu = null; }
   };
   const bang = bangTin({$, cam: camUng, van}), xeHinh = hinhOTo({scene, cam, van, hieu}), map = banDo({$, khu, van}), tay = tayCam({kho, cam, R, scene});
-  let nhapVai = nho.get('bs.goc') != 'vai';
+  let nhapVai = nho.get('nc.goc') == 'mat'; // mặc định nhìn từ sau vai cho thấy rõ đường còn bay
 
   // ---- màn hình
   const cai = moCaiDat($);
-  let man = 'menu', henHet = 0, doi = +(nho.get('bs.doi') ?? 1), muc = nho.get('bs.muc') in MUC ? nho.get('bs.muc') : 'de', tuBan = nho.get('bs.tuban') != 0;
+  let man = 'menu', henHet = 0, doi = +(nho.get('bs.doi') ?? 1), muc = nho.get('bs.muc') in MUC ? nho.get('bs.muc') : 'de', tuBan = nho.get('bs.tuban') != 0, nv = nho.get('nc.nv') in NV ? nho.get('nc.nv') : 'ot';
+  const tuong = [];
+  let datTuong = false;
   const mo = k => {
     man = k;
+    if (k == 'menu') doiTuong();
     cai(k);
     $('bs-menu').hidden = k != 'menu';
     $('bs-nghi').hidden = k != 'nghi';
@@ -227,7 +265,7 @@ export async function vaoNemCon(dungCanh, san) {
   const dk = dieuKhien({$, canvas: R.domElement, van, cam: camUng, nho, choi: () => man == 'choi', dung: () => man == 'choi' && mo('nghi'), mo: am.mo, phongTo: () => map.doi(), xemTiep});
   const batDau = () => {
     am.mo();
-    van.moi(doi, MUC[muc]);
+    van.moi(doi, MUC[muc], nv);
     // vài trận đầu: hiện mấy phím chính trong lúc đếm ngược, quen rồi thì thôi
     const lan = +nho.get('nc.lan') || 0;
     $('bs-phim').hidden = camUng || lan >= 3;
@@ -238,9 +276,26 @@ export async function vaoNemCon(dungCanh, san) {
     mo('choi');
     dk.khoa();
   };
+  // hai người đứng giữa phố ở màn vào chơi: con giáp đang chọn ở bên đội mình, bên kia là con giáp cùng việc
+  const doiTuong = () => {
+    if (!datTuong) return;
+    for (const d of [0, 1]) {
+      const g = NV[d == doi ? nv : doiThu(nv)].giap, cu_ = tuong[d];
+      if (cu_?.g == g) { kho[g].m.userData.vien.value.copy(mauDoi[d]); continue; }
+      cu_?.h.bo();
+      const h = new NguoiNem(kho, g, DOI[d].k);
+      scene.add(h.root);
+      tuong[d] = {h, g, d, k: cu_?.k || 0};
+    }
+  };
   const danh = () => {
+    doiTuong();
     document.querySelectorAll('#bs-phe button').forEach(b => b.setAttribute('aria-pressed', b.dataset.doi == doi));
     document.querySelectorAll('#bs-muc button').forEach(b => b.setAttribute('aria-pressed', b.dataset.muc == muc));
+    document.querySelectorAll('#nc-nv button').forEach(b => b.setAttribute('aria-pressed', b.dataset.nv == nv));
+    $('nc-the').innerHTML = theNhanVat(NV[nv]);
+    $('nc-the').style.setProperty('--c', GIAP[NV[nv].giap].mau);
+    $('nc-the').style.setProperty('--t', GIAP[NV[nv].giap].toi);
     $('bs-tieng').innerHTML = ve_(am.tat ? 'tat' : 'loa') + (am.tat ? 'Tiếng: tắt' : 'Tiếng: bật');
     $('bs-tieng').setAttribute('aria-pressed', !am.tat);
     $('bs-tu').innerHTML = ve_('c-con') + (tuBan ? 'Tự ném: bật' : 'Tự ném: tắt');
@@ -248,9 +303,10 @@ export async function vaoNemCon(dungCanh, san) {
     $('bs-tu').hidden = !camUng;
     document.querySelectorAll('[data-goc]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.goc == 'mat') == nhapVai));
   };
+  document.querySelectorAll('#nc-nv button').forEach(b => b.onclick = () => { nv = b.dataset.nv; nho.set('nc.nv', nv); danh(); });
   document.querySelectorAll('#bs-phe button').forEach(b => b.onclick = () => { doi = +b.dataset.doi; nho.set('bs.doi', doi); danh(); });
   document.querySelectorAll('#bs-muc button').forEach(b => b.onclick = () => { muc = b.dataset.muc; nho.set('bs.muc', muc); danh(); });
-  document.querySelectorAll('[data-goc]').forEach(b => b.onclick = () => { nhapVai = b.dataset.goc == 'mat'; nho.set('bs.goc', b.dataset.goc); danh(); });
+  document.querySelectorAll('[data-goc]').forEach(b => b.onclick = () => { nhapVai = b.dataset.goc == 'mat'; nho.set('nc.goc', b.dataset.goc); danh(); });
   $('bs-vao').onclick = batDau;
   $('bs-lai').onclick = batDau;
   $('bs-lai').innerHTML = ve_('nap') + 'Đấu lại';
@@ -279,21 +335,33 @@ export async function vaoNemCon(dungCanh, san) {
   // một mức hình duy nhất cho mọi máy, độ nét tự co giãn (../shooter/light-render.js)
   CL = veNhe({canh, DGC, cam, camUng});
   // cho mỗi loại người đứng trong cảnh để card đồ họa chuẩn bị sẵn vật liệu
-  const mau = DOI.map((d, i) => { const h = new NguoiNem(kho, d.k + (i ? '-nu' : '-nam')); h.root.position.copy(P(1200, i * 2 - 1)); scene.add(h.root); return h; });
+  const mau = Object.values(NV).map((v, i) => { const h = new NguoiNem(kho, v.giap, DOI[i % 2].k); h.root.position.copy(P(1200 + (i >> 2), i % 4 - 1.5)); scene.add(h.root); return h; });
+  const mauThu = thuVe.mau(P(1196, -3).clone());
   const mauChieu = chieuVe.mau(P(1184, 2).clone());
   const mauXe = Object.keys(XE).map((k, i) => { const e = xeHinh.mau(k); e.position.copy(P(1190 - i * 6, 0)); return e; });
   await DGC.cho?.(san.mat, SUC > 1 ? 220 : Infinity); // nạp trọn khu đấu một lần, vào trận rồi không nạp gì nữa
+  // Điện thoại: nhà cửa cách quá 200 m thì thôi vẽ. Dùng lớp vẽ (layers) chứ không dùng visible, vì cảnh tự bật tắt visible theo cách của nó.
+  const nhaXa = [];
+  if (SUC) scene.traverse(o => {
+    if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !o.geometry.attributes.position?.count) return;
+    if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+    const b = o.geometry.boundingSphere.clone().applyMatrix4(o.matrixWorld);
+    if (b.radius < 110 && Math.hypot(b.center.x - TAM.x, b.center.z - TAM.z) < 900) nhaXa.push({o, x: b.center.x, z: b.center.z, r: b.radius});
+  });
+  const anNhaXa = gan => { for (const e of nhaXa) if (!gan || Math.hypot(e.x - cam.position.x, e.z - cam.position.z) - e.r < gan) e.o.layers.enable(0); else e.o.layers.disable(0); };
   DGC.lenCard?.(cam);
-  for (const k of ['xanh-nam', 'xanh-nu', 'do-nam', 'do-nu']) tay.lay(k);
+  tay.lay(NV[nv].giap);
   const donMau = DGC.mauThu?.();
   await HET.bienDich();
   await HET.napDan();
   donMau?.();
   CL.nhaAnh();
   mauChieu();
+  mauThu();
   chieuVe.ve(0, false);
-  // hai người mẫu ở lại, đứng giữa phố làm nền cho màn vào chơi
-  const tuong = mau.map((h, i) => ({h, d: i, k: 0}));
+  for (const h of mau) h.bo();
+  datTuong = true;
+  doiTuong();
   mauXe.forEach(e => scene.remove(e));
   for (let i = INS.length; i--;)
     if (!INS[i].parent)
@@ -302,7 +370,7 @@ export async function vaoNemCon(dungCanh, san) {
   // ---- vẽ
   let cu = null, tg = 0, shk = '', khung = 0, tren = null;
   const goc = a => Math.atan2(Math.sin(a), Math.cos(a));
-  // Máy quay. Trên xe: sau xe, xoay tự do; thôi xoay nhìn thì tự về hướng xe chạy. Khách ngồi xe bấm tụ lực thì nhìn từ mắt người.
+  // Máy quay. Trên xe: sau xe, xoay tự do; thôi xoay nhìn thì tự về hướng xe chạy. 
   const NEN = new Set(['menu']); // màn lấy cảnh phố làm nền
   // Cảnh nền: hai nhân vật đứng giữa phố nhìn về phía mình, người đang chọn bước lên quay còn
   const NEN_M = 1172;
@@ -311,6 +379,7 @@ export async function vaoNemCon(dungCanh, san) {
     cam.fov = 33;
     cam.position.copy(P(NEN_M - 5.6, Math.sin(tg * .25) * .16, 1.30 + Math.sin(tg * .19) * .04));
     cam.lookAt(v0.copy(P(NEN_M, 0, .98)));
+    cam.rotateY(Math.atan(.24 * Math.tan(cam.fov * Math.PI / 360) * cam.aspect)); // hai người mẫu lệch phải 12% màn, chừa bên trái cho thẻ nhân vật (#bs-phe trong style.js lệch theo)
     cam.updateProjectionMatrix();
     tay.an();
     for (const q of tuong) {
@@ -328,7 +397,7 @@ export async function vaoNemCon(dungCanh, san) {
   const mayQuay = dt => {
     const r = xem();
     if (NEN.has(man) || !r) return canhNen(dt);
-    const minh = r == van.toi, chet = r.chet >= 0, xe = r.xe, lai = xe && !r.ghe, zoom = minh && r.ngam && !chet && !lai ? 1 : 0;
+    const minh = r == van.toi, chet = r.chet >= 0, xe = r.xe, lai = xe && !r.ghe, zoom = minh && r.cam >= 0 && !chet && !lai ? 1 : 0; // đang nhắm thì máy quay lên cao, lùi lại cho thấy chỗ rơi
     if (minh && lai && van.t - (r.lucNhin ?? -9) > (camUng ? .4 : .6)) { // máy quay kéo về sau xe
       const k = Math.min(1, dt * 3.2);
       r.yaw += goc(xe.yaw - r.yaw) * k;
@@ -343,8 +412,9 @@ export async function vaoNemCon(dungCanh, san) {
     cu.z += (zoom - cu.z) * k;
     cu.y += (r.y + r.h - cu.y) * Math.min(1, dt * 20);
     if (Math.abs(cu.y - r.y - r.h) > 2) cu.y = r.y + r.h;
-    const cui = chet ? -.5 : xe && !zoom ? cu.pitch - .06 : cu.pitch, cp = Math.cos(cui), sp = Math.sin(cui), s = Math.sin(cu.yaw), c = Math.cos(cu.yaw);
-    const mat = minh && !chet && (xe ? cu.z > .5 : nhapVai);
+    // đang dồn lực thì máy quay ngẩng ít hơn góc ném, để ném cao vẫn thấy chỗ rơi
+    const cui = chet ? -.5 : xe ? cu.pitch - .06 : minh && nhapVai ? cu.pitch : cu.pitch * (1 - .65 * cu.z) - .1 * cu.z, cp = Math.cos(cui), sp = Math.sin(cui), s = Math.sin(cu.yaw), c = Math.cos(cu.yaw);
+    const mat = minh && !chet && !xe && nhapVai;
     if (mat) {
       cam.position.set(r.x, cu.y + (xe ? 1.28 : 1.60 - r.cui * .37), r.z);
       cu.lui = 0;
@@ -353,7 +423,7 @@ export async function vaoNemCon(dungCanh, san) {
       cu.lui = l < cu.lui ? l : cu.lui + (l - cu.lui) * k * .4;
       cam.position.set(xe.x - s * cp * cu.lui, y + (.12 - sp) * cu.lui, xe.z - c * cp * cu.lui);
     } else {
-      const y = cu.y + 1.64 - r.cui * .38 + (chet ? .2 : 0), ph = .55 - .06 * cu.z, lui = (chet ? 3.6 : 2.6) - 1.25 * cu.z;
+      const y = cu.y + 1.64 - r.cui * .38 + (chet ? .2 : .1) + 1.5 * cu.z, ph = .55, lui = (chet ? 3.6 : 3) + 1.3 * cu.z;
       // sang phải vai rồi lùi ra sau, vướng tường thì thu lại
       const p = Math.max(0, khu.tia(r.x, y, r.z, -c, 0, s, ph + .2, .1) - .2), x = r.x - c * p, z = r.z + s * p;
       const l = Math.max(.12, khu.tia(x, y, z, -s * cp, -sp, -c * cp, lui + .25, .1) - .25);
@@ -366,8 +436,8 @@ export async function vaoNemCon(dungCanh, san) {
     }
     cam.up.set(0, 1, 0);
     cam.lookAt(v0.set(cam.position.x + s * cp, cam.position.y + sp, cam.position.z + c * cp));
-    // tụ lực thì thu hẹp góc nhìn một chút cho dễ nhắm; xe chạy nhanh thì mở rộng góc nhìn cho thấy tốc độ
-    const goc0 = (mat ? 68 : 64) - 20 * cu.z * (.5 + .5 * r.luc);
+    // xe chạy nhanh thì mở rộng góc nhìn cho thấy tốc độ
+    const goc0 = mat ? 68 : 64;
     cam.fov = goc0 + (xe ? Math.min(14, Math.abs(xe.v) * .6) * (1 - cu.z) : r.nhanh && Math.hypot(r.vx, r.vz) > 5.5 ? 4 : 0);
     cam.updateProjectionMatrix();
     // độ nhạy chỉ đổi theo lúc ngắm; chạy nhanh hay ngồi xe cũng làm góc nhìn rộng ra nhưng tay không được nhanh lên theo
@@ -381,7 +451,7 @@ export async function vaoNemCon(dungCanh, san) {
     const o = cam.position, a = s * cp, c2 = c * cp, dau = cu.lui + (xe && !mat ? 2.4 : .3);
     const xa = khu.tia(o.x, o.y, o.z, a, sp, c2, 150, dau), o2 = {x: o.x + a * dau, y: o.y + sp * dau, z: o.z + c2 * dau};
     const n = van.trungAi(o2, a, sp, c2, xa - dau, r), d = n ? n.s + dau : xa;
-    r.nham = {x: o.x + a * d, y: o.y + sp * d, z: o.z + c2 * d};
+    if (r.cam < 0) r.nham = {x: o.x + a * d, y: o.y + sp * d, z: o.z + c2 * d};
     tren = n?.r || null;
   };
   // giúp ngắm. Chỉ cho điện thoại, chuột thì giữ nguyên tốc độ để tay quen: tâm đang nằm trên địch thì tay chậm lại cho khỏi trượt qua, tâm còn tự nhích về phía địch và bám theo khi địch chạy
@@ -399,11 +469,31 @@ export async function vaoNemCon(dungCanh, san) {
     }
     if (tot) {
       r.yaw += tot[0] * Math.min(1, dt * 5);
-      if (!tren) r.pitch += tot[1] * Math.min(1, dt * 5); // đã trúng người thì để yên cao thấp, cho nhắm đầu
+      if (!tren && r.cam < 0) r.pitch += tot[1] * Math.min(1, dt * 5); // đã trúng người thì để yên cao thấp, cho nhắm đầu
     }
   };
+  // địch gần hướng nhìn nhất, để tự ném trên điện thoại và để tô đỏ vòng ngắm
+  const dichGan = r => {
+    let tot = null, g = .14;
+    for (const q of van.ds) {
+      const d = Math.hypot(q.x - r.x, q.z - r.z), l = Math.abs(goc(Math.atan2(q.x - r.x, q.z - r.z) - r.yaw));
+      if (q.doi != r.doi && q.chet < 0 && d > 4 && d < 55 && l < g && van.thay(r, q)) { g = l; tot = q; }
+    }
+    return tot;
+  };
+  // lực cần để rơi trúng địch, đón đầu một phần; 0 là quá tầm
+  const lucTu = (r, q) => {
+    const p = {x: q.x, y: q.y + .5, z: q.z}, t = van.don.bayMat(r, p, van.don.lucToi(r, p)), l = van.don.lucToi(r, {x: q.x + (q.vx || 0) * t * .6, y: p.y, z: q.z + (q.vz || 0) * t * .6});
+    return l > 1 ? 0 : Math.max(.02, l);
+  };
+  // đường ngắm: mức Dễ vẽ trọn và đã tính gió; mức Vừa vẽ trọn, không tính gió; mức Khó chỉ vẽ nửa đầu
+  const veNgam = () => {
+    const r = van.toi, e = man == 'choi' && van.pha == 'choi' ? van.don.xemTruoc(r, muc == 'de') : null;
+    if (e) e.trung = van.ds.some(q => q.doi != r.doi && q.chet < 0 && Math.hypot(q.x - e.den.x, q.z - e.den.z) < e.r && van.thay(r, q));
+    chieuVe.ngam(e, muc == 'kho' ? .5 : 1);
+  };
   const veNguoi = dt => {
-    let n = 0;
+    let n = 0, nv_ = 0;
     const toi = xem(), yaw = cu?.yaw ?? toi.yaw;
     for (const [r, h] of hinh) {
       const d = Math.hypot(r.x - cam.position.x, r.z - cam.position.z), g = h.root;
@@ -416,22 +506,28 @@ export async function vaoNemCon(dungCanh, san) {
       g.position.set(r.x, r.y + r.h, r.z);
       g.rotation.y = r.xe && !r.ghe ? r.xe.yaw : r.yaw;
       // người ở xa: cử động thưa hơn cho nhẹ máy
-      if (d < (SUC ? 25 : 45) || (khung + r.id) % (d > 80 ? 4 : 2) == 0) {
+      if (d < (SUC ? 12 : 45) || (khung + r.id) % (d > (SUC ? 40 : 80) ? 4 : 2) == 0) {
         const x = r.xe, q = x && XE[x.k], g_ = q?.ghe[r.ghe], quy = x && r.ghe >= (q.dung ?? 9); // quỳ trong thùng bán tải
         const s = Math.sin(r.yaw), c = Math.cos(r.yaw);
-        h.dang({dt: h.gop, vz: r.vx * s + r.vz * c, vx: r.vx * c - r.vz * s, pitch: r.pitch, h: r.h, giat: r.giat, nap: r.nap, luc: r.luc, bat: r.bat, khien: r.khien, da: r.da?.c.k, dan: r.dan, chet: r.chet, mung: van.pha == 'xong' && r.doi == van.xong && r.chet < 0 && !x, cui: quy ? 1 : r.cui, ngoi: x && !quy ? q.chan ?? true : false, xoay: x ? goc(x.yaw - r.yaw) : 0, lai: x && !r.ghe ? [q.lai[0] - g_[1], q.lai[1] - g_[2]] : null});
+        h.dang({dt: h.gop, vz: r.vx * s + r.vz * c, vx: r.vx * c - r.vz * s, pitch: r.pitch, h: r.h, giat: r.giat, nap: r.nap, luc: r.luc, bat: r.bat, khien: r.khien, da: r.da?.c.k || (r.cam >= 0 && r.cam < 3 ? NV[r.nv].chieu[r.cam].k : null), dan: r.dan, chet: r.chet, mung: van.pha == 'xong' && r.doi == van.xong && r.chet < 0 && !x, cui: quy ? 1 : r.cui, ngoi: x && !quy ? q.chan ?? true : false, xoay: x ? goc(x.yaw - r.yaw) : 0, lai: x && !r.ghe ? [q.lai[0] - g_[1], q.lai[1] - g_[2]] : null});
         h.gop = 0;
       } else if (r.chet >= 0) g.position.y += .13;
       if (r.xe)
         continue;
       m0.makeTranslation(r.x, r.y + .05, r.z);
-      bong.setMatrixAt(n++, m0);
+      bong.setMatrixAt(n, m0);
+      if (r.chet < 0) {
+        vongDoi.setMatrixAt(nv_, m0.makeTranslation(r.x, r.y + .07, r.z));
+        vongDoi.setColorAt(nv_++, mauDoi[r.doi]);
+      }
+      n++;
     }
     for (const c of van.xe)
       if (Math.hypot(c.x - cam.position.x, c.z - cam.position.z) < 120)
         bong.setMatrixAt(n++, m0.compose(v0.set(c.x, c.y + .06, c.z), q0.setFromEuler(e0.set(c.ngua, c.yaw, c.nghieng)), s2.set(XE[c.k].rong * 1.15, 1, XE[c.k].dai * 1.0)));
     bong.count = n;
-    bong.instanceMatrix.needsUpdate = true;
+    vongDoi.count = nv_;
+    bong.instanceMatrix.needsUpdate = vongDoi.instanceMatrix.needsUpdate = vongDoi.instanceColor.needsUpdate = true;
   };
   // tên đồng đội và mốc chỉ đường: vào vòng bo, hoặc thùng lớn đang thả
   const nhan = [];
@@ -454,7 +550,7 @@ export async function vaoNemCon(dungCanh, san) {
       e.hidden = !co;
       if (co) {
         const t = q.ten;
-        if (e.ten != t) e.textContent = e.ten = t;
+        if (e.ten != t) { e.innerHTML = matThu(NV[q.nv].giap); e.append(t); e.ten = t; }
         const x = (v0.x * .5 + .5) * innerWidth;
         let y = (-v0.y * .5 + .5) * innerHeight;
         for (const [a, b] of da) if (Math.abs(a - x) < 90 && Math.abs(b - y) < 17) y = b - 17;
@@ -462,12 +558,15 @@ export async function vaoNemCon(dungCanh, san) {
         e.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
       }
     });
-    const e = $('bs-dich'), {bo} = van, xa = cachTam(r) - Math.max(6, bo.rSau), to = van.thung.find(q => q.to);
+    const e = $('bs-dich'), {bo} = van, cho = r.chet < 0 && van.t > 20 && van.ds.some(q => q.doi == r.doi && q.chet >= 0 && !q.daChuoc), cot = cho && van.cot.filter(c => c.hoi <= 0 && cachTam(c) < bo.r).sort((a, b) => Math.hypot(a.x - r.x, a.z - r.z) - Math.hypot(b.x - r.x, b.z - r.z))[0], xa = cachTam(r) - Math.max(6, bo.rSau), to = van.thung.find(q => q.to);
     let dich = null, ten = '';
     if (xa > 0 && bo.con < Infinity) {
       const k = Math.max(4, bo.rSau * .92) / cachTam(r);
       dich = {x: TAM.x + (r.x - TAM.x) * k, z: TAM.z + (r.z - TAM.z) * k};
       ten = 'Vòng an toàn';
+    } else if (cot) { // có bạn đang chờ chuộc: chỉ tới cây còn gần nhất
+      dich = cot;
+      ten = 'Cây còn: chuộc bạn';
     } else if (to) {
       dich = to;
       ten = 'Thùng lớn';
@@ -487,10 +586,12 @@ export async function vaoNemCon(dungCanh, san) {
   const nhip = dt => {
     const chay = man == 'choi';
     if (chay) {
-      dk.nhip(van.toi, camUng && tuBan && !!tren && Math.hypot(tren.x - van.toi.x, tren.z - van.toi.z) < (van.toi.ngam ? 70 : 38) && (!van.toi.ngam || van.toi.luc >= 1));
+      const r = van.toi, q = camUng && tuBan ? dichGan(r) : null, l = q && lucTu(r, q);
+      r.lucMuon = l && r.cam == 3 && !dk.giuNem ? l : null; // tay đang giữ nút thì lực theo tay, máy không thả giùm
+      dk.nhip(r, !!l && !(r.cam >= 0 && r.cam < 3));
       giupNgam(dt);
       // rảnh tay thì tự lấy còn mới cho đầy túi
-      vang = tren || van.toi.bop || van.toi.ngam ? 0 : vang + dt;
+      vang = tren || van.toi.bop ? 0 : vang + dt;
       if (vang > 2.5) van.don.lay(van.toi);
       van.nhip(dt);
     }
@@ -508,6 +609,7 @@ export async function vaoNemCon(dungCanh, san) {
     if (trong) {
       for (const q of tuong) q.h.root.visible = false;
       veNguoi(dt);
+      if (SUC && khung % 20 == 0) anNhaXa(200);
       xeHinh.ve(dt, camUng || SUC ? 200 : 320);
       hieu.canh(van.bo, van.thung, tg);
       // tiếng máy: xe mình đang ngồi, không thì xe đang chạy gần nhất
@@ -516,6 +618,7 @@ export async function vaoNemCon(dungCanh, san) {
     } else {
       hieu.an();
       xeHinh.an();
+      vongDoi.count = 0;
       bong.count = man == 'menu' ? tuong.length : 0;
       if (bong.count) {
         tuong.forEach((q, i) => bong.setMatrixAt(i, m0.makeTranslation(q.h.root.position.x, q.h.root.position.y + .03, q.h.root.position.z)));
@@ -523,8 +626,10 @@ export async function vaoNemCon(dungCanh, san) {
       }
       for (const h of hinh.values()) h.root.visible = false;
     }
+    veNgam();
     hieu.ve(man == 'nghi' ? 0 : dt);
     chieuVe.ve(man == 'nghi' ? 0 : dt, !!trong, nhapVai ? van.toi : null);
+    thuVe.ve(man == 'nghi' ? 0 : dt, !!trong);
     sky.position.copy(cam.position);
     sky.rotation.y = 1.1;
     const p = cam.position, z = 24;

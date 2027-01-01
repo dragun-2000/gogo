@@ -341,8 +341,8 @@ export function cacMan(game, noi, xa) {
   veAm();
   return {
     den, vaoPhong, moTrang() {
-      if (/[#&]tet=1/.test(location.hash))
-        muonNguoi(); // từ ô Đêm hội Tết: đứng ngay giữa phố, khỏi qua màn chào
+      if (/[#&](tet=1|noi=)/.test(location.hash))
+        muonNguoi(); // từ ô Đêm hội Tết hay một trường học: đứng ngay ở đó, khỏi qua màn chào
       den(coNguoi() ? 'xa' : 'chao');
     },
     get man() { return man; },

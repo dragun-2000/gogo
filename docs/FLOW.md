@@ -1,15 +1,17 @@
 # Luồng tham gia của người chơi (bản web)
 
-Mở web là màn chọn chế độ, chưa tải bản đồ. Chọn gì thì máy chỉ tải phần đó; cả ba dùng chung một bản đồ xã. Mã: `src/ui/loading/modes.js`.
+Mở web là trang chọn, chưa tải bản đồ hay mã 3D: **Tham quan**, **Học tập** (`#hoc`, chọn một trong bốn trường) hoặc **Giải trí** (`#choi`, chọn trò). Chọn gì thì máy chỉ tải phần đó; tất cả dùng chung một bản đồ xã. Mã: `src/ui/loading/modes.js`.
 
 | Chế độ | Địa chỉ | Tải khoảng (máy tính) |
 |---|---|---|
 | Tham quan | `#xa=1` | 15 MB, đi tới đâu tải thêm tới đó |
-| Ném còn | `#m=1&ban=1&con=1` | 11,8 MB, cùng khu phố đấu. Xem `NEM-CON.md` |
+| Học tập, tới một trường | `#xa=1&noi=mam-non`, `tieu-hoc`, `thcs`, `thpt` | như Tham quan, đứng sẵn trước trường |
+| Học tập, một bài | `#bai=lop3-do-dung` (chọn ở `#hoc-tieu-hoc`) | một lớp học riêng, không tải xã, không nối máy chủ |
+| Loạn 12 Linh Thú | `#m=1&ban=1&con=1` | 20 MB, cùng khu phố đấu. Xem `NEM-CON.md` |
 | Đấu súng | `#m=1&ban=1` | 9,5 MB, chỉ khu phố đấu. Xem `SHOOTER.md` |
 | Chạy đua | `#dua=1&m=N` | 10 đến 13 MB ở phố trung tâm; vào thẳng phòng, không dựng xã |
 
-Trong xã vẫn có nút "Tham gia chiến trường" (hỏi Đấu súng hay Chạy đua) và nút "Đổi chế độ". Đua đi từ trong xã thì xong về lại xã; đua từ màn chọn thì xong về màn chọn.
+Trong xã vẫn có nút "Tham gia chiến trường" (hỏi Đấu súng hay Chạy đua) và nút "Đổi chế độ". Đua đi từ trong xã thì xong về lại xã; chơi từ trang chọn thì xong về chỗ chọn trò.
 
 Phần dưới là luồng của Tham quan và phòng đua.
 

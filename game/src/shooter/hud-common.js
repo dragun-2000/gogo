@@ -92,7 +92,7 @@ export function bangChung({$, cam, van, doi, anh = () => null, bieu = () => null
         kieu(cho.children[1].children[1].firstChild, 'vm', 'transform', `scaleX(${(c.mau / O_TO[c.k].mau).toFixed(2)})`);
       }
       chu(mau, 'mau', Math.ceil(r.mau) + '');
-      kieu(thanh.firstChild, 'th', 'transform', `scaleX(${Math.min(1, r.mau / 100).toFixed(2)})`);
+      kieu(thanh.firstChild, 'th', 'transform', `scaleX(${Math.min(1, r.mau / (r.mauToi || 100)).toFixed(2)})`);
       kieu(giap.firstChild, 'gi', 'transform', `scaleX(${(r.giap / 100).toFixed(2)})`);
       if (cu.it !== r.mau < 35) $('bs-mau').classList.toggle('it', cu.it = r.mau < 35);
       kieu($('bs-tam'), 'an', 'display', r.chet >= 0 ? 'none' : '');
@@ -102,7 +102,7 @@ export function bangChung({$, cam, van, doi, anh = () => null, bieu = () => null
       kieu($('bs-trung'), 'tr', 'opacity', Math.max(0, 1 - tTrung / .25).toFixed(2));
       kieu($('bs-trung'), 'trt', 'transform', `scale(${(1.35 - Math.min(1, tTrung / .09) * .35).toFixed(2)})`);
       kieu($('bs-huong'), 'hu', 'opacity', Math.max(0, 1 - tHuong / 1.2).toFixed(2));
-      kieu($('bs-huong'), 'hg', 'transform', `rotate(${(goc - r.yaw).toFixed(2)}rad)`);
+      kieu($('bs-huong'), 'hg', 'transform', `rotate(${(r.yaw - goc).toFixed(2)}rad)`);
       kieu($('bs-dau'), 'da', 'opacity', Math.max(tDau, r.mau < 35 && r.chet < 0 ? .5 : 0).toFixed(2));
     },
     het(thang) {

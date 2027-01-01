@@ -115,8 +115,8 @@ export const CANH = {
   vuoncong: {dai: 4, xa: 1, sang: 'sang', quay() { // đi qua cổng tre vào vườn
     return may(4, [D(-3156.4, 5190.6, 1.7), D(-3155.8, 5185.6, 1.7)], [D(-3155.4, 5176, 2.6), D(-3155.2, 5174, 2.6)], 62, 64);
   }},
-  nga: {dai: 5.5, sang: 'chieu', tam: 150, quay() {
-    return may(5.5, [D(140, -2640, 46), D(92, -2590, 40), D(40, -2570, 36)], [D(48, -2440, 3), D(46, -2420, 4)], 46);
+  nga: {dai: 5.5, sang: 'chieu', tam: 90, quay() { // đúng Ngã Ba (47, -2453): từ trên đường Hồ Chí Minh bay vào góc Minh Sơn Mobile, tạp hóa Bản Nhàn
+    return may(5.5, [D(40, -2489, 18), D(36.5, -2477, 15), D(36, -2465, 12.5)], [D(55, -2448, 3.5), D(60, -2448, 3), D(65, -2449, 3)], 57, 60);
   }},
   benxe: {dai: 4, sang: 'sang', tam: 50, quay() {
     return may(4, [D(74, -2800, 5.2), D(77, -2806, 4.4)], [D(94, -2820, 4), D(94, -2820, 4.4)], 54);

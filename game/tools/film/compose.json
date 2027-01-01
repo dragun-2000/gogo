@@ -2,7 +2,6 @@
   "commune-hq-tall": {"tranh": "uyban_s41", "khung": "uyban", "xoa": [[[324, 375], [345, 375], [346, 400], [324, 402]]], "lay": [[381, 529, 24]], "giu": 0.6},
   "market-tall": {"tranh": "cho_s41", "khung": "cho", "lay": [[[160, 383], [532, 531], [530, 572], [478, 618], [160, 542]]], "giu": 0.15, "nhoe": 2},
   "church-tall": {"tranh": "nhatho_s41", "khung": "nhatho", "lay": [[[290, 500], [490, 500], [490, 700], [440, 790], [330, 790], [290, 700]], [205, 728, 34], [548, 750, 30]], "giu": 0.25, "nhoe": 3},
-  "crossroads-tall": {"tranh": "nga_s41"},
   "stilt-village-tall": {"tranh": "bannha_s41"},
   "feast-tall": {"tranh": "mamcom_s41"},
   "market-stall-tall": {"tranh": "chosap_s41", "guong": [[704, -9, 790, 226, 704, 4], [738, 226, 790, 350, 738, 7]]},

@@ -10,6 +10,7 @@ const LUI = 62, NHA = [NHA_SUNG[0], NHA_SUNG[1] - LUI], BAI = BAI_XE.map(g => g.
 import {oTo} from '../shooter/cars.js';
 import {tiepTe} from '../shooter/crates.js';
 import {nghi} from './bots.js';
+import {traiTim} from './hearts.js';
 import {donDanh} from './throws.js';
 
 // Đội hình: cả trận không ai trùng ai. Mỗi việc có số người chẵn, chia đôi cho hai đội: cứu, đỡ, cơ động, khống chế, đánh mạnh. 6 đấu 6 là đủ 12 con giáp
@@ -33,7 +34,7 @@ const NGOI = .39; // ngồi xe thì thấp xuống bấy nhiêu
 export function tranDau({khu, P, soMoiDoi, bao: bao_}) {
   const {nen, dung, tia} = khu, ds = [], bao = e => van.im || bao_(e);
   const van = {ds, bo: boMoi(), ha: [0, 0], xong: -1, t: 0, pha: 'cho', qua: [], vung: [], thu: [], tieng: [], cot: [], gio: {x: 0, z: 0, cap: 0, con: 0}, muc: null, toi: null, khach: false, im: false, theoLenh: null};
-  const xe = oTo({khu, van, bao, P, bai: BAI}), te = tiepTe({khu, van, bao: e => { if (e.k == 'nhat') don.dayTui(e.r); bao(e); }});
+  const xe = oTo({khu, van, bao, P, bai: BAI}), te = tiepTe({khu, van, bao: e => { if (e.k == 'nhat') don.dayTui(e.r); bao(e); }}), tim = traiTim({khu, van, bao});
   const con = van.con = d => ds.reduce((n, r) => n + (r.doi == d && r.chet < 0 ? 1 : 0), 0);
 
   // cây còn: đứng ven đường, dựng một lần
@@ -43,7 +44,7 @@ export function tranDau({khu, P, soMoiDoi, bao: bao_}) {
     Object.assign(r, {
       x: p.x, z: p.z, xCu: p.x, zCu: p.z, y: nen.cao(p.x, p.z) ?? 0, h: 0, vy: 0, vx: 0, vz: 0, mau: NV[r.nv].mau, mauToi: NV[r.nv].mau, giap: 0, chet: -1, batTu: BAT_TU, cui: 0, cuiMuon: false,
       yaw: Math.atan2(TAM.x - p.x, TAM.z - p.z), pitch: r.may ? 0 : NHIN, hoi: 0, giat: 0, tan: 0, luc: 0, nap: -1, dan: NV[r.nv].con.tui, bom: 0, khien: 0, khienQua: 0, da: null, chieu: [0, 0, 0], hung: 0,
-      cam: -1, giu: -1, giuLau: 0, lucMuon: null, boNem: r.may, boThoi: false, cham: 0, choang: 0, hetChoang: 0, dup: 0, hang: 0, cuoi: null, sap: null, do: null, daChuoc: false,
+      cam: -1, giu: -1, giuLau: 0, lucMuon: null, cau: false, boThoi: false, cham: 0, choang: 0, hetChoang: 0, dup: 0, hang: 0, cuoi: null, sap: null, do: null, daChuoc: false,
       yen: 99, di: [0, 0], nhanh: false, ngam: false, bop: false, phanh: false, xe: null, ghe: 0, lucXe: -99, lucBan: -99, nham: null, nao: {}
     });
   };
@@ -73,6 +74,7 @@ export function tranDau({khu, P, soMoiDoi, bao: bao_}) {
     ds.forEach(sinh);
     xe.moi();
     te.moi();
+    tim.moi();
     bao({k: 'moi'});
   };
 
@@ -270,6 +272,7 @@ export function tranDau({khu, P, soMoiDoi, bao: bao_}) {
       if (r.chet < 0) r.mang ? van.theoLenh(r, dt) : nhipNguoi(r, dt);
     don.nhip(dt);
     te.nhip(dt);
+    tim.nhip(dt);
     nhipVong(dt);
     const [a, b] = [con(0), con(1)];
     if (!a || !b) {

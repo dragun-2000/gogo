@@ -32,7 +32,7 @@ const doc = async (url, nho) => { // nho: con vật nhỏ, trên điện thoại
     });
     const t = new T.Texture(im);
     t.flipY = false;
-    t.anisotropy = SUC ? 2 : 6;
+    t.anisotropy = SUC ? 2 : 16;
     if (k == 'map') t.colorSpace = T.SRGBColorSpace;
     t.needsUpdate = true;
     return t;

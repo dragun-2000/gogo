@@ -152,12 +152,25 @@ export function chieuHinh({scene, cam, van, kho, cao}) {
   const den = [], denM = new T.MeshBasicMaterial({map: denT, side: T.DoubleSide, fog: false}), napG = new T.SphereGeometry(.30, 14, 5, 0, 6.2832, 0, 1.571).scale(1, .45, 1).translate(0, .31, 0);
 
   // dấu ấn con giáp: in: dấu đang hiện trên đất sau một cú nổ; goi: người vừa ra chiêu, huy hiệu bật lên trên đầu
+  const timS = new T.Shape(); // trái tim hồi máu
+  timS.moveTo(0, -.3); timS.bezierCurveTo(-.5, .05, -.36, .42, 0, .2); timS.bezierCurveTo(.36, .42, .5, .05, 0, -.3);
+  const timG = new T.ExtrudeGeometry(timS, {depth: .12, bevelEnabled: true, bevelSize: .05, bevelThickness: .05, bevelSegments: 2, curveSegments: 8}).translate(0, 0, -.06);
+  const timM = new T.InstancedMesh(timG, new T.MeshBasicMaterial({color: '#ff4561'}), 24);
+  timM.frustumCulled = false; timM.visible = false; timM.count = 0;
+  scene.add(timM);
   const AN = dauAn({scene, cam}), in_ = [], goi = [];
   const matDat = (x, y, z, k = .13) => (cao(x, z) ?? y) + k;
   let tg = 0;
   const huongBay = o => q2.setFromUnitVectors(YY, v.set(o.vx, o.vy, o.vz).normalize());
 
   return {
+    tim(thung, tg) { // trái tim hồi máu: xoay, nhún nhảy
+      timM.count = 0;
+      for (const o of thung) if (o.k == 'tim' && timM.count < 24 && Math.hypot(o.x - cam.position.x, o.z - cam.position.z) < 130)
+        timM.setMatrixAt(timM.count++, m.compose(u.set(o.x, o.y + .75 + Math.sin(tg * 2.4 + o.x) * .09, o.z), q.setFromAxisAngle(YY, tg * 1.6 + o.z), s.setScalar(1)));
+      timM.visible = timM.count > 0;
+      timM.instanceMatrix.needsUpdate = true;
+    },
     nem(o) { // vừa ra tay
       const M_ = MAU[o.doi ? 'xanh' : 'do'];
       them({l: 'sang', x: o.x, y: o.y, z: o.z, tl: .16, s: .5, s2: 1.1, c: M_[0], sang: 1.4});
@@ -246,7 +259,7 @@ export function chieuHinh({scene, cam, van, kho, cao}) {
           if (!L) vet.set(o, L = []);
           L.unshift(o.x, o.y, o.z);
           if (L.length > K * 3) L.length = K * 3;
-          if (dt && o.loai != 'thuong') {
+          if (dt && o.loai != 'thuong' && o.loai != 'cau') {
             const a = tg * 26;
             if (o.loai == 'gio') for (let i = 0; i < 3; i++) { // gió xoắn quanh quả còn
               u.set(Math.cos(a + i * 2.1), 0, Math.sin(a + i * 2.1)).applyQuaternion(q2);
@@ -258,7 +271,7 @@ export function chieuHinh({scene, cam, van, kho, cao}) {
       for (const [o, L] of vet) {
         if (!van.qua.includes(o)) { L.length -= Math.min(L.length, 6); if (!L.length) { vet.delete(o); continue; } }
         if (n >= N_VET) break;
-        const dai = L.length / 3, day = o.loai == 'thuong' ? .18 : .13 * (DANG[o.loai]?.[0] || 1.5);
+        const dai = L.length / 3, day = o.loai == 'thuong' || o.loai == 'cau' ? .18 : .13 * (DANG[o.loai]?.[0] || 1.5);
         const gv = giapChieu(o.r, o.loai);
         c.set(gv ? GIAP[gv].mau : MAU[o.doi ? 'xanh' : 'do'][0]);
         for (let k = 0; k < K; k++) {

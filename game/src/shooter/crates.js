@@ -31,6 +31,7 @@ export function tiepTe({khu, van, bao}) {
     nhip(dt) {
       for (let i = L.length; i--;) {
         const q = L[i];
+        if (q.k == 'tim') continue; // trái tim của ném còn: nem-con/hearts.js
         if (q.cao > 0) {
           q.cao = Math.max(0, q.cao - dt * 5);
           continue;

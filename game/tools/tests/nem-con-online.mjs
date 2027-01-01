@@ -75,7 +75,7 @@ class Nguoi {
       this.tuLai ? this.tuLai(r) : nghi(this.nao, this.khu, r, dt);
       if (!xe) { r.x = x; r.z = z; }
       if (this.giuChieu) { const [i, n] = this.giuChieu; r.giu = n > 0 ? i : -1; this.giuChieu = n > 0 ? [i, n - 1] : null; } // bấm giữ nút chiêu một nhoáng rồi thả
-      r.boNem = false;
+     
     }
     net.nhip(dt);
     // đi bộ thì một khung hình không thể nhảy xa hơn bước chạy; xa hơn là bị giật
@@ -244,14 +244,13 @@ try {
     r.yaw = Math.atan2(x.x - r.x, x.z - r.z);
     r.di[0] = 0;
     r.di[1] = 1;
-    if (v.xeGan(r)) b.net.lam('xe');
+    if (v.xeGan(r) && !(performance.now() - b.bamXe < 600)) { b.bamXe = performance.now(); b.net.lam('xe'); } // bấm một cái rồi chờ: bấm dồn thì lên rồi lại xuống
   };
   b.gui({k: 'batdau'});
   await den(() => a.net.dang && b.net.dang, 3, 'đội trưởng bắt đầu trận');
   await den(() => b.van.toi?.xe, 12, 'lên xe');
-  const x0 = b.van.toi.x, z0 = b.van.toi.z;
-  let xaXe = 0;
-  for (let i = 0; i < 80 && xaXe <= 12; i++) { await cho(100); xaXe = Math.max(xaXe, Math.hypot(b.van.toi.x - x0, b.van.toi.z - z0)); }
+  let x0 = b.van.toi.x, z0 = b.van.toi.z, xaXe = 0; // quãng đường đã chạy: lái bừa có lúc va tường rồi lùi
+  for (let i = 0; i < 80 && xaXe <= 12; i++) { await cho(100); const q = b.van.toi; if (q.xe) xaXe += Math.hypot(q.x - x0, q.z - z0); x0 = q.x; z0 = q.z; }
   const xe = b.van.toi.xe, xeA = a.van.xe.find(c => c.id == xe?.id);
   ok(xaXe > 12, 'lên xe mà không chạy được');
   ok(xeA && Math.hypot(xeA.x - xe.x, xeA.z - xe.z) < 9, 'hai máy thấy ô tô ở hai chỗ khác nhau');
@@ -292,7 +291,7 @@ try {
   if (!await den(() => N.every(p => p.net.dang), 4, 'vào trận')) throw 0;
   ok(a.van.ds.filter(r => r.doi == 0).length == 6 && new Set(a.van.ds.map(r => r.nv)).size == 12, 'đội hình trong trận sai');
   await den(() => N.every(p => p.van.pha == 'choi'), 5, 'đếm ngược xong');
-  const that = sb.phong.find(p => p.van).van, cua = d => N.find(p => p.van.toi.id == d.id), dung = r => { r.di[0] = r.di[1] = 0; r.bop = false; r.giu = -1; r.boNem = false; };
+  const that = sb.phong.find(p => p.van).van, cua = d => N.find(p => p.van.toi.id == d.id), dung = r => { r.di[0] = r.di[1] = 0; r.bop = false; r.giu = -1; };
   N.forEach(p => { p.tuLai = dung; });
   await cho(500);
   const d = that.ds[0], e = that.ds.find(q => q.doi != d.doi), dat = (q, x, z) => Object.assign(q, ban.khu.cho(TAM.x + x, TAM.z + z), {y: ban.khu.nen.cao(TAM.x, TAM.z), h: 0, batTu: 0});
@@ -303,12 +302,12 @@ try {
     const p = cua(d), huong = r => { r.yaw = Math.atan2(e.x - r.x, e.z - r.z); r.pitch = 0; };
     p.tuLai = r => { dung(r); r.cuiMuon = true; };
     await ca(q => q.van.ds[d.id].cui > .8, 2, 'mọi máy thấy ngồi trốn');
-    // còn thường: giữ đủ lực rồi thả
-    const nem0 = N.map(q => q.dem.nem || 0), bung0 = N.map(q => q.dem.bung || 0), mau0 = e.mau + e.giap;
+    // còn thường: bấm một cái, một quả bay thẳng
+    const nem0 = N.map(q => q.dem.nem || 0), bung0 = N.map(q => q.dem.cham || 0), mau0 = e.mau + e.giap;
     let xongNem = false;
-    p.tuLai = r => { dung(r); r.cuiMuon = false; huong(r); const l = p.van.don.lucToi(r, {x: e.x, y: e.y + .5, z: e.z}); if (r.cam == 3 && r.luc >= l) xongNem = true; r.bop = !xongNem; };
+    p.tuLai = r => { dung(r); r.cuiMuon = false; huong(r); r.nham = {x: e.x, y: e.y + 1, z: e.z}; if (r.dan < NV[r.nv].con.tui) xongNem = true; r.bop = !xongNem; };
     await ca((q, i) => (q.dem.nem || 0) > nem0[i], 4, 'mọi máy thấy ném còn');
-    await ca((q, i) => (q.dem.bung || 0) > bung0[i], 4, 'mọi máy thấy còn nổ');
+    await ca((q, i) => (q.dem.cham || 0) > bung0[i], 4, 'mọi máy thấy còn trúng');
     await den(() => e.mau + e.giap < mau0, 1, 'ném trúng mà địch không mất máu');
     await ca(q => Math.abs(q.van.ds[e.id].mau - e.mau) < 3, 2, 'mọi máy thấy đúng máu của người bị trúng');
     ok(p.dem.nem == (nem0[N.indexOf(p)] || 0) + 1, 'ném một quả mà máy mình báo ' + p.dem.nem + ' lần');
@@ -317,6 +316,8 @@ try {
     await cho(300);
     const coThu = N.map(() => new Set()), hen = setInterval(() => N.forEach((q, i) => q.van.thu.forEach(o => coThu[i].add(o.r.nv))), 30);
     for (const r of that.ds) Object.assign(r, {hung: 100, mau: 900, mauToi: 900, batTu: 0, da: null, hoi: 0, khien: 0, choang: 0, nap: -1});
+    await cho(400);
+    for (const r of that.ds) dat(r, (r.i - 2.5) * 3, r.doi ? -13 : 13); // chỗ trống quanh ngã tư: quay mặt vào tường thì linh thú phóng thẳng tan ngay, máy khác không kịp thấy
     await cho(400);
     N.forEach(q => { let n = 0; q.tuLai = r => { dung(r); r.nham = {x: TAM.x, y: r.y, z: TAM.z}; r.giu = n++ < 15 ? 2 : -1; }; });
     await den(() => coThu.every(s => s.size == 12), 5, 'mọi máy thấy đủ mười hai linh thú');

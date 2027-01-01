@@ -91,7 +91,10 @@ Cách hoạt động: máy chủ chạy đúng bộ luật `match.js` và quyế
 Người dùng chốt ngày 01/01/2027: **không có nút chọn đồ họa**, máy nào cũng dùng một mức nhẹ nhất. Ném còn dùng chung cách này.
 
 - `light-render.js`: `choNhe()` gọi trước khi dựng cảnh, thay phần tính ánh sáng của three.js bằng công thức gọn và chỉnh màu ngay lúc tô; `veNhe()` gọi sau khi dựng, đặt trời, sương, bóng đổ. Độ nét tự co giãn theo sức máy.
-- Độ nét: điện thoại 5 bậc, khử răng cưa 4 mẫu. Máy tính 8 bậc từ 1006 × 566 tới hơn đủ điểm ảnh màn hình, 2 mẫu, bắt đầu ở 1764 × 992. Máy tính đo thẳng thời gian card vẽ (`doCard`); trình duyệt không cho đo thì nhìn nhịp khung hình, bớt nét mà không nhanh hơn thì trả lại độ nét. Dưới bậc `MO` là bắt đầu mờ, chỉ xuống khi máy thật sự đuối.
+- Độ nét: điện thoại 7 bậc, khử răng cưa 4 mẫu. Máy tính 8 bậc từ 1006 × 566 tới hơn đủ điểm ảnh màn hình, 2 mẫu, bắt đầu ở 1764 × 992. Máy tính đo thẳng thời gian card vẽ (`doCard`); trình duyệt không cho đo thì nhìn nhịp khung hình, bớt nét mà không nhanh hơn thì trả lại độ nét. Dưới bậc `MO` là bắt đầu mờ, chỉ xuống khi máy thật sự đuối.
+- Card còn dư sức thì vẽ dày tới 1,4 lần màn hình mỗi chiều (`DAY`) rồi thu lại, mép vật hết răng cưa; chỉ máy tính, tự lên bậc khi card rảnh.
+- Thứ tự vẽ ở khu đấu: nhà và người từ gần ra xa, rồi mặt đất, cỏ lá, trời sau cùng. Đo xen kẽ hai cách trong cùng một trang ở ba chỗ: nhanh hơn 5 tới 16%. So hai lần chạy riêng thì không tin được, vì card lúc nhanh lúc chậm tới gấp rưỡi.
+- Ảnh vân nhìn nghiêng lọc 16 mẫu (điện thoại 4), đặt ở `canvasGon` trong `sharpen.js`; tốn thêm chưa tới 1 ms.
 - Khu đấu nạp trọn lúc còn màn tải (`giu` trong `shooter/start-online.js`, `lenCard` trong `village/baked/load.js`), vào trận không nạp gì thêm nên không khựng. Máy rất yếu (`SUC` = 2) vẫn nạp dần để đỡ tốn bộ nhớ.
 - Khối lớn của xã chẻ thành ô 110 m (xa) và 60 m (gần). Ô nhỏ hơn thì tăng lệnh vẽ và chậm đi.
 - Lưới va chạm theo ô nửa mét nên lỗ đạn chỉ dán trên mặt đất; dán lên tường thì lơ lửng.

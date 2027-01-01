@@ -1,10 +1,11 @@
 // Bàn phím, chuột và cảm ứng của màn ném còn. Ghi thẳng ý muốn vào người chơi `toi()`.
 // lenh(k): chơi qua mạng thì việc này đi theo nhịp gửi lên máy chủ, trả về true; phongTo: phóng to bản đồ; doiGoc: đổi nhập vai và sau vai; xemTiep: chết rồi thì chuyển sang xem đồng đội khác
 import {chuot} from '../shooter/mouse.js';
+import {hinh} from '../shooter/icons.js';
 
 export function dieuKhien({$, canvas, van, cam, nho, choi, dung, mo, phongTo, xemTiep, lenh, doiGoc}) {
   const phim = new Set(), toi = () => van.toi;
-  let nhay = +nho.get('bs.nhay') || 10, zoom = false, tiLe = 1, ham = 1, can = null, ngonBan = false, ngonPhanh = false, chiTu = false; // chiTu: máy đang dồn lực giùm, chưa có ngón nào giữ nút
+  let nhay = +nho.get('bs.nhay') || 10, zoom = false, tiLe = 1, ham = 1, can = null, ngonBan = false, ngonPhanh = false, cau = nho.get('nc.cau') == '1'; // cau: kiểu ném đang chọn là câu xa, không thì ném thẳng
   const song = () => choi() && toi()?.chet < 0;
   const xoay = (dx, dy, k) => {
     const r = toi();
@@ -16,16 +17,23 @@ export function dieuKhien({$, canvas, van, cam, nho, choi, dung, mo, phongTo, xe
     r.pitch = Math.max(-1.1, Math.min(1.1, r.pitch - dy * k));
   };
   // nút chiêu: giữ để nhắm, thả để ném; chạm nhanh thì tự ném tới chỗ tâm chỉ
-  const giu = i => { const r = toi(); if (r) { if (i >= 0) { if (song()) { r.giu = i; r.boNem = false; } } else r.giu = -1; } };
+  const giu = i => { const r = toi(); if (r) { if (i >= 0) { if (song()) r.giu = i; } else r.giu = -1; } };
   const lam = {
     nhay: r => van.nhay(r), c0: () => giu(0), c1: () => giu(1), c2: () => giu(2), do: r => van.don.dungDo(r), xe: r => van.lenXuong(r), ghe: r => van.doiGhe(r),
     cui: r => { r.cuiMuon = !r.cuiMuon; },
-    ngam: () => { zoom = !zoom; }
+    kieu: () => { cau = !cau; nho.set('nc.cau', cau ? 1 : 0); veKieu(); }
   };
+  const nutKieu = cam ? document.querySelector('#bs-tay [data-n=kieu]') : $('nc-kieu');
+  const veKieu = () => {
+    nutKieu.innerHTML = `${hinh(cau ? 'c-bong' : 'c-thang')}<small>${cau ? 'Câu xa' : 'Ném thẳng'}</small>${cam ? '' : '<kbd>E</kbd>'}`;
+    nutKieu.ariaLabel = `Kiểu ném: ${cau ? 'câu xa' : 'ném thẳng'}, bấm để đổi`;
+    nutKieu.classList.toggle('bat', cau);
+  };
+  veKieu();
   const QUA_MANG = {nhay: 1, do: 1, xe: 1, ghe: 1};
   const goi = k => { if (song() && !(k in QUA_MANG && lenh?.(k))) lam[k](toi()); };
 
-  const PHIM = {Space: 'nhay', KeyQ: 'ghe', Digit1: 'c0', Digit2: 'c1', Digit3: 'c2', Numpad1: 'c0', Numpad2: 'c1', Numpad3: 'c2', KeyG: 'do', Digit4: 'do', KeyC: 'cui', KeyF: 'xe'};
+  const PHIM = {Space: 'nhay', KeyQ: 'ghe', Digit1: 'c0', Digit2: 'c1', Digit3: 'c2', Numpad1: 'c0', Numpad2: 'c1', Numpad3: 'c2', KeyG: 'do', Digit4: 'do', KeyC: 'cui', KeyE: 'kieu', KeyF: 'xe'};
   addEventListener('keydown', e => {
     if (e.code == 'Escape' || e.code == 'KeyP')
       return choi() && dung();
@@ -65,7 +73,8 @@ export function dieuKhien({$, canvas, van, cam, nho, choi, dung, mo, phongTo, xe
   $('bs-xe').onclick = () => goi('xe');
   $('bs-map').onclick = phongTo;
   $('nc-mat').onclick = doiGoc;
-  const nutNgam = document.querySelector('#bs-tay [data-n=ngam]'), nutCui = document.querySelector('#bs-tay [data-n=cui]');
+  if (!cam) nutKieu.onclick = () => goi('kieu');
+  const nutCui = document.querySelector('#bs-tay [data-n=cui]');
   // ---- cảm ứng: nửa trái là cần đi lại, chỗ còn lại kéo để nhìn; giữ nút Ném mà kéo thì vẫn xoay được
   if (cam) {
     $('bs-nhin').hidden = $('bs-tay').hidden = false;
@@ -148,11 +157,9 @@ export function dieuKhien({$, canvas, van, cam, nho, choi, dung, mo, phongTo, xe
       if (!r)
         return;
       if (cam)
-        nutNgam.classList.toggle('bat', zoom), nutCui.classList.toggle('bat', r.cuiMuon && !r.xe);
-      if (r.chet >= 0) {
-        if (cam) zoom = false;
+        nutCui.classList.toggle('bat', r.cuiMuon && !r.xe);
+      if (r.chet >= 0)
         return;
-      }
       const p = (...k) => k.some(c => phim.has(c)) ? 1 : 0;
       r.di[0] = p('KeyD', 'ArrowRight') - p('KeyA', 'ArrowLeft');
       r.di[1] = p('KeyW', 'ArrowUp') - p('KeyS', 'ArrowDown');
@@ -169,11 +176,8 @@ export function dieuKhien({$, canvas, van, cam, nho, choi, dung, mo, phongTo, xe
         }
       }
       r.ngam = zoom;
-      if (cam) {
-        r.boNem = chiTu && !ngonBan && !tuBan; // mất dấu địch giữa chừng thì thôi, không ném bừa
-        r.bop = ngonBan || tuBan;
-        if (r.cam < 0 || ngonBan) chiTu = !ngonBan;
-      } else r.boNem = false;
+      r.cau = cau;
+      if (cam) r.bop = ngonBan || tuBan;
     }
   };
 }

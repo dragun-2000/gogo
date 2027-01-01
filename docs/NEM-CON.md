@@ -26,6 +26,8 @@ Vào từ nút "Loạn 12 Linh Thú" ở màn chọn chế độ, hoặc địa 
 
 Người dùng thấy bản đầu giống bắn súng thông thường. Lý do: còn bay gần như thẳng 48 m mỗi giây và chỉ trúng khi chạm người, nên chỉ là khẩu súng bắn chậm; cả đội chung ba chiêu; vật chắn là an toàn tuyệt đối; không có gì trên bản đồ để tranh ngoài mạng người.
 
+**Người dùng đổi lại một phần cùng ngày**: quả thường ném thẳng như đạn cho cận chiến, trúng một người, bớt mất máu; chiêu thì giữ cách dồn lực câu xa; có nút đổi sang câu xa cho quả thường. Vì vậy điều 1 và 2 dưới đây nay chỉ đúng với chiêu và kiểu câu xa.
+
 Bốn điều bản mới phải giữ:
 
 1. **Canh lực, không canh tâm.** Giữ để dồn lực, thả để ném, còn bay cầu vồng theo gió.
@@ -37,15 +39,20 @@ Bốn điều bản mới phải giữ:
 
 Mọi con số ở `src/nem-con/rules.js`.
 
-- **Ném**: chỗ rơi chỉ do góc, lực và gió, không phải do tâm ngắm chỉ vào đâu. Giữ nút lâu thì lực mạnh, 1,25 giây là đầy. Chuột lên một độ thì góc ném lên đúng một độ. Dưới thanh lực ghi số góc và số lực để nhớ mà ném lại; vạch trắng là lực của lần trước. Ngẩng cao thì máy quay ngẩng ít hơn góc ném, nên vẫn thấy chỗ rơi. Trên điện thoại, tay giữ nút thì lực theo tay; chỉ khi bật tự ném và không có ngón nào giữ nút thì máy mới tự canh lực. Giữ thêm nút **Ném bổng** để qua tường, qua mái nhà.
+- **Quả thường có hai kiểu**, đổi bằng phím `E` hoặc nút cạnh nút Ném (máy nhớ ở khóa `nc.cau`; trong mã là `r.cau`):
+  - **Ném thẳng** (mặc định): giữ nút là ném liên tục tới đúng chỗ tâm chỉ (`THANG`). Chỉ người bị trúng mới mất máu, người đứng cạnh không sao. Gió không đẩy. Tầm 40 tới 60 m tùy người (`xa`); trong 18 m đau trọn, hết tầm còn 55%, quá tầm thì còn đuối và rơi xuống.
+  - **Câu xa** (`CAU`): giữ lấy lực, thả thì bay cầu vồng qua vật che, nổ nhỏ 3,4 m, đau gấp 1,4 quả ném thẳng nhưng ném thưa hơn.
+- **Chiêu ném và câu xa**: chỗ rơi do góc, lực và gió, không phải do tâm ngắm chỉ vào đâu. 1,25 giây là đầy lực, xa nhất chừng 90 m. Chuột lên một độ thì góc ném lên đúng một độ. Dưới thanh lực ghi số góc và số lực; vạch trắng là lực của lần trước. Máy tính giữ thêm chuột phải để ngắm bổng qua mái nhà.
+- **Mất máu ít hơn**: quả ném thẳng 6,5 tới 15,5 máu (quả nổ cũ 24 tới 43, chưa tính trúng giữa người), mọi chiêu nhân `DON_CHIEU` = 0,75.
+- **Trái tim hồi máu** (`TIM`, `hearts.js`): 12 trái rải ngẫu nhiên trong vòng bo, hiện dấu cộng xanh trên bản đồ nhỏ. Nhặt được 35 máu, 15 giây sau trái khác mọc chỗ khác. Đầy máu thì không nhặt được. Máy yếu máu cũng tự đi nhặt.
 - **Bay lâu đau hơn**, nhiều nhất thêm bốn phần mười. Ném bổng đau hơn nhưng địch có thời gian chạy.
-- **Nổ cả vùng**, còn thường 3,9 tới 5,1 m, chiêu tới 10,7 m. Càng gần tâm càng đau: trong một phần tư bán kính đầu ăn trọn, ra xa giảm dần, tới mép còn 20%. Có vật chắn che giữa thì còn 35%: chỗ nấp vẫn đỡ đòn nhưng không còn an toàn hẳn. Trúng ngay vào người thì thêm một phần tư. Không trúng đồng đội.
+- **Nổ cả vùng** (chiêu và câu xa), chiêu tới 10,7 m. Càng gần tâm càng đau: trong một phần tư bán kính đầu ăn trọn, ra xa giảm dần, tới mép còn 20%. Có vật chắn che giữa thì còn 35%: chỗ nấp vẫn đỡ đòn nhưng không còn an toàn hẳn. Trúng ngay vào người thì thêm một phần tư. Không trúng đồng đội.
 - **Gió** đổi mỗi 18 giây, từ lặng tới cấp 5. Cấp 5 đẩy quả ném 25 m lệch chừng 2 m. Đường ngắm: mức Dễ vẽ trọn và đã tính gió; mức Vừa vẽ trọn nhưng không tính gió; mức Khó chỉ vẽ nửa đầu.
 - **Vòng đỏ dưới đất** báo chỗ còn của địch sắp rơi, lòng vòng đầy dần tới lúc nổ. Ai cũng né được nếu chịu nhìn.
 - **Đòn nối**: địch đang chậm hay choáng thì ăn đau thêm một phần tư (số vàng).
 - **Hứng**: tự đầy 2,3 mỗi giây; đánh trúng, chịu đòn, cứu người, ném lọt vòng thì thêm. Linh thú đánh trúng chỉ tính ba phần mười, kẻo chiêu lớn gọi ngay chiêu lớn. Đủ 100 thì ra chiêu lớn. Chiêu lớn không có giờ hồi.
 - **Lấy còn**: máy tự làm khi hết còn hoặc rảnh tay 1,2 giây. Bắt còn và nút lấy còn đã bỏ theo lời người dùng (01/01/2027).
-- **Máu** chỉ tự hồi tới một nửa. Muốn đầy phải nhờ Mùi, bánh chưng, Hợi, thùng tiếp tế hay cây còn.
+- **Máu** chỉ tự hồi tới một nửa. Muốn đầy phải nhặt trái tim, nhờ Mùi, bánh chưng, Hợi, thùng tiếp tế hay cây còn.
 
 ### Cây còn
 
@@ -60,7 +67,7 @@ Nhặt thùng thì được giáp, đầy túi, hồi hai chiêu thường và m
 | Món | Việc |
 |---|---|
 | Ném Ba | Quả kế tiếp thành ba quả |
-| Còn To | Quả kế tiếp nổ rộng gấp rưỡi |
+| Còn To | Quả kế tiếp to và đau gấp rưỡi |
 | Bánh Chưng | Hồi 50 máu |
 | Cánh Diều | Bay tới chỗ tâm chỉ |
 | Lọng Giấy | Vòm chặn còn 4 giây |
@@ -141,9 +148,9 @@ Nhịp một trận:
 
 ## Phím
 
-Máy tính: giữ rồi thả chuột trái để ném, giữ chuột phải để ném bổng, 1 2 3 chiêu, G đồ nghề; còn lại như Shoot. Mặc định nhìn từ sau vai cho thấy đường bay, đổi được ở Cài đặt.
+Máy tính: giữ chuột trái để ném, `E` đổi ném thẳng và câu xa, giữ chuột phải để ngắm bổng, 1 2 3 chiêu, G đồ nghề; còn lại như Shoot.
 
-Điện thoại: giữ nút Ném rồi thả. Bật **Tự ném** (mặc định) thì chỉ cần quay về phía địch, máy tự dồn đúng lực rồi thả; nút Ném bổng chạm một lần là bật, chạm nữa là tắt.
+Điện thoại: giữ nút Ném; nút cạnh đó đổi ném thẳng và câu xa. Bật **Tự ném** (mặc định) thì ở kiểu ném thẳng chỉ cần đưa tâm vào địch trong tầm là tự ném; kiểu câu xa phải tự giữ lấy lực.
 
 ## Tệp trong `src/nem-con`
 
@@ -152,7 +159,8 @@ Máy tính: giữ rồi thả chuột trái để ném, giữ chuột phải đ�
 | `rules.js` | Số liệu nhân vật, chiêu, gió, hứng, cây còn, đồ nghề, độ khéo của máy; công thức tính lực |
 | `match.js`, `throws.js` | Trận đấu, đội hình, chuộc người; dồn lực, đường bay, nổ, chiêu, vùng, cây còn. Không đụng tới hình |
 | `spirits.js`, `spirit-view.js` | Linh thú: luật đuổi, húc, vồ; hình |
-| `bots.js` | Máy: tính lực, bù gió, né chỗ sắp rơi, ra chiêu theo vai, ném vòng chuộc bạn |
+| `hearts.js` | Trái tim hồi máu |
+| `bots.js` | Máy: ngắm thẳng khi trong tầm, câu xa khi địch ngoài tầm hoặc vừa nấp; tính lực, bù gió, né chỗ sắp rơi, ra chiêu theo vai, ném vòng chuộc bạn |
 | `effects.js` | Đường ngắm, vòng báo, vùng, cây còn, nổ |
 | `zodiac.js`, `seals.js` | Màu và mặt thú 12 con giáp; dấu trên đất và huy hiệu trong cảnh |
 | `fighter.js`, `ball.js` | Nhân vật và dáng đứng; quả còn |
@@ -190,6 +198,6 @@ node tools/nem-con-people/capture.mjs look.js "nen=dfe6ee&goc=truoc,sau,ngang" <
 
 `npm run test:nem-con` (dưới một phút). Đo cân sức: `node tools/tests/nem-con.mjs --tran=32` (chừng ba phút); mỗi trận đổi đội và đổi nhân vật của người chơi, vì để cố định thì số bị lệch.
 
-Ngày 01/01/2027, bản 12 linh thú, 36 trận máy đấu máy ở ba mức: Đỏ 20, Xanh 16, mỗi trận chừng 3 phút; từng con thắng 39 tới 61% (36 lượt mỗi con nên sai số chừng 8%). Hai đội phải xuất phát cách Ngã Ba như nhau (`LUI` trong `match.js`): lệch 62 m là một bên thắng 7 trên 10. Đây là số của máy chơi, người thật có thể khác. **Bản đồ khu phố đổi thì đo lại.**
+Ngày 01/01/2027, bản ném thẳng, 36 trận máy đấu máy ở ba mức: Đỏ 18, Xanh 18, mỗi trận chừng 3 phút; từng con thắng 39 tới 61% (36 lượt mỗi con nên sai số chừng 8%). Hai đội phải xuất phát cách Ngã Ba như nhau (`LUI` trong `match.js`): lệch 62 m là một bên thắng 7 trên 10. Đây là số của máy chơi, người thật có thể khác. **Bản đồ khu phố đổi thì đo lại.**
 
 Ảnh: `docs/nem-con/18-luat-moi-ngam.png`, `19-chon-nhan-vat.png` (bản trước con giáp), `20-chon-con-giap.png`, `21-chieu-con-giap.png` (bản trước linh thú), `22-linh-thu.png`, `23-linh-thu-dien-thoai.png`. Chụp lại: `node tools/nem-con-shots.mjs <thư mục> chon,ot:2,rai:2 [--dt]`.

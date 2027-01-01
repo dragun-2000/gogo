@@ -46,7 +46,7 @@ export function banDo({$, khu, van}) {
       const cham = (p, R, mau, vuong) => { x.beginPath(); vuong ? x.rect(X(p) - R * k, Y(p) - R * k, 2 * R * k, 2 * R * k) : x.arc(X(p), Y(p), R * k, 0, 6.283); x.fillStyle = mau; x.fill(); x.strokeStyle = '#111'; x.lineWidth = k; x.stroke(); };
       const cong = (p, R, mau) => { x.beginPath(); for (const [a, b] of [[R, R * .36], [R * .36, R]]) x.rect(X(p) - a * k, Y(p) - b * k, 2 * a * k, 2 * b * k); x.strokeStyle = '#111'; x.lineWidth = 2 * k; x.stroke(); x.fillStyle = mau; x.fill(); };
       for (const q of van.cot || []) { x.beginPath(); x.arc(X(q), Y(q), 5 * k, 0, 6.283); x.strokeStyle = q.hoi > 0 ? '#8a8f99' : '#ffd23f'; x.lineWidth = 2.6 * k; x.stroke(); } // cây còn của trò ném còn
-      for (const q of van.thung) q.k == 'kim' ? cong(q, 4, '#3dff8f') : q.k == 'sung' ? cham(q, 2.2, '#fff') : cham(q, q.to ? 5 : 3, q.to ? '#ff4bd0' : '#ffd24a', true);
+      for (const q of van.thung) q.k == 'kim' || q.k == 'tim' ? cong(q, 4, '#3dff8f') : q.k == 'sung' ? cham(q, 2.2, '#fff') : cham(q, q.to ? 5 : 3, q.to ? '#ff4bd0' : '#ffd24a', true);
       for (const c of van.xe) if (c.chet < 0 && !c.ghe.some(q => q && q.doi != r.doi)) {
         x.save();
         x.translate(X(c), Y(c));

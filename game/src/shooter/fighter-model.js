@@ -41,7 +41,7 @@ const doc = async url => {
     });
     const t = new T.Texture(im);
     t.flipY = false;
-    t.anisotropy = SUC ? 2 : 6;
+    t.anisotropy = SUC ? 2 : 16;
     if (mau) t.colorSpace = T.SRGBColorSpace;
     t.needsUpdate = true;
     return t;

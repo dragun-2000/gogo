@@ -24,7 +24,8 @@ const TEP = .3; // phần thanh dành cho việc tải dữ liệu, còn lại l
 const MEO = {
   con: [
     'Mỗi trận chỉ có một mạng. Đội nào hết người trước thì thua.',
-    'Quả còn bay mất một lúc mới tới. Địch đang chạy thì ném đón trước mặt.',
+    cham ? 'Ném thẳng để đánh gần. Chạm nút bên cạnh để đổi sang câu xa: giữ lấy lực rồi thả.' : 'Ném thẳng để đánh gần. Bấm E để đổi sang câu xa: giữ lấy lực rồi thả.',
+    'Yếu máu thì tìm trái tim: dấu cộng xanh trên bản đồ nhỏ.',
     cham ? 'Chạm nút Ngồi để trốn: ngồi yên ở xa thì địch khó thấy.' : 'Bấm C để ngồi trốn: ngồi yên ở xa thì địch khó thấy.',
     'Vòng sáng dưới đất là chỗ còn sắp rơi. Thấy dưới chân thì chạy ngay.',
     'Đánh trúng địch thì chiêu cuối mau đầy. Đầy rồi thì gọi linh thú ra trận.',

@@ -30,7 +30,7 @@ export class PhongThu extends PhongBan {
     van.moi(0, null, undefined, {ds: L, minh: 0});
   }
   moGoi(d) { return moLenh(d); }
-  dungYen(r) { Object.assign(r, {nhanh: false, bop: false, ngam: false, phanh: true, giu: -1, boNem: true}); }
+  dungYen(r) { Object.assign(r, {nhanh: false, bop: false, ngam: false, phanh: true, giu: -1}); }
   lamLenh(r, h) {
     const {van} = this;
     apLenh(r, h);
@@ -49,7 +49,7 @@ export class PhongThu extends PhongBan {
   }
   goiChung(het) { return goiTran(this.van, this.nhoXe, het); }
   goiMinh(chung, r) { return goiRieng(chung, r, r.nhan); }
-  dsThung() { return this.van.thung.map(q => [q.x, q.y, q.z, q.cao, q.to ? 1 : 0].map(lam)); }
+  dsThung() { return this.van.thung.map(q => [q.x, q.y, q.z, q.cao, q.to ? 1 : q.k == 'tim' ? 2 : 0].map(lam)); }
   tinVung(s) { return [s.id, lam(s.x), lam(s.y), lam(s.z), lam(s.con), s.ai.id, s.c === DO.long ? 3 : NV[s.ai.nv].chieu.indexOf(s.c), lam(s.t)]; }
   tinTran(g) { const {gio, vung} = this.van; return {...super.tinTran(g), gio: [gio.x, gio.z, gio.cap], vung: vung.map(s => this.tinVung(s))}; }
 
@@ -79,7 +79,7 @@ export class PhongThu extends PhongBan {
       case 'trungxe': return [k, i(e.r), e.c.id];
       case 'len': case 'xuong': return [k, i(e.r), e.c.id];
       case 'va': return [k, e.c.id, lam(e.manh)];
-      case 'nhat': return [k, i(e.r)];
+      case 'nhat': return [k, i(e.r), e.tim ? 1 : 0];
       case 'bo': return [k, e.e, e.cuoi ? 1 : 0];
       case 'dem': return [k, e.n];
       case 'tha': return [k];

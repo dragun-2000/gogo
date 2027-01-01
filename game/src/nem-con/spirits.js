@@ -108,6 +108,15 @@ export function linhThu({khu, van, danh, no, hat, hoiMau, choang, bao}) {
       }
       bao({k: 'thu', r, c});
     },
+    // còn ném thẳng trúng linh thú trên đường bay
+    trungTia(p, a, b, c, l, doi, st) {
+      for (const o of van.thu) {
+        if (o.doi == doi) continue;
+        const x = o.x - p.x, y = o.y + o.h + .8 - p.y, z = o.z - p.z, s = Math.max(0, Math.min(l, x * a + y * b + z * c));
+        if (Math.hypot(x - a * s, y - b * s, z - c * s) < .9) { o.mau -= st; return true; }
+      }
+      return false;
+    },
     // còn nổ trúng linh thú của đội kia
     trungNo(p, R, doi, st) { for (const o of van.thu) if (o.doi != doi && Math.hypot(o.x - p.x, o.z - p.z) < R) o.mau -= st; },
     nhip(dt) {

@@ -3,13 +3,16 @@
 import * as T from 'three';
 
 // Canvas khỏi khử răng cưa (tấm nhỏ đã làm rồi), đỡ bốn lần bộ nhớ của canvas. Gọi trước khi dựng bộ vẽ
-export function canvasGon() {
+// loc: ảnh vân nhìn nghiêng (mặt đường, tường dọc phố) được lọc tới chừng ấy mẫu, nét hơn hẳn mà card gần như không tốn thêm
+export function canvasGon(loc) {
   const C = HTMLCanvasElement.prototype, goc = C.getContext;
   C.getContext = function (k, o) {
     if (k != 'webgl2')
       return goc.call(this, k, o);
     C.getContext = goc;
-    return goc.call(this, k, {...o, antialias: false, depth: false, stencil: false});
+    const g = goc.call(this, k, {...o, antialias: false, depth: false, stencil: false}), dat = g?.texParameterf;
+    if (g) g.texParameterf = (a, b, c) => dat.call(g, a, b, b == 0x84FE && c > 1 ? Math.max(c, loc) : c); // 0x84FE: TEXTURE_MAX_ANISOTROPY_EXT
+    return g;
   };
 }
 

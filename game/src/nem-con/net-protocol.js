@@ -4,7 +4,7 @@ import {DT, NHIP_GUI, goiXe, moXe, tronGoc} from '../shooter/net-protocol.js';
 import {DO, KNV, NV} from './rules.js';
 export {DT, NHIP_GUI, tronGoc};
 
-export const PB_CON = 1; // tăng khi đổi cách gửi, để trang cũ biết mà tải lại
+export const PB_CON = 2; // tăng khi đổi cách gửi, để trang cũ biết mà tải lại
 export const MA_PHONG = ['LT01', 'LT02', 'LT03', 'LT04']; // bốn phòng luôn có sẵn
 export const SO_GHE = 12, MOI_DOI = SO_GHE / 2; // ghế 0..5 là Đội Đỏ, 6..11 là Đội Xanh
 export const doiGhe = i => i < MOI_DOI ? 0 : 1;
@@ -30,7 +30,7 @@ const doc = (v, p = 0) => ({
 });
 
 // ---- lệnh của người chơi: mỗi nhịp 15 byte, gửi hai nhịp một lần. giu: đang giữ nút chiêu thứ mấy; lucMuon: dồn tới chừng ấy thì tự thả; nham: chỗ tâm đang chỉ
-const MOT_LENH = 15, CO = ['nhanh', 'ngam', 'bop', 'phanh', 'cui', 'boNem', 'nhay', 'nap'], CO2 = ['do', 'xe', 'ghe'], LUOI = 50;
+const MOT_LENH = 15, CO = ['nhanh', 'ngam', 'bop', 'phanh', 'cui', 'cau', 'nhay', 'nap'], CO2 = ['do', 'xe', 'ghe'], LUOI = 50;
 const lamTron = (x, goc) => kep(Math.round((x - goc) * LUOI), -32767, 32767) / LUOI + goc;
 export function goiLenh(so, L) {
   const g = ghi(6 + MOT_LENH * L.length);
@@ -69,7 +69,7 @@ export function moLenh(d) {
 }
 // Ghi lệnh vào người. Hai bên cùng làm y như nhau thì máy người chơi mới đoán đúng
 export function apLenh(r, h) {
-  Object.assign(r, {nhanh: h.nhanh, ngam: h.ngam, bop: h.bop, phanh: h.phanh, cuiMuon: h.cui, boNem: h.boNem, giu: h.giu, yaw: tronGoc(h.yaw), pitch: tronGoc(h.pitch)});
+  Object.assign(r, {nhanh: h.nhanh, ngam: h.ngam, bop: h.bop, phanh: h.phanh, cuiMuon: h.cui, cau: h.cau, giu: h.giu, yaw: tronGoc(h.yaw), pitch: tronGoc(h.pitch)});
   r.di[0] = h.a / 127;
   r.di[1] = h.b / 127;
   r.lucMuon = h.lucMuon == null ? null : Math.round(h.lucMuon * 254) / 254;
@@ -209,4 +209,4 @@ export function moTran(buf) {
 }
 export const laNV = k => KNV.includes(k);
 // số liệu của một quả còn theo tên: còn thường, chiêu hay cánh diều
-export const spCua = (r, loai) => loai == 'thuong' ? NV[r.nv].con : loai == 'dieu' ? DO.dieu : NV[r.nv].chieu.find(c => c.k == loai) || NV[r.nv].con;
+export const spCua = (r, loai) => loai == 'thuong' ? NV[r.nv].con : loai == 'cau' ? NV[r.nv].con.cau : loai == 'dieu' ? DO.dieu : NV[r.nv].chieu.find(c => c.k == loai) || NV[r.nv].con;

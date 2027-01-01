@@ -1,6 +1,6 @@
 // Máy điều khiển: tìm địch, tính lực và bù gió để ném đón đầu, chạy khỏi chỗ còn sắp rơi, bắt còn, ra chiêu theo vai, chuộc bạn ở cây còn, núp khi yếu, vào vòng bo, nhặt thùng. Mỗi máy nghĩ khoảng 6 lần một giây.
 // Chuyện đi lại giống máy của Shoot (../shooter/bots.js); lái xe dùng chung ../shooter/bot-driver.js.
-import {COT, KHEO, NV} from './rules.js';
+import {COT, KHEO, NV, THANG} from './rules.js';
 import {TAM, cachTam} from '../shooter/zone.js';
 import {ngoiXe, timXe} from '../shooter/bot-driver.js';
 
@@ -24,12 +24,16 @@ function chonDen(van, khu, r) {
       return {...khu.cho(c.x + Math.sin(g) * k, c.z + Math.cos(g) * k), cot: c};
     }
   }
+  if (r.mau < r.mauToi * .65) { // yếu máu: đi nhặt trái tim gần nhất
+    const t = van.thung.filter(q => q.k == 'tim' && cachTam(q) < bo.r - 4 && !van.ds.some(p => p != r && p.doi == r.doi && p.chet < 0 && p.nao.den?.q == q)).sort((a, b) => xa2(a, r) - xa2(b, r))[0];
+    if (t && xa2(t, r) < 75) return {x: t.x, z: t.z, thung: true, q: t};
+  }
   if (r.giap < 15 || !r.do) {
     let tot = null, g = van.t < 70 ? 190 : 90; // đầu trận tản ra lục thùng quanh nhà, mỗi người một thùng
     for (const q of van.thung) {
       if (van.ds.some(p => p != r && p.doi == r.doi && p.chet < 0 && p.nao.den?.q == q)) continue;
       const e = xa2(q, r);
-      if (e < g && cachTam(q) < bo.r - 5 && q.cao < 20) { g = e; tot = q; }
+      if (q.k != 'tim' && e < g && cachTam(q) < bo.r - 5 && q.cao < 20) { g = e; tot = q; }
     }
     if (tot)
       return {x: tot.x, z: tot.z, thung: true, q: tot};
@@ -61,20 +65,33 @@ function choNup(van, khu, r, q) {
 const mucKheo = van => KHEO[van.muc.k];
 const tam_ = (q, t) => ({x: q.x + (q.xe ? Math.sin(q.xe.yaw) * q.xe.v : q.vx || 0) * t, y: q.y + .4, z: q.z + (q.xe ? Math.cos(q.xe.yaw) * q.xe.v : q.vz || 0) * t}); // chỗ q sẽ đứng sau t giây
 
-// Xoay người và tính lực để còn rơi đúng chỗ p đang chạy tới, bù gió theo độ khéo. Trả về góc còn lệch, hoặc null nếu quá tầm
+// Xoay người, chỉ tâm vào chỗ q sắp chạy tới. Trả về góc còn lệch, hoặc null nếu quá tầm
 function ngamNem(van, r, q, dt, run = 1) {
-  const n = r.nao, {don} = van, k = mucKheo(van).don, [gx, gz] = don.gioCua(r.doi);
-  r.pitch += (0 - r.pitch) * Math.min(1, dt * 12);
-  let p = {x: q.x, y: q.y, z: q.z}, luc = don.lucToi(r, p);
-  for (let i = 0; i < 2; i++) {
-    const t = don.bayMat(r, p, luc) * 1, a = q.dung ? q : tam_(q, t * k);
-    p = {x: a.x - .5 * gx * t * t * k, y: a.y, z: a.z - .5 * gz * t * t * k};
-    luc = don.lucToi(r, p);
-  }
+  const n = r.nao, k = mucKheo(van).don;
+  const s = NV[r.nv].con, o = van.mat(r), d = Math.hypot(q.x - o.x, q.z - o.z), a = q.dung ? q : tam_(q, d / s.v * k), p = {x: a.x, y: q.dung ? q.y : q.y + (q.h || 0) + .95 - (q.cui || 0) * .3, z: a.z};
   // tay run: sai số nhỏ dần khi nhìn thấy lâu
   n.p = (n.p ?? Math.random() * 9) + dt * 2.3;
   const sai = (n.sai ?? 0) * run, dy = goc(Math.atan2(p.x - r.x, p.z - r.z) + Math.sin(n.p * 1.7) * sai - r.yaw);
   r.yaw += dy * Math.min(1, dt * 9);
+  r.pitch += (Math.atan2(p.y - o.y, d) + Math.sin(n.p * 2.3 + 1) * sai * .6 - r.pitch) * Math.min(1, dt * 12);
+  if (!r.da) r.nham = {x: o.x + Math.sin(r.yaw) * d, y: o.y + Math.tan(r.pitch) * d, z: o.z + Math.cos(r.yaw) * d}; // đang ra chiêu thì giữ chỗ chiêu nhắm
+  return d > s.xa * 1.05 ? null : Math.abs(dy);
+}
+
+// Câu xa tới chỗ p đang chạy tới: quay mặt, tính lực, bù gió theo độ khéo. Trả về góc còn lệch, hoặc null nếu quá tầm
+function ngamCau(van, r, q, dt) {
+  const n = r.nao, {don} = van, k = mucKheo(van).don, [gx, gz] = don.gioCua(r.doi);
+  r.pitch += (0 - r.pitch) * Math.min(1, dt * 12);
+  let p = {x: q.x, y: q.y, z: q.z}, luc = don.lucToi(r, p);
+  for (let i = 0; i < 2; i++) {
+    const t = don.bayMat(r, p, luc), a = q.dung ? q : tam_(q, t * k);
+    p = {x: a.x - .5 * gx * t * t * k, y: a.y, z: a.z - .5 * gz * t * t * k};
+    luc = don.lucToi(r, p);
+  }
+  n.p = (n.p ?? Math.random() * 9) + dt * 2.3;
+  const sai = n.sai ?? 0, dy = goc(Math.atan2(p.x - r.x, p.z - r.z) + Math.sin(n.p * 1.7) * sai - r.yaw);
+  r.yaw += dy * Math.min(1, dt * 9);
+  if (!r.da) r.nham = {x: p.x, y: p.y + .6, z: p.z};
   r.lucMuon = Math.max(.02, Math.min(1, luc * (1 + Math.sin(n.p * 2.3 + 1) * sai * 2.5)));
   return luc > 1 ? null : Math.abs(dy);
 }
@@ -85,7 +102,13 @@ function phongThu(van, r, dt) {
   n.daXet ??= new WeakMap();
   if (n.ne && (n.ne.t -= dt) <= 0) n.ne = null;
   for (const q of van.qua) {
-    if (q.doi == r.doi || !q.den) continue;
+    if (q.doi == r.doi) continue;
+    if (q.ban) { // quả ném thẳng sắp tới người mình: nhớ lại để giơ khiên, mở lọng
+      const v = Math.hypot(q.vx, q.vz) || 1, a = r.x - q.x, b = r.z - q.z, s = (a * q.vx + b * q.vz) / v;
+      if (s > 0 && s < v * .8 && Math.abs(a * q.vz - b * q.vx) / v < 1.2) n.nguy = van.t;
+      continue;
+    }
+    if (!q.den) continue;
     const con = q.den.t - q.t, d = xa2(q.den, r), xet = n.daXet.get(q) || 0;
     if (con > 1.1 || con < .05 || d > (q.sp.no?.r || q.sp.r || 4) + .5) continue;
     if (!(xet & 1)) {
@@ -128,7 +151,7 @@ function raChieu(van, khu, r, q, d) {
     else if (c.ai == 'gan' && q && d < c.no.r * .8) p = q;
     else if (c.ai == 'bay' && (q ? d < xa : n.o && Math.random() < .3)) p = q ? tam_(q, .6) : tam_({x: r.x + Math.sin(r.yaw) * 7, y: r.y, z: r.z + Math.cos(r.yaw) * 7}, 0);
     else if (c.ai == 'mau' && yeu.mau < yeu.mauToi * .7) p = tam_(yeu, yeu == r ? 0 : .6);
-    else if (c.ai == 'thu' && q && khoe < .65) p = {x: r.x, y: r.y, z: r.z};
+    else if (c.ai == 'thu' && q && (khoe < .65 || van.t - (n.nguy ?? -9) < .3)) p = {x: r.x, y: r.y, z: r.z};
     else if (c.ai == 'buff' && q && d < 48) p = q;
     else if (c.ai == 'lui' && q && khoe < .4) p = nup;
     if (!p) continue;
@@ -203,8 +226,9 @@ export function nghi(van, khu, r, dt) {
     const d = xa2(q, r), f = Math.atan2(q.x - r.x, q.z - r.z);
     n.sai = Math.max(muc.lech * .5, (n.sai ?? muc.lech) - dt * muc.lech * 1.2);
     if (r.cam < 0) r.ngam = n.bong = n.nup ? true : van.t > (n.hanBong ?? 0) ? (n.hanBong = van.t + 2, d < 36 && Math.random() < .3) : !!n.bong;
-    const lech = ngamNem(van, r, q, dt);
-    r.bop = n.thay > muc.phan && lech != null && lech < .2;
+    if (r.cam < 0) { r.cau = d > NV[r.nv].con.xa * (r.cau ? .85 : 1); r.lucMuon = null; } // địch ngoài tầm ném thẳng thì câu xa
+    const lech = r.cau ? ngamCau(van, r, q, dt) : ngamNem(van, r, q, dt);
+    r.bop = n.thay > muc.phan && lech != null && lech < (r.cau ? .2 : .12);
     raChieu(van, khu, r, q, d);
     const gap = cachTam(r) > van.bo.r - 3 && n.toi; // bo đang đuổi thì vừa chạy vừa bắn
     const lui = r.mau < 35, xa = d > 34;
@@ -222,14 +246,19 @@ export function nghi(van, khu, r, dt) {
     r.cuiMuon = false;
     raChieu(van, khu, r, null, 0);
     r.pitch += (0 - r.pitch) * Math.min(1, dt * 4);
-    // địch vừa nấp mất: ném bổng vào đúng chỗ nấp; đứng gần cây còn thì ném vòng
-    const m = n.mat?.q.chet < 0 && van.t - n.mat.t < 2.4 && xa2(n.mat, r) < 40 ? n.mat : null, c = n.den?.cot, v = c && c.hoi <= 0 && xa2(c, r) > 7 && xa2(c, r) < 24 && khu.thay(mat, c) ? c : null;
-    if (m || v) {
-      r.ngam = true;
-      const lech = ngamNem(van, r, {...(v || m), dung: true}, dt, v ? .25 : 1);
-      r.bop = lech != null && lech < (v ? .03 : .2);
+    if (r.cam < 0) r.cau = false, r.lucMuon = null;
+    // địch vừa nấp mất: câu bổng vào đúng chỗ nấp; đứng gần cây còn thì ném vòng
+    const m = n.mat?.q.chet < 0 && van.t - n.mat.t < 2.4 && xa2(n.mat, r) < 40 ? n.mat : null;
+    const c = n.den?.cot, v = c && c.hoi <= 0 && xa2(c, r) > 7 && xa2(c, r) < 24 && khu.thay(mat, c) ? c : null;
+    if (v) {
+      const lech = ngamNem(van, r, {...v, dung: true}, dt, .25);
+      r.bop = lech != null && lech < .03;
       dangNem = true;
-      if (v) huongDi = null;
+      huongDi = null;
+    } else if (m) {
+      r.cau = r.ngam = dangNem = true;
+      const lech = ngamCau(van, r, {...m, dung: true}, dt);
+      r.bop = lech != null && lech < .2;
     }
     if (n.toi && !dung && !(dangNem && n.den?.cot && xa2(n.den.cot, r) < 24))
       huongDi = Math.atan2(n.toi[0] - r.x, n.toi[1] - r.z);

@@ -18,7 +18,7 @@ for (const v of viec.split(',')) {
   // người chơi đứng nhìn, địch cách 17 m ra chiêu về phía mình
   await p.chay(`(() => { const {van, khu, P} = G.ban; const CAP = {ot: 'co', co: 'ot', ga: 'chuot', chuot: 'ga', nai: 'heo', heo: 'nai', trau: 'cho', cho: 'trau', rai: 'meo', meo: 'rai', soc: 'ngua', ngua: 'soc'}; document.querySelector('[data-nv=' + CAP['${nv}'] + ']').click(); for (let k = 0; k < 30; k++) { G.ban.batDau(); if (van.ds.some(q => q.doi != van.toi.doi && q.nv == '${nv}')) break; } van.dem = .01; van.nhip(1 / 60); van.bo.con = 1e6; van.xe.forEach(c => c.x += 900); van.thung.length = 0;
     const r = window.toi = van.toi, d = window.dich = van.ds.find(q => q.doi != r.doi && q.nv == '${nv}') || van.ds.find(q => q.doi != r.doi), dat = (q, m, t) => { const a = P(m, t); Object.assign(q, {x: a.x, z: a.z, xCu: a.x, zCu: a.z, y: khu.nen.cao(a.x, a.z), h: 0, vx: 0, vz: 0}); };
-    for (const q of van.ds) { q.may = false; q.boNem = true; q.di = [0, 0]; if (q != r && q != d) dat(q, q.doi == r.doi ? 1420 : 880, 0); }
+    for (const q of van.ds) { q.may = false; q.di = [0, 0]; if (q != r && q != d) dat(q, q.doi == r.doi ? 1420 : 880, 0); }
     dat(r, 1180, 0); dat(d, 1163, 1);  r.mau = r.mauToi = 900; r.batTu = 0; r.yaw = Math.atan2(d.x - r.x, d.z - r.z); r.pitch = -.03; d.yaw = r.yaw + Math.PI; d.hung = 100; d.chieu.fill(0);
     d.nham = {x: r.x + (d.x - r.x) * .35, y: r.y + .2, z: r.z + (d.z - r.z) * .35}; chayKhung(3); window.RA = van.don.raChieu(d, ${i}); chayKhung(16); return 0; })()`);
   await chup(`${nv}-${i}-a`);

@@ -6,7 +6,7 @@
 import {ketNoi} from '../network/connection.js';
 import {XE} from '../shooter/car-size.js';
 import {boMoi} from '../shooter/zone.js';
-import {BO, DO, NV, O_TO, ROI} from './rules.js';
+import {BO, DO, NV, O_TO, ROI, THANG} from './rules.js';
 import {apLenh, DT, ganRieng, goiLenh, KDO, khacRieng, moTran, PB_CON, spCua, tachRieng, tronGoc} from './net-protocol.js';
 
 const OTO = ['x', 'z', 'y', 'yaw', 'v', 'be', 'vuong', 'ngua', 'nghieng', 'lan', 'va'];
@@ -56,7 +56,7 @@ export function noiMang({van, khu, bao, nho, nghe, khiVao}) {
     const {yaw, pitch, nham, lucMuon} = r;
     const h = {
       so: ++so, a: Math.round(r.di[0] * 127), b: Math.round(r.di[1] * 127), yaw, pitch, nham: nham || {x: r.x + Math.sin(yaw) * 20, y: r.y, z: r.z + Math.cos(yaw) * 20}, lucMuon: lucMuon ?? null,
-      nhanh: r.nhanh, ngam: r.ngam, bop: r.bop, phanh: r.phanh, cui: r.cuiMuon, boNem: r.boNem, giu: r.giu, ...lam
+      nhanh: r.nhanh, ngam: r.ngam, bop: r.bop, phanh: r.phanh, cui: r.cuiMuon, cau: r.cau, giu: r.giu, ...lam
     };
     lam = {};
     lamLenh(r, h);
@@ -112,7 +112,7 @@ export function noiMang({van, khu, bao, nho, nghe, khiVao}) {
     else if (r.xe) van.lamXe.dat(r);
     truoc = giu(r);
     if (e) e.sau = truoc;
-    const K = ['bop', 'nhanh', 'ngam', 'phanh', 'cuiMuon', 'boNem', 'giu', 'yaw', 'pitch', 'nham', 'lucMuon', 'giat'], cu = chep(r, K), [a, b] = r.di;
+    const K = ['bop', 'nhanh', 'ngam', 'phanh', 'cuiMuon', 'cau', 'giu', 'yaw', 'pitch', 'nham', 'lucMuon', 'giat'], cu = chep(r, K), [a, b] = r.di;
     van.im = true;
     for (const h of cho) {
       truoc = giu(r);
@@ -256,7 +256,7 @@ export function noiMang({van, khu, bao, nho, nghe, khiVao}) {
   const denCua = d => d && {x: d[0], y: d[1], z: d[2], t: d[3]};
   // còn vừa ra tay: ghi sổ ngay lúc nhận tin, hình trận cần tới nó trước khi tới giờ báo
   const ghiQua = ([, rid, id, loai, x, y, z, vx, vy, vz, to, luc, den], t) => {
-    const r = van.ds[rid], sp = spCua(r, loai), q = {id, r, doi: r.doi, loai, sp, n: sp.n, roi: ROI, x, y, z, vx, vy, vz, to, luc, den: denCua(den), t: 0, t0: t, luc0: t, da: new Set()};
+    const r = van.ds[rid], sp = spCua(r, loai), q = {id, r, doi: r.doi, loai, sp, n: sp.n, ban: loai == 'thuong', roi: loai == 'thuong' ? THANG.roi : ROI, x, y, z, vx, vy, vz, to, luc, den: denCua(den), t: 0, t0: t, luc0: t, da: new Set()};
     quaCo.set(id, q);
     if (r != minh()) return;
     const d = van.qua.find(q => q.doan && q.so == null && q.loai == loai);
@@ -284,7 +284,7 @@ export function noiMang({van, khu, bao, nho, nghe, khiVao}) {
       case 'do': {
         const o = quaCo.get(x[1]);
         boDoan(x[1]);
-        if (o) Object.assign(o, {r, doi: r.doi, loai: 'tra', thang: false, x: x[2], y: x[3], z: x[4], den: denCua(x[5]), t0: t});
+        if (o) Object.assign(o, {r, doi: r.doi, loai: 'tra', thang: false, ban: false, x: x[2], y: x[3], z: x[4], den: denCua(x[5]), t0: t});
         return o && bao({k, r, q: o});
       }
       case 'nay': {
@@ -300,7 +300,8 @@ export function noiMang({van, khu, bao, nho, nghe, khiVao}) {
       case 'chan': return bao({k, q});
       case 'can': return bao({k, o: {r}, r: ds[x[1]]});
       case 'tan': return bao({k, o: {r, x: x[1], y: x[2], z: x[3]}});
-      case 'hung': case 'choang': case 'chuoc': case 'nhat': return bao({k, r});
+      case 'hung': case 'choang': case 'chuoc': return bao({k, r});
+      case 'nhat': return bao({k, r, tim: !!x[1]});
       case 'hoi': return bao({k, r, n: x[1]});
       case 'nhom': return bao({k, ai: r, so: x[1]});
       case 'doigio': van.gio = {x: x[0], z: x[1], cap: x[2], con: 99}; return bao({k});
@@ -330,7 +331,7 @@ export function noiMang({van, khu, bao, nho, nghe, khiVao}) {
   const datThung = L => {
     const cu = [...van.thung];
     van.thung.length = 0;
-    for (const [x, y, z, cao, to] of L) van.thung.push(cu.find(q => q.x == x && q.z == z) || {x, y, z, cao, ...(to && {to: true})});
+    for (const [x, y, z, cao, to] of L) van.thung.push(cu.find(q => q.x == x && q.z == z) || {x, y, z, cao, ...(to == 1 && {to: true}), ...(to == 2 && {k: 'tim'})});
   };
 
   // ---- vào trận, hết trận

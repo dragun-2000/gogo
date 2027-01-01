@@ -1,16 +1,16 @@
 // Đòn đánh của ném còn: dồn lực rồi thả, còn bay cầu vồng theo gió, nổ cả vùng, chiêu, đồ nghề, bắt còn, cây còn. Số liệu ở rules.js, hình ở effects.js.
 // van.qua: các quả đang bay; van.vung: các vùng đang có (lửa, bùn, hoa, lọng, bẫy); van.thu: linh thú; van.gio: gió; van.cot: các cây còn.
 import {linhThu} from './spirits.js';
-import {BAY_DAY, BAY_LAU, CHAM, COT, DO, GIO, HUNG, KHUAT, LOI, MAY_MAY, MEP, NOI, NV, ROI, TO_CON, TRUNG_NGUOI, TU_LUC, canLuc, gocNem, vanToc} from './rules.js';
+import {BAY_DAY, BAY_LAU, CHAM, COT, DO, DON_CHIEU, THANG, GIO, HUNG, KHUAT, LOI, MAY_MAY, MEP, NOI, NV, ROI, TO_CON, TRUNG_NGUOI, TU_LUC, canLuc, gocNem, vanToc} from './rules.js';
 
-const DAN_XE = 1.6, THUONG = 3; // THUONG: đang dồn lực cho quả còn thường (0..2 là chiêu)
+const DAN_XE = 1.6, THUONG = 3; // THUONG: đang lấy lực câu xa bằng quả thường (0..2 là chiêu)
 const kep = (x, a, b) => x < a ? a : x > b ? b : x;
 
 export function donDanh({khu, van, bao, xe}) {
   const {nen, tia} = khu;
   const song = r => r.chet < 0 && van.pha == 'choi';
   const lai = r => r.xe && !r.ghe; // người lái không ném được
-  const con = r => NV[r.nv].con, chieu = (r, i) => NV[r.nv].chieu[i];
+  const con = r => NV[r.nv].con, chieu = (r, i) => NV[r.nv].chieu[i], quaCau = (r, i) => i == THUONG ? con(r).cau : chieu(r, i); // quaCau: quả đang lấy lực
   const nhe = (r, q) => r.may ? q.may ? MAY_MAY : van.muc.st : 1; // máy thì nhẹ tay như Shoot
   const giam = (r, s) => { for (let i = 0; i < 2; i++) r.chieu[i] = Math.max(0, r.chieu[i] - s); };
   const trong = (s, x, z) => Math.hypot(x - s.x, z - s.z) < s.r;
@@ -25,6 +25,7 @@ export function donDanh({khu, van, bao, xe}) {
 
   // ---- đường bay
   const gioCua = () => [van.gio.x, van.gio.z];
+  const gioQua = q => q.ban || q.nay_ ? [0, 0] : gioCua(q.doi); // ném thẳng và còn nảy thì gió không đẩy
   const tay = r => { const o = van.mat(r); o.x -= Math.cos(r.yaw) * .28; o.z += Math.sin(r.yaw) * .28; o.y += .1; return tia(r.x, o.y, r.z, -Math.cos(r.yaw), 0, Math.sin(r.yaw), .35) < .3 ? van.mat(r) : o; };
   // thử bay: trả về các điểm trên đường và chỗ chạm đất đầu tiên {x, y, z, t}
   const thuBay = (o, v, roi, [gx, gz], duong) => {
@@ -63,14 +64,14 @@ export function donDanh({khu, van, bao, xe}) {
     if (van.khach) { // qua mạng: quả thật do máy chủ thả, ở đây bay trước một quả đoán cho khỏi thấy trễ (net.js nối hai quả lại)
       if (van.im || sp.cuoi) return null;
       const o = tay(r), q = {r, doi: r.doi, loai, sp, n: sp.n, k: 1, roi: ROI, ...o, ...v, t: 0, da: new Set(), ...them, doan: true};
-      q.den = q.thang ? null : thuBay(q, q, q.roi, gioCua());
+      q.den = q.thang || q.ban ? null : thuBay(q, q, q.roi, gioCua());
       van.qua.push(q);
       r.giat = 1;
       bao({k: 'nem', r, q});
       return q;
     }
-    const o = tay(r), q = {r, doi: r.doi, loai, sp, n: sp.n, k: 1, roi: ROI, ...o, ...v, t: 0, da: new Set(), ...them};
-    if (!q.thang && !q.con) q.den = thuBay(q, q, q.roi, gioCua(r.doi)); // chỗ sẽ rơi: báo cho địch thấy mà tránh
+    const o = tay(r), q = {r, doi: r.doi, loai, sp, n: sp.n, k: 1, roi: ROI, ...o, ...v, t: 0, di: 0, da: new Set(), ...them};
+    if (!q.thang && !q.ban && !q.con) q.den = thuBay(q, q, q.roi, gioCua(r.doi)); // chỗ sẽ rơi: báo cho địch thấy mà tránh
     van.qua.push(q);
     const cu = van.tieng.find(p => p.r == r);
     if (!ON.has(loai)) cu ? Object.assign(cu, {x: r.x, z: r.z, t: van.t}) : van.tieng.push({r, x: r.x, z: r.z, t: van.t}); // máy ở gần lần theo, bản đồ nhỏ hiện chấm đỏ
@@ -88,17 +89,22 @@ export function donDanh({khu, van, bao, xe}) {
       bao({k: 'nap', r});
     }
   };
-  // v: vận tốc đã tính sẵn; không có thì theo hướng nhìn và lực đang dồn
-  const nem = (r, luc = r.luc, v = null) => {
+  // ném thẳng tới điểm p: nhấc tay lên vừa đủ để trong tầm thì trúng đúng tâm
+  const nhamThang = (r, s, p) => {
+    const o = tay(r), a = p.x - o.x, b = p.y - o.y, c = p.z - o.z, l = Math.hypot(a, b, c) || 1, t = Math.min(l, s.xa) / s.v;
+    return {vx: a / l * s.v, vy: b / l * s.v + THANG.roi * t / 2, vz: c / l * s.v};
+  };
+  const nem = (r, luc = null) => { // luc: lực đã dồn để câu xa; không có thì ném thẳng
     const s = con(r);
     if (!song(r) || r.hoi > 0 || r.nap >= 0 || r.da || r.khien > 0 || r.choang > 0 || r.cuoi || lai(r)) return;
     if (r.dan <= 0) return lay(r);
     r.dan--;
-    r.hoi = s.nhip;
-    v ??= nhamTha(r, s, luc);
-    const them = {luc, k: 1, to: r.sap == 'to' ? 1.5 : 1}, loai = 'thuong';
-    const L = r.sap == 'ba' ? [-.13, 0, .13] : r.dup > 0 ? [-.05, .05] : [0];
-    for (const a of L) tha(r, loai, s, a ? xoay(v, a) : v, them);
+    const xa = luc != null && s.cau;
+    r.hoi = xa ? xa.nhip : s.nhip;
+    const v = xa ? nhamTha(r, xa, luc) : nhamThang(r, s, r.nham || {x: r.x + Math.sin(r.yaw) * 30, y: r.y + 1.5 + Math.tan(r.pitch) * 30, z: r.z + Math.cos(r.yaw) * 30});
+    const them = {...(xa ? {luc} : {ban: true, roi: THANG.roi}), to: r.sap == 'to' ? 1.5 : 1}, loai = xa ? 'cau' : 'thuong';
+    const L = r.sap == 'ba' ? [-1, 0, 1] : r.dup > 0 ? [-.4, .4] : [0], goc = xa ? .13 : .05;
+    for (const a of L) tha(r, loai, xa || s, a ? xoay(v, a * goc) : v, them);
     r.sap = null;
     if (!r.dan) lay(r);
   };
@@ -179,7 +185,7 @@ export function donDanh({khu, van, bao, xe}) {
   const dinh = r => r.cham > 0 || r.choang > 0;
   // trừ máu một người, kèm đòn nối, hứng; tên đòn để ghi lên bảng tin
   const danh = (r, st, ai, n, them = {}) => {
-    const noi = dinh(r) && !them.ri, m = st * nhe(ai, r) * (noi ? NOI : 1) * (r.khien > 0 ? .5 : 1), cu = r.mau + r.giap;
+    const noi = dinh(r) && !them.ri, m = st * nhe(ai, r) * (n == con(ai).n ? 1 : DON_CHIEU) * (noi ? NOI : 1) * (r.khien > 0 ? .5 : 1), cu = r.mau + r.giap;
     van.dau(r, m, ai, {sung: n, dau: noi, ...them});
     const mat = Math.max(0, cu - r.mau - r.giap);
     themHung(ai, mat * HUNG.danh * (n == chieu(ai, 2).n ? HUNG.thu : 1));
@@ -248,7 +254,7 @@ export function donDanh({khu, van, bao, xe}) {
       const p = {x: r.x + Math.sin(r.yaw) * .7, y: r.y + r.h + 1.05, z: r.z + Math.cos(r.yaw) * .7};
       if (a * Math.sin(r.yaw) + c * Math.cos(r.yaw) > -.1 || ganNhat(q, l, a, b, c, p) > 1.5) continue; // từ sau lưng thì không đỡ được
       const v = nhamDiem({...r, ngam: false}, {v: 44}, van.nguc(q.r));
-      Object.assign(q, {...p, vx: v.vx, vy: v.vy, vz: v.vz, roi: ROI, thang: false, r, doi: r.doi, loai: 'tra', t: 0, nay_: 99, sp: q.sp.no || q.sp.r ? q.sp : {...q.sp, no: {st: q.sp.st || 30, r: 3.5}}});
+      Object.assign(q, {...p, vx: v.vx, vy: v.vy, vz: v.vz, roi: ROI, thang: false, ban: false, r, doi: r.doi, loai: 'tra', t: 0, nay_: 99, sp: q.sp.no || q.sp.r ? q.sp : {...q.sp, no: {st: q.sp.st || 30, r: 3.5}}});
       q.da.clear();
       q.den = thuBay(q, q, q.roi, gioCua(r.doi));
       if (--r.khienQua <= 0) r.khien = 0;
@@ -301,7 +307,7 @@ export function donDanh({khu, van, bao, xe}) {
   const bay = (q, dt) => {
     q.t += dt;
     if (!q.thang) {
-      const [gx, gz] = q.nay_ ? [0, 0] : gioCua(q.doi);
+      const [gx, gz] = gioQua(q);
       q.vx += gx * dt; q.vz += gz * dt; q.vy -= q.roi * dt;
     }
     if (q.t > (q.thang ? 1.3 : 7)) { if (q.r.cuoi == q) ha(q); return true; }
@@ -314,7 +320,22 @@ export function donDanh({khu, van, bao, xe}) {
       bao({k: 'chan', q, s: long});
       return true;
     }
-    const n = q.r.cuoi == q ? null : van.trungAi(q, a, b, c, xa, q.r, TO_CON);
+    const n = q.r.cuoi == q ? null : van.trungAi(q, a, b, c, xa, q.r, q.ban ? THANG.to * q.to ** 2 : TO_CON);
+    if (q.ban) { // ném thẳng: trúng ai thì chỉ người đó đau, càng xa càng nhẹ
+      const s = n ? n.s : xa, st = q.sp.st * q.to * (1 - (1 - THANG.cuoi) * kep((q.di + s - THANG.gan) / (q.sp.xa - THANG.gan), 0, 1));
+      q.di += s;
+      if (thu.trungTia(q, a, b, c, s, q.doi, st)) { bao({k: 'cham', q}); return true; }
+      q.x += a * s; q.y += b * s; q.z += c * s;
+      if (n?.r) {
+        if (!(n.r.batTu > 0)) { danh(n.r, st, q.r, q.n); if (q.sp.cham && n.r.chet < 0) n.r.cham = Math.max(n.r.cham, q.sp.cham); }
+        bao({k: 'cham', q, r: n.r});
+        return true;
+      }
+      if (n?.xe) { bao({k: 'trungxe', r: q.r, c: n.xe}); xe.hong(n.xe, st * DAN_XE, q.r); }
+      if (!n && xa >= l - 1e-6) return nen.cao(q.x, q.z) == null;
+      bao({k: 'cham', q});
+      return true;
+    }
     if (n?.xe) {
       q.x += a * n.s; q.y += b * n.s; q.z += c * n.s;
       if (q.thang) { bao({k: 'trungxe', r: q.r, c: n.xe}); xe.hong(n.xe, q.sp.st * DAN_XE, q.r); bao({k: 'cham', q}); }
@@ -380,11 +401,11 @@ export function donDanh({khu, van, bao, xe}) {
     bao({k: 'doigio'});
   };
 
-  // Giữ và thả. r.bop: đang giữ nút ném, r.giu: đang giữ nút chiêu thứ mấy (-1: không), r.lucMuon: dồn tới chừng ấy thì tự thả, r.boNem: thả tay mà không ném
+  // Giữ và thả. r.bop: đang giữ nút ném, r.giu: đang giữ nút chiêu thứ mấy (-1: không), r.lucMuon: dồn tới chừng ấy thì tự thả, r.cau: kiểu ném đang chọn là câu xa
   const nhipTay = (r, dt) => {
     const giuChieu = r.giu >= 0, muon = giuChieu ? r.giu : r.bop ? THUONG : -1;
     if (muon < 0) r.boThoi = false;
-    if (giuChieu && r.cam == THUONG) r.cam = -1; // đang dồn quả thường mà bấm chiêu thì bỏ quả thường, chuyển sang chiêu
+    if (giuChieu && r.cam == THUONG) r.cam = -1; // đang lấy lực câu xa mà bấm chiêu thì chuyển sang chiêu
     if (r.cam < 0) {
       r.luc = 0;
       if (muon < 0 || r.boThoi) return;
@@ -393,6 +414,7 @@ export function donDanh({khu, van, bao, xe}) {
         if (!duoc(r, muon)) return;
         if (!laNem(c)) { raChieu(r, muon); r.boThoi = true; return; }
       } else {
+        if (!r.cau) return nem(r); // ném thẳng không lấy lực: giữ nút là ném liên tục
         if (r.hoi > 0 || r.nap >= 0 || r.da || r.khien > 0 || r.choang > 0 || r.cuoi || lai(r)) return;
         if (r.dan <= 0) return lay(r);
       }
@@ -406,7 +428,8 @@ export function donDanh({khu, van, bao, xe}) {
     const i = r.cam, l = du ? r.lucMuon : r.luc;
     r.cam = -1;
     r.lucTruoc = l; // thanh lực để lại vạch này cho lần sau canh theo
-    if (!(thoi && r.boNem && i == THUONG)) i == THUONG ? nem(r, l) : raChieu(r, i, r.giuLau < .18 && thoi ? null : l);
+    if (i == THUONG) nem(r, l);
+    else raChieu(r, i, r.giuLau < .18 && thoi ? null : l);
     r.luc = 0;
   };
 
@@ -415,21 +438,21 @@ export function donDanh({khu, van, bao, xe}) {
     q.t += dt;
     if (q.dung) return;
     if (!q.thang) {
-      const [gx, gz] = gioCua();
+      const [gx, gz] = gioQua(q);
       q.vx += gx * dt; q.vz += gz * dt; q.vy -= q.roi * dt;
     }
-    const v = Math.hypot(q.vx, q.vy, q.vz) || 1, a = q.vx / v, b = q.vy / v, c = q.vz / v, l = v * dt, xa = Math.min(l, tia(q.x, q.y, q.z, a, b, c, l + .1, q.t <= dt * 1.5 ? .12 : 0)), n = q.thang ? null : van.trungAi(q, a, b, c, xa, q.r, TO_CON), s = n ? n.s : xa;
+    const v = Math.hypot(q.vx, q.vy, q.vz) || 1, a = q.vx / v, b = q.vy / v, c = q.vz / v, l = v * dt, xa = Math.min(l, tia(q.x, q.y, q.z, a, b, c, l + .1, q.t <= dt * 1.5 ? .12 : 0)), n = q.thang ? null : van.trungAi(q, a, b, c, xa, q.r, q.ban ? THANG.to : TO_CON), s = n ? n.s : xa;
     q.x += a * s; q.y += b * s; q.z += c * s;
     q.dung = s < l - 1e-6 || nen.cao(q.x, q.z) == null;
   };
 
   return {
-    bayDoan, nem, lay, raChieu, duoc, dungDo, doiGio, datVung, no, hoiMau, themHung, nhamDiem, chieu, con, laNem, gioCua,
+    bayDoan, nem, nhamThang, lay, raChieu, duoc, dungDo, doiGio, datVung, no, hoiMau, themHung, nhamDiem, chieu, con, laNem, gioCua,
     dayTui(r) { r.dan = con(r).tui; r.nap = -1; r.chieu[0] = r.chieu[1] = 0; r.do ??= Object.keys(DO)[Math.random() * 5 | 0]; }, // nhặt thùng: túi đầy, chiêu thường hồi hết, thêm một món đồ nghề
     // đường còn sẽ bay nếu thả bây giờ; gio: có tính gió không. Trả về {duong, den, r: nửa bề rộng vùng trúng} hoặc null
     xemTruoc(r, gio = true) {
       if (r.cam < 0 || r.chet >= 0) return null;
-      const sp = r.cam == THUONG ? con(r) : chieu(r, r.cam), duong = [], o = tay(r);
+      const sp = quaCau(r, r.cam), duong = [], o = tay(r);
       const den = thuBay(o, nhamTha(r, sp, r.luc), ROI, gio ? gioCua(r.doi) : [0, 0], duong);
       const lot = van.t >= COT.mo && van.cot.some(k => { // có lọt vòng cây còn không
         if (k.hoi > 0) return false;
@@ -441,8 +464,8 @@ export function donDanh({khu, van, bao, xe}) {
       return {duong, den, lot, r: (sp.no?.r ?? sp.vung?.r ?? sp.r ?? 1) * (r.cam == THUONG && r.sap == 'to' ? 1.5 : 1)};
     },
     // lực vừa đủ để rơi tới điểm p theo góc đang ngắm, cho máy và cho người bật "tự thả"
-    lucToi(r, p, i = THUONG) { const o = tay(r), sp = i == THUONG ? con(r) : chieu(r, i); return canLuc(sp, Math.max(.5, Math.hypot(p.x - o.x, p.z - o.z)), p.y - o.y, gocNem(r)); },
-    bayMat(r, p, luc, i = THUONG) { const o = tay(r), sp = i == THUONG ? con(r) : chieu(r, i); return Math.hypot(p.x - o.x, p.z - o.z) / (vanToc(sp, Math.min(1, luc)) * Math.cos(gocNem(r))); },
+    lucToi(r, p, i = THUONG) { const o = tay(r), sp = quaCau(r, i); return canLuc(sp, Math.max(.5, Math.hypot(p.x - o.x, p.z - o.z)), p.y - o.y, gocNem(r)); },
+    bayMat(r, p, luc, i = THUONG) { const o = tay(r), sp = quaCau(r, i); return Math.hypot(p.x - o.x, p.z - o.z) / (vanToc(sp, Math.min(1, luc)) * Math.cos(gocNem(r))); },
     nhipNguoi(r, dt) {
       for (const k of ['khien', 'cham', 'choang', 'dup', 'hang']) r[k] = Math.max(0, r[k] - dt);
       r.hoi -= dt;

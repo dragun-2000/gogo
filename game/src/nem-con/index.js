@@ -133,7 +133,7 @@ export async function vaoNemCon(dungCanh, san) {
       case 'nem': {
         const [to, lech] = e.r == toi ? [.6, 0] : nghe(e.r.x, e.r.z);
         chieuVe.nem(e.q);
-        am.keu(e.q.loai == 'gio' ? 'gio' : e.q.luc > .6 || e.q.loai != 'thuong' ? 'nang' : 'nem', to, lech);
+        am.keu(e.q.loai == 'gio' ? 'gio' : e.q.loai != 'thuong' && (e.q.loai != 'cau' || e.q.luc > .6) ? 'nang' : 'nem', to, lech);
         break;
       }
       case 'do': chieuVe.dO(e.q); am.keu('do_', ...(e.r == toi ? [.9, 0] : nghe(e.q.x, e.q.z))); break;
@@ -204,7 +204,7 @@ export async function vaoNemCon(dungCanh, san) {
         break;
       case 'xuong': am.keu('cua', e.r == toi ? .9 : nghe(e.c.x, e.c.z)[0]); if (e.r == toi) { cu = null; e.r.pitch = NHIN; } break;
       case 'va': { const [to, lech] = nghe(e.c.x, e.c.z); am.keu('va', Math.min(1, to * 1.6) * kep(e.manh / 12, .3, 1), lech); if (toi.xe == e.c) rung = Math.max(rung, .4); break; }
-      case 'nhat': if (e.r == toi) { am.keu('nhat'); bang.bao(toi.do ? `Có ${DO[toi.do].n}` : 'Đầy giáp', 1.2); } break;
+      case 'nhat': if (e.r == toi) { am.keu('nhat'); bang.bao(e.tim ? 'Hồi máu' : toi.do ? `Có ${DO[toi.do].n}` : 'Đầy giáp', 1.2); } break;
       case 'tha': am.keu('gianh', .6); bang.bao('Thùng lớn đang thả dù'); break;
       case 'bo':
         am.keu(e.e == 'thu' ? 'bo' : 'dem', .8);
@@ -517,20 +517,6 @@ export async function vaoNemCon(dungCanh, san) {
       if (!tren && r.cam < 0) r.pitch += tot[1] * Math.min(1, dt * 5); // đã trúng người thì để yên cao thấp, cho nhắm đầu
     } else if (r.cam < 0 && r.pitch < NHIN && van.t - (r.lucNhin ?? -9) > 1.2) r.pitch += (NHIN - r.pitch) * Math.min(1, dt * 2); // hết địch, tay không vuốt: ngẩng lên lại để quả sau ném xa được
   };
-  // địch gần hướng nhìn nhất, để tự ném trên điện thoại và để tô đỏ vòng ngắm
-  const dichGan = r => {
-    let tot = null, g = .14;
-    for (const q of van.ds) {
-      const d = Math.hypot(q.x - r.x, q.z - r.z), l = Math.abs(goc(Math.atan2(q.x - r.x, q.z - r.z) - r.yaw));
-      if (q.doi != r.doi && q.chet < 0 && d > 4 && d < 55 && l < g && van.thay(r, q)) { g = l; tot = q; }
-    }
-    return tot;
-  };
-  // lực cần để rơi trúng địch, đón đầu một phần; 0 là quá tầm
-  const lucTu = (r, q) => {
-    const p = {x: q.x, y: q.y + .5, z: q.z}, t = van.don.bayMat(r, p, van.don.lucToi(r, p)), l = van.don.lucToi(r, {x: q.x + (q.vx || 0) * t * .6, y: p.y, z: q.z + (q.vz || 0) * t * .6});
-    return l > 1 ? 0 : Math.max(.02, l);
-  };
   // đường ngắm: mức Dễ vẽ trọn và đã tính gió; mức Vừa vẽ trọn, không tính gió; mức Khó chỉ vẽ nửa đầu
   const veNgam = () => {
     const r = van.toi, e = man == 'choi' && van.pha == 'choi' ? van.don.xemTruoc(r, van.khach || muc == 'de') : null;
@@ -649,9 +635,8 @@ export async function vaoNemCon(dungCanh, san) {
   const nhip = dt => {
     const chay = man == 'choi';
     if (chay) {
-      const r = van.toi, q = camUng && tuBan ? dichGan(r) : null, l = q && lucTu(r, q);
-      r.lucMuon = l && r.cam == 3 && !dk.giuNem ? l : null; // tay đang giữ nút thì lực theo tay, máy không thả giùm
-      dk.nhip(r, !!l && !(r.cam >= 0 && r.cam < 3));
+      const r = van.toi;
+      dk.nhip(r, camUng && tuBan && !r.cau && !!tren && r.cam < 0 && Math.hypot(tren.x - r.x, tren.z - r.z) < NV[r.nv].con.xa); // tâm đang nằm trên địch trong tầm thì tự ném
       giupNgam(dt);
       // rảnh tay thì tự lấy còn mới cho đầy túi
       vang = tren || van.toi.bop ? 0 : vang + dt;
@@ -661,7 +646,6 @@ export async function vaoNemCon(dungCanh, san) {
       r.di[0] = r.di[1] = 0;
       r.bop = r.nhanh = r.ngam = false;
       r.giu = -1;
-      r.boNem = true;
       r.phanh = !!r.xe;
     }
     if (net.dang) net.nhip(dt);
@@ -682,7 +666,8 @@ export async function vaoNemCon(dungCanh, san) {
       veNguoi(dt);
       if (SUC && khung % 20 == 0) anNhaXa(200);
       xeHinh.ve(dt, camUng || SUC ? 200 : 320);
-      hieu.canh(van.bo, van.thung, tg);
+      hieu.canh(van.bo, van.thung.filter(q => q.k != 'tim'), tg);
+      chieuVe.tim(van.thung, tg);
       // tiếng máy: xe mình đang ngồi, không thì xe đang chạy gần nhất
       const r = xem(), c = r.xe || van.xe.filter(c => Math.abs(c.v) > 1).sort((a, b) => Math.hypot(a.x - r.x, a.z - r.z) - Math.hypot(b.x - r.x, b.z - r.z))[0];
       if (man == 'choi') am.may(c ? Math.min(1, Math.abs(c.v) / O_TO[c.k].toc) : 0, c && c.ghe[0] && c.chet < 0 ? c == r.xe ? 1 : nghe(c.x, c.z)[0] : 0, c && O_TO[c.k].toc > 18 ? 1.5 : 1);

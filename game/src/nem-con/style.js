@@ -18,8 +18,8 @@ export const KIEU = KIEU_CHUNG + `
 #nc-luc.day{border-color:var(--nhan)}
 #nc-goc{position:absolute;left:50%;top:calc(70% + 23px);transform:translateX(-50%);font:700 17px/1.2 var(--day);white-space:nowrap;opacity:0}#bs.cam #nc-goc{font-size:14px;top:calc(70% - 20px)}
 #nc-con{position:absolute;right:calc(16px + var(--ar));bottom:calc(16px + var(--ab));padding:12px 14px;border-radius:12px;background:var(--nen);overflow:hidden}
-#nc-con>div{display:flex;gap:6px}
-#nc-con i{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3cf 0 12%,var(--sang) 34%,var(--mau) 80%);box-shadow:0 0 0 1px rgba(0,0,0,.5)}
+#nc-con>div{display:flex;gap:4px}
+#nc-con i{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3cf 0 12%,var(--sang) 34%,var(--mau) 80%);box-shadow:0 0 0 1px rgba(0,0,0,.5)}
 #nc-con i.trong{background:rgba(255,255,255,.14)}
 #nc-con u{position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--nhan);transform-origin:0 0;transform:scaleX(0)}
 #nc-con.lua{box-shadow:0 0 0 2px var(--nhan),0 0 18px rgba(255,210,63,.55)}#nc-con.lua i:not(.trong){background:radial-gradient(circle at 35% 30%,#fff,#ffd23f 45%,#e08a00)}
@@ -45,7 +45,7 @@ export const KIEU = KIEU_CHUNG + `
 #bs #bs-tay button.san:not(.an){border-color:var(--sang);background:linear-gradient(rgba(13,17,24,.45),var(--mau))}
 #bs.ngoi #bs-tay :is([data-n=c0],[data-n=c1],[data-n=c2]){display:none}
 #bs.cam #nc-con{left:calc(138px + var(--al));right:auto;top:calc(12px + var(--at));bottom:auto;padding:8px 10px}
-#bs.cam #nc-con>div{gap:4px}#bs.cam #nc-con i{width:14px;height:14px}
+#bs.cam #nc-con>div{gap:3px}#bs.cam #nc-con i{width:11px;height:11px}
 #bs #bs-tay [data-n=do]{right:calc(144px + var(--ar));bottom:calc(186px + var(--ab))}
 #bs.ngoi #bs-tay [data-n=do]{display:none}#bs #bs-tay [data-n=do]:not(.san){opacity:.4}
 .nc-o[data-o=c2].san,#bs #bs-tay [data-n=c2].san{box-shadow:0 0 0 2px var(--nhan),0 0 20px rgba(255,210,63,.6)}
@@ -55,7 +55,10 @@ export const KIEU = KIEU_CHUNG + `
 #bs.cam #nc-gio{font-size:12px;padding:2px 8px}#bs.cam #nc-gio svg{width:16px;height:16px}
 #bs.cam #bs-nut2{flex-direction:column-reverse}
 .nc-dich{position:absolute;left:0;top:0;width:13px;height:10px;background:#ff3b2b;clip-path:polygon(0 0,100% 0,50% 100%);filter:drop-shadow(0 0 1px #000)}
-#bs-tay [data-n=ngam].bat{outline:3px solid var(--nhan)}
+#bs #bs-tay [data-n=kieu]{right:calc(138px + var(--ar));bottom:calc(96px + var(--ab));width:76px;height:76px;align-content:center;gap:2px}#bs.lai [data-n=kieu]{display:none!important}
+#bs #bs-tay [data-n=kieu] .ic{width:30px;height:30px}#bs-tay [data-n=kieu] small{font:700 11px/1.1 var(--day);white-space:nowrap}
+#bs #bs-tay [data-n=kieu].bat{background:var(--nhan);color:#1a1405}
+#bs #nc-kieu{position:absolute;right:calc(16px + var(--ar));bottom:calc(66px + var(--ab));display:flex;align-items:center;gap:9px;min-height:40px;padding:6px 12px;border:0;border-radius:12px;background:var(--nen);color:#fff;font:700 15px/1 var(--day)}#nc-kieu small{font-size:15px}#bs #nc-kieu .ic{width:22px;height:22px}#bs #nc-kieu.bat{background:var(--nhan);color:#1a1405}#bs #nc-kieu.bat kbd{color:#1a1405;border-color:#1a1405;background:none}#bs.cam #nc-kieu,#bs.lai #nc-kieu{display:none}
 /* mặt thú con giáp: màu sáng trên nền tối của chính con đó */
 .cg{fill:var(--c);flex:none}.cg .n{fill:var(--t)}
 .nc-o.chieu .cg,#bs-tay button.chieu .cg{position:absolute;right:3px;top:3px;width:22px;height:22px}
@@ -107,10 +110,10 @@ export const KIEU = KIEU_CHUNG + `
 `;
 
 const o = n => `<div class="nc-o" data-o="${n}"></div>`, nut = (n, h, t) => nutTay(n, 'c-' + h, t);
-const PHIM = bangPhim([['W A S D', 'Đi'], ['trai', 'Giữ rồi thả: ném'], ['phai', 'Giữ: ném bổng'], ['1 2 3', 'Giữ rồi thả: chiêu'], ['G', 'Đồ nghề'], ['Shift', 'Đi bộ'], ['Space', 'Nhảy'], ['C', 'Ngồi trốn'], ['F', 'Lên xe'], ['Q', 'Đổi ghế'], ['V', 'Nhập vai, sau vai'], ['M', 'Bản đồ']]);
-const PHIM_NHANH = bangPhim([['W A S D', 'Đi'], ['trai', 'Giữ rồi thả: ném'], ['phai', 'Ném bổng'], ['1 2 3', 'Chiêu'], ['G', 'Đồ nghề']]);
+const PHIM = bangPhim([['W A S D', 'Đi'], ['trai', 'Giữ: ném'], ['E', 'Câu xa, ném thẳng'], ['phai', 'Giữ: ngắm bổng'], ['1 2 3', 'Giữ lấy lực, thả: chiêu'], ['G', 'Đồ nghề'], ['Shift', 'Đi bộ'], ['Space', 'Nhảy'], ['C', 'Ngồi trốn'], ['F', 'Lên xe'], ['Q', 'Đổi ghế'], ['V', 'Nhập vai, sau vai'], ['M', 'Bản đồ']]);
+const PHIM_NHANH = bangPhim([['W A S D', 'Đi'], ['trai', 'Giữ: ném'], ['E', 'Câu xa, ném thẳng'], ['1 2 3', 'Chiêu'], ['G', 'Đồ nghề']]);
 // thẻ của một nhân vật ở màn vào chơi
-export const theNhanVat = v => `<img src="${ANH[v.giap]}" alt=""><div><h2>${v.n}<small>${v.vai}</small></h2><p>${v.mau} máu, sát thương ${v.con.st}, nổ rộng ${String(v.con.r).replace('.', ',')} m</p><ul>${v.chieu.map(c => `<li>${hinhChieu(c.k)}<span>${c.n}<small>${c.ta}</small></span></li>`).join('')}</ul></div>`;
+export const theNhanVat = v => `<img src="${ANH[v.giap]}" alt=""><div><h2>${v.n}<small>${v.vai}</small></h2><p>${v.mau} máu, sát thương ${v.con.st}, ném xa ${v.con.xa} m</p><ul>${v.chieu.map(c => `<li>${hinhChieu(c.k)}<span>${c.n}<small>${c.ta}</small></span></li>`).join('')}</ul></div>`;
 export const khungMan = NV => {
   return `
 <div id="bs-choi" hidden>
@@ -118,10 +121,10 @@ export const khungMan = NV => {
 <div id="bs-tren"><div id="bs-so"><b></b><span></span><b></b></div><div id="nc-gio"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V4M5.500 10.500L12 4l6.500 6.500"/></svg><span></span></div><div id="bs-bo" hidden></div></div><canvas id="bs-map" role="img" aria-label="Bản đồ nhỏ"></canvas><button id="bs-xe" hidden></button><div id="bs-cho" hidden></div>
 <div id="bs-tam"><i></i><i></i><i></i><i></i></div><div id="nc-luc"><u></u><i></i></div><div id="nc-goc"></div>
 <div id="bs-ai" hidden><b></b><i></i><span><u></u></span></div><div id="bs-trung"></div><div id="bs-diem"></div><div id="bs-huong"></div>
-<div id="bs-mau">${hinh('tim')}<b></b><div><span><u></u></span><span><u></u></span></div></div><div id="nc-con" role="img"><div></div><u></u></div>
+<div id="bs-mau">${hinh('tim')}<b></b><div><span><u></u></span><span><u></u></span></div></div><div id="nc-con" role="img"><div></div><u></u></div><button id="nc-kieu"></button>
 <div id="nc-chieu">${['c0', 'c1', 'c2', 'do'].map(o).join('')}</div>
 <div id="nc-tin"><div id="bs-tin"></div><div id="nc-ai"></div><div id="bs-ha"></div><div id="bs-bao" role="status"></div></div><div id="bs-dem"></div><div id="bs-phim" hidden>${PHIM_NHANH}</div>
-<div id="bs-tay" hidden><div id="bs-can"><i></i></div>${nut('ban', 'con', 'Ném')}${nut('ngam', 'bong', 'Ném bổng')}${nutTay('nhay', 'nhay', 'Nhảy')}${nutTay('cui', 'cui', 'Ngồi')}<button data-n="c0"></button><button data-n="c1"></button><button data-n="c2"></button><button data-n="do"></button><div id="bs-doi"><button data-n="ghe" aria-label="Đổi ghế" hidden>${hinh('ghe')}</button></div></div>
+<div id="bs-tay" hidden><div id="bs-can"><i></i></div>${nut('ban', 'con', 'Ném')}<button data-n="kieu"></button>${nutTay('nhay', 'nhay', 'Nhảy')}${nutTay('cui', 'cui', 'Ngồi')}<button data-n="c0"></button><button data-n="c1"></button><button data-n="c2"></button><button data-n="do"></button><div id="bs-doi"><button data-n="ghe" aria-label="Đổi ghế" hidden>${hinh('ghe')}</button></div></div>
 <div id="bs-nut2"><button id="nc-mat"></button><button id="bs-dung" aria-label="Dừng">${hinh('dung')}</button></div>
 </div>
 ${manChao('Loạn 12 <b>Linh Thú</b>', [{d: 1, ten: 'Đội Xanh', than: ''}, {d: 0, ten: 'Đội Đỏ', than: ''}], `<button id="bs-mang" class="bs-lon" hidden>${hinh('nhom')}Chơi đội qua mạng</button>`).replace('<header>', `<div id="nc-the"></div><div id="nc-nv" role="group" aria-label="Chọn nhân vật">${Object.entries(NV).map(([k, v]) => `<button data-nv="${k}"><img src="${CHAN_DUNG[v.giap]}" alt="">${matThu(v.giap)}${v.n}<small>${v.vai}</small></button>`).join('')}</div><header>`)}

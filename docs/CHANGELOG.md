@@ -2,6 +2,20 @@
 
 Việc đã làm, số đo và lý do chọn, mới ở trên. Mỗi mục ghi theo lúc nó được viết: các dòng "chờ duyệt", "chưa đưa lên web" có thể đã cũ. Việc còn dở hiện nay: `IN-PROGRESS.md`.
 
+## Loạn 12 Linh Thú: ném thẳng, câu xa, bớt mất máu, trái tim hồi máu (01/01/2027)
+
+Theo lời người dùng. **Chưa đưa lên web.** Luật đầy đủ: `NEM-CON.md`.
+
+- **Quả thường ném thẳng** như đạn tới chỗ tâm chỉ, chỉ trúng một người, giữ nút là ném liên tục. **Chiêu** vẫn giữ để lấy lực câu xa, tầm tới chừng 90 m.
+- **Nút đổi kiểu ném** (điện thoại: thay nút mũi tên cong cạnh nút Ném; máy tính: phím `E`): câu xa bằng quả thường, lấy lực rồi thả.
+- **Bớt mất máu**: một quả thường 6,5 tới 15,5 máu, trước một quả trúng giữa người mất chừng 58; chiêu giảm một phần tư.
+- **12 trái tim hồi máu** rải ngẫu nhiên, mỗi trái 35 máu, nhặt xong 15 giây mọc chỗ khác.
+- **Tốc độ**: xếp lại thứ tự vẽ, nhanh hơn 5 tới 16% tùy chỗ đứng (đo trên card Intel UHD 730, 1764 x 992). **Độ nét**: mặt đường và tường nhìn nghiêng rõ hơn; card mạnh thì vẽ dày hơn màn hình cho mép hết răng cưa. Người dùng xin nhanh 100 lần, nét 200 lần: không làm được, màn hình có chừng ấy điểm ảnh và card đã gần hết sức.
+- Máy biết giơ khiên khi quả ném thẳng bay tới, câu xa khi địch ngoài tầm hay vừa nấp.
+- **Bộ nhớ** còn 126 MB, trước 130,5: bỏ bản trong máy của pháp tuyến và màu lưới cảnh sau khi lên card.
+- Cân sức: 36 trận máy đấu máy, hai đội 18 và 18, từng con thắng 39 tới 61%.
+- Sửa cách đo cân sức: trước đây ba mức khó dùng chung một kiểu chia đội nên số trận thật chỉ bằng một phần ba.
+
 ## Loạn 12 Linh Thú: chơi đội qua mạng, nhập vai, chiêu cuối nhanh hơn, nhìn xa rõ (01/01/2027)
 
 Theo lời người dùng, đưa lên web cùng ngày.

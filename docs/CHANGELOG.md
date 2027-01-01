@@ -4,7 +4,7 @@ Việc đã làm, số đo và lý do chọn, mới ở trên. Mỗi mục ghi t
 
 ## Loạn 12 Linh Thú: ném thẳng, câu xa, bớt mất máu, trái tim hồi máu (01/01/2027)
 
-Theo lời người dùng. **Chưa đưa lên web.** Luật đầy đủ: `NEM-CON.md`.
+Theo lời người dùng. **Đã đưa lên web** ngày 01/01/2027 (bản `206753f`) theo lời người dùng. Luật đầy đủ: `NEM-CON.md`.
 
 - **Quả thường ném thẳng** như đạn tới chỗ tâm chỉ, chỉ trúng một người, giữ nút là ném liên tục. **Chiêu** vẫn giữ để lấy lực câu xa, tầm tới chừng 90 m.
 - **Nút đổi kiểu ném** (điện thoại: thay nút mũi tên cong cạnh nút Ném; máy tính: phím `E`): câu xa bằng quả thường, lấy lực rồi thả.

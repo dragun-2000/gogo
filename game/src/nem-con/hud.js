@@ -1,5 +1,5 @@
 // Bảng thông tin của ném còn: phần chung với đấu súng ở ../shooter/hud-common.js, ở đây có túi còn, ba chiêu, bắt còn, đồ nghề, gió và thanh dồn lực
-import {BAT, DO, DOI, NV, gocNem} from './rules.js';
+import {DO, DOI, NV, gocNem} from './rules.js';
 import {bangChung} from '../shooter/hud-common.js';
 import {hinh, themHinh} from '../shooter/icons.js';
 import {GIAP, giapCua, matThu} from './zodiac.js';
@@ -36,7 +36,6 @@ themHinh({
   'c-dieu': '<path d="M12 2l7 8-7 8-7-8zM12 2v16M5 10h14M12 18c-3 2 2 2-1 4"/>',
   'c-tui': '<path d="M6 9h12l2 12H4zM9 9V6a3 3 0 0 1 6 0v3"/>',
   'c-bong': '<path d="M3 20C6 2 17 2 20 15M16 12l4 4 2.500-5"/>',
-  'c-bat': '<path d="M4 11c0 6 3 9 8 9s8-3 8-9M4 11l3 2M20 11l-3 2"/><circle cx="12" cy="8" r="3.500"/>',
   'c-con': '<circle cx="9" cy="9" r="5.500"/><path d="M5.200 5.200l7.600 7.600M9 3.500c2.500 3 2.500 8 0 11M13 13l3 2.500M15.500 13.500c1 3 3 3 5.500 3M14.500 14.500c2.500 1 2.500 3.500 3 6M14 14c.5 3-.5 4.500-1 7"/>',
   'c-luc': '<circle cx="12" cy="12" r="2.500"/><path d="M12 5a7 7 0 1 1-7 7M12 1.500a10.500 10.500 0 0 1 10.500 10.500M8.500 2.500L12 5 8.800 8"/>'
 });
@@ -49,18 +48,18 @@ const BIEU = {...Object.fromEntries(Object.values(NV).flatMap(v => [...v.chieu.m
 export function bangTin({$, cam, van}) {
   const B = bangChung({$, cam, van, doi: DOI, bieu: t => BIEU[t], thua: 'Đã bị loại'}), {cu, chu, kieu} = B, tay = $('bs-tay'), ai = $('bs-ai'), con = $('nc-con'), vongLuc = $('nc-luc');
   // ô chiêu: máy tính thì ở dưới màn hình, điện thoại thì là nút bấm
-  const O = ['c0', 'c1', 'c2', 'bat', 'do'].map(n => cam ? tay.querySelector(`[data-n=${n}]`) : $('nc-chieu').querySelector(`[data-o=${n}]`));
+  const O = ['c0', 'c1', 'c2', 'do'].map(n => cam ? tay.querySelector(`[data-n=${n}]`) : $('nc-chieu').querySelector(`[data-o=${n}]`));
   const gio = $('nc-gio'), laGio = gio.firstElementChild;
   let loai = '';
   // r: người đang chơi; gọi lại khi đổi nhân vật hay đổi món đồ nghề
   const veO = (r, l) => {
     loai = l;
-    const L = [...NV[r.nv].chieu, {k: 'bat', n: 'Bắt còn'}, r.do ? {k: r.do, n: DO[r.do].n} : {k: 'tui', n: 'Đồ nghề'}];
+    const L = [...NV[r.nv].chieu, r.do ? {k: r.do, n: DO[r.do].n} : {k: 'tui', n: 'Đồ nghề'}];
     const g = giapCua(r);
     $('bs').style.setProperty('--cg', g.mau);
     $('bs').style.setProperty('--cg2', g.toi);
     O.forEach((e, i) => {
-      e.innerHTML = `${hinhChieu(L[i].k)}<u></u><b></b>${cam ? '' : `<kbd>${['1', '2', '3', 'E', 'G'][i]}</kbd><span>${L[i].n}</span>`}${i < 3 ? matThu(NV[r.nv].giap) : ''}`;
+      e.innerHTML = `${hinhChieu(L[i].k)}<u></u><b></b>${cam ? '' : `<kbd>${['1', '2', '3', 'G'][i]}</kbd><span>${L[i].n}</span>`}${i < 3 ? matThu(NV[r.nv].giap) : ''}`;
       e.classList.toggle('chieu', i < 3);
       e.setAttribute('aria-label', L[i].n);
       for (const k of ['h', 'c', 's']) delete cu[k + i];
@@ -72,7 +71,7 @@ export function bangTin({$, cam, van}) {
   const baoChieu = (r, ten, trung = false) => {
     let o = the.find(q => q.r == r && q.ten == ten);
     if (!o) {
-      if (the.length > 2) the.shift().e.remove();
+      if (the.length > 1) the.shift().e.remove();
       const e = document.createElement('p');
       e.innerHTML = `${matThu(NV[r.nv].giap)}<b></b><span></span>`;
       e.children[1].textContent = r.ten;
@@ -96,19 +95,19 @@ export function bangTin({$, cam, van}) {
       B.ve(dt);
       for (let i = the.length; i--;) if ((the[i].t -= dt) <= 0) { the[i].e.remove(); the.splice(i, 1); }
       // túi còn: mỗi quả một chấm; đang lấy còn thì chạy vạch vàng
-      const s = NV[r.nv].con, tk = `${r.loai}${r.nv}${r.dan}${r.lua}${r.sap}`;
+      const s = NV[r.nv].con, tk = `${r.loai}${r.nv}${r.dan}${r.sap}`;
       if (cu.tui !== tk) {
         cu.tui = tk;
-        con.className = r.lua || r.sap ? 'lua' : '';
-        con.setAttribute('aria-label', `Còn ${r.dan} quả` + (r.lua ? ', Còn Trả Lễ sẵn sàng' : ''));
+        con.className = r.sap ? 'lua' : '';
+        con.setAttribute('aria-label', `Còn ${r.dan} quả`);
         con.firstElementChild.innerHTML = Array.from({length: s.tui}, (_, i) => `<i${i < r.dan ? '' : ' class="trong"'}></i>`).join('');
       }
       kieu(con.lastElementChild, 'nap', 'transform', `scaleX(${Math.max(0, r.nap).toFixed(2)})`);
-      // ba chiêu và bắt còn
+      // ba chiêu và đồ nghề
       O.forEach((e, i) => {
-        const con_ = i < 2 ? r.chieu[i] : i == 2 ? 100 - r.hung : i == 3 ? r.hoiBat : r.do ? 0 : 1, tong = i < 2 ? NV[r.nv].chieu[i].hoi : i == 2 ? 100 : i == 3 ? BAT.hoi : 1, k = Math.min(1, con_ / tong).toFixed(2); // chiêu lớn đầy dần theo hứng
+        const con_ = i < 2 ? r.chieu[i] : i == 2 ? 100 - r.hung : r.do ? 0 : 1, tong = i < 2 ? NV[r.nv].chieu[i].hoi : i == 2 ? 100 : 1, k = Math.min(1, con_ / tong).toFixed(2); // chiêu lớn đầy dần theo hứng
         kieu(e.children[1], 'h' + i, 'transform', `scaleY(${k})`);
-        chu(e.children[2], 'c' + i, i < 4 && con_ > .05 ? i == 2 ? Math.floor(r.hung) + '%' : Math.ceil(con_) + '' : '');
+        chu(e.children[2], 'c' + i, i < 3 && con_ > .05 ? i == 2 ? Math.floor(r.hung) + '%' : Math.ceil(con_) + '' : '');
         const xong = con_ <= 0 && !c;
         if (cu['s' + i] !== xong) {
           if (xong && cu['s' + i] === false && r.chet < 0) {

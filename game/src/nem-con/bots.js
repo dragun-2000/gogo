@@ -91,9 +91,6 @@ function phongThu(van, r, dt) {
     if (!(xet & 1)) {
       n.daXet.set(q, xet | 1);
       if (Math.random() < kheo.ne) n.ne = {g: d > .4 ? Math.atan2(r.x - q.den.x, r.z - q.den.z) : Math.random() * 6.28, t: Math.min(1, con + .1)};
-    } else if (con < .3 && !(xet & 2) && d < 2) {
-      n.daXet.set(q, xet | 2);
-      if (Math.random() < kheo.bat) { r.yaw = Math.atan2(-q.vx, -q.vz); van.don.batCon(r); }
     }
   }
   for (const o of van.thu) { // linh thú của địch: chạy khỏi chỗ nó sắp đáp, bước ngang khi nó lao tới, chạy xa khi nó đuổi

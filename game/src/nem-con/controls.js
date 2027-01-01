@@ -18,13 +18,13 @@ export function dieuKhien({$, canvas, van, cam, nho, choi, dung, mo, phongTo, xe
   // nút chiêu: giữ để nhắm, thả để ném; chạm nhanh thì tự ném tới chỗ tâm chỉ
   const giu = i => { const r = toi(); if (r) { if (i >= 0) { if (song()) { r.giu = i; r.boNem = false; } } else r.giu = -1; } };
   const lam = {
-    nhay: r => van.nhay(r), nap: r => van.don.lay(r), bat: r => van.don.batCon(r), c0: () => giu(0), c1: () => giu(1), c2: () => giu(2), do: r => van.don.dungDo(r), xe: r => van.lenXuong(r), ghe: r => van.doiGhe(r),
+    nhay: r => van.nhay(r), c0: () => giu(0), c1: () => giu(1), c2: () => giu(2), do: r => van.don.dungDo(r), xe: r => van.lenXuong(r), ghe: r => van.doiGhe(r),
     cui: r => { r.cuiMuon = !r.cuiMuon; },
     ngam: () => { zoom = !zoom; }
   };
   const goi = k => { if (song()) lam[k](toi()); };
 
-  const PHIM = {Space: 'nhay', KeyR: 'nap', KeyQ: 'ghe', KeyE: 'bat', Digit1: 'c0', Digit2: 'c1', Digit3: 'c2', Numpad1: 'c0', Numpad2: 'c1', Numpad3: 'c2', KeyG: 'do', Digit4: 'do', KeyC: 'cui', KeyF: 'xe'};
+  const PHIM = {Space: 'nhay', KeyQ: 'ghe', Digit1: 'c0', Digit2: 'c1', Digit3: 'c2', Numpad1: 'c0', Numpad2: 'c1', Numpad3: 'c2', KeyG: 'do', Digit4: 'do', KeyC: 'cui', KeyF: 'xe'};
   addEventListener('keydown', e => {
     if (e.code == 'Escape' || e.code == 'KeyP')
       return choi() && dung();

@@ -13,6 +13,7 @@ Người dùng muốn 12 con giáp không trùng, mỗi bên 6 người, chiêu 
 - **Hai đội xuất phát lệch**: Đội Đỏ gần Ngã Ba hơn 62 m nên thắng 51 trên 72 trận. Cho cách đều thì 144 trận sau là 68 và 76.
 - Điện thoại: bớt hạt khói còn bốn phần mười, bỏ sương và mưa, nhà cách quá 200 m không vẽ (bớt khoảng một phần tư lệnh vẽ), người ở xa cử động thưa hơn. Ảnh trong mô hình nén lại (`shrink-images.py`): màn này tải 20 MB thay vì 26 MB.
 - Đo giả lập điện thoại trên máy tính, 12 người đứng gần, linh thú ra liên tục: 46 tới 60 hình mỗi giây; ép bộ xử lý chậm bốn lần còn 29 tới 33. 12 người chỉ tốn thêm chừng 1,5 ms so với 1 người. **Chưa thử điện thoại thật.**
+- Bỏ bắt còn và nút lấy còn (máy tự lấy); lời báo trúng đòn và ra chiêu thu nhỏ, dời sang góc phải trên để không che lúc giao tranh.
 - Bài đo bộ nhớ: mức cho phép của Cảnh 3 lên 180 MB, vì trang một tệp `game.html` nay ôm thêm 21 MB mô hình; bản web không bị.
 
 ## Ném còn theo con giáp: nhìn là biết chiêu của ai (01/01/2027)

@@ -169,11 +169,6 @@ export function chieuHinh({scene, cam, van, kho, cao}) {
       if (nguoi) toe(o, 9, 7, i => ({l: 'sang', c: i % 2 ? '#fff3c4' : M_[0], s: .2, s2: .02, tl: ra(.2, .42), g: 8, can: 1.5, sang: 2}));
       toe(o, nguoi ? 22 : 7, nguoi ? 5.5 : 3, i => i % 3 ? {l: 'canh', c: mot(HOI), s: ra(.09, .17), s2: .08, tl: ra(.5, 1), g: 6} : {c: mot(HOI), s: .25, s2: ra(.7, 1.1), tl: ra(.35, .7), can: 4});
     },
-    bat(r) {
-      const o = {x: r.x + Math.sin(r.yaw) * .5, y: r.y + r.h + 1.4, z: r.z + Math.cos(r.yaw) * .5};
-      them({l: 'sang', ...o, tl: .35, s: .4, s2: 2.6, c: '#ffe08a', sang: 2});
-      toe(o, 18, 4, i => ({l: 'sang', c: i % 2 ? '#fff3c4' : '#ffc23a', s: .16, s2: .02, tl: ra(.35, .7), g: 3}));
-    },
     dO(o) { // khiên sen hất còn
       them({l: 'sang', x: o.x, y: o.y, z: o.z, tl: .25, s: .6, s2: 3, c: '#8fe6ff', sang: 2});
       toe(o, 16, 5, i => ({l: 'canh', c: i % 2 ? '#ffd1ea' : '#bfeaff', s: .2, s2: .12, tl: ra(.5, .9), g: 2}));
@@ -265,7 +260,7 @@ export function chieuHinh({scene, cam, van, kho, cao}) {
         if (n >= N_VET) break;
         const dai = L.length / 3, day = o.loai == 'thuong' ? .18 : .13 * (DANG[o.loai]?.[0] || 1.5);
         const gv = giapChieu(o.r, o.loai);
-        c.set(gv ? GIAP[gv].mau : MAU[o.doi ? 'xanh' : 'do'][o.loai == 'le' ? 3 : 0]);
+        c.set(gv ? GIAP[gv].mau : MAU[o.doi ? 'xanh' : 'do'][0]);
         for (let k = 0; k < K; k++) {
           const i = Math.min(k, dai - 1) * 3, j = Math.min(k + 1, dai - 1) * 3, b = (n * K + k) * 2;
           v.set(L[i], L[i + 1], L[i + 2]);
@@ -389,9 +384,9 @@ export function chieuHinh({scene, cam, van, kho, cao}) {
         for (const r of van.ds)
           if (r.chet < 0 && r.choang > 0) { const a = tg * 7 + ra(0, .5); them({l: 'sang', x: r.x + Math.cos(a) * .45, y: r.y + r.h + 2.05, z: r.z + Math.sin(a) * .45, c: '#ffe45c', s: .22, s2: .1, tl: .3, sang: 1.6}); }
           else if (r.chet < 0 && (r.cham > 0 || r.hang > 0) && Math.random() < .3) them({l: 'sang', x: r.x + ra(-.3, .3), y: r.y + ra(.1, .7), z: r.z + ra(-.3, .3), c: r.hang > 0 ? '#7dff9a' : '#58a8ff', s: .25, s2: .05, tl: .4});
-          else if (r.chet < 0 && (r.da || r.hung >= 100 && Math.random() < .12 || r.luc >= 1 && Math.random() < .3 || r.lua && Math.random() < .25)) {
+          else if (r.chet < 0 && (r.da || r.hung >= 100 && Math.random() < .12 || r.luc >= 1 && Math.random() < .3)) {
             const a = ra(0, 6.28), k = ra(.4, .9), y = r.y + r.h + ra(.8, 1.9);
-            them({l: 'sang', x: r.x + Math.cos(a) * k, y, z: r.z + Math.sin(a) * k, vx: -Math.cos(a) * k * 3, vy: .8, vz: -Math.sin(a) * k * 3, c: r.lua ? '#ffd23f' : mot(MAU[r.loai]), s: .22, s2: .04, tl: .3, sang: 1.5});
+            them({l: 'sang', x: r.x + Math.cos(a) * k, y, z: r.z + Math.sin(a) * k, vx: -Math.cos(a) * k * 3, vy: .8, vz: -Math.sin(a) * k * 3, c: mot(MAU[r.loai]), s: .22, s2: .04, tl: .3, sang: 1.5});
           }
 
       // đèn trời

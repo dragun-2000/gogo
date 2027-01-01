@@ -89,7 +89,6 @@ const DANG = {
   tu: {P: [-.40, 1.70, -.14, 1.85, 0], T: [.15, 1.42, .47, .55, -.2], than: -.62},
   vung: {P: [-.20, 1.62, .40, .75, .1], T: [.33, 1.18, .05, .1, 0], than: .30},
   nem: {P: [.04, 1.16, .47, -.75, .5], T: [.36, 1.12, -.10, 0, 0], than: .52},
-  bat: {P: [-.09, 1.36, .44, 1.05, .25], T: [.10, 1.36, .44, 1.05, -.25], than: 0},
   khien: {P: [-.10, 1.30, .42, 1.15, .3], T: [.11, 1.42, .46, 1.25, -.3], than: -.05},
   gio: {P: [-.46, 1.55, -.22, 1.5, -.2], T: [.12, 1.44, .48, .5, -.2], than: -.8},
   phao: {P: [-.36, 1.78, -.12, 1.8, 0], T: [.20, 1.50, .42, .9, -.2], than: -.6},
@@ -107,7 +106,6 @@ const DANG_MAT = {
   tu: {P: [-.30, 1.53, .30, 1.35, .05], T: [.17, 1.42, .50, .75, -.3], than: -.12},
   vung: {P: [-.16, 1.58, .50, .75, .2], T: [.30, 1.22, .30, .3, 0], than: .05},
   nem: {P: [.03, 1.36, .54, -.2, .5], T: [.32, 1.16, .20, 0, 0], than: .1},
-  bat: {P: [-.12, 1.46, .47, 1.15, .3], T: [.12, 1.46, .47, 1.15, -.3], than: 0},
   khien: {P: [-.16, 1.38, .44, 1.1, .3], T: [.16, 1.40, .46, 1.1, -.3], than: 0},
   lay: {P: [-.24, 1.10, .28, -.3, .1], T: [.26, 1.30, .40, .6, -.3], than: 0}
 };
@@ -143,7 +141,7 @@ export class NguoiNem {
     if (this.mesh.geometry != g) this.mesh.geometry = g;
   }
   /* s: {dt, vx, vz: vận tốc trong khung nhân vật (z tới trước), pitch, h: cao khỏi đất, luc 0..1 đang tụ, giat 1 vừa ném .. 0 xong, nap 0..1 hoặc -1 đang lấy còn,
-     bat > 0 đang giơ tay bắt, khien > 0 đang dựng khiên, da: tên chiêu đang lấy đà hoặc null, chet: số giây từ lúc bị loại hoặc -1, dan: số còn, cui 0..1, mung: ăn mừng,
+     khien > 0 đang dựng khiên, da: tên chiêu đang lấy đà hoặc null, chet: số giây từ lúc bị loại hoặc -1, dan: số còn, cui 0..1, mung: ăn mừng,
      mat: nhìn từ trong mắt, ngoi: đang ngồi xe (số: góc duỗi ống chân), xoay: hướng xe so với hướng nhìn, lai: [cao, trước] của vô lăng nếu đang lái} */
   dang(s) {
     const {d, w, bones, kho: {run, thuTu}} = this, H = d.heads, dt = Math.min(.1, s.dt), k = 1 - Math.exp(-dt * 12), cui = s.cui || 0;
@@ -156,7 +154,6 @@ export class NguoiNem {
     else if (s.giat > .12) { D = L('nem'); nhanh = 26; }
     else if (s.khien > 0) { D = L('khien'); nhanh = 20; }
     else if (s.da) { D = L(s.da); nhanh = 22; }
-    else if (s.bat > 0) { D = L('bat'); nhanh = 26; }
     else if (s.nap >= 0 && s.nap < .7) D = L('lay');
     else if (s.luc > 0) { D = L('tu'); nhanh = 16; }
     const kt = 1 - Math.exp(-dt * nhanh);
@@ -241,7 +238,7 @@ export class NguoiNem {
     w[8].copy(w[SP]);
     // quả còn: đứng yên thì nằm trên nắm tay; tụ lực thì cầm cuống quay tròn, càng đầy càng nhanh
     const Q = this.qua, tu = s.luc > 0 && s.giat <= .12;
-    Q.visible = !s.lai && !(s.khien > 0) && !(s.bat > 0) && s.dan > 0 && s.giat <= .12 && !(s.nap >= 0 && s.nap < .7) && s.chet < 0 && !s.mung && THAY[s.da] != 'sen' && s.da != 'sen' && THAY[s.da] != 'mua';
+    Q.visible = !s.lai && !(s.khien > 0) && s.dan > 0 && s.giat <= .12 && !(s.nap >= 0 && s.nap < .7) && s.chet < 0 && !s.mung && THAY[s.da] != 'sen' && s.da != 'sen' && THAY[s.da] != 'mua';
     Q.scale.setScalar((s.mat ? .72 : 1) * d.quaTo); // sát mắt thì quả còn thu nhỏ cho khỏi che đường
     this.quay += dt * (tu ? 9 + 13 * s.luc : 0);
     this.xuong += ((tu ? 1 : 0) - this.xuong) * kt;

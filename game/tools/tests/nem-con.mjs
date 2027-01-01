@@ -49,7 +49,6 @@ const chieu = async b => { // từng đòn, tính thẳng trên luật
     dat(1, 20); toi.ngam = true; { const l = luc(); giuTha(l); troi(.1); K.bong = [van.qua[0].vy, 0]; troi(3.5); K.bong[1] = mat(dich); }
     dat(1, 20); Object.assign(van.gio, {x: 2.75 * Math.cos(toi.yaw), z: -2.75 * Math.sin(toi.yaw), cap: 5}); { const o = {x: dich.x, z: dich.z}; giuTha(luc()); K.gioLech = Math.hypot(van.qua[0].den.x - o.x, van.qua[0].den.z - o.z); }
     dat(1, 20); toi.bop = true; troi(.2); toi.boNem = true; toi.bop = false; troi(.1); K.boNem = van.qua.length; toi.boNem = false;
-    dat(1, 15); dich.pitch = 0; don.nem(dich, don.lucToi(dich, {x: toi.x, y: toi.y + .5, z: toi.z})); { const q = van.qua[0]; troi(Math.max(0, q.den.t - .3)); don.batCon(toi); troi(.8); K.bat = [toi.mau, toi.dan, toi.lua]; }
     // từng chiêu của mười hai nhân vật: cách địch 16 m, địch đứng yên
     K.chieu = {};
     for (const nv of ['ot', 'co', 'ga', 'rai', 'meo', 'nai', 'trau', 'soc', 'chuot', 'ngua', 'cho', 'heo']) for (const i of [0, 1, 2]) {
@@ -92,7 +91,6 @@ const chieu = async b => { // từng đòn, tính thẳng trên luật
   ok(k.bong[0] > k.cau && k.bong[1] > 0, 'ném bổng không cao hơn hoặc không trúng');
   ok(k.gioLech > 1.2, 'gió không đẩy còn');
   ok(k.boNem == 0, 'bỏ ném mà còn vẫn bay');
-  ok(k.bat[0] == 100 && k.bat[2], 'bắt còn hỏng');
   for (const q in C) if (/Chua$/.test(q)) ok(!C[q], q + ': chưa đủ hứng mà vẫn ra chiêu lớn'); else ok(C[q].ra, q + ': chiêu không ra');
   for (const [q, it] of Object.entries({phao: 30, lua: 25, gio: 35, sao: 35, chum: 20, doi: 12, bun: 10, song: 18, trong: 15, vang: 30, nang: 15, vo: 10, ho: 50, rong: 50, ga: 50, ran: 50, tho: 40, de: 50, trau: 50, khi: 50, chuot: 50, ngua: 40, cho: 50, heo: 35})) ok(C[q].st >= it, `${q}: gây ${C[q].st}, cần ít nhất ${it}`);
   ok(C.trong.choang > .8 && C.trau.choang > .6 && C.ran.choang > .6 && C.tho.choang > .5, 'chiêu choáng không choáng');
@@ -158,8 +156,6 @@ const choi = async (b, dt) => { // bấm nút thật như người chơi
   }
   await p.chay(`dat(1); ${dt ? cham('c0', 5) : phim('Digit1')} chayKhung(20); 0`);
   ok(await p.chay('toi.chieu[0] > 5'), ten + ': bấm chiêu không ra');
-  await p.chay(`dat(1); toi.hoiBat = 0; ${dt ? cham('bat', 6) : phim('KeyE')} chayKhung(1); 0`);
-  ok(await p.chay('toi.hoiBat > 0'), ten + ': bấm bắt còn không ăn');
   await p.chay('dat(1); dich.x += 1e3; 0');
   await p.chay(dt ? cham('ngam', 7) + `document.querySelector('[data-n=ban]').dispatchEvent(new PointerEvent('pointerdown', {pointerId: 9, bubbles: true})); 0` : `for (const button of [2, 0]) document.querySelector('body>canvas').dispatchEvent(new MouseEvent('mousedown', {button})); 0`);
   await p.chay('chayKhung(105); 0');

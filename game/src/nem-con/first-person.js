@@ -53,7 +53,7 @@ export function tayCam({kho, cam, R, scene}) {
       if (h.qua.geometry != c.g) Object.assign(h.qua, {geometry: c.g, material: c.m}); // quả còn theo màu đội
       goc.visible = true;
       goc.scale.setScalar(TO / h.d.tayK); // tay ngắn hơn thì phóng cho vừa khung nhìn
-      h.dang({dt, vz: 0, vx: 0, pitch: 0, h: 0, giat: r.giat, nap: r.nap, luc: r.luc, bat: r.bat, khien: r.khien, da: r.da?.c.k, chet: -1, dan: r.dan, cui: 0, mat: true});
+      h.dang({dt, vz: 0, vx: 0, pitch: 0, h: 0, giat: r.giat, nap: r.nap, luc: r.luc, khien: r.khien, da: r.da?.c.k, chet: -1, dan: r.dan, cui: 0, mat: true});
       const v = Math.hypot(r.vx, r.vz), chay = Math.min(1, v / 5);
       nhun += dt * (4 + v * 1.5);
       lac += (Math.max(-.05, Math.min(.05, Math.atan2(Math.sin(r.yaw - cu), Math.cos(r.yaw - cu)) * 1.2)) - lac) * Math.min(1, dt * 9);

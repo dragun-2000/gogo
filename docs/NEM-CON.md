@@ -27,8 +27,8 @@ Mọi con số ở `src/nem-con/rules.js`.
 - **Gió** đổi mỗi 18 giây, từ lặng tới cấp 5. Cấp 5 đẩy quả ném 25 m lệch chừng 2 m. Đường ngắm: mức Dễ vẽ trọn và đã tính gió; mức Vừa vẽ trọn nhưng không tính gió; mức Khó chỉ vẽ nửa đầu.
 - **Vòng đỏ dưới đất** báo chỗ còn của địch sắp rơi, lòng vòng đầy dần tới lúc nổ. Ai cũng né được nếu chịu nhìn.
 - **Đòn nối**: địch đang chậm hay choáng thì ăn đau thêm một phần tư (số vàng).
-- **Hứng**: đánh trúng, chịu đòn, cứu người, bắt còn, ném lọt vòng đều thêm hứng. Đủ 100 thì ra chiêu lớn. Chiêu lớn không có giờ hồi.
-- **Bắt còn**: giơ tay nửa giây. Bắt được còn thường thì đầy túi, thêm 15 hứng, quả kế tiếp đau gấp rưỡi. Không bắt được chiêu.
+- **Hứng**: đánh trúng, chịu đòn, cứu người, ném lọt vòng đều thêm hứng. Đủ 100 thì ra chiêu lớn. Chiêu lớn không có giờ hồi.
+- **Lấy còn**: máy tự làm khi hết còn hoặc rảnh tay 1,2 giây. Bắt còn và nút lấy còn đã bỏ theo lời người dùng (01/01/2027).
 - **Máu** chỉ tự hồi tới một nửa. Muốn đầy phải nhờ Mùi, bánh chưng, Hợi, thùng tiếp tế hay cây còn.
 
 ### Cây còn
@@ -99,7 +99,7 @@ Mỗi con giáp một màu và một mặt thú (`zodiac.js`, đủ 12 con). Kh�
 | Đang có Khiên Sen, Ném Đúp | Dấu dưới chân |
 | Trúng mình | Thẻ đổi nền đỏ, ghi "trúng bạn" |
 
-Còn thường không mang dấu cho đỡ rối. Bẫy của địch chỉ lộ dấu khi lại gần 7 m, như cũ. Thẻ: chiêu lớn của ai cũng báo, chiêu thường chỉ báo của địch trong 45 m, nhiều nhất ba thẻ. `seals.js` vẽ tất cả dấu bằng hai lệnh vẽ.
+Còn thường không mang dấu cho đỡ rối. Bẫy của địch chỉ lộ dấu khi lại gần 7 m, như cũ. Thẻ: chiêu lớn của ai cũng báo, chiêu thường chỉ báo của địch trong 45 m, nhiều nhất hai thẻ. Mọi lời báo (ai hạ ai, ra chiêu, trúng đòn) xếp một cột nhỏ ở góc phải trên (`#nc-tin`) để không che trận đấu. `seals.js` vẽ tất cả dấu bằng hai lệnh vẽ.
 
 Ảnh ở màn chọn cắt từ tờ tranh của người dùng (`docs/con-giap/mau/12-con-giap.webp`) bằng `tools/nem-con-people/crop-portraits.py`, ra `src/ui/zodiac/`: đủ 12 con.
 
@@ -125,7 +125,7 @@ Nhịp một trận:
 
 ## Phím
 
-Máy tính: giữ rồi thả chuột trái để ném, giữ chuột phải để ném bổng, 1 2 3 chiêu, E bắt, G đồ nghề, R lấy còn; còn lại như Shoot. Mặc định nhìn từ sau vai cho thấy đường bay, đổi được ở Cài đặt.
+Máy tính: giữ rồi thả chuột trái để ném, giữ chuột phải để ném bổng, 1 2 3 chiêu, G đồ nghề; còn lại như Shoot. Mặc định nhìn từ sau vai cho thấy đường bay, đổi được ở Cài đặt.
 
 Điện thoại: giữ nút Ném rồi thả. Bật **Tự ném** (mặc định) thì chỉ cần quay về phía địch, máy tự dồn đúng lực rồi thả; nút Ném bổng chạm một lần là bật, chạm nữa là tắt.
 

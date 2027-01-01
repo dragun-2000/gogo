@@ -31,22 +31,21 @@ export const KIEU = KIEU_CHUNG + `
 .nc-o span{position:absolute;inset:auto 0 6px;text-align:center;font-size:12.500px;line-height:1;font-weight:600;color:#fff}
 #bs .nc-o kbd{position:absolute;left:4px;top:4px;min-width:17px;height:17px;padding:0 3px;border-width:1px;border-radius:5px;font-size:11px;background:rgba(0,0,0,.45)}
 .vua{animation:nc-vua .45s ease-out}@keyframes nc-vua{0%{scale:1}35%{scale:1.16;box-shadow:0 0 22px var(--sang)}100%{scale:1}}
-.nc-o:not(.san)>.ic,#bs-tay :is([data-n=c0],[data-n=c1],[data-n=c2],[data-n=bat]):not(.san)>.ic{opacity:.3}
+.nc-o:not(.san)>.ic,#bs-tay :is([data-n=c0],[data-n=c1],[data-n=c2]):not(.san)>.ic{opacity:.3}
 #bs.ngoi:not(.lai) #nc-chieu{opacity:.35}#bs.lai #nc-chieu,#bs.lai #nc-con,#bs.lai #nc-luc,#bs.xem #nc-chieu,#bs.xem #nc-con,#bs.cam #nc-chieu{display:none}
 #bs.ngoi #nc-chieu{bottom:calc(150px + var(--ab))}#bs:not(.cam) button#bs-xe{bottom:calc(108px + var(--ab))}#bs.ngoi:not(.cam) button#bs-xe{bottom:calc(88px + var(--ab))}
 #bs-phim{bottom:calc(112px + var(--ab))}
 #bs #bs-tay>button{overflow:hidden}
 #bs[data-doi=xanh] #bs-tay>[data-n=ban]{background:rgba(29,95,174,.85)}
 #bs-tay>button b{position:absolute;inset:0;height:auto;border-radius:0;background:none;color:#fff;display:grid;place-items:center;font:700 23px/1 var(--day)}
-#bs #bs-tay [data-n=bat]{right:calc(48px + var(--ar));bottom:calc(170px + var(--ab))}
 #bs #bs-tay [data-n=c0]{right:calc(226px + var(--ar));bottom:calc(28px + var(--ab))}
 #bs #bs-tay [data-n=c1]{right:calc(230px + var(--ar));bottom:calc(104px + var(--ab))}
-#bs #bs-tay [data-n=c2]{right:calc(130px + var(--ar));bottom:calc(186px + var(--ab))}
+#bs #bs-tay [data-n=c2]{right:calc(58px + var(--ar));bottom:calc(172px + var(--ab))}
 #bs #bs-tay button.san:not(.an){border-color:var(--sang);background:linear-gradient(rgba(13,17,24,.45),var(--mau))}
-#bs.ngoi #bs-tay :is([data-n=c0],[data-n=c1],[data-n=c2],[data-n=bat]){display:none}
+#bs.ngoi #bs-tay :is([data-n=c0],[data-n=c1],[data-n=c2]){display:none}
 #bs.cam #nc-con{left:calc(138px + var(--al));right:auto;top:calc(12px + var(--at));bottom:auto;padding:8px 10px}
 #bs.cam #nc-con>div{gap:4px}#bs.cam #nc-con i{width:14px;height:14px}
-#bs #bs-tay [data-n=do]{right:calc(206px + var(--ar));bottom:calc(182px + var(--ab))}
+#bs #bs-tay [data-n=do]{right:calc(144px + var(--ar));bottom:calc(186px + var(--ab))}
 #bs.ngoi #bs-tay [data-n=do]{display:none}#bs #bs-tay [data-n=do]:not(.san){opacity:.4}
 .nc-o[data-o=c2].san,#bs #bs-tay [data-n=c2].san{box-shadow:0 0 0 2px var(--nhan),0 0 20px rgba(255,210,63,.6)}
 .nc-o[data-o=c2] b{font-size:22px;top:14px}#bs-tay [data-n=c2] b{font-size:17px}
@@ -65,11 +64,14 @@ export const KIEU = KIEU_CHUNG + `
 .nc-o[data-o=c2] .cg,#bs-tay [data-n=c2].chieu .cg{inset:3px;width:auto;height:auto;translate:0 0;opacity:.16}.nc-o[data-o=c2].san .cg,#bs-tay [data-n=c2].chieu.san .cg{opacity:.38}
 .nc-o.chieu.san,#bs-tay button.chieu.san{--sang:var(--cg)}
 /* thẻ ai vừa ra chiêu */
-#nc-ai{position:absolute;left:50%;top:calc(74px + var(--at));transform:translateX(-50%);display:grid;justify-items:center;gap:4px;pointer-events:none}
-#nc-ai p{display:flex;align-items:center;gap:7px;margin:0;padding:4px 12px 4px 5px;border-radius:18px;background:rgba(13,17,24,.84);border:2px solid var(--d0);font-size:14px;line-height:1.1;white-space:nowrap;animation:nc-the .22s ease-out}
-#nc-ai p[data-d="1"]{border-color:var(--d1)}#nc-ai .cg{width:26px;height:26px}#nc-ai b{font-weight:600}#nc-ai span{font:700 17px/1.1 var(--day);color:var(--c)}
+/* mọi lời báo xếp một cột nhỏ ở góc phải trên, chừa trống giữa màn hình lúc giao tranh */
+#nc-tin{position:absolute;right:calc(14px + var(--ar));top:calc(62px + var(--at));display:grid;justify-items:end;gap:3px;max-width:min(240px,30vw);pointer-events:none}
+#bs #nc-tin>*{position:static;transform:none}#bs #bs-tin,#nc-ai{display:grid;justify-items:end;gap:3px}#bs #bs-tin{font-size:12px}#bs #bs-tin p{padding:2px 7px;gap:5px}#bs #bs-tin p:nth-last-child(n+4){display:none}
+#bs #bs-bao{width:auto;text-align:right;font-size:15px;line-height:1.2}#bs #bs-ha{font-size:13px;padding:2px 9px 2px 5px;gap:5px;border-radius:9px}#bs #bs-ha:not(.hien){display:none}#bs #bs-ha .ic{width:17px;height:17px}
+#nc-ai p{display:flex;align-items:center;gap:7px;margin:0;padding:2px 9px 2px 3px;border-radius:14px;background:rgba(13,17,24,.84);border:2px solid var(--d0);font-size:12px;line-height:1.1;white-space:nowrap;animation:nc-the .22s ease-out}
+#nc-ai p[data-d="1"]{border-color:var(--d1)}#nc-ai .cg{width:20px;height:20px}#nc-ai b{font-weight:600}#nc-ai span{font:700 14px/1.1 var(--day);color:var(--c)}
 #nc-ai p.trung{background:rgba(120,16,12,.92)}@keyframes nc-the{from{opacity:0;scale:.8}}
-#bs.cam #nc-ai{top:calc(66px + var(--at));gap:3px}#bs.cam #nc-ai p{font-size:12px;padding:2px 9px 2px 3px}#bs.cam #nc-ai .cg{width:20px;height:20px}#bs.cam #nc-ai span{font-size:14px}
+#bs.cam #nc-tin{right:calc(62px + var(--ar));top:calc(8px + var(--at));max-width:26vw}#bs.cam #nc-ai p{font-size:11px;border-width:1.500px}#bs.cam #nc-ai .cg{width:16px;height:16px}#bs.cam #nc-ai span{font-size:12px}#bs.cam #bs-bao{font-size:13px}#bs.cam #bs-tin{font-size:11px}#bs.cam #bs-tin p:nth-last-child(n+3){display:none}
 .bs-ten .cg{width:17px;height:17px;margin-right:4px;vertical-align:-4px}
 #bs-ai i{display:block;position:absolute;right:calc(100% + 6px);top:-1px}#bs-ai i .cg{width:28px;height:28px}
 #bs #bs-phe{translate:12vw 0}#bs #nc-the{display:flex;gap:14px;width:auto;max-width:min(460px,40vw);border-color:var(--c,var(--net))}#nc-the>div{min-width:0}#nc-the>img{width:clamp(96px,13vw,170px);align-self:stretch;min-height:0;object-fit:cover;object-position:50% 20%;border-radius:10px;border:2px solid var(--c)}#nc-the p{margin:5px 0 clamp(5px,1.2vh,10px);font-size:13px;color:#c3ccd9}#bs #nc-the li .ic{background:var(--t);color:var(--c)}#bs #nc-the li:last-child .ic{background:var(--c);color:var(--t)}
@@ -92,8 +94,8 @@ export const KIEU = KIEU_CHUNG + `
 `;
 
 const o = n => `<div class="nc-o" data-o="${n}"></div>`, nut = (n, h, t) => nutTay(n, 'c-' + h, t);
-const PHIM = bangPhim([['W A S D', 'Đi'], ['trai', 'Giữ rồi thả: ném'], ['phai', 'Giữ: ném bổng'], ['1 2 3', 'Giữ rồi thả: chiêu'], ['E', 'Bắt còn'], ['G', 'Đồ nghề'], ['R', 'Lấy còn'], ['Shift', 'Đi bộ'], ['Space', 'Nhảy'], ['C', 'Núp'], ['F', 'Lên xe'], ['Q', 'Đổi ghế'], ['M', 'Bản đồ']]);
-const PHIM_NHANH = bangPhim([['W A S D', 'Đi'], ['trai', 'Giữ rồi thả: ném'], ['phai', 'Ném bổng'], ['1 2 3', 'Chiêu'], ['E', 'Bắt còn'], ['G', 'Đồ nghề']]);
+const PHIM = bangPhim([['W A S D', 'Đi'], ['trai', 'Giữ rồi thả: ném'], ['phai', 'Giữ: ném bổng'], ['1 2 3', 'Giữ rồi thả: chiêu'], ['G', 'Đồ nghề'], ['Shift', 'Đi bộ'], ['Space', 'Nhảy'], ['C', 'Núp'], ['F', 'Lên xe'], ['Q', 'Đổi ghế'], ['M', 'Bản đồ']]);
+const PHIM_NHANH = bangPhim([['W A S D', 'Đi'], ['trai', 'Giữ rồi thả: ném'], ['phai', 'Ném bổng'], ['1 2 3', 'Chiêu'], ['G', 'Đồ nghề']]);
 // thẻ của một nhân vật ở màn vào chơi
 export const theNhanVat = v => `<img src="${ANH[v.giap]}" alt=""><div><h2>${v.n}<small>${v.vai}</small></h2><p>${v.mau} máu, sát thương ${v.con.st}, nổ rộng ${String(v.con.r).replace('.', ',')} m</p><ul>${v.chieu.map(c => `<li>${hinhChieu(c.k)}<span>${c.n}<small>${c.ta}</small></span></li>`).join('')}</ul></div>`;
 export const khungMan = NV => {
@@ -102,11 +104,11 @@ export const khungMan = NV => {
 <div id="bs-dau"></div><div id="bs-nhan"></div><div id="bs-dich"></div><div id="bs-nhin" hidden></div>
 <div id="bs-tren"><div id="bs-so"><b></b><span></span><b></b></div><div id="nc-gio"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V4M5.500 10.500L12 4l6.500 6.500"/></svg><span></span></div><div id="bs-bo" hidden></div></div><canvas id="bs-map" role="img" aria-label="Bản đồ nhỏ"></canvas><button id="bs-xe" hidden></button><div id="bs-cho" hidden></div>
 <div id="bs-tam"><i></i><i></i><i></i><i></i></div><div id="nc-luc"><u></u><i></i></div><div id="nc-goc"></div>
-<div id="nc-ai"></div><div id="bs-ai" hidden><b></b><i></i><span><u></u></span></div><div id="bs-trung"></div><div id="bs-diem"></div><div id="bs-huong"></div>
+<div id="bs-ai" hidden><b></b><i></i><span><u></u></span></div><div id="bs-trung"></div><div id="bs-diem"></div><div id="bs-huong"></div>
 <div id="bs-mau">${hinh('tim')}<b></b><div><span><u></u></span><span><u></u></span></div></div><div id="nc-con" role="img"><div></div><u></u></div>
-<div id="nc-chieu">${['c0', 'c1', 'c2', 'bat', 'do'].map(o).join('')}</div>
-<div id="bs-tin"></div><div id="bs-bao" role="status"></div><div id="bs-ha"></div><div id="bs-dem"></div><div id="bs-phim" hidden>${PHIM_NHANH}</div>
-<div id="bs-tay" hidden><div id="bs-can"><i></i></div>${nut('ban', 'con', 'Ném')}${nut('ngam', 'bong', 'Ném bổng')}${nutTay('nhay', 'nhay', 'Nhảy')}<button data-n="bat"></button><button data-n="c0"></button><button data-n="c1"></button><button data-n="c2"></button><button data-n="do"></button><div id="bs-doi">${nutTay('nap', 'nap', 'Lấy còn')}<button data-n="ghe" aria-label="Đổi ghế" hidden>${hinh('ghe')}</button></div></div>
+<div id="nc-chieu">${['c0', 'c1', 'c2', 'do'].map(o).join('')}</div>
+<div id="nc-tin"><div id="bs-tin"></div><div id="nc-ai"></div><div id="bs-ha"></div><div id="bs-bao" role="status"></div></div><div id="bs-dem"></div><div id="bs-phim" hidden>${PHIM_NHANH}</div>
+<div id="bs-tay" hidden><div id="bs-can"><i></i></div>${nut('ban', 'con', 'Ném')}${nut('ngam', 'bong', 'Ném bổng')}${nutTay('nhay', 'nhay', 'Nhảy')}<button data-n="c0"></button><button data-n="c1"></button><button data-n="c2"></button><button data-n="do"></button><div id="bs-doi"><button data-n="ghe" aria-label="Đổi ghế" hidden>${hinh('ghe')}</button></div></div>
 <div id="bs-nut2"><button id="bs-dung" aria-label="Dừng">${hinh('dung')}</button></div>
 </div>
 ${manChao('Loạn 12 <b>Linh Thú</b>', [{d: 1, ten: 'Đội Xanh', than: ''}, {d: 0, ten: 'Đội Đỏ', than: ''}]).replace('<header>', `<div id="nc-the"></div><div id="nc-nv" role="group" aria-label="Chọn nhân vật">${Object.entries(NV).map(([k, v]) => `<button data-nv="${k}"><img src="${CHAN_DUNG[v.giap]}" alt="">${matThu(v.giap)}${v.n}<small>${v.vai}</small></button>`).join('')}</div><header>`)}

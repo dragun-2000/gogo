@@ -132,15 +132,6 @@ export async function vaoNemCon(dungCanh, san) {
         am.keu(e.q.loai == 'gio' ? 'gio' : e.q.luc > .6 || e.q.loai != 'thuong' ? 'nang' : 'nem', to, lech);
         break;
       }
-      case 'gio': if (e.r == toi) am.keu('buoc', .8); break;
-      case 'bat': {
-        const [to, lech] = e.r == toi ? [1, 0] : nghe(e.r.x, e.r.z);
-        chieuVe.bat(e.r);
-        am.keu('bat', to, lech);
-        if (e.r == toi) bang.bao('Bắt được!', 1.2);
-        else if (e.q.r == toi) bang.bao(`${e.r.ten} bắt được còn của bạn`, 1.4);
-        break;
-      }
       case 'do': chieuVe.dO(e.q); am.keu('do_', ...(e.r == toi ? [.9, 0] : nghe(e.q.x, e.q.z))); break;
       case 'da': { // bắt đầu ra chiêu: báo sớm để ai cũng kịp nhìn ra là của ai
         const lon = e.c == NV[e.r.nv].chieu[2];
@@ -391,7 +382,7 @@ export async function vaoNemCon(dungCanh, san) {
       g.position.copy(P(NEN_M - q.k * .55, (q.d ? -1 : 1) * x, 0));
       v1.copy(cam.position);
       g.rotation.y = Math.atan2(v1.x - g.position.x, v1.z - g.position.z) + (q.d ? -.30 : .30) * (1 - q.k * .5);
-      q.h.dang({dt, vz: 0, vx: 0, pitch: 0, h: 0, giat: 0, nap: -1, luc: q.k > .5 ? .25 : 0, bat: 0, khien: 0, da: null, chet: -1, dan: 5, cui: 0});
+      q.h.dang({dt, vz: 0, vx: 0, pitch: 0, h: 0, giat: 0, nap: -1, luc: q.k > .5 ? .25 : 0, khien: 0, da: null, chet: -1, dan: 5, cui: 0});
     }
   };
   const mayQuay = dt => {
@@ -509,7 +500,7 @@ export async function vaoNemCon(dungCanh, san) {
       if (d < (SUC ? 12 : 45) || (khung + r.id) % (d > (SUC ? 40 : 80) ? 4 : 2) == 0) {
         const x = r.xe, q = x && XE[x.k], g_ = q?.ghe[r.ghe], quy = x && r.ghe >= (q.dung ?? 9); // quỳ trong thùng bán tải
         const s = Math.sin(r.yaw), c = Math.cos(r.yaw);
-        h.dang({dt: h.gop, vz: r.vx * s + r.vz * c, vx: r.vx * c - r.vz * s, pitch: r.pitch, h: r.h, giat: r.giat, nap: r.nap, luc: r.luc, bat: r.bat, khien: r.khien, da: r.da?.c.k || (r.cam >= 0 && r.cam < 3 ? NV[r.nv].chieu[r.cam].k : null), dan: r.dan, chet: r.chet, mung: van.pha == 'xong' && r.doi == van.xong && r.chet < 0 && !x, cui: quy ? 1 : r.cui, ngoi: x && !quy ? q.chan ?? true : false, xoay: x ? goc(x.yaw - r.yaw) : 0, lai: x && !r.ghe ? [q.lai[0] - g_[1], q.lai[1] - g_[2]] : null});
+        h.dang({dt: h.gop, vz: r.vx * s + r.vz * c, vx: r.vx * c - r.vz * s, pitch: r.pitch, h: r.h, giat: r.giat, nap: r.nap, luc: r.luc, khien: r.khien, da: r.da?.c.k || (r.cam >= 0 && r.cam < 3 ? NV[r.nv].chieu[r.cam].k : null), dan: r.dan, chet: r.chet, mung: van.pha == 'xong' && r.doi == van.xong && r.chet < 0 && !x, cui: quy ? 1 : r.cui, ngoi: x && !quy ? q.chan ?? true : false, xoay: x ? goc(x.yaw - r.yaw) : 0, lai: x && !r.ghe ? [q.lai[0] - g_[1], q.lai[1] - g_[2]] : null});
         h.gop = 0;
       } else if (r.chet >= 0) g.position.y += .13;
       if (r.xe)
@@ -592,7 +583,7 @@ export async function vaoNemCon(dungCanh, san) {
       giupNgam(dt);
       // rảnh tay thì tự lấy còn mới cho đầy túi
       vang = tren || van.toi.bop ? 0 : vang + dt;
-      if (vang > 2.5) van.don.lay(van.toi);
+      if (vang > 1.2) van.don.lay(van.toi);
       van.nhip(dt);
     }
     if (chay && henHet > 0 && (henHet -= dt) <= 0) {

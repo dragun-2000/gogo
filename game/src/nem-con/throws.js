@@ -1,7 +1,7 @@
 // Đòn đánh của ném còn: dồn lực rồi thả, còn bay cầu vồng theo gió, nổ cả vùng, chiêu, đồ nghề, bắt còn, cây còn. Số liệu ở rules.js, hình ở effects.js.
 // van.qua: các quả đang bay; van.vung: các vùng đang có (lửa, bùn, hoa, lọng, bẫy); van.thu: linh thú; van.gio: gió; van.cot: các cây còn.
 import {linhThu} from './spirits.js';
-import {BAT, BAY_DAY, BAY_LAU, CHAM, COT, DO, GIO, HUNG, KHUAT, LOI, MAY_MAY, MEP, NOI, NV, ROI, TO_CON, TRUNG_NGUOI, TU_LUC, canLuc, gocNem, vanToc} from './rules.js';
+import {BAY_DAY, BAY_LAU, CHAM, COT, DO, GIO, HUNG, KHUAT, LOI, MAY_MAY, MEP, NOI, NV, ROI, TO_CON, TRUNG_NGUOI, TU_LUC, canLuc, gocNem, vanToc} from './rules.js';
 
 const DAN_XE = 1.6, THUONG = 3; // THUONG: đang dồn lực cho quả còn thường (0..2 là chiêu)
 const kep = (x, a, b) => x < a ? a : x > b ? b : x;
@@ -87,21 +87,11 @@ export function donDanh({khu, van, bao, xe}) {
     r.dan--;
     r.hoi = s.nhip;
     v ??= nhamTha(r, s, luc);
-    const them = {luc, k: r.lua ? BAT.lua : 1, to: r.sap == 'to' ? 1.5 : 1}, loai = r.lua ? 'le' : 'thuong';
+    const them = {luc, k: 1, to: r.sap == 'to' ? 1.5 : 1}, loai = 'thuong';
     const L = r.sap == 'ba' ? [-.13, 0, .13] : r.dup > 0 ? [-.05, .05] : [0];
     for (const a of L) tha(r, loai, s, a ? xoay(v, a) : v, them);
-    r.lua = false;
     r.sap = null;
     if (!r.dan) lay(r);
-  };
-  const batCon = r => {
-    if (!song(r) || r.hoiBat > 0 || r.da || r.khien > 0 || r.xe || r.choang > 0 || r.cuoi) return;
-    r.cam = -1; // đang dồn lực thì bỏ
-    r.luc = 0;
-    r.boThoi = true;
-    r.bat = BAT.mo;
-    r.hoiBat = BAT.hoi;
-    bao({k: 'gio', r});
   };
 
   // ---- chiêu
@@ -224,7 +214,7 @@ export function donDanh({khu, van, bao, xe}) {
     const c = q.sp, lau = 1 + BAY_LAU * Math.min(1, q.t / BAY_DAY);
     if (q.r.cuoi == q) return ha(q);
     const s = c.no || (c.r ? c : null), g = nen.cao(q.x, q.z);
-    if (s) no(q, q.doi, q.r, s, q.loai == 'le' ? 'Còn Trả Lễ' : q.loai == 'tra' ? 'Khiên Sen' : q.n, {k: q.k * lau, to: q.to, truc, loai: q.loai});
+    if (s) no(q, q.doi, q.r, s, q.loai == 'tra' ? 'Khiên Sen' : q.n, {k: q.k * lau, to: q.to, truc, loai: q.loai});
     if (c.vung) datVung(q.r, q.x, q.z, c.vung, c);
     bao({k: 'cham', q, r: truc});
   };
@@ -241,18 +231,6 @@ export function donDanh({khu, van, bao, xe}) {
   const thu = linhThu({khu, van, danh, no, hat, hoiMau, choang: lamChoang, bao});
   // còn bay qua gần người đang giơ tay thì bị bắt
   const ganNhat = (q, l, a, b, c, p) => { const s = kep((p.x - q.x) * a + (p.y - q.y) * b + (p.z - q.z) * c, 0, l); return Math.hypot(q.x + a * s - p.x, q.y + b * s - p.y, q.z + c * s - p.z); };
-  const biBat = (q, l, a, b, c) => {
-    if (q.loai != 'thuong' && q.loai != 'le') return false;
-    for (const r of van.ds) {
-      if (r.bat <= 0 || r.chet >= 0 || r.doi == q.doi || ganNhat(q, l, a, b, c, van.nguc(r)) > BAT.xa || a * Math.sin(r.yaw) + c * Math.cos(r.yaw) > .2) continue;
-      Object.assign(r, {bat: 0, hoiBat: .8, dan: con(r).tui, nap: -1, lua: true});
-      giam(r, BAT.bot);
-      themHung(r, HUNG.bat);
-      bao({k: 'bat', r, q});
-      return true;
-    }
-    return false;
-  };
   const chamKhien = (q, l, a, b, c) => {
     for (const r of van.ds) {
       if (!(r.khien > 0) || r.chet >= 0 || r.doi == q.doi || q.r.cuoi == q) continue;
@@ -317,7 +295,6 @@ export function donDanh({khu, van, bao, xe}) {
     }
     if (q.t > (q.thang ? 1.3 : 7)) { if (q.r.cuoi == q) ha(q); return true; }
     const v = Math.hypot(q.vx, q.vy, q.vz) || 1, a = q.vx / v, b = q.vy / v, c = q.vz / v, l = v * dt;
-    if (biBat(q, l, a, b, c)) return true;
     if (chamKhien(q, l, a, b, c)) return false;
     lotVong(q, l, a, b, c);
     const xa = Math.min(l, tia(q.x, q.y, q.z, a, b, c, l + .1, q.t <= dt * 1.5 ? .12 : 0)), long = chamLong(q, q.x + a * xa, q.y + b * xa, q.z + c * xa);
@@ -423,7 +400,7 @@ export function donDanh({khu, van, bao, xe}) {
   };
 
   return {
-    nem, lay, batCon, raChieu, duoc, dungDo, doiGio, datVung, no, hoiMau, themHung, nhamDiem, chieu, con, laNem, gioCua,
+    nem, lay, raChieu, duoc, dungDo, doiGio, datVung, no, hoiMau, themHung, nhamDiem, chieu, con, laNem, gioCua,
     dayTui(r) { r.dan = con(r).tui; r.nap = -1; r.chieu[0] = r.chieu[1] = 0; r.do ??= Object.keys(DO)[Math.random() * 5 | 0]; }, // nhặt thùng: túi đầy, chiêu thường hồi hết, thêm một món đồ nghề
     // đường còn sẽ bay nếu thả bây giờ; gio: có tính gió không. Trả về {duong, den, r: nửa bề rộng vùng trúng} hoặc null
     xemTruoc(r, gio = true) {
@@ -443,7 +420,7 @@ export function donDanh({khu, van, bao, xe}) {
     lucToi(r, p, i = THUONG) { const o = tay(r), sp = i == THUONG ? con(r) : chieu(r, i); return canLuc(sp, Math.max(.5, Math.hypot(p.x - o.x, p.z - o.z)), p.y - o.y, gocNem(r)); },
     bayMat(r, p, luc, i = THUONG) { const o = tay(r), sp = i == THUONG ? con(r) : chieu(r, i); return Math.hypot(p.x - o.x, p.z - o.z) / (vanToc(sp, Math.min(1, luc)) * Math.cos(gocNem(r))); },
     nhipNguoi(r, dt) {
-      for (const k of ['bat', 'hoiBat', 'khien', 'cham', 'choang', 'dup', 'hang']) r[k] = Math.max(0, r[k] - dt);
+      for (const k of ['khien', 'cham', 'choang', 'dup', 'hang']) r[k] = Math.max(0, r[k] - dt);
       r.hoi -= dt;
       r.giat = Math.max(0, r.giat - dt * 3.2);
       r.chieu[0] = Math.max(0, r.chieu[0] - dt);

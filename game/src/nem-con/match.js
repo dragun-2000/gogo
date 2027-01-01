@@ -41,7 +41,7 @@ export function tranDau({khu, P, soMoiDoi, bao}) {
     const a = P(NHA[r.doi] + (r.i - 2) * 2.2 * (r.doi ? 1 : -1), (r.i % 2 ? 1 : -1) * 1.6), p = khu.cho(a.x, a.z);
     Object.assign(r, {
       x: p.x, z: p.z, xCu: p.x, zCu: p.z, y: nen.cao(p.x, p.z) ?? 0, h: 0, vy: 0, vx: 0, vz: 0, mau: NV[r.nv].mau, mauToi: NV[r.nv].mau, giap: 0, chet: -1, batTu: BAT_TU, cui: 0, cuiMuon: false,
-      yaw: Math.atan2(TAM.x - p.x, TAM.z - p.z), pitch: 0, hoi: 0, giat: 0, tan: 0, luc: 0, nap: -1, dan: NV[r.nv].con.tui, bom: 0, bat: 0, hoiBat: 0, lua: false, khien: 0, khienQua: 0, da: null, chieu: [0, 0, 0], hung: 0,
+      yaw: Math.atan2(TAM.x - p.x, TAM.z - p.z), pitch: 0, hoi: 0, giat: 0, tan: 0, luc: 0, nap: -1, dan: NV[r.nv].con.tui, bom: 0, khien: 0, khienQua: 0, da: null, chieu: [0, 0, 0], hung: 0,
       cam: -1, giu: -1, giuLau: 0, lucMuon: null, boNem: r.may, boThoi: false, cham: 0, choang: 0, hetChoang: 0, dup: 0, hang: 0, cuoi: null, sap: null, do: null, daChuoc: false,
       yen: 99, di: [0, 0], nhanh: false, ngam: false, bop: false, phanh: false, xe: null, ghe: 0, lucXe: -99, lucBan: -99, nham: null, nao: {}
     });

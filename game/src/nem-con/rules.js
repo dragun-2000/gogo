@@ -25,14 +25,11 @@ export const CHAM = .5;          // đang bị chậm thì còn bấy nhiêu ph�
 export const GIO = {doi: 18, cap: 5, moi: .55};
 
 // Hứng: đầy 100 thì ra được chiêu lớn. Đánh trúng, chịu đòn, cứu người, bắt còn, ném lọt vòng đều thêm hứng
-export const HUNG = {danh: .5, chiu: .3, cuu: .5, bat: 15, vong: 40, dong: 20};
+export const HUNG = {danh: .5, chiu: .3, cuu: .5, vong: 40, dong: 20};
 
 /* Cây còn: cột tre treo vòng tròn. Ném còn lọt vòng thì cả đội được hồi `mau` máu, thêm hứng và chuộc một người bị loại về. Mỗi người chỉ được chuộc một lần.
    cho: các cây đứng ở mét nào dọc phố; cao: tâm vòng; r: nửa bề rộng vòng */
 export const COT = {cho: [1085, 1180, 1275], cao: 7, r: 1.25, hoi: 40, mau: 30, lai: .6, mo: 20};
-
-// Bắt còn thường: giơ tay `mo` giây, quả nào bay qua trong `xa` mét thì bắt. Quả ném kế tiếp là Còn Trả Lễ
-export const BAT = {mo: .5, hoi: 4, xa: 1.9, lua: 1.5, bot: 2};
 
 // giap: nhân vật là con giáp nào, quyết định màu và dấu ấn của mọi chiêu (zodiac.js)
 /* Chiêu. Chỗ chung: k: tên trong mã, n: tên, ta: mô tả ngắn, hoi: giây hồi (chiêu lớn không có, dùng hứng).
@@ -103,8 +100,8 @@ export const DO = {
   long: {n: 'Lọng Giấy', ta: 'Vòm chặn còn 4 giây', vung: {k: 'long', r: 4, giay: 4}}
 };
 
-// Máy khéo tới đâu. bat, ne: phần quả bay tới mà máy bắt hay chạy tránh; don: ném đón đầu và bù gió chuẩn mấy phần; cho: nghỉ thêm giữa hai chiêu
-export const KHEO = {de: {bat: .04, ne: .25, don: .5, cho: 5}, vua: {bat: .1, ne: .5, don: .8, cho: 2.5}, kho: {bat: .2, ne: .75, don: 1, cho: 1}};
+// Máy khéo tới đâu. ne: phần quả bay tới mà máy chạy tránh; don: ném đón đầu và bù gió chuẩn mấy phần; cho: nghỉ thêm giữa hai chiêu
+export const KHEO = {de: {ne: .25, don: .5, cho: 5}, vua: {ne: .5, don: .8, cho: 2.5}, kho: {ne: .75, don: 1, cho: 1}};
 export const MUC = Object.fromEntries(Object.entries(MUC_CU).map(([k, m]) => [k, {...m, k}]));
 
 // Đường bay: lực (0..1) cần có để ném từ độ cao 0 tới chỗ cách `d` mét, cao hơn `h` mét, theo góc `g`; 9 là không tới nổi

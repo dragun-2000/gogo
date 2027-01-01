@@ -54,7 +54,6 @@ export function amThanh(nho) {
     doi: (o, t) => { am(o, t, .10, .5, 240, 520, 'triangle'); nhieu(o, t, .06, .4, 'bandpass', 1200, 700, 3); },
     trong: (o, t) => { for (let i = 0; i < 3; i++) { am(o, t + i * .13, .28, .9, 140, 52); nhieu(o, t + i * .13, .08, .4, 'lowpass', 1200, 200); } }, // trống gọi linh thú
     roi: (o, t) => { am(o, t, .08, .35, 170, 80); nhieu(o, t, .07, .25, 'lowpass', 1400, 300); },
-    bat: (o, t) => { nhieu(o, t, .05, .7, 'lowpass', 1500, 400); am(o, t + .02, .18, .35, 784, 1175, 'triangle'); am(o, t + .10, .28, .3, 1175, 1568, 'triangle'); },
     do_: (o, t) => { am(o, t, .5, .35, 988, 990); am(o, t, .35, .25, 1480, 1470); nhieu(o, t, .05, .5, 'highpass', 2500, 4000); },
     nap: (o, t) => nhieu(o, t, .18, .28, 'bandpass', 900, 1800, 2),
     napxong: (o, t) => { am(o, t, .06, .22, 520, 700, 'triangle'); },

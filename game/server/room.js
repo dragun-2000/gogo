@@ -1,5 +1,5 @@
 // Một phòng chơi: 8 ghế, ghế 0–3 là Đội Rồng, 4–7 là Đội Tiên. Mỗi anh hùng chỉ một người dùng, ai chọn trước thì được. Ghế trống để trống, trừ khi chủ phòng thêm máy.
-// Người chơi (`g`) do world.js tạo và giữ; phòng chỉ xếp họ vào ghế.
+// Người chơi (`g`) do race-lobby.js tạo và giữ; phòng chỉ xếp họ vào ghế.
 import {ANH_HUNG} from '../src/data/heroes.js';
 import {DOI, DT, ganPhim, goiViTri, NGUOI, NHAY, MAN_PHONG, NHIP_GUI, SO_NGUOI, tinhDiem, VAT, doiCua} from '../src/network/protocol.js';
 import {taoTran} from './headless-race.js';
@@ -15,9 +15,10 @@ const BO_TAY = 100; // không thấy phím bấm nào tới trong bấy nhiêu n
 const tron = x => typeof x == 'number' ? Math.round(x * 1000) / 1000 : x;
 
 export class Phong {
-  constructor({gio = () => performance.now() / 1000, khiDoi = () => {}}) {
+  constructor({ma = '', gio = () => performance.now() / 1000, khiDoi = () => {}}) {
+    this.ma = ma;
     this.gio = gio;
-    this.khiDoi = khiDoi; // báo cho người trong xã biết phòng vừa đổi
+    this.khiDoi = khiDoi; // báo cho sảnh (race-lobby.js) biết phòng vừa đổi
     this.ghe = Array(SO_NGUOI).fill(null);
     this.may = [0, 0]; // số máy muốn có ở mỗi đội
     this.man = MAN_PHONG[0]; // bản đồ chủ phòng chọn
@@ -175,7 +176,7 @@ export class Phong {
 
   baoPhong() {
     this.gui({
-      k: 'phong', man: this.man, pha: this.pha, chu: this.chu?.id, may: [this.soMay(0), this.soMay(1)],
+      k: 'phong', ma: this.ma, man: this.man, pha: this.pha, chu: this.chu?.id, may: [this.soMay(0), this.soMay(1)],
       con: this.pha === 'tai' ? Math.max(0, this.hen - this.gio()) : null,
       ghe: this.ghe.map(g => g && {id: g.id, ten: g.ten, anh: g.anh, san: g.san, mat: !g.noi, tai: g.canh === this.man, dua: g.dangDua})
     });

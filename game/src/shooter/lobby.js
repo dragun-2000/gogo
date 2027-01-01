@@ -49,8 +49,7 @@ export const KIEU_SANH = `
 `;
 // nhanh: chữ trên nút vào nhanh; them: phần riêng của trò chơi, nằm trên hai đội ở phòng chờ
 export const khungSanh = ({nhanh = 'Ghép trận nhanh', them = ''} = {}) => `
-<div id="bs-sanh" class="bs-mh" hidden><div><h2>Chơi với mọi người</h2>
-<label>Tên của bạn<input type="text" placeholder="Nhập tên" id="bs-tenmang" maxlength="14" autocomplete="off" spellcheck="false"></label>
+<div id="bs-sanh" class="bs-mh" hidden><div><h2>Chơi online</h2><p id="bs-toi"></p>
 <div class="bs-hang lon"><button id="bs-tim" class="to">${hinh('nhanh')}${nhanh}</button><button id="bs-tao">${hinh('nhom')}Tạo phòng</button></div>
 <div id="bs-dangtim" hidden><b></b><span><u></u></span><button id="bs-thoitim">Thôi tìm</button><small></small></div>
 <p class="bs-loi" role="alert"></p>
@@ -69,7 +68,7 @@ const TIN = {trong: 'Trống', cho: 'Đang chờ', tran: 'Đang đánh'};
 // kho: tên ngăn nhớ phòng, them: {dau(người): hình đứng trước tên, ve(net)}
 export function sanhMang({$, net, nho, mo, man, quayVe, cacMa = MA_PHONG, soGhe = SO_GHE, doiCua = doiGhe, cacDoi = DOI, tro = 'Shoot', duong = 'm=1&ban=1', kho = 'chaybay.banphong', them = null}) {
   const phien = v => { try { return v === undefined ? sessionStorage.getItem(kho) : v ? sessionStorage.setItem(kho, v) : sessionStorage.removeItem(kho); } catch { return null; } };
-  const ten = $('bs-tenmang'), oMa = $('bs-nhapma').firstElementChild, dt = $('bs-dangtim'), loi = [...document.querySelectorAll('#bs .bs-loi')];
+  const oMa = $('bs-nhapma').firstElementChild, dt = $('bs-dangtim'), loi = [...document.querySelectorAll('#bs .bs-loi')];
   let henLoi = 0, sau = null; // sau: việc làm ngay khi nối xong
   const noi = (t, lau = 6) => {
     for (const e of loi) e.textContent = t;
@@ -77,22 +76,8 @@ export function sanhMang({$, net, nho, mo, man, quayVe, cacMa = MA_PHONG, soGhe 
     if (t && lau) henLoi = setTimeout(() => noi(''), lau * 1000);
   };
   const el = (loai, chu, lop) => { const e = document.createElement(loai); if (chu != null) e.textContent = chu; if (lop) e.className = lop; return e; };
-  ten.value = nho.get('ten') || '';
 
-  // tên phải có trước khi vào phòng hay tìm trận
-  const coTen = () => {
-    const t = ten.value.replace(/\s+/g, ' ').trim();
-    if (!t) {
-      noi('Bạn nhập tên trước nhé.');
-      ten.focus();
-      return false;
-    }
-    nho.set('ten', t);
-    if (t != net.ten) net.gui({k: 'ten', ten: t});
-    return true;
-  };
   const vao = ma => {
-    if (!coTen()) return;
     if (!net.noi) { sau = () => vao(ma); return; }
     noi('');
     net.gui(ma ? {k: 'vaophong', ma} : {k: 'tao'});
@@ -177,7 +162,7 @@ export function sanhMang({$, net, nho, mo, man, quayVe, cacMa = MA_PHONG, soGhe 
     } catch { noi(`Gửi cho bạn bè đường dẫn này: ${u}`, 0); }
   };
 
-  $('bs-tim').onclick = () => { if (coTen()) { net.tim = true; net.gui({k: 'tim'}); noi(''); veSanh(); } };
+  $('bs-tim').onclick = () => { net.tim = true; net.gui({k: 'tim'}); noi(''); veSanh(); };
   $('bs-thoitim').onclick = () => { net.tim = false; net.gui({k: 'thoitim'}); veSanh(); };
   $('bs-tao').onclick = () => vao();
   $('bs-nhapma').onsubmit = e => {
@@ -193,42 +178,51 @@ export function sanhMang({$, net, nho, mo, man, quayVe, cacMa = MA_PHONG, soGhe 
   $('bs-chep').onclick = chep;
 
   return {
-    // ma: mã phòng trong đường dẫn mời
-    mo(ma) {
+    // ma: mã phòng trong đường dẫn mời. Chưa đăng nhập thì hỏi trước, đóng bảng thì ở lại màn đang đứng
+    async mo(ma) {
+      const {TK} = window;
+      if (!await TK.can('Đăng nhập để chơi online.')) {
+        if (man() == 'sanh') quayVe();
+        return;
+      }
       mo('sanh');
+      $('bs-toi').textContent = `Bạn đang chơi với tên ${TK.q.ten}`;
       net.mo();
       noi(net.noi ? '' : 'Đang nối tới máy chủ…', 0);
       veSanh();
       if (!ma) return;
       oMa.value = ma;
-      if (ten.value.trim()) vao(ma);
-      else {
-        noi(`Bạn được mời vào phòng ${ma}. Nhập tên rồi bấm Vào phòng.`, 0);
-        ten.focus();
-      }
+      vao(ma);
     },
     // có đường dẫn mời, hoặc vừa tải lại trang khi đang ở trong phòng
     tuMo() {
       const ma = docMa(/[#&]phong=(\w+)/.exec(location.hash)?.[1], cacMa), cu = phien();
-      if (cu) this.mo();
+      if (cu && (!ma || cu == ma)) this.mo();
       else if (ma) this.mo(ma);
     },
     noi,
     nghe(x) {
-      if (x.k == 'mat') noi(x.khac ? 'Bạn vừa mở game ở một thẻ khác, thẻ này dừng lại.' : 'Mất kết nối, đang nối lại…', 0);
+      if (x.k == 'mat') {
+        noi(x.ma == 4001 ? 'Bạn vừa mở game ở một thẻ khác, thẻ này dừng lại.' : 'Mất kết nối, đang nối lại…', 0);
+        if (x.ma == 4003) { // phiên đã hết hạn: hỏi lại mình là ai rồi đăng nhập lại
+          net.daMo = false;
+          window.TK.hoi().then(() => this.mo());
+        }
+      }
       if (x.k == 'loi') noi(x.t);
       if (x.k == 'chao') {
         noi('');
         if (!x.phong) {
           phien(null);
           if (man() == 'phong') mo('sanh');
-          if (ten.value.trim() && ten.value.trim() != x.ten) coTen();
-          sau?.();
-          sau = null;
         }
+        sau?.(); // còn ghế ở phòng cũ vẫn sang phòng được mời
+        sau = null;
       }
       if (x.k == 'phong') {
         phien(x.ma);
+        if (/&phong=/.test(location.hash))
+          history.replaceState(history.state, '', location.hash.replace(/&phong=\w+/, '')); // tải lại trang thì về phòng đang đứng, không theo lời mời cũ
         if (['menu', 'sanh'].includes(man())) { noi(''); mo('phong'); }
       }
       if (x.k == 'roi') {

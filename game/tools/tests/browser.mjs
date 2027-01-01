@@ -25,7 +25,7 @@ const GIA_LAP = `(() => {
   };
   window.datHat = x => { s = x | 0; };
   // bộ nhớ riêng cho từng trang: game nhớ bộ bẫy của ván trước nên không được dùng chung
-  const nho = {'chaybay.dohoa': 'vua'};
+  const nho = {'chaybay.dohoa': 'vua', 'chaybay.huongdan': 'tat'}; // lời chỉ dẫn lần đầu chỉ bật trong guide.mjs
   // riêng mã người chơi thì giữ thật, vì đổi bản đồ là tải lại trang
   const that = {lay: Storage.prototype.getItem, dat: Storage.prototype.setItem}, giu = k => /^chaybay\.(ghe|ten|nv|dk)$/.test(k) && location.protocol === 'http:';
   let lanDau = true;

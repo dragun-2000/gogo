@@ -242,7 +242,7 @@ export function heroModel(game) {
     setTimeout(next, 60);
   };
   // điện thoại thì khỏi: mỗi người tốn cả chục MB, ai xuất hiện mới tải người đó
-  // trong xã thì chờ tới lúc người chơi tạo nhân vật (network/lobby.js): khách chỉ ngắm cảnh khỏi tải gần 6 MB
+  // trong xã thì chờ tới lúc người chơi đổi nhân vật (village/screens.js): khách chỉ ngắm cảnh khỏi tải gần 6 MB
   let daNap = false;
   const napTuong = () => {
     if (daNap || SUC || !KHO) return;

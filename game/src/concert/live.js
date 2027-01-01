@@ -16,7 +16,7 @@ export function trongXa(game, o, {bat, nhac}) {
   const tin = tao('<div id="hoi-tin"><p id="hoi-bai"></p><p id="hoi-dem"></p><ul aria-live="polite"></ul></div>', $('xa-trai')), lop = tao('<div id="hoi-noi" aria-hidden="true"></div>', document.body);
   const cauE = $('hoi-loi').firstChild, fE = $('hoi-f'), viet = $('hoi-viet'), nhap = viet.querySelector('input');
   let bat_ = false, viecF = null, doF = 0, cauCu = null, baiCu = '', guiLuc = -9, lamLuc = 0, mua = 0, soXem = 0, soLi = +nho.get('tet.lixi') || 0, lienCu = '';
-  const tranChinh = $('xa-tran'), choTran = document.createComment('');
+  const tranChinh = $('xa-che'), choTran = document.createComment('');
   tranChinh.before(choTran);
 
   // ---- bong bóng lời nói trên đầu
@@ -228,7 +228,7 @@ export const KIEU_XA = `
 #hoi-noi p b{display:block;font-size:13px;filter:brightness(.55) saturate(1.6)}
 #hoi-noi p::after{content:"";position:absolute;left:50%;top:100%;margin-left:-7px;border:7px solid transparent;border-top-color:#fffaf0;border-bottom:0}
 [data-hoi] #xa-phim,[data-hoi] #xa-pc,[data-hoi] #xa #xa-tet{display:none}
-[data-hoi] #xa #xa-tran{font-size:15px;min-height:40px;padding:4px 14px;box-shadow:none}
+[data-hoi] #xa #xa-che{font-size:15px;min-height:40px;padding:4px 14px;box-shadow:none}
 [data-xa=soi] #xa-tet,[data-xa=nen] #xa-tet{display:none}
 @media(max-width:1000px),(max-height:500px){#xa #hoi-nut button{width:44px;height:44px}#hoi-nut{gap:5px}}
 @media(max-width:700px) and (orientation:portrait){

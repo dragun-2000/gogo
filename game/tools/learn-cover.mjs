@@ -1,11 +1,9 @@
 // Chụp ảnh lớp học cho thẻ bài và màn tải: node tools/learn-cover.mjs ra.png (sau npm run build). Rồi thu về 960x540, lưu src/ui/maps/classroom.webp
-import {spawn} from 'node:child_process';
-import {fileURLToPath} from 'node:url';
 import {mo} from './tests/browser.mjs';
 import {BAI} from '../src/learn/lessons/index.js';
+import {moMay as moMayThu} from './tests/server.mjs';
 
-const mc = spawn(process.execPath, [fileURLToPath(new URL('../server/index.mjs', import.meta.url))], {env: {...process.env, PORT: 25117}, stdio: ['ignore', 'pipe', 'inherit']});
-await new Promise(r => mc.stdout.once('data', r));
+const {mc} = await moMayThu(25117);
 const b = await mo(1920, 1080);
 try {
   const p = await b.tab(), cho = ms => new Promise(r => setTimeout(r, ms));

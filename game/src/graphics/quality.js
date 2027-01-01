@@ -1,7 +1,8 @@
 // Mức đồ họa: tự hạ khi máy không kịp, hoặc người chơi chọn
 import {SUC} from './device.js';
 
-export function CHATLUONG({R, sun, HET, TY, DGC, nho}) {
+// net: bộ phóng to có làm nét (sharpen.js) cho các mức vẽ thẳng; không có thì trình duyệt tự kéo giãn, hình nhòe
+export function CHATLUONG({R, sun, HET, TY, DGC, nho, net}) {
   const G0 = {};
   for (const k in TY)
     G0[k] = [...TY[k].d];
@@ -15,9 +16,16 @@ export function CHATLUONG({R, sun, HET, TY, DGC, nho}) {
   if (!(kieu in TAY))
     kieu = 'tu';
 
+  const co = () => {
+    const f = BAC[bac][1], k = Math.min(devicePixelRatio, 1.5) * f;
+    HET.net = HET.nhe && net || null;
+    R.setPixelRatio(HET.net ? Math.min(devicePixelRatio, SUC ? 1.5 : 2) : k);
+    R.setSize(innerWidth, innerHeight);
+    HET.net?.co(Math.round(innerWidth * k), Math.round(innerHeight * k));
+  };
   const dat = b => {
     HET.bac = bac = b; // đêm hội Tết (concert/index.js) cũng xem số này
-    const [k, f] = BAC[b], l = LOAI[k];
+    const [k] = BAC[b], l = LOAI[k];
     if (k != cu) {
       cu = k;
       HET.nhe = l.nhe;
@@ -35,8 +43,7 @@ export function CHATLUONG({R, sun, HET, TY, DGC, nho}) {
       HET.ep = 1;
       R.shadowMap.needsUpdate = true;
     }
-    R.setPixelRatio(Math.min(devicePixelRatio, 1.5) * f);
-    R.setSize(innerWidth, innerHeight);
+    co();
     tb = dem = 0;
     cho = 40;
   };
@@ -48,6 +55,8 @@ export function CHATLUONG({R, sun, HET, TY, DGC, nho}) {
     document.querySelectorAll('[data-dh]').forEach(b => b.setAttribute('aria-pressed', b.dataset.dh == k));
   };
   HET.tay = 1;
+  if (net)
+    addEventListener('resize', co);
   chon(kieu);
   if (kieu == 'tu')
     dat(Math.min(5, Math.max(1, (+nho.get('bac') || (SUC > 1 ? 5 : 1)) - 1)));

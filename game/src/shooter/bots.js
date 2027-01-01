@@ -129,7 +129,7 @@ export function nghi(van, khu, r, dt) {
   if (r.xe && ngoiXe(van, khu, r, dt))
     return;
 
-  const q = n.dich?.chet < 0 ? n.dich : null, mat = van.mat(r), dung = n.o && !n.xe, tam = sungCua(r).xa; // tam: súng bắn gần thì phải áp sát, súng ngắm thì đứng xa
+  const q = n.dich?.chet < 0 ? n.dich : null, mat = van.mat(r), dung = !!n.den && n.o && !n.xe, tam = sungCua(r).xa; // tam: súng bắn gần thì phải áp sát, súng ngắm thì đứng xa
   let huongDi = null, k = 1;
   r.bop = false;
   if (q) {

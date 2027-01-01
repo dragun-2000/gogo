@@ -1,16 +1,14 @@
 // Thử 100 người (đổi bằng --so=200) cùng đi lại quanh Ngã Ba: ai cũng hiện ra, và máy người chơi chậm đi bao nhiêu. Khoảng một phút.
 //   node tools/tests/crowd.mjs [--so=100] [--phone] [--shots=THƯ_MỤC]
-import {spawn} from 'node:child_process';
 import fs from 'node:fs';
-import {fileURLToPath} from 'node:url';
 import {ANH_HUNG} from '../../src/data/heroes.js';
 import {goiCho} from '../../src/network/protocol.js';
 import {mo} from './browser.mjs';
+import {moMay, taoTk, taoTrongTrang} from './server.mjs';
 
 const lay = (k, d) => process.argv.find(a => a.startsWith(`--${k}=`))?.split('=')[1] ?? d, SO = +lay('so', 100), ANH = lay('shots'), PHONE = process.argv.includes('--phone');
 const CONG = 21000 + process.pid % 900, cho = ms => new Promise(r => setTimeout(r, ms)), loi = [];
-const mc = spawn(process.execPath, [fileURLToPath(new URL('../../server/index.mjs', import.meta.url))], {env: {...process.env, PORT: CONG}, stdio: ['ignore', 'pipe', 'inherit']});
-await new Promise(r => mc.stdout.once('data', r));
+const {mc, goc} = await moMay(CONG, {env: {NOI_MOT_MANG: 2000}});
 const b = await mo(PHONE ? 844 : 1280, PHONE ? 390 : 720);
 const het = setTimeout(() => { console.log('Quá 110 giây, dừng'); mc.kill(); b.dong().then(() => process.exit(1)); }, 110000);
 try {
@@ -20,25 +18,27 @@ try {
     await p.goi('Emulation.setEmulatedMedia', {features: [{name: 'pointer', value: 'coarse'}]});
     await p.goi('Emulation.setDeviceMetricsOverride', {width: 844, height: 390, deviceScaleFactor: 1, mobile: true});
   }
-  await p.vao(`http://localhost:${CONG}/#xa=1`);
+  await p.goi('Page.navigate', {url: goc + '/status'});
+  await cho(500);
+  const TK = [], tao = (async () => { for (let i = 0; i < SO; i += 20) TK.push(...await Promise.all(Array.from({length: Math.min(20, SO - i)}, (_, k) => taoTk(goc, 'dong' + String(i + k).padStart(4, '0'), 'Bạn ' + (i + k), ANH_HUNG[(i + k) % 8].id)))); })();
+  await taoTrongTrang(p, 'nguoithu', 'Thử', 'trung-trac');
+  await p.vao(goc + '/#xa=1');
   for (const t = Date.now(); !await p.chay(`chayKhung(1);!!(window.G&&MANG.noi.dangNoi&&!document.getElementById('tai'))`);) {
     if (Date.now() - t > 60000) throw Error('Không vào được xã');
     await cho(200);
   }
-  await p.chay(`document.getElementById('chao-tao').click();0`);
-  for (let i = 0; i < 20 && !await p.chay(`chayKhung(4);!document.getElementById('nv').hidden`); i++) await cho(150);
-  await p.chay(`document.getElementById('nv-ten').value='Thử';document.getElementById('nv-xong').click();chayKhung(4);0`);
   for (let i = 0; i < 30 && !await p.chay(`chayKhung(4);MANG.xa.kieu=='di'`); i++) await cho(150);
   await p.chay(`window.DO=(n=11)=>{const gl=G.tran.R.getContext(),b=new Uint8Array(4),L=[];for(let i=0;i<n;i++){const t=(window.thoiGianThat || Date.now)();chayKhung(1);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,b);L.push((window.thoiGianThat || Date.now)()-t)}L.sort((a,b)=>a-b);return +L[n>>1].toFixed(1)};0`);
   const o = await p.chay('({x:MANG.xa.vt.x,y:MANG.xa.vt.y,z:MANG.xa.vt.z,h:MANG.xa.vt.huong})');
   await p.chay('MANG.xa.quay.xa=MANG.xa.quay.xaThat=7;chayKhung(40);0');
   const mot = await p.chay('DO()');
+  await tao;
   const N = [];
   let nhan = 0;
   for (let i = 0; i < SO; i++) {
-    const w = new WebSocket(`ws://localhost:${CONG}/noi`), a = i * 2.39996, r = 3 + Math.sqrt(i / SO) * 34;
+    const w = new WebSocket(`ws://localhost:${CONG}/noi`, {headers: {cookie: TK[i].ck}}), a = i * 2.39996, r = 3 + Math.sqrt(i / SO) * 34;
     w.binaryType = 'arraybuffer';
-    w.onopen = () => w.send(JSON.stringify({k: 'vao', ten: 'Bạn ' + i, anh: ANH_HUNG[i % 8].id, canh: 1}));
+    w.onopen = () => w.send(JSON.stringify({k: 'vao', canh: 1}));
     w.onmessage = e => { nhan += e.data.byteLength ?? e.data.length; };
     w.onerror = () => {};
     N.push({w, a, r, dung: i % 3 == 0});

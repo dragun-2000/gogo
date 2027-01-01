@@ -2,7 +2,7 @@
 
 const CAO_MIN = 25, CAO_MAX = 240, CAO_XA = 3200; // CAO_XA: khi có cả vùng 5 km
 
-export function dieuKhien(game, {o, raChieu, cao, VV, quay, gocGan, dau, cuoi}) {
+export function dieuKhien(game, {o, doiCuoi, cao, VV, quay, gocGan, dau, cuoi}) {
   const {$, R, cl, rN, D} = game;
   // ---- điều khiển
   const phim = {}, can = {x: 0, y: 0}, tay = new Map();
@@ -17,9 +17,9 @@ export function dieuKhien(game, {o, raChieu, cao, VV, quay, gocGan, dau, cuoi}) 
     if (PH[e.code]) {
       phim[PH[e.code]] = 1;
       e.preventDefault();
-    } else if (/^(Digit|Numpad)[123]$/.test(e.code) && o.kieu == 'di') {
+    } else if (/^(Digit3|Numpad3|KeyF)$/.test(e.code) && o.kieu == 'di') {
       if (!e.repeat)
-        raChieu(e.code.at(-1) - 1);
+        doiCuoi();
       e.preventDefault();
     } else if (e.code == 'Space') {
       if (!e.repeat)

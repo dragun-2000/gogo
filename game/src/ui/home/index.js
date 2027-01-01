@@ -5,6 +5,7 @@ import {ANH_HUNG} from '../../data/heroes.js';
 import {sanKhau} from '../hero-select/stage.js';
 import anhBan from '../maps/shooter.webp';
 import anhCon from '../maps/nem-con.webp';
+import anhXo from '../maps/tic-tac-toe.webp';
 import {CO_HOI} from '../../concert/on.js';
 import anhTet from '../maps/tet.webp';
 
@@ -23,7 +24,7 @@ export function manChinh(game) {
 
   // ---- các chế độ khác: mỗi chế độ là một lần tải trang
   const di = h => { window.ROI = 1; location.hash = h; location.reload(); };
-  for (const [id, anh, h] of [['vao-con', anhCon, 'c=1&ban=1&con=1'], ['vao-ban', anhBan, 'c=1&ban=1'], ['vao-tet', anhTet, 'c=1&tet=1']]) {
+  for (const [id, anh, h] of [['vao-con', anhCon, 'c=1&ban=1&con=1'], ['vao-ban', anhBan, 'c=1&ban=1'], ['vao-xo', anhXo, 'xo=1'], ['vao-tet', anhTet, 'c=1&tet=1']]) {
     $(id).style.setProperty('--a', `url("${anh}")`);
     $(id).onclick = () => di(h);
   }

@@ -1,19 +1,17 @@
 // Thử chơi chung trên điện thoại giả lập: thêm, bớt máy; chơi ngang; cần điều khiển; nhắc xoay máy. Khoảng nửa phút.
 //   node tools/tests/mobile.mjs [--shots=THƯ_MỤC]
-import {spawn} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import {fileURLToPath} from 'node:url';
 import {mo} from './browser.mjs';
+import {dangKi, moMay} from './server.mjs';
 
 const ANH = process.argv.find(a => a.startsWith('--shots='))?.slice(8);
 const CONG = 16000 + process.pid % 2000;
 const cho = ms => new Promise(r => setTimeout(r, ms));
 const loi = [], ok = (dk, t) => { if (!dk) loi.push(t); };
-const mc = spawn(process.execPath, [fileURLToPath(new URL('../../server/index.mjs', import.meta.url))], {env: {...process.env, PORT: CONG}, stdio: ['ignore', 'pipe', 'inherit']});
+const {mc} = await moMay(CONG);
 let b;
 try {
-  await new Promise((r, hong) => { mc.stdout.once('data', r); mc.once('exit', () => hong(Error('máy chủ không mở được'))); });
   b = await mo();
   const p = await b.tab();
   const co = (width, height) => p.goi('Emulation.setDeviceMetricsOverride', {width, height, deviceScaleFactor: 1, mobile: true});
@@ -33,13 +31,13 @@ try {
   await co(844, 390);
   await p.vao(`http://localhost:${CONG}/#xa=1`);
   // đồng hồ giả của browser.mjs chạy theo giờ thật
-  await p.chay(`{ let t = Date.now(); setInterval(() => { const n = Math.floor((Date.now() - t) * .06); t += n / .06; chayKhung(Math.min(n, document.body.dataset.p === 'xa' ? 6 : 30)); }, 5); } 0`);
+  const DONG_HO = `{ let t = Date.now(); setInterval(() => { const n = Math.floor((Date.now() - t) * .06); t += n / .06; chayKhung(Math.min(n, document.body.dataset.p === 'xa' ? 6 : 30)); }, 5); } 0`;
+  await p.chay(DONG_HO);
   const thay = q => p.chay(`(() => { const o = document.querySelector('${q}').getBoundingClientRect(); return o.width > 0 && o.left >= 0 && o.top >= 0 && o.right <= innerWidth && o.bottom <= innerHeight; })()`);
   await den('MANG.noi.dangNoi', 20, 'nối máy chủ');
   await den(`!document.getElementById('tai')`, 20, 'màn tải mở ra');
-  await anh('a-chao');
-  await bam('#chao-khach');
   await den(`document.body.dataset.xa === 'cao'`, 5, 'khách nhìn từ trên cao');
+  await anh('a-khach');
   await cho(1500);
   // khách kéo một ngón để ngắm chỗ khác
   const nhin = () => p.chay('G.tran.cam.position.toArray().map(Math.round).join()');
@@ -49,17 +47,25 @@ try {
   for (let i = 1; i <= 12; i++) { await cham('touchMove', [500 - i * 17, 200 - i * 7]); await cho(16); }
   await cham('touchEnd');
   await den(`G.tran.cam.position.toArray().map(Math.round).join() !== '${n0}'`, 5, 'khách kéo thì cảnh đi theo');
+  ok(await p.chay(`document.querySelector('#xh-on>button').getBoundingClientRect().right <= document.getElementById('xa-bd').getBoundingClientRect().left`), 'nút online đè nút Bản đồ');
   await anh('b-khach');
-  await bam('#xa-tran');
-  await den(`!document.getElementById('nv').hidden`, 5, 'mở bảng tạo nhân vật');
-  await cho(1500);
+  // chat: mặc định chỉ là nút nhỏ, khách bấm vào thì đọc được, muốn gửi thì phải đăng nhập
+  await den(`document.querySelector('#xh-chat>button')?.offsetParent`, 10, 'nút trò chuyện');
+  ok(await p.chay(`document.querySelector('#xh-chat>div').hidden`), 'bảng chat mở sẵn, che mất cảnh');
+  await bam('#xh-chat>button');
+  await bam('#xh-chat .hoi');
+  await den(`document.getElementById('xh-bang')`, 5, 'bảng đăng kí');
   await anh('c-tao');
-  await bam('#nv-xong');
-  await den(`!document.getElementById('nv-loi').hidden`, 5, 'nhắc chưa nhập tên');
-  await p.chay(`document.getElementById('nv-ten').value = 'Minh'`);
-  await bam('#nv-xong');
-  await den(`document.body.dataset.xa === 'di'`, 5, 'vào xã');
-  for (const q of ['#xa-can', '#xa-nhay', '#xa-chieu button:nth-child(1)', '#xa-chieu button:nth-child(2)', '#xa-chieu button:nth-child(3)', '#xa-tran', '#xa-nho', '#xa-ten']) ok(await thay(q), 'trong xã không thấy hết ' + q);
+  await bam('#xh-bang [data-o=dk] .chinh');
+  await den(`document.querySelector('#xh-bang [data-o=dk] .loi').textContent`, 5, 'nhắc điền đủ các ô');
+  await dangKi(p, bam);
+  await den(`document.body.dataset.xa === 'di' && !document.getElementById('xh-bang')`, 8, 'đăng kí xong thì vào xã');
+  await p.chay(`const i_ = document.querySelector('#xh-chat input'); i_.value = 'Chào cả xã'; i_.form.requestSubmit(); 0`);
+  await den(`document.querySelector('#xh-chat ol')?.textContent.includes('Chào cả xã')`, 5, 'câu vừa gửi hiện trong bảng chat');
+  await anh('c2-chat');
+  await bam('#xh-chat h2 button');
+  ok(await p.chay(`document.querySelector('#xh-chat>div').hidden`), 'bấm thu mà bảng chat còn mở');
+  for (const q of ['#xa-can', '#xa-nhay', '#xa-bay', '#xa-che', '#xh-chat>button', '#xh-on>button', '#xa-nho', '#xa-ten']) ok(await thay(q), 'trong xã không thấy hết ' + q);
   // tiếng: chạm rồi thì loa phải mở, kho tiếng đủ, và có sóng âm thật chạy ra loa
   const nghe = () => p.chay(`(async () => {
     if (!TIENG.loa) return -1;
@@ -79,19 +85,16 @@ try {
   await den(`MANG.xa.vt.di > ${d0} + 4`, 10, 'đẩy cần thì đi');
   await anh('d-di');
   await cham('touchEnd');
-  // chiêu trong xã: chạm liền hai lần ra hai chiêu, chạm nút bay thì cưỡi, chạm lần nữa thì xuống
-  await bam('#xa-chieu button:nth-child(2)');
-  await bam('#xa-chieu button:nth-child(2)');
-  ok(await p.chay('MANG.xa.vt.soChieu') === 2, 'chạm chiêu hai lần liền không ra đủ hai chiêu');
-  await bam('#xa-chieu button:nth-child(3)');
+  // chạm nút bay thì cưỡi, chạm lần nữa thì xuống
+  await bam('#xa-bay');
   await bam('#xa-nhay');
   await den('MANG.xa.vt.cuoi && MANG.xa.vt.bay > 15', 10, 'chạm Bay rồi Bay cao thì lên cao');
   await anh('d2-bay');
-  await bam('#xa-chieu button:nth-child(3)');
+  await bam('#xa-bay');
   await den('!MANG.xa.vt.cuoi && !MANG.xa.vt.dap && !MANG.xa.vt.bay', 10, 'chạm Xuống thì đáp đất');
   await co(390, 844);
   await cho(300);
-  for (const q of ['#xa-can', '#xa-nhay', '#xa-chieu button:nth-child(1)', '#xa-chieu button:nth-child(2)', '#xa-chieu button:nth-child(3)', '#xa-tran']) ok(await thay(q), 'cầm dọc trong xã không thấy hết ' + q);
+  for (const q of ['#xa-can', '#xa-nhay', '#xa-bay', '#xa-che', '#xh-chat>button', '#xh-on>button']) ok(await thay(q), 'cầm dọc trong xã không thấy hết ' + q);
   await anh('e-di-doc');
   await co(844, 390);
   // bảng âm thanh: không còn nhạc nền, chỉ còn tiếng chim gió
@@ -102,9 +105,11 @@ try {
   await den('BANG_AM.to < .01', 5, 'tắt tiếng nền');
   await anh('e-am-thanh');
   await bam('#at-dong');
-  await bam('#xa-tran');
-  await bam('#cd-dua');
-  await den(`MANG.man.phong && !document.getElementById('pc-san').disabled`, 5, 'vào phòng');
+  // sang phòng đua: trang riêng, tự nhớ tài khoản
+  loi.push(...await p.chay('LOI'));
+  await p.vao(`http://localhost:${CONG}/#dua=1&m=1`);
+  await p.chay(DONG_HO);
+  await den(`window.MANG?.man.phong && !document.getElementById('pc-san').disabled && !document.getElementById('tai')`, 20, 'vào phòng');
   const so = () => p.chay(`[0, 1].map(d => +document.getElementById('pc-m' + d).textContent).join()`);
   ok(await so() === '0,0', 'mặc định phải không có máy, đang là ' + await so());
   await anh('1-phong');
@@ -115,7 +120,7 @@ try {
   ok(rong === 390, `trang bị tràn ngang, rộng ${rong}: ${tran}`);
   await co(844, 390);
   await bam('#pc-du');
-  ok(await so() === '3,4', 'thêm đủ 8 ra ' + await so());
+  await den(`[0, 1].map(d => +document.getElementById('pc-m' + d).textContent).join() === '3,4'`, 5, 'thêm đủ 8');
   await bam('#pc-0may');
   await bam('[data-may="1,1"]');
   await bam('[data-may="1,1"]');
@@ -129,6 +134,7 @@ try {
   ok(await p.chay('G.RC.length') === 4, 'trận phải có 4 người');
   await anh('3-tran-ngang');
   await cho(1200);
+  ok(await p.chay(`[...document.querySelectorAll('.xh')].every(e => !e.offsetWidth)`), 'đang đua mà nút online, trò chuyện còn hiện');
   const toTran = await nghe();
   ok(toTran > .05 && await p.chay(`'lang' in TIENG.vong`), 'trong trận không có tiếng: ' + toTran);
   await bam('#am');

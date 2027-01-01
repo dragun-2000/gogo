@@ -1,8 +1,8 @@
 // Vẽ xã mỗi hình: người quanh mình, máy quay, bóng, bảng tên
-import {TOC_BAY} from './skills.js';
+import {TOC_BAY} from './riding.js';
 import {nguoiXa} from './far-players.js';
 
-export function veXa(game, {gocGan, chieu, nguoi, DU, datLai, giau, V, o, tuong, vt, cao, nen, chieuCua, vung, mat, quay, cong, moc, veNho, noi}) {
+export function veXa(game, {gocGan, thu, nguoi, vang, DU, datLai, giau, V, o, tuong, vt, cao, nen, danhDau, vung, mat, quay, moc, veNho, noi}) {
   const {cam, dang, poseHero, scene, ganAnhHung, me, gy, sky, sun, DP, R, INS, HET, nhan} = game;
   // ---- vẽ
   const datNguoi = (r, q, dt) => {
@@ -11,12 +11,10 @@ export function veXa(game, {gocGan, chieu, nguoi, DU, datLai, giau, V, o, tuong,
     g.visible = r.o.bong.visible = true;
     r.o.cot.visible = r.o.kh.visible = false;
     r.gH += gocGan(q.huong - r.gH) * Math.min(1, dt * 12);
-    chieu.veNguoi(q.goc || q, r, r.anh, Math.hypot(q.x - cam.position.x, q.z - cam.position.z));
+    thu.veNguoi(q.goc || q, r, r.anh, Math.hypot(q.x - cam.position.x, q.z - cam.position.z));
     g.position.set(q.x, q.y + r.h + (q.bay || 0) + r.nangY, q.z);
     g.rotation.y = r.gH;
     dang(r.o, r);
-    if (r.ra)
-      chieu.tayChieu(r.o, r);
     game.tet?.dang?.(q.goc || q, r); // đang hưởng ứng ở đêm hội Tết: vỗ tay, nhảy múa (concert/hands.js)
     poseHero(r.o, r);
     r.o.bong.position.set(q.x, q.y + .03, q.z);
@@ -25,10 +23,11 @@ export function veXa(game, {gocGan, chieu, nguoi, DU, datLai, giau, V, o, tuong,
 
   const dam = nguoiXa(scene);
   const xepHinh = tam => {
-    // 12 người gần nhất được một hình đầy đủ, còn lại dùng hình đơn giản (far-players.js); ai đang có hình thì giữ nguyên hình đó
-    const L = [...nguoi.values()].filter(q => q.x != null);
+    // Mấy người gần nhất được một hình đầy đủ, còn lại dùng hình đơn giản (far-players.js); ai đang có hình thì giữ nguyên hình đó.
+    // Người đang online được ưu tiên hơn nhân vật vắng mặt đứng cạnh.
+    const L = [...nguoi.values(), ...vang.values()].filter(q => q.x != null);
     for (const q of L)
-      q.d = Math.hypot(q.x - tam.x, q.z - tam.z) - (q.hinh ? 4 : 0);
+      q.d = Math.hypot(q.x - tam.x, q.z - tam.z) - (q.hinh ? 4 : 0) + (q.vang ? 30 : 0);
     L.sort((p, q) => p.d - q.d);
     L.slice(DU.length - 1).forEach(q => { q.hinh = null; });
     const dung = new Set(L.map(q => q.hinh).filter(Boolean)), con = DU.slice(1).filter(r => !dung.has(r));
@@ -68,28 +67,25 @@ export function veXa(game, {gocGan, chieu, nguoi, DU, datLai, giau, V, o, tuong,
         const cuoi = !!(q.chieu & 128);
         q.bay = 0;
         if (q.cuCuoi !== cuoi)
-          chieu.cuoi(q, q.anh, q.cuCuoi = cuoi);
+          thu.cuoi(q, q.anh, q.cuCuoi = cuoi);
         if (cuoi && c != null)
           Object.assign(q, {bay: Math.max(0, h), y: Math.min(q.y, c)});
         const y = q.y;
-        if (q.chieuCu != null && (q.chieu & 63) != (q.chieuCu & 63))
-          chieu.tung(q, q.anh, q.chieu & 64 ? 1 : 0);
-        q.chieuCu = q.chieu;
         datNguoi(q.hinh, !cuoi && h > .12 && h < 1.6 ? {...q, y: c, h, goc: q} : q, dt);
         q.y = y + q.bay;
       } else if (q.cuCuoi != null) { // xa quá, không còn hình
-        chieu.quen(q);
-        q.cuCuoi = q.chieuCu = null;
+        thu.quen(q);
+        q.cuCuoi = null;
       }
     }
-    dam.ve(o.kieu == 'nen' || document.body.dataset.tet ? [] : L, cam.position);
+    dam.ve(document.body.dataset.tet ? [] : L, cam.position);
     if (di) {
-      chieu.veNut(me.anh, vt.cuoi, vt.bayToi > 0);
+      thu.veNut(me.anh, vt.cuoi, vt.bayToi > 0);
       datNguoi(me, vt, dt);
     } else {
-      chieu.quen(vt); // lên xem toàn cảnh rồi xuống thì đi bộ lại
+      thu.quen(vt); // lên xem toàn cảnh rồi xuống thì đi bộ lại
       Object.assign(vt, {cuoi: false, dap: null, bay: 0, bayToi: 0});
-      chieuCua(vt);
+      danhDau(vt);
       giau(me);
     }
 
@@ -158,7 +154,6 @@ export function veXa(game, {gocGan, chieu, nguoi, DU, datLai, giau, V, o, tuong,
     for (const i of INS)
       if (i.userData.far)
         i.visible = i.boundingSphere.center.distanceTo(cam.position) - i.boundingSphere.radius < i.userData.far;
-    cong.man.material.opacity = .2 + .1 * Math.sin(t * 2.4);
     if (game.DGC) { // từ trên cao nhìn được xa hơn nên giữ thêm chi tiết
       const {he} = game.DGC;
       if (!di)
@@ -188,21 +183,20 @@ export function veXa(game, {gocGan, chieu, nguoi, DU, datLai, giau, V, o, tuong,
     const xaTen = di ? 28 : 400;
     const mocXa = cao.cao * 6 + 500;
     nhan.forEach(e => { e.hidden = true; });
-    if (o.kieu != 'nen')
-      for (const q of L) {
-        const e = q.hinh && nhan[DU.indexOf(q.hinh) - 1];
-        if (!e || Math.hypot(q.x - cam.position.x, q.z - cam.position.z) > xaTen)
-          continue;
-        vn.set(q.x, q.y + 2.05, q.z).project(cam);
-        if (vn.z > 1 || Math.abs(vn.x) > 1.05)
-          continue;
-        e.hidden = false;
-        if (e.textContent != q.ten)
-          e.textContent = q.ten;
-        e.className = 'ten';
-        e.style.setProperty('--m', q.anh.mau);
-        e.style.transform = `translate(-50%,-100%) translate(${(vn.x * .5 + .5) * innerWidth}px,${(-vn.y * .5 + .5) * innerHeight}px)`;
-      }
+    for (const q of L) {
+      const e = q.hinh && nhan[DU.indexOf(q.hinh) - 1];
+      if (!e || Math.hypot(q.x - cam.position.x, q.z - cam.position.z) > xaTen)
+        continue;
+      vn.set(q.x, q.y + 2.05, q.z).project(cam);
+      if (vn.z > 1 || Math.abs(vn.x) > 1.05)
+        continue;
+      e.hidden = false;
+      if (e.textContent != q.ten)
+        e.textContent = q.ten;
+      e.className = q.vang ? 'ten vang' : 'ten';
+      e.style.setProperty('--m', q.anh.mau);
+      e.style.transform = `translate(-50%,-100%) translate(${(vn.x * .5 + .5) * innerWidth}px,${(-vn.y * .5 + .5) * innerHeight}px)`;
+    }
     // tên địa danh khi nhìn từ trên cao: một chấm đúng chỗ, tên nhỏ cạnh chấm. Nơi gần xếp trước; tên nào không còn chỗ trống thì chỉ còn chấm
     const daDat = [], p2 = p => p.distanceTo(cam.position);
     for (const q of moc) {
@@ -229,7 +223,7 @@ export function veXa(game, {gocGan, chieu, nguoi, DU, datLai, giau, V, o, tuong,
       O.push([q.x + x, q.y + y, q.x + x + w, q.y + y + h, q]);
     }
     if (o.kieu == 'di' && ++demNho % 6 == 0)
-      veNho(vt, L, [cong], noi);
+      veNho(vt, L.filter(q => !q.vang), noi);
   };
   return {SUONG, soXa: () => dam.so};
 }

@@ -66,8 +66,9 @@ export const napNguoi = async (url, mau, nho = false) => {
 };
 
 // HEROES.motions là gói động tác chung của các anh hùng
-export async function napNguoiNem(motions) {
-  const L = Object.fromEntries(await Promise.all(Object.entries({ty, suu, dan, mao, thin, ti, ngo, mui, than, dau, tuat, hoi}).map(async ([k, url]) => [k, await napNguoi(url, '#3d9bff')])));
+// cac: chỉ nạp mấy con giáp này (Cờ X O, tic-tac-toe/); bỏ trống là cả mười hai
+export async function napNguoiNem(motions, cac) {
+  const L = Object.fromEntries(await Promise.all(Object.entries({ty, suu, dan, mao, thin, ti, ngo, mui, than, dau, tuat, hoi}).filter(([k]) => !cac || cac.includes(k)).map(async ([k, url]) => [k, await napNguoi(url, '#3d9bff')])));
   const c = motions.clip.run, b = Uint8Array.from(atob(c.q), k => k.charCodeAt(0));
   const run = {n: c.n, y: c.y, q: Float32Array.from(new Int16Array(b.buffer), x => x / 32767)};
   return {...L, qua: {xanh: quaCon('xanh'), do: quaCon('do')}, run, thuTu: motions.bones};

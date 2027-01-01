@@ -15,6 +15,7 @@ import {tranDau} from '../../src/nem-con/match.js';
 import {KNV, MUC, NV} from '../../src/nem-con/rules.js';
 import {MA_PHONG, PB_CON, SO_GHE} from '../../src/nem-con/net-protocol.js';
 import {TAM} from '../../src/shooter/zone.js';
+import {moMay, taoTk, taoTrongTrang} from './server.mjs';
 
 const [TRE = 60, RUNG = 30, DANH = 50] = process.argv.slice(2, 5).map(Number), PHAN = process.argv[5], CONG = 23000 + process.pid % 2000;
 if (!PHAN) { // các phần không dính nhau nên chạy riêng cùng lúc
@@ -25,8 +26,7 @@ const cho = ms => new Promise(r => setTimeout(r, ms)), loi = [], ok = (dk, t) =>
 const ban = dungKhu(), so = {ms: 0, nhip: 0};
 let mc, sb;
 if (PHAN != 'tran') {
-  mc = spawn(process.execPath, [fileURLToPath(new URL('../../server/index.mjs', import.meta.url))], {env: {...process.env, PORT: CONG}, stdio: ['ignore', 'pipe', 'inherit']});
-  await new Promise((r, hong) => { mc.stdout.once('data', r); mc.once('exit', () => hong(Error('máy chủ không mở được'))); });
+  ({mc} = await moMay(CONG));
 } else { // sảnh thật chạy ngay ở đây, để bài thử đưa được hai đội tới gần nhau cho chóng chạm súng
   sb = new SanhBan({ban, Phong: PhongThu, cacMa: MA_PHONG, pb: PB_CON});
   const may = http.createServer();
@@ -48,7 +48,8 @@ const {noiMang} = await import('../../src/nem-con/net.js');
 
 
 class Nguoi {
-  constructor(ten) {
+  constructor(ten, ck = '') {
+    this.ck = globalThis.CK = ck;
     this.dem = {};
     this.tin = [];
     const khu = Object.create(ban.khu, {vuong: {value: null, writable: true}});
@@ -104,11 +105,17 @@ const web = async () => {
       const [x, y] = await p.chay(`{const e = document.querySelector(${JSON.stringify(q)}); e.scrollIntoView({block: 'nearest'}); const o = e.getBoundingClientRect(); [o.x + o.width / 2, o.y + o.height / 2]}`);
       for (const type of ['mousePressed', 'mouseReleased']) await p.goi('Input.dispatchMouseEvent', {type, x, y, button: 'left', clickCount: 1});
     };
+    await p.goi('Page.navigate', {url: `http://localhost:${CONG}/status`});
+    await khi(`location.pathname == '/status'`, 5, 'máy chủ trả lời');
+    await taoTrongTrang(p, 'ti0001', 'Tí', 'son-tinh');
     await p.goi('Page.navigate', {url: `http://localhost:${CONG}/#m=1&ban=1&con=1&phong=LT02`});
     await khi('!!window.G?.ban', 40, 'mở game');
     await p.chay('{ setInterval(() => chayKhung(2), 33); 0 }');
-    await khi(`!document.getElementById('bs-sanh').hidden && document.getElementById('bs-ds').innerText.includes('LT04')`, 10, 'đường dẫn mời mở sảnh');
-    await p.chay(`{document.getElementById('bs-tenmang').value = 'Tí'; 0}`);
+    // đã đăng nhập: đường dẫn mời đưa thẳng vào phòng; rời phòng thì về sảnh
+    await khi(`!document.getElementById('bs-phong').hidden && document.getElementById('bs-moi').innerText.includes('LT02')`, 10, 'đường dẫn mời đưa vào phòng');
+    await bam('#bs-roi');
+    await khi(`!document.getElementById('bs-sanh').hidden && document.getElementById('bs-ds').innerText.includes('LT04')`, 10, 'rời phòng thì về sảnh');
+    ok((await p.chay(`document.getElementById('bs-toi').innerText`)).includes('Tí'), 'sảnh không ghi tên tài khoản');
     await chup('sanh');
     const dienThoai = async (ten, nut) => { // điện thoại cầm ngang: nút nào cũng phải cuộn tới bấm được
       await p.goi('Emulation.setDeviceMetricsOverride', {width: 740, height: 340, deviceScaleFactor: 1, mobile: true});
@@ -119,10 +126,11 @@ const web = async () => {
       await cho(300);
     };
     await dienThoai('sanh-dt', ['#bs-tim', '#bs-tao', '#bs-ds button', '#bs-nhapma button', '#bs-sanhra']);
+    await p.chay(`document.querySelector('#bs-nhapma input').value = 'LT02'; 0`);
     await bam('#bs-nhapma button');
     await khi(`!document.getElementById('bs-phong').hidden`, 5, 'vào phòng bằng mã');
     ok((await p.chay(`document.getElementById('bs-moi').innerText`)).includes('1/12'), 'phòng không ghi số người');
-    const q = new Nguoi('Bạn Tèo');
+    const q = new Nguoi('Bạn Tèo', (await taoTk(`http://localhost:${CONG}`, 'teo001', 'Bạn Tèo', 'trung-trac')).ck);
     q.tuLai = r => { r.di[1] = 1; };
     await den(() => q.net.noi, 3, 'người thứ hai nối vào');
     q.gui({k: 'vaophong', ma: 'LT02'});
@@ -181,7 +189,8 @@ const web = async () => {
 
 try {
   if (PHAN == 'web') { await web(); throw 0; }
-  const N = Array.from({length: SO_GHE}, (_, i) => new Nguoi('Người ' + (i + 1))), [a, b, c, d] = N;
+  const CK = PHAN == 'phong' ? await Promise.all(Array.from({length: SO_GHE}, (_, i) => taoTk(`http://localhost:${CONG}`, 'nguoi' + String(i).padStart(3, '0'), 'Người ' + (i + 1), 'son-tinh'))) : [];
+  const N = Array.from({length: SO_GHE}, (_, i) => new Nguoi('Người ' + (i + 1), CK[i]?.ck)), [a, b, c, d] = N;
   await den(() => N.every(p => p.net.ds && p.net.noi), 5, 'mười hai người vào sảnh');
   ok(a.net.ds.d.map(p => p.ma).join() == MA_PHONG.join(), 'không có sẵn đủ bốn phòng');
 
@@ -260,7 +269,8 @@ try {
   // ---- rớt mạng rồi nối lại: phải về đúng nhân vật đang chơi
   const ve = a.tin.find(x => x.k == 'chao').ve, cu = a.van.toi, idCu = cu.id;
   globalThis.sessionStorage = {getItem: () => ve, setItem() {}};
-  DAY.find((w, i) => i == 0).close();
+  globalThis.CK = a.ck;
+  DAY[0].close();
   await den(() => a.van.toi != cu && a.net.noi && a.van.pha == 'choi', 5, 'nối lại vào trận');
   ok(a.van.toi.id == idCu, 'nối lại mà thành người khác');
   await cho(700);

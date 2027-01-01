@@ -1,5 +1,7 @@
 # Thiết kế ba trang: Tham quan, Giải trí, Học tập
 
+> Chat, tài khoản và tách gói đã làm ngày 02/01/2027: xem `ONLINE-PLAN.md`.
+
 Ghi ngày 01/01/2027. **Đã làm (01/01/2027, chưa đưa lên web): trang chọn ba thể loại, bốn trường ở trung tâm xã, mỗi trò một gói mã.** Phần còn lại chờ duyệt.
 
 ## 1. Chốt ý chính

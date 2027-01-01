@@ -1,16 +1,15 @@
 // Đo sức vẽ của đấu súng lúc đông người: máy tính mất bao lâu, card đồ họa mất bao lâu, mấy lệnh vẽ, có khung nào khựng không. Chỉ đo, không chấm đạt hay hỏng.
 //   node tools/tests/shooter-speed.mjs [--anh=THƯ_MỤC] [--dt] [--rong=1280x720]     --dt: giả điện thoại; --con: đo ném còn, cứ hai giây bốn linh thú ra một lượt; --cham=4: CPU chậm đi bốn lần, cỡ điện thoại tầm trung; --anh: chụp từng chỗ đứng; --soi: hàm nào ngốn nhất
-import {spawn} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {mo} from './browser.mjs';
+import {moMay} from './server.mjs';
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..'), co = k => process.argv.find(a => a.startsWith('--' + k))?.split('=')[1];
 const DT = process.argv.includes('--dt'), ANH = co('anh'), [W, H] = (co('rong') || (DT ? '844x390' : '1280x720')).split('x').map(Number), CONG = 16000 + process.pid % 1000;
 if (ANH) fs.mkdirSync(ANH, {recursive: true});
-const mc = spawn(process.execPath, [path.join(GOC, 'server', 'index.mjs')], {env: {...process.env, PORT: CONG}, stdio: ['ignore', 'pipe', 'inherit']});
-await new Promise(r => mc.stdout.once('data', r));
+const {mc} = await moMay(CONG);
 process.on('exit', () => mc.kill());
 const b = await mo(W, H);
 try {

@@ -73,7 +73,7 @@ vec3 g=gl_FragColor.rgb;float l=dot(g,vec3(.3,.59,.11));g=mix(vec3(l),g,.98);g=m
       return HET.loa(scene, cam);
     }
     if (HET.nhe) {
-      if (HET.net) // bộ vẽ nhẹ: phóng to có làm nét (shooter/sharpen.js)
+      if (HET.net) // bộ vẽ nhẹ: phóng to có làm nét (sharpen.js)
         return [HET.calls, HET.tri] = HET.net.ve(scene, cam);
       R.setRenderTarget(null);
       R.render(scene, cam);

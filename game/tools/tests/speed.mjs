@@ -1,14 +1,13 @@
 // Đo lượng tải, thời gian vào và sức vẽ của bản web. Chỉ đo, không chấm đạt hay hỏng.
 //   node tools/tests/speed.mjs [--ho-so]     --ho-so: in thêm các hàm tốn thời gian nhất
-import {spawn} from 'node:child_process';
 import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {mo} from './browser.mjs';
+import {moMay} from './server.mjs';
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..'), HO_SO = process.argv.includes('--ho-so');
 const CONG = 14000 + process.pid % 1000;
-const mc = spawn(process.execPath, [path.join(GOC, 'server', 'index.mjs')], {env: {...process.env, PORT: CONG}, stdio: ['ignore', 'pipe', 'inherit']});
-await new Promise(r => mc.stdout.once('data', r));
+const {mc} = await moMay(CONG);
 process.on('exit', () => mc.kill());
 await new Promise(r => setTimeout(r, 9000)); // chờ máy chủ nén brotli xong
 

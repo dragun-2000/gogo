@@ -39,9 +39,9 @@ export function banDoNho(e, {D, a, b, V}) {
     }
   }
   const c = e.getContext('2d'), n = e.width, ti = 1.25; // phóng thêm khi vẽ
-  // toi {x, z, huong}; nguoi [{x, z}]; moc [{x, z, chu}]
+  // toi {x, z, huong}; nguoi [{x, z}]
   // noi: địa danh, chấm và tên, chỉ hiện khi ở trong khung
-  return (toi, nguoi, moc, noi = []) => {
+  return (toi, nguoi, noi = []) => {
     c.save();
     c.clearRect(0, 0, n, n);
     c.beginPath();
@@ -133,8 +133,6 @@ export function banDoNho(e, {D, a, b, V}) {
     }
     for (const q of nguoi)
       cham(q, 5, '#5cc4ff');
-    for (const q of moc)
-      cham(q, 8, '#e0402f');
     c.translate(X(toi.x), Y(-toi.z));
     c.rotate(Math.PI - toi.huong);
     c.beginPath();

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quản trị Lạc Hồng</title>
+<style>
+:root{color-scheme:light;--chu:#24180f;--mo:#6b5a4b;--ke:#e0d6c8;--nen:#f6f1e9;--son:#9c2f1f;--xanh:#1f7a45}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--nen);color:var(--chu);font:16px/1.45 "Segoe UI",Arial,sans-serif}
+button,input,select{font:inherit;min-height:44px;border:1px solid #c9bba8;border-radius:8px;background:#fff;color:inherit;padding:6px 14px}
+button{font-weight:600;cursor:pointer}button:hover{background:#f3eadd}button.chinh{background:var(--son);border-color:var(--son);color:#fff}button.chinh:hover{background:#84271a}
+button.xoa{color:var(--son)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #d18b2c;outline-offset:2px}
+.loi{color:#a51d0d;min-height:1.45em;margin:0}
+#vao{max-width:380px;margin:12vh auto;padding:0 16px;display:grid;gap:14px}#vao h1{margin:0;font-size:28px}#vao label{display:grid;gap:4px;font-weight:600}#vao input{width:100%}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 24px;background:#fff;border-bottom:1px solid var(--ke)}header h1{margin:0 auto 0 0;font-size:22px}
+main{max-width:1240px;margin:0 auto;padding:20px 24px 60px}
+#so{display:flex;flex-wrap:wrap;gap:8px 36px;margin:0 0 20px}#so div{display:flex;flex-direction:column-reverse}#so dt{color:var(--mo)}#so dd{margin:0;font-size:30px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
+#loc{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}#loc input{flex:1 1 240px}
+.cuon{overflow-x:auto;background:#fff;border:1px solid var(--ke);border-radius:10px}
+table{width:100%;border-collapse:collapse}th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--ke);white-space:nowrap}th{font-size:14px;color:var(--mo)}
+#bang tbody tr{cursor:pointer}#bang tbody tr:hover{background:#fbf6ee}tr:last-child td{border-bottom:0}.p{text-align:right;font-variant-numeric:tabular-nums}
+td button.ten{min-height:0;padding:2px 0;border:0;background:none;text-align:left}td small{display:block;color:var(--mo)}
+.on{color:var(--xanh);font-weight:600}.khoa{color:var(--son);font-weight:600}.trong{padding:28px;text-align:center;color:var(--mo)}
+dialog{width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border:0;border-radius:14px;padding:22px;color:inherit;box-shadow:0 20px 80px rgba(0,0,0,.4)}dialog::backdrop{background:rgba(30,18,10,.55)}
+dialog h2{margin:0;font-size:24px}dialog h3{margin:22px 0 8px;font-size:17px}.dau{display:flex;justify-content:space-between;gap:12px;align-items:start}.dau p{margin:2px 0 0;color:var(--mo)}
+.viec{display:grid;gap:10px}.viec form{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.viec label{flex:1 1 220px;display:grid;gap:3px;font-weight:600}.viec form button{flex:0 0 150px}.hang{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:700px){main{padding:16px 12px 40px}header{padding:10px 12px;gap:8px}header h1{font-size:18px}header button{padding:6px 10px}#so{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 12px}#so dt{font-size:14px}#so dd{font-size:25px}.phu{display:none}th,td{padding:9px 10px}}
+</style></head><body>
+<form id="vao" hidden><h1>Quản trị Lạc Hồng</h1><label>Tên đăng nhập<input name="dn" autocomplete="username" autocapitalize="none" required></label><label>Mật khẩu<input name="mk" type="password" autocomplete="current-password" required></label><p class="loi" role="alert"></p><button class="chinh">Đăng nhập</button></form>
+<div id="trong" hidden><header><h1>Quản trị Lạc Hồng</h1><button id="moi">Tải lại</button><button id="ra">Đăng xuất</button></header>
+<main><dl id="so"></dl><div id="loc"><input id="tim" type="search" placeholder="Tìm theo tên" aria-label="Tìm theo tên"><select id="xep" aria-label="Sắp xếp"><option value="vao">Mới vào gần đây</option><option value="luot">Vào nhiều nhất</option><option value="tao">Mới đăng kí</option><option value="ten">Theo tên</option></select></div>
+<div class="cuon"><table id="bang"><thead><tr><th>Nhân vật<th>Trạng thái<th class="p">Lượt truy cập<th>Vào gần nhất<th class="phu">Ngày đăng kí</tr></thead><tbody></tbody></table><p class="trong" hidden></p></div></main></div>
+<dialog id="ho"><div class="dau"><div><h2></h2><p></p></div><button id="dong">Đóng</button></div>
+<h3>Lịch sử truy cập</h3><div class="cuon"><table id="ls"><thead><tr><th>Lúc vào<th>Ở lại<th>Đã tới</tr></thead><tbody></tbody></table></div>
+<h3>Quản lý tài khoản</h3><div class="viec"><form id="f-ten"><label>Tên nhân vật<input name="ten" maxlength="14" required></label><button>Đổi tên</button></form>
+<form id="f-mk"><label>Mật khẩu mới<input name="mk" type="text" autocomplete="off" minlength="8" maxlength="72" required></label><button>Đặt mật khẩu</button></form>
+<div class="hang"><button id="khoa"></button><button id="xoa" class="xoa">Xóa tài khoản</button></div><p class="loi" role="alert"></p></div></dialog>
+<script>
+const $ = s => document.querySelector(s), NOI = {chon: 'Trang chọn', xa: 'Tham quan', hoc: 'Học tập', xo: 'Cờ X O', dua: 'Chạy đua', ban: 'Shoot', con: 'Loạn 12 Linh Thú'};
+let D = null, mo = 0;
+const goi = async (duong, than) => {
+  const r = await fetch(duong, than ? {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(than)} : {}), x = await r.json().catch(() => ({loi: 'Máy chủ không trả lời.'}));
+  if (!r.ok) throw Object.assign(Error(x.loi), {ma: r.status});
+  return x;
+};
+const tao = (the, chu, lop) => { const e = document.createElement(the); e.textContent = chu ?? ''; if (lop) e.className = lop; return e; };
+const luc = t => t ? new Date(t).toLocaleString('vi', {hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric'}) : 'Chưa vào';
+const lau = ms => { const p = Math.round(ms / 6e4); return p < 1 ? 'Dưới 1 phút' : p < 60 ? p + ' phút' : Math.floor(p / 60) + ' giờ ' + p % 60 + ' phút'; };
+const thap = t => t.toLocaleLowerCase('vi').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+const ve = () => {
+  const homNay = new Date(D.gio).setHours(0, 0, 0, 0), tuan = D.gio - 7 * 864e5;
+  $('#so').replaceChildren(...[['Tài khoản', D.d.length], ['Đang online', D.d.filter(q => q.on).length], ['Khách đang xem', D.khach], ['Lượt hôm nay', D.d.reduce((n, q) => n + q.ls.filter(l => l[0] >= homNay).length, 0)], ['Tổng lượt truy cập', D.d.reduce((n, q) => n + q.luot, 0)], ['Đăng kí trong 7 ngày', D.d.filter(q => q.tao >= tuan).length]].map(([t, n]) => { const o = tao('div'); o.append(tao('dt', t), tao('dd', n.toLocaleString('vi'))); return o; }));
+  const t = thap($('#tim').value.trim()), x = $('#xep').value;
+  const L = D.d.filter(q => thap(q.ten + ' ' + q.dn).includes(t)).sort((a, b) => x == 'ten' ? a.ten.localeCompare(b.ten, 'vi') : (b[x] || 0) - (a[x] || 0));
+  $('#bang tbody').replaceChildren(...L.slice(0, 500).map(q => {
+    const r = tao('tr'), a = tao('td'), ten = tao('button', q.ten, 'ten');
+    a.append(ten, tao('small', q.dn + (q.qt ? ', quản trị' : '')));
+    r.append(a, tao('td', q.khoa ? 'Đã khóa' : q.on ? 'Online, ' + NOI[q.on] : 'Vắng mặt', q.khoa ? 'khoa' : q.on ? 'on' : ''), tao('td', q.luot.toLocaleString('vi'), 'p'), tao('td', luc(q.vao)), tao('td', luc(q.tao), 'phu'));
+    r.onclick = () => moHo(q.id);
+    return r;
+  }));
+  $('.trong').hidden = L.length > 0 && L.length <= 500;
+  $('.trong').textContent = L.length ? `Đang hiện 500 trên ${L.length} tài khoản. Gõ tên để tìm nhanh hơn.` : t ? 'Không có ai khớp với tên này.' : 'Chưa có tài khoản nào.';
+};
+const moHo = id => {
+  const q = D.d.find(q => q.id == id);
+  if (!q) return $('#ho').close();
+  mo = id;
+  $('#ho h2').textContent = q.ten;
+  $('#ho .dau p').textContent = `Tên đăng nhập ${q.dn}. ${q.luot} lượt truy cập, đăng kí lúc ${luc(q.tao)}.`;
+  $('#ls tbody').replaceChildren(...q.ls.slice().reverse().map(l => { const r = tao('tr'); r.append(tao('td', luc(l[0])), tao('td', lau(l[1] - l[0])), tao('td', l[2].split(',').map(o => NOI[o] || o).join(', '))); r.lastChild.style.whiteSpace = 'normal'; return r; }));
+  if (!q.ls.length) { const r = tao('tr'), o = tao('td', 'Chưa ghi lượt nào.'); o.colSpan = 3; r.append(o); $('#ls tbody').append(r); }
+  $('#f-ten').ten.value = q.ten;
+  $('#f-mk').reset();
+  $('#f-mk').hidden = $('#khoa').hidden = $('#xoa').hidden = q.qt;
+  $('#khoa').textContent = q.khoa ? 'Mở khóa tài khoản' : 'Khóa tài khoản';
+  $('#ho .loi').textContent = '';
+  if (!$('#ho').open) $('#ho').showModal();
+};
+const tai = async () => {
+  try { D = await goi('/quan-tri/ds'); } catch (e) {
+    $('#ho').close(); $('#trong').hidden = true; $('#vao').hidden = false;
+    $('#vao .loi').textContent = e.ma == 401 ? '' : e.message;
+    return;
+  }
+  $('#vao').hidden = true; $('#trong').hidden = false;
+  ve();
+};
+const lam = async (viec, than, xong) => {
+  const p = $('#ho .loi');
+  p.textContent = '';
+  try {
+    const q = await goi('/quan-tri/' + viec, {id: mo, ...than});
+    if (q.xoa) { D.d = D.d.filter(a => a.id != q.id); $('#ho').close(); } else { D.d = D.d.map(a => a.id == q.id ? q : a); moHo(q.id); }
+    ve();
+    p.textContent = xong;
+  } catch (e) { p.textContent = e.message; if (e.ma == 401 || e.ma == 403) tai(); }
+};
+$('#vao').onsubmit = async e => {
+  e.preventDefault();
+  const f = e.target, b = f.querySelector('button');
+  b.disabled = true;
+  try { await goi('/tai-khoan/dang-nhap', {dn: f.dn.value, mk: f.mk.value}); f.mk.value = ''; await tai(); } catch (l) { f.querySelector('.loi').textContent = l.message; }
+  b.disabled = false;
+};
+$('#ra').onclick = async () => { await goi('/tai-khoan/dang-xuat', {}).catch(() => {}); D = null; tai(); };
+$('#moi').onclick = tai;
+$('#tim').oninput = $('#xep').onchange = ve;
+$('#dong').onclick = () => $('#ho').close();
+$('#f-ten').onsubmit = e => { e.preventDefault(); lam('ten', {ten: e.target.ten.value}, 'Đã đổi tên.'); };
+$('#f-mk').onsubmit = e => { e.preventDefault(); lam('mk', {mk: e.target.mk.value}, 'Đã đặt mật khẩu mới. Người này cần đăng nhập lại.'); };
+$('#khoa').onclick = () => { const q = D.d.find(q => q.id == mo); lam('khoa', {khoa: !q.khoa}, q.khoa ? 'Đã mở khóa.' : 'Đã khóa. Người này bị thoát ra ngay.'); };
+$('#xoa').onclick = () => { if (confirm(`Xóa hẳn tài khoản ${D.d.find(q => q.id == mo).ten}? Không lấy lại được.`)) lam('xoa', {}, ''); };
+setInterval(() => { if (D && !document.hidden && !$('#ho').open) tai(); }, 30000);
+tai();
+</script></body></html>

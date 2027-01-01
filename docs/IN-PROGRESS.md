@@ -1,6 +1,6 @@
 # Việc đang dở và quyết định của người dùng
 
-Ghi ngày 01/01/2027. Chỉ giữ việc còn mở. Việc đã xong, số đo và lý do: `CHANGELOG.md`.
+Ghi ngày 02/01/2027. Chỉ giữ việc còn mở. Việc đã xong, số đo và lý do: `CHANGELOG.md`.
 
 ## Đang ở đâu
 
@@ -9,7 +9,11 @@ Ghi ngày 01/01/2027. Chỉ giữ việc còn mở. Việc đã xong, số đo v
 
 ## Chờ người dùng quyết
 
-- **Chia web thành ba trang Tham quan, Học tập, Giải trí** (01/01/2027): đã làm trang chọn, bốn trường ở trung tâm xã và gói mã riêng từng trò; đã đưa lên web 01/01/2027, chưa thử điện thoại thật. Chat chưa làm. Kế hoạch: `THREE-PAGES-PLAN.md`.
+- **Cờ X O bàn không giới hạn** (02/01/2027, `TIC-TAC-TOE.md`): làm xong, đạt bài thử trên máy, **chưa commit, chưa đưa lên web**. Luật năm quân: người dùng đã chốt. Chờ người dùng chơi thử. Chưa thử điện thoại thật, chưa chơi qua mạng.
+- **Tài khoản, chơi online, tham quan gọn, chat chung, ảnh nền điện ảnh** (02/01/2027, `ONLINE-PLAN.md`): làm xong, đạt mọi bài thử trên máy; đẩy lên `develop` cùng kho Postgres, **chưa đưa lên Render**. Firestore đã bật trong dự án `pick-info` (Singapore, gói miễn phí). **Còn thiếu tệp khóa: người dùng tự lấy và tự điền** (`SETUP.md`, mục Khóa Firebase); chưa có khóa trên Render thì đừng đưa bản này lên, máy chủ sẽ không chạy. Chưa thử kho thật, điện thoại thật, nhiều người thật.
+- **Lời chỉ dẫn lần đầu và trang quản trị `/quan-tri`** (02/01/2027, lời người dùng): làm xong, chưa commit, chưa đưa lên web. Chờ người dùng đăng kí tài khoản quản trị rồi điền tên đăng nhập vào `QUAN_TRI` (`SETUP.md`). Chưa thử điện thoại thật.
+- **Kho Postgres** (02/01/2027): viết xong, đạt bài thử trên Postgres 14 và 17 ở Windows. Người dùng cho đẩy lên `develop` để máy chủ Ubuntu pull về; **chưa biết kết quả trên máy chủ đó**. Cách cài: `SETUP.md`. Chưa có lệnh chuyển tài khoản từ kho cũ sang.
+- **Chia web thành ba trang Tham quan, Học tập, Giải trí** (01/01/2027): đã làm trang chọn, bốn trường ở trung tâm xã và gói mã riêng từng trò; đã đưa lên web 01/01/2027, chưa thử điện thoại thật. Kế hoạch: `THREE-PAGES-PLAN.md`.
 - **Học tiếng Anh bằng trò chơi cho bốn cấp** (01/01/2027): nội dung ở `ENGLISH-GAMES.md`. **Bài mẫu lớp 3 "My school things" đã chơi được trọn bài**, đã đưa lên web 01/01/2027, chưa thử điện thoại thật và với trẻ em thật. Chờ người dùng chơi thử rồi mới làm bài tiếp; cần giáo viên tiếng Anh rà chủ đề theo lớp, cần ảnh THCS Thạch Quảng và THPT Thạch Thành IV.
 - **Lạc Hồng: màn chính mới, nút "Chơi với mọi người", chiêu gọn, hết khựng** (01/01/2027): xong, đã đưa lên web trưa 01/01/2027 theo lời người dùng. Chờ người dùng chơi thử; chưa thử điện thoại thật.
 - **PickGunny nét hơn trên máy tính, súng rocket Hỏa Tiễn** (01/01/2027): xong, người dùng cho đưa lên web để duyệt. Tên game đổi từ PickGunny thành **Shoot** theo lời người dùng cùng ngày; mục cũ giữ tên cũ. Chữ ký "Pickgunny" trên phim là tên tác giả, không đổi.

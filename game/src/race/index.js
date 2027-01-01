@@ -1,6 +1,4 @@
-// Trận đua. Mỗi phần nhận chung một đối tượng `game`: đọc thứ mình cần, ghi thêm thứ mình làm ra.
-// Thứ tự trong danh sách là thứ tự khởi tạo, đừng đảo.
-import {dungLanLuot} from '../scenes/common/build-steps.js';
+// Trận đua. Thứ tự trong danh sách là thứ tự khởi tạo, đừng đảo (cách chạy: run.js).
 import {nen} from './core/base.js';
 import {nguoiChay} from './hero/runner-rig.js';
 import {heroModel} from './hero/hero-model.js';
@@ -19,12 +17,10 @@ import {khungHinh} from './core/render-frame.js';
 import {nhip} from './core/tick.js';
 import {dieuKhien} from '../ui/controls.js';
 import {menu} from '../ui/menu.js';
-import {manChinh} from '../ui/home/index.js';
 import {tiengCanh} from './core/soundscape.js';
-import {demHoi} from '../concert/index.js';
 import {khoiDong} from './core/start.js';
 
-const CAC_PHAN = [
+export const PHAN_DUA = [
   nen,
   nguoiChay,
   heroModel,
@@ -43,19 +39,8 @@ const CAC_PHAN = [
   nhip,
   dieuKhien,
   menu,
-  manChinh,
   tiengCanh,
-  demHoi,
   khoiDong,
 ];
-
-// `chen` là phần thêm vào ngay trước phần điều khiển (chơi chung dùng để thay nhịp trận bằng dữ liệu mạng)
-// Các phần không chạy liền một mạch (nhường cho màn tải vẽ), việc nào cần đủ mọi phần thì xếp vào game.khiXong.
-export async function chayTran(dauVao, chen) {
-  const game = {...dauVao, khiXong: []}, L = [...CAC_PHAN];
-  if (chen)
-    L.splice(L.indexOf(dieuKhien), 0, chen);
-  await dungLanLuot(L, game, new Map([[nguoiChay, 'Gọi tám anh hùng'], [vatPham, 'Giấu bẫy dưới đường'], [chieuHinh, 'Khắc trận pháp'], [chen, game.vung ? 'Dựng làng xóm khắp xã' : 'Nối vào phòng'], [khoiDong, 'Thắp sáng khung cảnh']]), 'tran');
-  game.khiXong.forEach(f => f());
-  return game;
-}
+export const VIEC_DUA = [[nguoiChay, 'Gọi tám anh hùng'], [vatPham, 'Giấu bẫy dưới đường'], [chieuHinh, 'Khắc trận pháp'], [khoiDong, 'Thắp sáng khung cảnh']];
+export {dieuKhien, tiengCanh, khoiDong}; // mốc để chen thêm phần

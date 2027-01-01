@@ -1,0 +1,21 @@
+/* phần chung của xã và phòng đua ở bản web */
+.mang #menu,.mang #dg,.mang #kq,.mang #tam{display:none!important}
+.mang footer{display:none}
+[hidden]{display:none!important}
+
+/* các màn */
+.mh{position:fixed;inset:0;overflow:auto;display:flex;-webkit-overflow-scrolling:touch;padding:calc(12px + var(--at)) calc(12px + var(--ar)) calc(12px + var(--ab)) calc(12px + var(--al))}
+.mh.nen{background:rgba(20,12,8,.6)}
+.mh button{min-height:48px;font-weight:600;font-size:16px}
+.mh button:disabled{opacity:.45;cursor:default}
+.mh .chinh2{font-size:19px;padding:8px 26px}
+.mh h2{margin:0;font-size:26px;line-height:1.2}
+.mh label{font-weight:600;font-size:16px}
+.mh input{font:inherit;font-size:18px;min-height:48px;padding:4px 12px;border:1px solid var(--vien);border-radius:4px;width:100%;background:rgba(14,9,7,.78);color:#fff;user-select:text;-webkit-user-select:text}
+.mh input:focus-visible,.mh summary:focus-visible{outline:2px solid var(--vang);outline-offset:1px}
+.mh summary{font-weight:600;font-size:16px;cursor:pointer;padding:6px 0}
+.hang{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.truong{display:grid;gap:6px}
+.mang #anh span{display:none}
+
+#nhac{position:fixed;left:50%;top:calc(14px + var(--at));transform:translateX(-50%);z-index:8;padding:9px 18px;border:1px solid var(--vien);border-radius:4px;background:var(--go);color:var(--kem);font-size:16px;font-weight:600;max-width:calc(100vw - 24px);text-align:center;box-shadow:0 3px 14px rgba(0,0,0,.4)}

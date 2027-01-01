@@ -329,7 +329,7 @@ export function noiMang({van, khu, bao, nho, nghe, khiVao}) {
 
   const noi = ketNoi({
     nhi: b => new Uint8Array(b, 0, 1)[0] == 6 && nhanTran(b),
-    mat: ma => { net.noi = false; net.tim = false; nghe({k: 'mat', khac: ma === 4001}); },
+    mat: ma => { net.noi = false; net.tim = false; nghe({k: 'mat', ma}); },
     chu: x => {
       if (x.k == 'chao') {
         if (x.pb != PB_BAN) {
@@ -349,7 +349,7 @@ export function noiMang({van, khu, bao, nho, nghe, khiVao}) {
       nghe(x);
     }
   });
-  noi.chaoHoi = () => ({ban: 1, ve: ve(), ten: net.ten || nho.get('ten') || ''});
+  noi.chaoHoi = () => ({ban: 1, ve: ve()});
 
   return Object.assign(net, {
     mo() { if (!net.daMo) { net.daMo = true; noi.mo(); } },

@@ -8,15 +8,13 @@
 // Thêm --muc=1 hay --muc=2: đo mức vừa, mức mượt (không ghi thì mức đẹp).
 // Thêm --net=.7: độ nét như bậc Mượt thật (graphics/quality.js, bậc 4 là .7, bậc 5 là .55).
 // Thêm --phone: cỡ màn hình điện thoại, cảm ứng (SUC = 1). Mỗi lệnh khoảng một phút.
-import {spawn} from 'node:child_process';
 import fs from 'node:fs';
-import {fileURLToPath} from 'node:url';
 import {mo} from '../tests/browser.mjs';
+import {moMay as moMayThu} from '../tests/server.mjs';
 
 const [viec = 'toc', thuMuc = 'do-anh'] = process.argv.slice(2).filter(x => !x.startsWith('--')), PHONE = process.argv.includes('--phone'), MUC = +(process.argv.find(x => x.startsWith('--muc='))?.slice(6) || 0);
 const CONG = 19000 + process.pid % 900, cho = ms => new Promise(r => setTimeout(r, ms));
-const mc = spawn(process.execPath, [fileURLToPath(new URL('../../server/index.mjs', import.meta.url))], {env: {...process.env, PORT: CONG}, stdio: ['ignore', 'pipe', 'inherit']});
-await new Promise(r => mc.stdout.once('data', r));
+const {mc} = await moMayThu(CONG);
 
 // ---- máy chủ: người giả lập đi lại, mỗi người gửi chỗ đứng 10 lần mỗi giây
 async function tai() {

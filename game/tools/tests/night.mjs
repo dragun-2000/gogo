@@ -1,25 +1,22 @@
 // Xã tự tối lúc 18 giờ, tự sáng lúc 6 giờ, không nút đổi tay; Đêm hội Tết đang tạm ẩn. So luôn thời gian vẽ ngày và đêm. Chừng một phút.
 //   node tools/tests/night.mjs [--shots=THƯ_MỤC]
-import {spawn} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import {fileURLToPath} from 'node:url';
 import {mo} from './browser.mjs';
+import {moMay} from './server.mjs';
 
 const ANH = process.argv.find(a => a.startsWith('--shots='))?.slice(8), CONG = 21000 + process.pid % 1000;
 const cho = ms => new Promise(r => setTimeout(r, ms)), loi = [], ok = (dk, t) => { if (!dk) loi.push(t); };
-const mc = spawn(process.execPath, [fileURLToPath(new URL('../../server/index.mjs', import.meta.url))], {env: {...process.env, PORT: CONG}, stdio: ['ignore', 'pipe', 'inherit']});
+const {mc} = await moMay(CONG);
 let b;
 try {
-  await new Promise((r, hong) => { mc.stdout.once('data', r); mc.once('exit', () => hong(Error('máy chủ không mở được'))); });
   b = await mo(1280, 720);
   const p = await b.tab(), anh = ten => { if (ANH) { fs.mkdirSync(ANH, {recursive: true}); return p.anh(path.join(ANH, `dem-${ten}.png`)); } };
   const den = async (dk, giay, ten) => { for (let i = 0; i < giay * 5; i++) { if (await p.chay(`chayKhung(2);!!(${dk})`)) return; await cho(200); } throw Error('chờ quá lâu: ' + ten); };
   await p.vao(`http://localhost:${CONG}/#xa=1&tet=1`); // địa chỉ đêm hội cũ thì vào xã như thường
   await den('window.DEM_XA && MANG.noi.dangNoi && !G.tran.DGC.con', 60, 'vào xã');
   // đứng giữa phố nhìn về Ngã Ba, ngày và đêm cùng một chỗ
-  await p.chay(`(() => { const x = MANG.xa; x.vt && x.kieu === 'di' || document.getElementById('chao-tao')?.click(); })(); 0`);
-  await p.chay(`if (document.getElementById('nv-ten')) { document.getElementById('nv-ten').value = 'An'; document.getElementById('nv-xong').click(); } chayKhung(40); 0`);
+  await p.chay(`document.getElementById('xa-nhap').click(); chayKhung(40); 0`);
   const SO = `(() => { const g = G.tran, m = []; g.scene.traverse(e => { if (e.isHemisphereLight) m.push(e.intensity); }); return JSON.stringify([g.sun.intensity, g.sun.color.getHex(), g.DP.SUN.toArray(), g.scene.fog.near, g.scene.fog.far, g.scene.fog.color.getHex(), g.R.toneMappingExposure, g.scene.environmentIntensity, m, g.sky.material.uniforms.K.value]); })()`;
   // thời gian thật của một hình: vẽ xong thì đọc một điểm ảnh để card làm hết việc
   const doVe = () => p.chay(`(() => { const gl = G.tran.R.getContext(), q = new Uint8Array(4), L = []; for (let i = 0; i < 60; i++) { const t = thoiGianThat(); chayKhung(1); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, q); L.push(thoiGianThat() - t); } L.sort((a, b) => a - b); return [L[30], L[57], G.tran.HET.calls]; })()`);

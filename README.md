@@ -8,7 +8,7 @@ Game chạy đua 3D trên trình duyệt: tám anh hùng tưởng tượng chạ
 
 **Chỉ muốn chơi:** mở `game.html` bằng Chrome hoặc Edge. Không cần cài gì, không cần mạng.
 
-**Chơi chung tối đa 8 người, hai đội, không trùng tướng, thêm bớt máy tùy ý (bản thử):** bấm đúp `game/play-online.bat`, cần Node.js. Xem `docs/MULTIPLAYER.md`.
+**Chơi online (tài khoản, đi lại trong xã, chat chung, mời nhau, ba trò):** bấm đúp `game/play-online.bat`, cần Node.js. Xem `docs/MULTIPLAYER.md`.
 
 | Thư mục | Chứa gì |
 |---|---|
@@ -31,17 +31,25 @@ Chạy trong thư mục `game`:
 | `npm run bake` | Dựng sẵn xã cho bản web, chạy sau khi sửa cảnh (khoảng một phút) |
 | `npm run watch` | Tự dựng lại mỗi khi lưu tệp |
 | `npm run test` | Chạy thử cả 7 đường và từng chiêu, báo lỗi nếu có (khoảng nửa phút) |
+| `npm run test:account` | Thử đăng kí, đăng nhập, danh sách online, chat, lời mời, nhân vật vắng mặt (khoảng 20 giây) |
+| `npm run test:admin` | Thử trang quản trị và đếm lượt truy cập (khoảng 15 giây) |
+| `npm run test:guide` | Thử lời chỉ dẫn lần đầu ở mọi màn, ba cỡ máy (khoảng 5 phút; một cỡ: `--may=doc`) |
+| `npm run test:postgres` | Thử kho Postgres trên một Postgres tạm tự mở rồi xóa, máy phải cài sẵn Postgres; thêm `-- --that` để thử kho khai trong `.env` (khoảng 15 giây) |
+| `npm run test:firestore` | Thử kho Firebase bằng máy chủ giả; thêm `-- --that` để thử kho thật (khoảng 5 giây) |
+| `npm run test:crowd` | Cho 100 người máy vào xã cùng lúc (khoảng nửa phút) |
+| `npm run test:speed` | Đo lượng tải, thời gian vào, mili giây mỗi khung |
 | `npm run test:online` | Cho 8 người máy đua một trận qua mạng (khoảng 2,5 phút) |
 | `npm run test:mobile` | Thử chơi chung trên điện thoại giả lập: thêm bớt máy, xoay ngang, cần điều khiển (khoảng nửa phút) |
 | `npm run test:app` | Thử chơi trọn màn hình trên điện thoại giả lập và khai báo app (khoảng 10 giây) |
 | `npm run test:learn` | Chơi trọn bài học mẫu ở ba cỡ màn hình (khoảng một phút) |
 | `npm run test:home` | Thử trang chọn: ba thể loại, bốn trường, chỉ tải phần đã chọn (khoảng một phút) |
-| `npm run test:flow` | Thử luồng vào xã, tạo nhân vật, vào phòng, đua, về xã |
+| `npm run test:flow` | Thử hai người đăng kí, gặp nhau, chat, mời nhau vào phòng đua rồi đua (khoảng một phút rưỡi) |
 | `npm run test:shooter` | Thử màn chọn chế độ và đấu súng (khoảng nửa phút) |
 | `npm run test:nem-con` | Thử màn ném còn (khoảng một phút) |
 | `npm run test:shooter-rules` | Thử luật Shoot (khoảng mười giây) |
 | `npm run test:mouse` | Thử chuột của Shoot trên máy tính (khoảng nửa phút) |
 | `npm run test:nem-con-online` | Thử Loạn 12 Linh Thú qua mạng (khoảng một phút) |
+| `npm run test:tic-tac-toe` | Thử Cờ X O (khoảng một phút, đừng chạy cùng bài khác) |
 | `npm run test:shooter-online` | Thử đấu súng qua mạng (khoảng một phút) |
 | `npm run test:memory` | Đo bộ nhớ từng cảnh, báo hỏng nếu phình lại |
 | `npm run balance` | Đo độ khó Dễ, Vừa, Khó |

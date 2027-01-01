@@ -66,12 +66,5 @@ export function choDi(game, {VV}) {
         return true;
     return false;
   };
-  const thoang = (x, z, r) => {
-    for (let i = -r; i <= r; i += .5)
-      for (let j = -r; j <= r; j += .5)
-        if (nen.chan(x + i, z + j))
-          return false;
-    return true;
-  };
-  return {nen, thoang, vuong, trong, dau, cuoi, veNho};
+  return {nen, vuong, trong, dau, cuoi, veNho};
 }

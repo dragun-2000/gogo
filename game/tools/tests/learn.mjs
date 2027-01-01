@@ -1,12 +1,11 @@
 // Chơi trọn bài học mẫu như một em nhỏ: có lúc đúng, có lúc sai, ở ba cỡ màn hình. Khoảng một phút.
 //   node tools/tests/learn.mjs [--shots=THƯ_MỤC]
-import {spawn} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import {fileURLToPath} from 'node:url';
 import {mo} from './browser.mjs';
 import {DO_DUNG as B} from '../../src/learn/lessons/school-things.js';
 import {cauCua, docCau, goiTen, henOn, khoi, NGAY, toiHan} from '../../src/learn/rules.js';
+import {moMay} from './server.mjs';
 
 const ANH = process.argv.find(a => a.startsWith('--shots='))?.slice(8);
 const CONG = 24000 + process.pid % 1000, GOC = `http://localhost:${CONG}/`;
@@ -170,11 +169,10 @@ const choi = async (b, ten, w, h) => {
   console.log(`${ten}: tải ${kb} KB, ${ve}`);
 };
 
-const bs = [], mc = spawn(process.execPath, [fileURLToPath(new URL('../../server/index.mjs', import.meta.url))], {env: {...process.env, PORT: CONG}, stdio: ['ignore', 'pipe', 'inherit']});
+const bs = [], {mc} = await moMay(CONG);
 try {
   if (ANH) fs.mkdirSync(ANH, {recursive: true});
   luat();
-  await new Promise((r, hong) => { mc.stdout.once('data', r); mc.once('exit', () => hong(Error('máy chủ không mở được'))); });
   const CO = [['may-tinh', 1280, 720], ['dung', 390, 844], ['ngang', 740, 360]];
   for (const _ of CO) bs.push(await mo());
   for (const q of await Promise.allSettled(CO.map((c, i) => choi(bs[i], ...c)))) if (q.reason) loi.push(q.reason.message);

@@ -1,17 +1,16 @@
 // Thử trang chọn: ba thể loại, bốn trường, nút Quay lại, và mỗi lựa chọn chỉ tải phần của mình. Khoảng một phút.
 //   node tools/tests/home.mjs [--shots=THƯ_MỤC]
-import {spawn} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import {fileURLToPath} from 'node:url';
 import {mo} from './browser.mjs';
 import {TRUONG} from '../../src/village/region/schools.js';
+import {moMay} from './server.mjs';
 
 const ANH = process.argv.find(a => a.startsWith('--shots='))?.slice(8);
 const CONG = 23000 + process.pid % 1000, GOC = `http://localhost:${CONG}/`;
 const cho = ms => new Promise(r => setTimeout(r, ms));
 const loi = [], ok = (dk, t) => { if (!dk) loi.push(t); };
-const mc = spawn(process.execPath, [fileURLToPath(new URL('../../server/index.mjs', import.meta.url))], {env: {...process.env, PORT: CONG}, stdio: ['ignore', 'pipe', 'inherit']});
+const {mc} = await moMay(CONG);
 const den = async (p, dk, giay, ten) => {
   for (let i = 0; i < giay * 10; i++) { if (await p.chay(dk).catch(() => false)) return; await cho(100); }
   throw Error(`chờ quá lâu: ${ten} (${await p.chay(`location.hash + ' ' + (document.getElementById('tai-viec')?.textContent || '') + ' ' + LOI.join('; ')`).catch(e => e.message)})`);
@@ -37,10 +36,10 @@ const trangChon = async b => {
   await moTrang(p);
   await cho(600);
   ok(await buoc(p) == 'cd-xa,cd-hoc,cd-choi', 'bước một phải có đúng ba thể loại: ' + await buoc(p));
-  ok(!/stage-|village|\.chunk|\.hero|\.js\b/.test(await daTai(p)), 'chưa chọn mà đã tải bản đồ hoặc mã 3D: ' + await daTai(p));
+  ok(!/stage-|village|\.chunk|\.hero|(^| )(?!social-)[\w-]+\.js\b/.test(await daTai(p)), 'chưa chọn mà đã tải bản đồ hoặc mã 3D: ' + await daTai(p));
   for (const [ten, w, h] of [['ngang', 1280, 720], ['dien-thoai-doc', 390, 844], ['dien-thoai-ngang', 844, 390]]) {
     await co(w, h);
-    for (const [id, cac] of [['', ''], ['cd-hoc', TRUONG.map(t => 'cd-' + t.ma).join()], ['cd-choi', 'cd-con,cd-ban,cd-dua']]) {
+    for (const [id, cac] of [['', ''], ['cd-hoc', TRUONG.map(t => 'cd-' + t.ma).join()], ['cd-choi', 'cd-con,cd-ban,cd-dua,cd-xo']]) {
       if (id) {
         await bam(p, id);
         ok(await buoc(p) == cac, `${ten}: bấm ${id} ra ${await buoc(p)}`);
@@ -92,7 +91,6 @@ const truong = async (b, L) => {
 
 const bs = [];
 try {
-  await new Promise((r, hong) => { mc.stdout.once('data', r); mc.once('exit', () => hong(Error('máy chủ không mở được'))); });
   // mỗi phần một trình duyệt riêng: thẻ nằm sau bị trình duyệt làm chậm lại
   bs.push(await mo(), await mo());
   await Promise.all([trangChon(bs[0]), truong(bs[1], TRUONG)]);

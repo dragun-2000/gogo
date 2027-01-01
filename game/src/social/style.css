@@ -1,0 +1,148 @@
+/* đăng nhập, online, chat: nằm trên mọi trang của bản web. Gói riêng nên không phụ thuộc kiểu của từng trò */
+.xh{position:fixed;z-index:61;font:15px/1.4 "Segoe UI",Arial,sans-serif;color:var(--kem)}
+.xh button,#xh-bang button{min-height:44px;font:600 15px/1.2 "Segoe UI",Arial,sans-serif;color:var(--kem);touch-action:manipulation}
+.xh svg,#xh-bang svg{width:22px;height:22px;flex:none}
+[hidden]{display:none!important}
+body[data-xh=an] .xh{display:none!important} /* phải hơn display:grid của từng khung */
+
+/* góc trái: biểu tượng đăng nhập, hoặc nhân vật của mình */
+#xh-toi{left:calc(12px + var(--al));top:calc(12px + var(--at))}
+#xh-toi>button{display:flex;gap:9px;align-items:center;padding:5px 15px 5px 6px;min-height:48px;border-radius:26px}
+#xh-toi>button>svg{margin-left:7px;color:var(--vang)}
+#xh-toi img{width:38px;height:38px;border-radius:50%;object-fit:cover;object-position:50% 0;box-shadow:0 0 0 2px var(--vang)}
+#xh-toi b{max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#xh-toi>div{position:absolute;left:0;top:calc(100% + 8px);width:230px;padding:12px;display:grid;gap:8px;border:1px solid var(--vien);border-radius:8px;background:rgba(27,17,12,.97);box-shadow:0 12px 40px rgba(0,0,0,.6)}
+#xh-toi p{margin:0;color:var(--mo);font-size:14px}
+body[data-xh=xa] #xh-toi.co{display:none}
+
+/* góc phải: ai đang online */
+#xh-on{right:calc(12px + var(--ar));top:calc(12px + var(--at));width:220px;display:grid;justify-items:end;pointer-events:none}
+#xh-on>*{pointer-events:auto}
+#xh-on>button{display:flex;gap:8px;align-items:center;padding:4px 14px;border-radius:24px}
+#xh-on>button i{width:9px;height:9px;border-radius:50%;background:#62d46a;box-shadow:0 0 8px #62d46a}
+#xh-on.mat>button i{background:#b9ab92;box-shadow:none}
+#xh-on>div{width:100%;margin-top:6px;max-height:min(38vh,280px);overflow:auto;overscroll-behavior:contain;border-radius:14px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent}
+#xh-on ul{list-style:none;margin:0;padding:4px}
+#xh-on li>button{width:100%;display:flex;gap:9px;align-items:center;padding:4px 8px;min-height:40px;border:0;border-radius:10px;background:none;text-align:left}
+#xh-on li>button:hover,#xh-on li>button:focus-visible{background:rgba(233,196,119,.16)}
+#xh-on li img{width:28px;height:28px;border-radius:50%;object-fit:cover;object-position:50% 0;flex:none}
+#xh-on li span{min-width:0;flex:1}
+#xh-on li b,#xh-on li small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#xh-on li small{font-weight:400;font-size:12px;color:#eadfc8}
+#xh-on li.ban small{color:#ffb27a}
+#xh-on li.toi{opacity:.75}
+#xh-on .trong{margin:0;padding:12px;color:var(--mo);font-size:14px}
+body[data-xh=xa] #xh-on{top:calc(214px + var(--at))}
+
+/* chat chung. Lúc thường chỉ là một nút nhỏ, câu mới hiện thoáng bên cạnh; bấm vào mới mở bảng kính trong */
+#xh-chat{left:calc(12px + var(--al));bottom:calc(12px + var(--ab));width:min(320px,calc(100vw - 24px));display:grid;justify-items:start;pointer-events:none}
+#xh-chat>:is(div,button){pointer-events:auto}
+#xh-chat>button{position:relative;display:flex;gap:8px;align-items:center;padding:4px 14px;border-radius:24px}
+#xh-chat>button u{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--son);color:#fff;font:700 12px/20px "Segoe UI",Arial,sans-serif;text-decoration:none;text-align:center}
+#xh-chat>div{width:100%;border-radius:14px;overflow:hidden}
+#xh-chat h2{margin:0;padding:2px 2px 0 12px;font:600 14px/1.3 "Segoe UI",Arial,sans-serif;color:#ffe2a3;display:flex;justify-content:space-between;align-items:center}
+#xh-chat h2 button{min-height:36px;min-width:44px;padding:0;border:0;background:none;display:grid;place-items:center}
+#xh-chat ol{list-style:none;margin:0;padding:2px 12px 8px;max-height:min(24vh,170px);overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent}
+#xh-chat li{margin-bottom:4px;line-height:1.35;color:#fff;text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.7);user-select:text;-webkit-user-select:text}
+#xh-chat li button{display:inline;min-height:0;padding:0;border:0;background:none;color:color-mix(in srgb,var(--m,var(--vang)) 50%,#fff);font-weight:700;text-shadow:inherit}
+#xh-chat li.trong{color:#eadfc8}
+#xh-chat form{display:flex;margin:0 6px 6px;border-radius:22px;background:rgba(255,255,255,.14)}
+#xh-chat input{flex:1;min-width:0;min-height:44px;padding:6px 14px;border:0;font:inherit;font-size:16px;color:#fff;background:none;outline:0;user-select:text;-webkit-user-select:text}
+#xh-chat input::placeholder{color:rgba(255,255,255,.72)}
+#xh-chat form:focus-within{box-shadow:0 0 0 2px var(--vang)}
+#xh-chat form button{border:0;border-radius:22px;width:48px;padding:0;display:grid;place-items:center;background:none;color:var(--vang)}
+#xh-chat .hoi{width:calc(100% - 12px);margin:0 6px 6px;border:0;border-radius:22px;background:rgba(255,255,255,.14)}
+/* câu mới lúc bảng đang thu: chữ nổi trên cảnh, không có khung */
+#xh-chat>ul{list-style:none;margin:0 0 6px;padding:0 6px;pointer-events:none}
+#xh-chat>ul:empty{display:none}
+#xh-chat>ul li{animation:xh-tan 9s linear both;overflow-wrap:anywhere}
+#xh-chat>ul b{color:color-mix(in srgb,var(--m) 50%,#fff)}
+@keyframes xh-tan{0%{opacity:0;transform:translateY(6px)}4%,82%{opacity:1;transform:none}to{opacity:0}}
+
+/* kính trong: nhìn xuyên được cảnh phía sau. Làm nhòe chỉ trên máy có chuột, điện thoại thì khỏi để đỡ nóng máy */
+#xh-toi>button,#xh-on>button,#xh-on>div,#xh-chat>button,#xh-chat>div{border:1px solid rgba(255,255,255,.2);background:rgba(24,16,12,.34);text-shadow:0 1px 2px #000,0 0 5px rgba(0,0,0,.6)}
+.xh>button:hover{background:rgba(24,16,12,.6)}
+@media(pointer:fine){#xh-on>div,#xh-chat>div{backdrop-filter:blur(7px) saturate(1.25)}}
+@media(pointer:coarse){#xh-on>div,#xh-chat>div{background:rgba(24,16,12,.5)}}
+@media(prefers-reduced-transparency:reduce){#xh-toi>button,#xh-on>button,#xh-on>div,#xh-chat>button,#xh-chat>div{background:rgba(24,16,12,.94);backdrop-filter:none}}
+
+/* lời mời và lời báo */
+#xh-moi{left:50%;bottom:calc(20px + var(--ab));transform:translateX(-50%);z-index:70;display:grid;gap:8px;width:min(440px,calc(100vw - 24px))}
+#xh-moi article{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px;border:1px solid var(--vang);border-radius:10px;background:rgba(27,17,12,.97);box-shadow:0 10px 40px rgba(0,0,0,.65);animation:xh-len .25s ease-out}
+#xh-moi article img{width:46px;height:46px;border-radius:50%;object-fit:cover;object-position:50% 0}
+#xh-moi article p{flex:1 1 180px;margin:0;font-size:16px}
+#xh-moi article button{flex:1 1 90px;padding:6px 16px}
+#xh-moi .chinh,#xh-bang .chinh{background:linear-gradient(#f4d890,#d9a94d);border-color:#f8e3ae;color:#2a1708}
+@keyframes xh-len{from{opacity:0;transform:translateY(14px)}}
+
+/* bảng giữa màn hình: đăng nhập, đăng kí, chọn trò để mời */
+#xh-bang{position:fixed;inset:0;z-index:80;display:grid;overflow:auto;padding:calc(12px + var(--at)) calc(12px + var(--ar)) calc(12px + var(--ab)) calc(12px + var(--al));background:rgba(12,7,5,.72);font:16px/1.45 "Segoe UI",Arial,sans-serif;color:var(--kem)}
+#xh-bang>div{position:relative;margin:auto;width:min(460px,100%);padding:22px;border:1px solid var(--vien);border-radius:12px;background:#21150f;box-shadow:0 20px 70px rgba(0,0,0,.75)}
+#xh-bang h2{margin:0 44px 4px 0;font:700 27px/1.2 var(--tua);color:#fff}
+#xh-bang p{margin:0 0 14px;color:var(--mo)}
+#xh-bang .tat{position:absolute;right:10px;top:10px;width:44px;padding:0;border:0;background:none;display:grid;place-items:center}
+#xh-bang [role=tablist]{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:16px}
+#xh-bang form{display:grid;gap:12px}
+#xh-bang label{display:grid;gap:4px;font-size:15px;font-weight:600}
+#xh-bang label small{font-weight:400;color:var(--mo)}
+#xh-bang input{width:100%;min-height:48px;padding:8px 12px;font:inherit;font-size:17px;color:#fff;border:1px solid var(--vien);border-radius:6px;background:rgba(0,0,0,.35);user-select:text;-webkit-user-select:text}
+#xh-bang input:focus-visible{outline:2px solid var(--vang)}
+#xh-bang fieldset{margin:0;padding:0;border:0}
+#xh-bang legend{padding:0;margin-bottom:6px;font-size:15px;font-weight:600}
+#xh-bang fieldset>div{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
+#xh-bang fieldset button{min-height:0;padding:0;aspect-ratio:3/4;overflow:hidden;border-radius:6px;background:var(--m)}
+#xh-bang fieldset img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+#xh-bang fieldset [aria-pressed=true]{outline:3px solid var(--vang);outline-offset:1px}
+#xh-bang .loi{margin:0;color:#ffb3a8;min-height:1.45em}
+#xh-bang .loi:empty{min-height:0}
+#xh-bang .chinh{min-height:54px;font-size:19px}
+#xh-bang .chinh:disabled{opacity:.55}
+#xh-bang .tro{display:grid;gap:8px}
+#xh-bang .tro button{position:relative;min-height:92px;padding:10px 16px;text-align:left;font-size:20px;color:#fff;overflow:hidden;background:linear-gradient(90deg,rgba(20,11,8,.9),rgba(20,11,8,.15)),var(--a) center 30%/cover;text-shadow:0 1px 5px #000}
+#xh-bang .tro button:hover{border-color:#ffe6a6}
+
+#xh-bang [role=tab][aria-selected=true]{color:#2a1708}
+
+/* phòng chờ của ba trò: hai nút nhỏ ở hàng trên cùng, bấm mới xổ xuống. --xp: chừa chỗ cho nút của trò */
+body[data-xh=dua]{--xp:28px}
+body:is([data-xh=ban],[data-xh=con]){--xp:calc(clamp(14px,3vw,40px) + 170px)} /* quay lại, cài đặt, hướng dẫn */
+body:is([data-xh=dua],[data-xh=ban],[data-xh=con]) #xh-on{right:calc(var(--xp) + var(--ar))}
+body:is([data-xh=dua],[data-xh=ban],[data-xh=con]) #xh-toi.co{display:none}
+body:is([data-xh=dua],[data-xh=ban],[data-xh=con]) #xh-toi{left:auto;right:calc(var(--xp) + 172px + var(--ar))}
+body:is([data-xh=dua],[data-xh=ban],[data-xh=con]) #xh-chat{left:auto;right:calc(var(--xp) + 114px + var(--ar));top:calc(12px + var(--at));bottom:auto;justify-items:end;width:min(330px,calc(100vw - var(--xp) - 130px))}
+body:is([data-xh=dua],[data-xh=ban],[data-xh=con]) #xh-chat>button span{display:none}
+body:is([data-xh=dua],[data-xh=ban],[data-xh=con]) #xh-chat{grid-auto-flow:dense}
+body:is([data-xh=dua],[data-xh=ban],[data-xh=con]) #xh-chat>button{grid-row:1;justify-self:end}
+body:is([data-xh=dua],[data-xh=ban],[data-xh=con]) #xh-chat>ul{margin:6px 0 0;text-align:right}
+/* phòng chờ nhiều chữ phía sau: bảng đậm hơn một chút cho dễ đọc */
+body:is([data-xh=dua],[data-xh=ban],[data-xh=con]) :is(#xh-on,#xh-chat)>div{background:rgba(24,16,12,.72)}
+body[data-xh=dua] #pc-dau{padding-right:calc(204px + var(--ar))}
+
+@media(max-width:900px),(max-height:500px){
+  body:is([data-xh=dua],[data-xh=ban],[data-xh=con]) #xh-chat>ul{display:none} /* phòng chờ trên điện thoại kín chữ: chỉ báo số câu mới */
+  body[data-xh=chon] #cd{padding-top:calc(70px + var(--at));padding-bottom:calc(68px + var(--ab))}
+}
+@media(max-width:700px) and (orientation:portrait){
+  body[data-xh=dua]{--xp:12px}
+  body[data-xh=dua] #pc-dau{padding:calc(66px + var(--at)) 14px 10px}
+  #xh-on{width:200px}
+  body[data-xh=xa] #xh-on{top:calc(178px + var(--at))}
+  body.ta[data-xh=xa] #xh-chat{bottom:calc(220px + var(--ab))}
+  #xh-bang fieldset>div{grid-template-columns:repeat(4,1fr)}
+  #xh-bang fieldset button{aspect-ratio:1}
+}
+@media(max-height:500px){
+  #xh-on>div{max-height:calc(100dvh - 120px)}
+  body[data-xh=xa] #xh-on{top:calc(12px + var(--at));right:calc(122px + var(--ar))}
+  body.ta[data-xh=xa] #xh-chat{left:50%;top:calc(12px + var(--at));bottom:auto;transform:translateX(-50%);width:min(300px,40vw);display:flex;flex-direction:column-reverse;align-items:center}
+  body.ta[data-xh=xa] #xh-chat>ul{order:1;margin:6px 0 0;text-align:center}
+  body[data-xh=xa][data-xa=cao] #xh-on{right:calc(178px + var(--ar))} /* bản đồ nhỏ ẩn, ba nút lên sát góc */
+  #xh-chat ol{max-height:min(34vh,130px)}
+  #xh-bang>div{width:min(680px,100%);padding:14px 18px}
+  #xh-bang p{margin-bottom:8px}
+  #xh-bang fieldset button{aspect-ratio:1}
+  #xh-bang .dk{grid-template-columns:1fr 1fr}
+  #xh-bang .dk :is(fieldset,.loi,.chinh){grid-column:1/-1}
+  #xh-bang .tro{grid-template-columns:repeat(3,1fr)}
+}
+@media(prefers-reduced-motion:reduce){#xh-moi article{animation:none}}

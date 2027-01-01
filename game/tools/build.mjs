@@ -8,12 +8,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
+import {promisify} from 'node:util';
 import zlib from 'node:zlib';
 import esbuild from 'esbuild';
 import {ANH_HUNG} from '../src/data/heroes.js';
 import {docXa} from './bake-village.mjs';
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const nenChat = promisify(zlib.brotliCompress);
 const src = (...p) => path.join(GOC, 'src', ...p);
 const doc = (...p) => fs.readFileSync(src(...p), 'utf8');
 // tệp của anh hùng đặt theo tên tiếng Anh, trong game thì tìm theo mã: [mã, tệp]
@@ -21,6 +23,19 @@ const TEP_ANH_HUNG = ANH_HUNG.map(q => [q.id, q.ten.toLowerCase() + '.json']).so
 const NEN_SAN = /\.(js|json|hero|model)$/; // máy chủ biết các đuôi này đã nén: server/index.mjs
 const co = ten => process.argv.includes('--' + ten);
 const ra = path.resolve(process.argv.find(a => a.startsWith('--out='))?.slice(6) || (co('online') ? path.join(GOC, 'server', 'public', 'index.html') : path.join(GOC, '..', 'game.html')));
+
+// Mã của bản web, mỗi chế độ một gói: [khóa trong window.BANG.ma, tên tệp ra, điểm bắt đầu trong src]. ui/loading/online.js chọn đúng gói
+const GOI_MA = [
+  ['xa', 'village', 'main-village.js'],
+  ['tet', 'village-festival', 'main-village-festival.js'],
+  ['dua', 'race', 'main-race.js'],
+  ['ban', 'shooter', 'main-shooter.js'],
+  ['con', 'nem-con', 'main-nem-con.js'],
+  ['hoc', 'learn', 'main-learn.js'],
+  ['xo', 'tic-tac-toe', 'main-tic-tac-toe.js'],
+  ['xh', 'social', 'social', 'index.js'], // đăng nhập, danh sách online, chat: mọi trang đều tải, sau cùng
+  ['bake', 'bake', 'main-bake.js'] // chỉ tools/bake-village.mjs mở
+];
 
 // "</script" nằm trong mã sẽ làm trình duyệt đóng thẻ sớm
 const the = ma => `<script>${ma.replace(/<\/script/g, '<\\/script')}</script>`;
@@ -72,14 +87,22 @@ function dungMot() {
 
 // Bản web: trang vỏ nhỏ để màn tải hiện ngay, mọi thứ khác là tệp riêng trong t/, tên có mã nội dung.
 // Trang nào chỉ tải thứ trang đó cần, xem src/ui/loading/assets.js.
-function dungMang() {
-  const t = performance.now(), goc = path.dirname(ra), kho = path.join(goc, 't'), dung_ = new Set();
+async function dungMang() {
+  const t = performance.now(), goc = path.dirname(ra), kho = path.join(goc, 't'), dung_ = new Set(), dangNen = [];
   fs.mkdirSync(kho, {recursive: true});
   // Tệp nặng nén sẵn mức chặt nhất ngay lúc dựng, như tệp xã: máy chủ miễn phí yếu, vừa thức dậy không phải nén lại.
   // Tên mang mã của nội dung chưa nén nên chỉ nén lại khi nội dung đổi. Chữ b trong tên: tệp trên đĩa đã nén
   const luu = (f, b) => {
-    if (!fs.existsSync(path.join(kho, f)))
-      fs.writeFileSync(path.join(kho, f), NEN_SAN.test(f) ? zlib.brotliCompressSync(b, {params: {[zlib.constants.BROTLI_PARAM_QUALITY]: 11, [zlib.constants.BROTLI_PARAM_LGWIN]: 22, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: b.length}}) : b);
+    const q = path.join(kho, f);
+    if (fs.existsSync(q))
+      return;
+    if (!NEN_SAN.test(f))
+      return fs.writeFileSync(q, b);
+    // nén nhiều tệp cùng lúc; ghi tên tạm rồi mới đổi tên để lỡ dừng giữa chừng không còn tệp dở
+    dangNen.push(nenChat(b, {params: {[zlib.constants.BROTLI_PARAM_QUALITY]: 11, [zlib.constants.BROTLI_PARAM_LGWIN]: 22, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: b.length}}).then(n => {
+      fs.writeFileSync(q + '.tam', n);
+      fs.renameSync(q + '.tam', q);
+    }));
   };
   const ghi = (ten, duoi, b) => {
     b = Buffer.from(b);
@@ -116,16 +139,19 @@ function dungMang() {
   for (const [id, f] of TEP_ANH_HUNG)
     hero[id] = ghi(f.slice(0, -5), 'hero', dongHero(JSON.parse(doc('models', 'heroes', f))));
   const xa = docXa(); // xã dựng sẵn
-  // Mã game: mỗi chế độ một gói riêng, ui/loading/online.js chọn đúng gói. Không dùng `splitting` để tách phần chung:
+  // Không dùng `splitting` để tách phần chung:
   // nó buộc mã chạy kiểu module (nghiêm ngặt), chỗ gán vào thuộc tính chỉ đọc đang bị bỏ qua sẽ thành lỗi, Shoot không mở được
-  const ma = {xa: ghi('main', 'js', goi('main-online.js'))[0], ban: ghi('shooter', 'js', goi('main-shooter.js'))[0], con: ghi('nem-con', 'js', goi('main-nem-con.js'))[0], hoc: ghi('learn', 'js', goi('main-learn.js'))[0]};
+  const ma = {};
+  for (const [k, ten, ...tep] of GOI_MA)
+    ma[k] = ghi(ten, 'js', goi(...tep))[0];
 
   let trang = doc('ui', 'page.html');
-  trang = thay(trang, '/*KIEU*/', '\n' + doc('ui', 'style.css') + doc('network', 'lobby.css'));
-  trang = thay(trang, '<!--MA-->', doc('network', 'lobby.html'));
+  trang = thay(trang, '/*KIEU*/', '\n' + doc('ui', 'style.css'));
+  trang = thay(trang, '<!--MA-->', ''); // khung riêng của từng chế độ nằm trong gói mã của nó
   trang = thay(trang, '<!--BAN-->', 'mang');
   trang = thay(trang, '<!--APP-->', khaiBaoApp(ghi));
   trang = thay(trang, '<!--TAI-->', the(`window.BANG=${JSON.stringify({ma, data, hero, ...(xa && {xa})})};` + goi('ui', 'loading', 'online.js')));
+  await Promise.all(dangNen);
   // bản dựng cũ: chỉ dọn tệp đúng kiểu tên của mình
   for (const q of Object.values(xa || {}))
     dung_.add(path.basename(q[0]));
@@ -176,7 +202,7 @@ function dongHero(d) {
 
 export const dung = () => co('online') ? dungMang() : dungMot();
 
-dung();
+await dung();
 
 if (co('watch')) {
   console.log('Đang theo dõi src. Bấm Ctrl+C để dừng.');
@@ -184,7 +210,7 @@ if (co('watch')) {
   fs.watch(src(), {recursive: true}, () => {
     clearTimeout(hen);
     hen = setTimeout(() => {
-      try { dung(); } catch (e) { console.error(e.message); }
+      Promise.resolve().then(dung).catch(e => console.error(e.message));
     }, 150);
   });
 }

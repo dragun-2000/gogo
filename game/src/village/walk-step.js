@@ -1,10 +1,10 @@
 // Một nhịp đi, chạy, nhảy, cưỡi và đáp của mình trong xã
-import {QUA_NHA, TOC_BAY, TOC_CUOI, HE_NHANH, BAY_CAO} from './skills.js';
+import {QUA_NHA, TOC_BAY, TOC_CUOI, HE_NHANH, BAY_CAO} from './riding.js';
 
 const TOC = 6; // chạy trong xã, mét mỗi giây
 const TOC_NHANH = 9.5; // giữ Shift
 
-export function nhipDi(game, {phim, can, o, quay, vt, gocGan, dk, vuong, trong, hienNoi, nen, chieu, chieuCua, cong, khiCong, baoNoi}) {
+export function nhipDi(game, {phim, can, o, quay, vt, gocGan, dk, vuong, trong, hienNoi, nen, thu, danhDau, baoNoi}) {
   const {cl, me, VJ, GG} = game;
   // ---- mỗi nhịp
   let bienLuc = -9;
@@ -89,8 +89,8 @@ export function nhipDi(game, {phim, can, o, quay, vt, gocGan, dk, vuong, trong, 
       if (vt.bay <= 0 && xa_ < .15) {
         vt.dap = null;
         vt.y = nen.cao(vt.x, vt.z) ?? vt.y;
-        chieu.cuoi(vt, me.anh, false);
-        chieuCua(vt);
+        thu.cuoi(vt, me.anh, false);
+        danhDau(vt);
       }
     } else if (vt.cuoi) {
       // muốn hạ mà bên dưới là nhà, cây, sông thì giữ độ cao tới khi có chỗ trống
@@ -109,11 +109,6 @@ export function nhipDi(game, {phim, can, o, quay, vt, gocGan, dk, vuong, trong, 
       if (vt.h <= 0)
         vt.h = vt.vh = 0;
     }
-    // vào cổng thì mở sảnh
-    const g = vt.bay < 2 && Math.hypot(vt.x - cong.x, vt.z - cong.z) < 1.3;
-    if (g && !cong.trong && !o.khoa)
-      khiCong();
-    cong.trong = g;
     baoNoi();
   };
   return {buocDi};

@@ -1,9 +1,10 @@
-// Nối cảnh vừa dựng với trận đua.
+// Nối cảnh vừa dựng với trận đua hoặc với xã.
 import * as T from 'three';
 import {napXong} from '../graphics/device.js';
-import {chayTran} from '../race/index.js';
+import {chayPhan} from '../race/run.js';
 
-export async function vaoTran(canh, chg, {chen, ...them} = {}) {
+// phan, viec: các phần của chế độ và chữ hiện ở màn tải (race/run.js)
+export async function vaoTran(canh, chg, phan, viec, them) {
   const {scene, cam, HET, R, Pt, D, sky, sun, INS, DP, PO, gy, rN} = canh;
 
   const doiCo = () => {
@@ -23,12 +24,12 @@ export async function vaoTran(canh, chg, {chen, ...them} = {}) {
     window.TAI.xong();
   };
 
-  const game = await chayTran({
+  const game = await chayPhan(phan, viec, {
     T, scene, cam, HET, R, Pt, D, sky, sun, INS, DP, PO, gy, rN, chg,
     tranh: canh.guong ? [canh.guong] : [],
     san: canh.san, nuoc: canh.nuoc || null, ghep: canh.ghep, thacMay: canh.thacMay,
     ...them,
-  }, chen);
+  });
   requestAnimationFrame(cho);
   return game;
 }

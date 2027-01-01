@@ -20,6 +20,9 @@ import lon from '../models/zodiac/pet-pig.model';
 const CON = {chuot: [chuot, 1.7, .16, .7], trau: [trau, 1.75, .22, .32], ho: [ho, 1.85, .25, .35], tho: [tho, 2.5, .3, .4], rong: [rong, 2, 0, 0], ran: [ran, 2.5, .03, .5], ngua: [ngua, 1.45, .3, .3], de: [de, 2.3, .22, .45], khi: [khi, 2.1, .3, .4], ga: [ga, 1.7, .18, .6], cho: [cho, 2.1, .26, .4], lon: [lon, 2.9, .16, .45]};
 const DOI_MAU = ['#ff6a26', '#3d9bff'];
 
+// cỡ phóng và hình của riêng một con, cho Cờ X O
+export const napMotThu = async k => { const d = await napNguoi(CON[k][0], '#ffd76a', true); return {g: SUC ? d.thua : d.g, m: d.m, to: CON[k][1], nhun: CON[k][2], nhip: CON[k][3]}; };
+
 export async function napLinhThu() {
   const L = await Promise.all(Object.entries(CON).map(async ([k, [url]]) => [k, await napNguoi(url, '#3d9bff', true)]));
   return Object.fromEntries(L.map(([k, d]) => {

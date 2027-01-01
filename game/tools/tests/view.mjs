@@ -3,20 +3,18 @@
 // vĩ, kinh, hướng, ngẩng, góc chép từ địa chỉ Google Maps; cao là mét trên mặt đường (xe chụp cao chừng 2,4 m).
 // Thêm --online để chụp bản chơi chung (xã dựng sẵn).
 // Kinh độ dạng s=... và vĩ độ dạng t=... thì hiểu là mét dọc và lệch ngang tính từ ngã tư trung tâm.
-import {spawn} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {mo} from './browser.mjs';
+import {moMay} from './server.mjs';
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const ra = path.resolve(process.argv.find(a => a.startsWith('--out='))?.slice(6) || '.');
 const cho = process.argv.slice(2).filter(a => !a.startsWith('--')).map(a => { const [ten, q] = a.split(':'); return [ten, q.split(',')]; });
 fs.mkdirSync(ra, {recursive: true});
 const CONG = 18000 + process.pid % 1000, mang = process.argv.includes('--online');
-const mc = mang && spawn(process.execPath, [path.join(GOC, 'game/server/index.mjs')], {env: {...process.env, PORT: CONG}, stdio: ['ignore', 'pipe', 'inherit']});
-if (mc)
-  await new Promise((r, hong) => { mc.stdout.once('data', r); mc.once('exit', () => hong(Error('máy chủ không mở được'))); });
+const {mc} = mang ? await moMay(CONG) : {};
 const [RONG, CAO] = (process.argv.find(a => a.startsWith('--rong='))?.slice(7) || '1024x768').split('x').map(Number), b = await mo(RONG, CAO); // --rong=1920x1080
 try {
   const p = await b.tab();

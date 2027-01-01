@@ -1,16 +1,18 @@
 // Thử chơi chung: mở máy chủ, cho nhiều người máy nối vào qua mạng thật rồi đua trọn một trận.
 //   node tools/tests/online.mjs [số người = 8] [trễ mạng một chiều, ms = 0] [rung thêm, ms = 0] [máy Đội Rồng = 0] [máy Đội Tiên = 0]
 // Hỏng nếu có người không vào được, trận không kết thúc, vị trí tính lại không khớp, hoặc máy chủ chạy không kịp.
-import {spawn} from 'node:child_process';
-import {fileURLToPath} from 'node:url';
 import {goiPhim, moViTri, NHAY, PHAI, SO_NGUOI, TRAI} from '../../src/network/protocol.js';
+import {moMay, taoTk} from './server.mjs';
 
 const [SO = SO_NGUOI, TRE = 0, RUNG = 0, MAY0 = 0, MAY1 = 0] = process.argv.slice(2).map(Number);
 const DUA = SO + MAY0 + MAY1; // số người chạy phải có trong trận
 const CONG = 18000 + process.pid % 2000;
 const cho = ms => new Promise(r => setTimeout(r, ms));
-const mc = spawn(process.execPath, [fileURLToPath(new URL('../../server/index.mjs', import.meta.url))], {env: {...process.env, PORT: CONG}, stdio: ['ignore', 'pipe', 'inherit']});
-await new Promise((ok, hong) => { mc.stdout.once('data', ok); mc.once('exit', () => hong(Error('máy chủ không mở được'))); });
+const may = await moMay(CONG), {mc} = may;
+
+const {goc} = may, TUONG = ['trung-trac', 'son-tinh', 'lac-long-quan'];
+// mỗi người máy một tài khoản; người thứ 99 đến khi phòng đã đủ
+const TK = new Map(await Promise.all([...Array(SO).keys(), 99].map(async i => [i, await taoTk(goc, 'nguoi' + String(i).padStart(3, '0'), 'Người ' + i, TUONG[i % 3])])));
 
 // Trễ và rung nhưng vẫn giữ đúng thứ tự, như TCP
 const tre = () => {
@@ -33,16 +35,16 @@ class NguoiMay {
     this.tin = 0;
     this.xong = new Promise(r => { this.khiXong = r; });
     const vao = tre(), ra = tre();
-    const w = this.w = new WebSocket(`ws://localhost:${CONG}/noi`);
+    const w = this.w = new WebSocket(`ws://localhost:${CONG}/noi`, {headers: {cookie: TK.get(i).ck}});
     w.binaryType = 'arraybuffer';
     this.gui = x => { const d = x instanceof ArrayBuffer ? x : JSON.stringify(x); byteDi += d.byteLength ?? d.length; ra(() => { if (w.readyState === 1) w.send(d); }); };
-    w.onopen = () => this.gui({k: 'vao', canh: 1, ten: 'Người ' + i, anh: ['trung-trac', 'son-tinh', 'lac-long-quan'][i % 3]});
+    w.onopen = () => this.gui({k: 'vao', dua: 1, canh: 1});
     w.onmessage = e => { byteVe += e.data.byteLength ?? Buffer.byteLength(e.data); vao(() => this.nhan(e.data)); };
   }
   nhan(d) {
     if (typeof d == 'string') {
       const x = JSON.parse(d);
-      if (x.k === 'chao') { this.id = x.id; this.gui({k: 'vaophong'}); }
+      if (x.k === 'chao') { this.id = x.id; this.gui({k: 'vaophong', ma: 'CD01'}); }
       else if (x.k === 'phong') { this.p = x; this.ghe = x.ghe.findIndex(g => g?.id === this.id); }
       else if (x.k === 'loi') this.day = true;
       else if (x.k === 'tran') { this.tran = x; this.ke = performance.now(); this.hen = setInterval(() => { for (; this.ke <= performance.now(); this.ke += 20) this.lai(); }, 5); }
@@ -89,7 +91,7 @@ try {
   if (trungAnh()) loi.push('hai người trùng anh hùng');
   if (SO > 1) {
     const k = L.find(p => p !== chu), cua = p => p.p.ghe.find(g => g?.id === p.id).anh, cu = cua(k);
-    k.gui({k: 'nv', ten: 'Người ' + k.i, anh: cua(chu)});
+    k.gui({k: 'nv', anh: cua(chu)});
     await cho(200 + 3 * (TRE + RUNG));
     if (cua(k) !== cu || trungAnh()) loi.push('giành được anh hùng người khác đã chọn');
   }

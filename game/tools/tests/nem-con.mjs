@@ -2,10 +2,10 @@
 //   node tools/tests/nem-con.mjs             chạy trên ../game.html và server/public đã dựng
 //   node tools/tests/nem-con.mjs --tran=12   chỉ cho máy đấu máy nhiều trận ở cả ba mức, để xem hai đội và mười hai nhân vật có cân sức không
 // Hỏng nếu: ném sai chỗ, nổ không trúng cả vùng, một trong 24 chiêu không ăn, gió, cây còn, chuộc bạn, đồ nghề hỏng, nút bấm không ăn hoặc đè nhau, xe không chạy, trận không kết thúc.
-import {spawn} from 'node:child_process';
 import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {mo} from './browser.mjs';
+import {moMay} from './server.mjs';
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..'), CONG = 16000 + process.pid % 1000;
 const doi = ten => process.argv.find(a => a.startsWith('--' + ten + '='))?.split('=').slice(1).join('=');
@@ -206,9 +206,8 @@ const choi = async (b, dt) => { // bấm nút thật như người chơi
 };
 
 const web = async b => { // bản web: từ màn chọn chế độ bấm vào, chỉ tải phần của khu đấu
-  const mc = spawn(process.execPath, [path.join(GOC, 'server', 'index.mjs')], {env: {...process.env, PORT: CONG}, stdio: ['ignore', 'pipe', 'inherit']});
+  const {mc} = await moMay(CONG);
   try {
-    await new Promise((r, hong) => { mc.stdout.once('data', r); mc.once('exit', () => hong(Error('máy chủ không mở được'))); });
     const p = await b.tab(), den = async (dk, giay, ten) => { for (let i = 0; i < giay * 5; i++) { if (await p.chay(dk).catch(() => false)) return; await cho(200); } throw Error('chờ quá lâu: ' + ten); };
     await p.goi('Page.navigate', {url: `http://localhost:${CONG}/`});
     await den(`!!document.getElementById('cd-con')`, 10, 'nút Ném còn ở màn chọn chế độ');

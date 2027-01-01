@@ -1,13 +1,12 @@
 // Chuột của Shoot trên máy tính, bấm và rê bằng chuột thật của trình duyệt: khoá con trỏ, tâm đi đúng theo tay, khoá lại sau khi bấm Esc.
 //   node tools/tests/mouse.mjs [--con] [--anh=THƯ_MỤC]     --con: thử ném còn
-import {spawn} from 'node:child_process';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {mo} from './browser.mjs';
+import {moMay} from './server.mjs';
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..'), CONG = 17000 + process.pid % 1000, ANH = process.argv.find(a => a.startsWith('--anh='))?.slice(6);
-const mc = spawn(process.execPath, [path.join(GOC, 'server', 'index.mjs')], {env: {...process.env, PORT: CONG}, stdio: ['ignore', 'pipe', 'inherit']});
-await new Promise(r => mc.stdout.once('data', r));
+const {mc} = await moMay(CONG);
 process.on('exit', () => mc.kill());
 const b = await mo(1280, 720), cho = ms => new Promise(r => setTimeout(r, ms));
 let hong = 0;

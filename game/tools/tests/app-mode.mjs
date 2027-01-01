@@ -1,19 +1,17 @@
 // Thử chơi trọn màn hình trên điện thoại giả lập: khai báo app, chạm thì mở toàn màn hình, lời nhắc cài. Khoảng nửa phút.
 //   node tools/tests/app-mode.mjs [--shots=THƯ_MỤC]
-import {spawn} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import {fileURLToPath} from 'node:url';
 import {mo} from './browser.mjs';
+import {dangKi, moMay} from './server.mjs';
 
 const ANH = process.argv.find(a => a.startsWith('--shots='))?.slice(8);
 const CONG = 18000 + process.pid % 2000, GOC = `http://localhost:${CONG}`;
 const cho = ms => new Promise(r => setTimeout(r, ms));
 const loi = [], ok = (dk, t) => { if (!dk) loi.push(t); };
-const mc = spawn(process.execPath, [fileURLToPath(new URL('../../server/index.mjs', import.meta.url))], {env: {...process.env, PORT: CONG}, stdio: ['ignore', 'pipe', 'inherit']});
+const {mc} = await moMay(CONG);
 let b;
 try {
-  await new Promise((r, hong) => { mc.stdout.once('data', r); mc.once('exit', () => hong(Error('máy chủ không mở được'))); });
   b = await mo();
   const p = await b.tab();
   const co = (width, height) => p.goi('Emulation.setDeviceMetricsOverride', {width, height, deviceScaleFactor: 1, mobile: true});
@@ -38,15 +36,15 @@ try {
   await p.goi('Page.bringToFront'); // thẻ chưa được đưa lên trước thì trình duyệt từ chối toàn màn hình
   await p.goi('Page.navigate', {url: GOC + '/status'});
   await den(`location.pathname == '/status'`, 10, 'máy chủ trả lời');
-  // người mới mở thẳng đường dẫn phòng đua: ô tên hiện ra và phải nhận được cú chạm thật
+  // người mới mở thẳng đường dẫn phòng đua: bảng đăng kí hiện ra, gõ và chạm như thật thì vào được phòng
   await p.goi('Page.navigate', {url: GOC + '/#dua=1&m=1'});
-  await den(`document.querySelector('#cd form:not([hidden]) button')`, 20, 'ô tên của người mới');
+  await den(`document.querySelector('#xh-bang')`, 20, 'bảng đăng nhập của người mới');
   await cho(300);
-  await bam('#cd form button');
-  await den(`sessionStorage['chaybay.ten'] && !document.getElementById('cd')`, 20, 'chạm Vào phòng thì vào được phòng đua');
+  await anh('0-dang-nhap');
+  await dangKi(p, bam);
+  await den(`!document.getElementById('cd') && !document.getElementById('xh-bang')`, 20, 'đăng kí xong thì vào được phòng đua');
   await p.goi('Page.navigate', {url: GOC + '/status'});
   await den(`location.pathname == '/status'`, 10, 'máy chủ trả lời');
-  await p.chay(`sessionStorage['chaybay.ten'] = 'Minh'; sessionStorage['chaybay.dk'] = 1; 0`); // có tên thì mới vào thẳng phòng đua
   await p.goi('Page.navigate', {url: 'about:blank'});
   await p.goi('Page.navigate', {url: GOC + '/'});
   await den(`document.getElementById('cd-app')`, 20, 'lời nhắc cài ở màn chọn chế độ');

@@ -1,16 +1,15 @@
 // Đo bộ nhớ từng cảnh sau khi dọn rác. Hỏng nếu vượt mức: thường là do có hàm sống lâu còn giữ lưới dựng tạm.
 //   node tools/tests/memory.mjs
-import {spawn} from 'node:child_process';
 import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {mo} from './browser.mjs';
+import {moMay} from './server.mjs';
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const mot = path.join(GOC, '..', 'game.html');
 // bản web chia thành nhiều gói nên phải mở qua máy chủ
 const CONG = 13000 + process.pid % 1000;
-const mc = spawn(process.execPath, [path.join(GOC, 'server', 'index.mjs')], {env: {...process.env, PORT: CONG}, stdio: ['ignore', 'pipe', 'inherit']});
-await new Promise((r, hong) => { mc.stdout.once('data', r); mc.once('exit', () => hong(Error('máy chủ không mở được'))); });
+const {mc} = await moMay(CONG);
 process.on('exit', () => mc.kill());
 const CAC = [ // tên, trang, phần sau #, mức cho phép (MB), chờ tới khi nào mới đo
   ['Tham quan', `http://localhost:${CONG}/`, '#xa=1', 220],

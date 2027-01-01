@@ -1,10 +1,10 @@
 // Máy quay phim: mở bản chơi chung chạy ẩn, đặt máy quay ở bất cứ đâu trong xã, vẽ từng khung hình theo đồng hồ riêng nên phim luôn mượt.
 // Toạ độ: x đông, y bắc (mét, như village/region/places.js), h là mét trên mặt đất tại chỗ đó.
-import {spawn} from 'node:child_process';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {build} from 'esbuild';
 import {mo} from '../tests/browser.mjs';
+import {moMay as moMayThu} from '../tests/server.mjs';
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const ngu = ms => new Promise(r => setTimeout(r, ms));
@@ -75,8 +75,7 @@ const TRONG_TRANG = () => {
 
 export async function moMay(rong = 1920, cao = 1080) {
   const cong = 21000 + process.pid % 4000;
-  const mc = spawn(process.execPath, [path.join(GOC, 'server/index.mjs')], {env: {...process.env, PORT: cong}, stdio: ['ignore', 'pipe', 'inherit']});
-  await new Promise((r, hong) => { mc.stdout.once('data', r); mc.once('exit', () => hong(Error('máy chủ không mở được'))); });
+  const {mc} = await moMayThu(cong);
   const b = await mo(rong, cao);
   const dong = async () => { await b.dong(); mc.kill(); };
   try {

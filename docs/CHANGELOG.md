@@ -2,6 +2,48 @@
 
 Việc đã làm, số đo và lý do chọn, mới ở trên. Mỗi mục ghi theo lúc nó được viết: các dòng "chờ duyệt", "chưa đưa lên web" có thể đã cũ. Việc còn dở hiện nay: `IN-PROGRESS.md`.
 
+## Kho tài khoản Postgres (02/01/2027)
+
+Theo lời người dùng, cho máy chủ riêng Ubuntu 32 GB. Dùng chung database đang chạy ở đó, bảng của game nằm trong lược đồ riêng `lac_hong`. Cách cài: `SETUP.md`.
+
+- Chọn Postgres thay Firebase vì máy riêng có ổ đĩa: không có hạn mức ghi mỗi ngày, mất mạng ra ngoài vẫn đăng kí được. Firebase vẫn còn trong mã, dùng khi không khai `DATABASE_URL`.
+- Trận đấu và vị trí vẫn ở trong bộ nhớ, không đụng kho. Ghi gộp như cũ; kho tắt thì giữ trong hàng rồi ghi bù.
+- Thêm thư viện `pg`, chỉ máy chủ dùng, không vào trang web.
+- Đo trên máy Windows đang làm, 50.000 tài khoản: mở kho 0,75 giây; ghi 350 người một lượt làm máy chủ bận 4,6 ms (ghi tệp như cũ: đứng 954 ms).
+
+## Cờ X O nhập vai (02/01/2027)
+
+Theo lời người dùng. **Chưa đưa lên web.** Luật, điều khiển, số đo: `TIC-TAC-TOE.md`.
+
+- Trò mới trong mục Giải trí: hai con giáp đứng trên bục trống giữa hồ sen, ném còn vào ô thành quân X hoặc O.
+- **Bàn không giới hạn**, năm quân thẳng hàng là thắng. Bản đầu ba nhân ba ô đã bỏ theo lời người dùng.
+- Ba mức máy, hoặc hai người một máy. Thắng thì linh thú chạy dọc hàng quân.
+
+## Tài khoản, chơi online, chat chung, tham quan gọn, ảnh nền điện ảnh (02/01/2027)
+
+Theo lời người dùng. **Chưa đưa lên web.** Kế hoạch và các quyết định: `ONLINE-PLAN.md`; luồng: `FLOW.md`.
+
+- **Tài khoản** bằng tên đăng nhập và mật khẩu, không hỏi email. Lưu ở Firestore.
+- **Tham quan** bỏ hẳn phần chiến trường. Ai có tài khoản thì mọi người thấy; rời đi thì nhân vật đứng yên đúng chỗ.
+- **Danh sách online, lời mời, chat chung** trên mọi trang, kiểu kính trong, tự thu lại. Trong trận thì ẩn hết.
+- **Sáu phòng đua** thay cho một phòng.
+- **Ảnh nền mới** cho Shoot, Loạn 12 Linh Thú, Chạy đua: dựng từ nhân vật và bản đồ thật của game.
+- **Tách mã**: xã và đua thành hai gói, chat là gói riêng tải sau.
+- **Lời chỉ dẫn lần đầu** ở mọi màn: ô nhỏ chỉ thẳng vào nút, không phủ tối, không chặn bấm; trong trận tự sang câu sau 6,5 giây. Xem một lần rồi thôi, nút "?" để xem lại.
+- **Trang quản trị** `/quan-tri`: tài khoản, số lượt và lịch sử truy cập, đổi tên, đặt mật khẩu, khóa, xóa.
+- **Rà lại mã máy chủ**, sửa chín lỗi: hai máy chủ chạy chồng nhau làm mất tài khoản; mở nhiều thẻ làm đầy chỗ nối; gửi dồn để dò mật khẩu; nhận lời mời khi đang ngồi phòng khác; hết phiên không nối lại được; tài khoản xóa rồi sống lại; đổi người ở thẻ khác; tên bị từ chối vẫn đổi anh hùng; ghi kho quá dày.
+- **Shoot: máy đấu có lúc làm hỏng trận** (có từ trước, hiếm gặp): đang cứu đồng đội mà quên chỗ đến thì lỗi, trong trận online có thể làm dừng máy chủ. Đã sửa (`shooter/bots.js`), 60 trận máy đấu máy không gặp lại.
+- **Nét hơn mà nhanh hơn** ở Tham quan: vẽ đúng số điểm ảnh của màn hình, phóng to có làm nét, xếp vật gần vẽ trước. Người dùng xin nét và tối ưu 100 lần: không làm được theo nghĩa đen, số đo thật ở bảng dưới.
+
+| Tham quan, máy i3-12100, 1280×720 | Trước | Sau |
+|---|---|---|
+| Tải lần đầu | 12,8 MB | 11,9 MB |
+| Mã phải tải | 0,54 MB | 0,45 MB |
+| Mỗi khung hình | 15,4 ms | 11,5 đến 12,4 ms |
+| Bộ nhớ | 181 MB | 172 MB |
+
+Đua, Shoot và ném còn giữ nguyên tốc độ.
+
 ## Loạn 12 Linh Thú: ném thẳng, câu xa, bớt mất máu, trái tim hồi máu (01/01/2027)
 
 Theo lời người dùng. **Đã đưa lên web** ngày 01/01/2027 (bản `206753f`) theo lời người dùng. Luật đầy đủ: `NEM-CON.md`.

@@ -9,6 +9,17 @@ main.js ─► scenes/stage-N/index.js ─► scenes/enter-race.js ─► race/i
 
 Mỗi lần mở trang chỉ dựng một cảnh, ghi trong địa chỉ (`#c=1`, `#c=2`, `#c=3`). Đổi sang đường ở cảnh khác thì trang tải lại.
 
+Bản web có gói riêng cho từng chế độ, trang chỉ tải gói của chế độ đang vào (chọn ở `ui/loading/online.js`, bảng `GOI_MA` trong `tools/build.mjs`):
+
+| Gói | Chế độ |
+|---|---|
+| `main-village.js` | Tham quan |
+| `main-village-festival.js` | Tham quan có Đêm hội Tết (đang ẩn) |
+| `main-race.js` | Chạy đua |
+| `main-shooter.js`, `main-nem-con.js`, `main-learn.js` | Shoot, Loạn 12 Linh Thú, Học tập |
+| `social/index.js` | Đăng nhập, online, chat; tải sau khi trang đã hiện |
+| `main-bake.js` | Chỉ cho lệnh dựng sẵn xã |
+
 ## Thư mục `game/src`
 
 | Thư mục | Việc |
@@ -25,10 +36,14 @@ Mỗi lần mở trang chỉ dựng một cảnh, ghi trong địa chỉ (`#c=1`
 | `ui/hero-select/` | Màn chọn tướng của bản web: `stage.js` là sân khấu 3D, `index.js` nối với bảng chọn, `backdrops/` là phông nền từng người |
 | `village/` | Bản web: đi lại trong xã, bản đồ nhỏ, bản đồ lớn. `village/region/` dựng phần xã nằm ngoài dải dọc đường Hồ Chí Minh. Xem `MAP.md` |
 | `village/sound-panel.js` | Bảng âm thanh lúc tham quan |
+| `network/` | Đường dây tới máy chủ, dạng dữ liệu, phòng đua |
+| `social/` | Tài khoản, danh sách online, chat chung, lời mời. `session.js` nằm trong khung trang nên phải nhỏ |
+| `guide/` | Lời chỉ dẫn lần đầu và nút "?". Câu chữ từng màn ở `steps.js`; màn mới chỉ cần thêm một mục vào đó |
 | `shooter/` | Chế độ đấu súng. Xem `SHOOTER.md` |
 | `concert/` | Đêm hội Tết ở Ngã Ba: ngày đêm, sân khấu, đi hội ngay trong xã, màn xem, nhạc. Xem `CONCERT.md` |
 | `learn/` | Phần Học tập: lớp học, nhân vật, luật bài học, sổ học tập; nội dung từng bài ở `learn/lessons/`. Xem `ENGLISH-GAMES.md` mục 11 |
 | `nem-con/` | Loạn 12 Linh Thú (ném còn), dùng chung bản đồ với `shooter/`. Xem `NEM-CON.md` |
+| `tic-tac-toe/`, `main-tic-tac-toe.js` | Cờ X O trên bàn không giới hạn, mượn nhân vật của `nem-con/`. Xem `TIC-TAC-TOE.md` |
 | `network/` | Chơi chung: dữ liệu gửi qua mạng, phòng chờ. Máy chủ nằm ở `game/server/`. Xem `MULTIPLAYER.md` |
 | `data/` | Bảy đường chạy, ba mức khó, dữ liệu bản đồ |
 | `models/heroes/` | Tám nhân vật 3D và bộ động tác chung, đã đóng gói |
@@ -41,7 +56,7 @@ Mỗi lần mở trang chỉ dựng một cảnh, ghi trong địa chỉ (`#c=1`
 | Tốc độ, nhảy, máy điều khiển, về đích | `race/core/race-rules.js` |
 | Luật bẫy, sự kiện bất ngờ | `race/world/traps.js`; hình bẫy: `race/world/trap-models.js` |
 | Quân phục kích | luật và đòn: `race/world/ambush.js`; tìm chỗ nấp: `cover-finder.js`; hình: `ambush-models.js`; vẽ mỗi khung: `ambush-draw.js` |
-| Đi lại trong xã | trạng thái, đổi cách nhìn, dữ liệu mạng: `village/index.js`; phím và cần điều khiển: `controls.js`; một nhịp đi, nhảy, cưỡi: `walk-step.js`; chỗ đi được: `walkable.js`; vẽ và máy quay: `draw.js`; tên nơi: `place-names.js`; cổng chiến trường: `battle-gate.js` |
+| Đi lại trong xã | trạng thái, đổi cách nhìn, dữ liệu mạng: `village/index.js`; phím và cần điều khiển: `controls.js`; một nhịp đi, nhảy, cưỡi: `walk-step.js`; chỗ đi được: `walkable.js`; vẽ và máy quay: `draw.js`; cưỡi vật bay: `riding.js`; lời nói trên đầu: `speech.js`; tên nơi: `place-names.js`; các màn: `screens.js`; nối máy chủ: `online.js`; khởi động: `start-online.js` |
 | Trường mầm non | `scenes/stage-3/kindergarten.js`, chia tiếp: `kindergarten-gate.js`, `-walls.js`, `-classrooms.js`, `-playground.js` |
 | Anh hùng, tên chiêu, màu, thời gian hồi, tầm đánh | `data/heroes.js` |
 | Luật chiêu, cách máy ra chiêu và tránh vùng chiêu | `race/skills/skill-rules.js` (người và máy dùng chung) |
@@ -57,7 +72,7 @@ Mỗi lần mở trang chỉ dựng một cảnh, ghi trong địa chỉ (`#c=1`
 | Số hình chiêu vẽ đầy đủ cùng lúc | `race/skills/effects/pool.js` |
 | Biểu tượng chiêu | `ui/icons/` (mã ghép: `art-source/chon-tuong/icon.py`) |
 | Nút chiêu, thẻ chọn anh hùng và danh sách chiêu (dùng chung cho menu, màn chọn tướng, phòng chờ) | `race/skills/skill-buttons.js`; kiểu dáng: `#anh`, `#mtc` trong `ui/style.css`; chân dung: `ui/portraits/` |
-| Màn chọn tướng: bố cục, chữ, cỡ điện thoại | `ui/hero-select/style.css`; khung chữ: `#nv` trong `network/lobby.html` |
+| Màn chọn tướng: bố cục, chữ, cỡ điện thoại | `ui/hero-select/style.css`; khung chữ: `#nv` trong `village/page.html` |
 | Sân khấu chọn tướng: bục trống đồng, ánh sáng, máy quay, xem thử chiêu | `ui/hero-select/stage.js`. Cảnh này vẽ riêng qua `HET.san`, không vẽ xã |
 | Danh hiệu, sự tích ngắn của anh hùng | `hieu`, `tich` trong `data/heroes.js` |
 | Hình và động tác nhân vật | `race/hero/hero-model.js`; dáng riêng (dính bẫy, cưỡi ngựa, lướt rồng): `race/hero/runner-rig.js`. Cách dựng: `HEROES-3D.md` |
@@ -93,17 +108,24 @@ Mỗi lần mở trang chỉ dựng một cảnh, ghi trong địa chỉ (`#c=1`
 | Đất, nhà ngoài hành lang được vẽ tới bao xa; tấm đất thưa ở chân trời | `village/region/far-view.js` |
 | Tóc, váy, áo choàng: mấy người được tính đủ, xa bao nhiêu thì dùng bản nhẹ | các số `SO`, `XA`, `BU`, `LAP` đầu `race/hero/hero-extras.js` |
 | Màu, chữ, khung chung của giao diện (nền sơn tối, vàng đồng, đỏ son) | các biến `--vang`, `--kem`, `--go`, `--son`, `--tua` ở đầu `ui/style.css`; màn nào cũng lấy từ đây |
-| Chiêu khi đi lại trong xã (không hồi chiêu), tốc độ bay | `village/skills.js` |
+| Cưỡi vật bay trong xã, tốc độ bay | `village/riding.js` |
 | Tên địa danh, nơi tới nhanh trên bản đồ | `village/region/places.js` |
 | Trục ngã tư vào trường mầm non trong xã | `scenes/stage-1/kindergarten-road.js` (ghép cảnh 3 vào cảnh 1) |
 | Thác Mây trong xã | `scenes/stage-1/may-waterfall.js` (ghép cảnh 2 vào cảnh 1); đổi gốc toạ độ: `scenes/common/graft.js` |
 | Bến xe, cây xăng Dũng Thủy, Điện Máy Xanh, nhà mái vòm, sân bóng, uỷ ban Thạch Lâm trong xã | danh sách, san phẳng đất, đồ dùng chung: `scenes/stage-1/real-places.js`; nhà: `market-shops.js`, `bus-station.js`, `lane-office.js` |
 | Sông, suối trong xã: lòng sông, mặt nước, bờ cát, cây ven bờ | `village/region/data.js` (`tamSong`), `ground.js`, `index.js` (`oBo`) |
 | Trang chọn: ba thể loại, bốn trường, các trò | `ui/loading/modes.js`; trường và chỗ đứng: `village/region/schools.js` |
-| Mã tải riêng từng chế độ | `main-online.js` (xã, đua), `main-shooter.js`, `main-nem-con.js`, `main-learn.js` (bài học); chọn gói ở `ui/loading/online.js` |
+| Mã tải riêng từng chế độ | các tệp `main-*.js`, xem bảng ở đầu tệp này |
 | Chơi trọn màn hình trên điện thoại (chạm là mở), lời nhắc thêm vào màn hình chính | `ui/loading/app-mode.js`; khai báo app: `khaiBaoApp` trong `tools/build.mjs`; biểu tượng: `ui/app/`, vẽ lại bằng `node tools/make-app-icons.mjs` |
 | Bảng âm thanh trong xã | `village/sound-panel.js` |
-| Màn chào, tạo nhân vật, phòng | `network/lobby.*`; luồng: `FLOW.md` |
+| Đổi tên, đổi anh hùng trong xã | `village/screens.js`, `page.html` |
+| Phòng chờ chạy đua | `network/lobby.*`; luồng: `FLOW.md` |
+| Bảng đăng nhập, online, chat, lời mời | `social/login.js`, `social/index.js`, `social/style.css`; máy chủ: `server/social.js`, `server/account/` |
+| Lời chỉ dẫn lần đầu | `guide/steps.js` (câu chữ, chỗ chỉ), `guide/index.js` (cách hiện) |
+| Kho tài khoản | `server/account/store.mjs` chọn kho; `postgres.mjs`, `firestore.mjs` cùng một bộ lệnh, thêm trường mới vào tài khoản thì không phải sửa bảng |
+| Trang quản trị `/quan-tri` | `server/account/admin.mjs` (quyền, việc làm được), `server/account/admin.html` (trang) |
+| Ảnh nền điện ảnh của ba trò | `ui/maps/{shooter,nem-con,race}{,-tall,-small}.webp`; dựng lại bằng `tools/key-art/` |
+| Độ nét của hình 3D | `graphics/sharpen.js` (phóng to có làm nét), `graphics/lean-ground.js` (tô đất gọn) |
 | Nhà cửa một cảnh | tệp cùng tên địa danh trong `scenes/stage-N/` |
 
 ## Thêm một anh hùng
@@ -129,7 +151,7 @@ Thêm một mục vào `ANH_HUNG` trong `data/heroes.js`: tên, `mau` (áo và n
 | `index.html`: khung trang, kiểu dáng, màn tải | Trước hết, chỉ vài chục KB nên màn tải hiện ngay |
 | Mã game | Ngay sau khung trang |
 | Dữ liệu bản đồ | Chỉ của bản đồ đang vào. Trong phòng, chủ phòng chọn đường nào thì lấy sẵn đường đó |
-| Anh hùng | Của mình trước; bảy người kia tải nền sau khi đã vào chơi |
+| Anh hùng | Của mình trước. Trong xã: ai xuất hiện thì tải người đó, mở màn đổi nhân vật mới tải đủ tám. Phòng đua: bảy người kia tải nền |
 | Tranh, chân dung, phông nền | Khi màn hình cần tới |
 
 - Các gói nằm ở `server/public/t/`, tên có mã theo nội dung. Trình duyệt giữ lại mãi, chỉ tải lại gói nào đổi. Đừng sửa tay thư mục này.
@@ -152,7 +174,7 @@ Thêm một mục vào `ANH_HUNG` trong `data/heroes.js`: tên, `mau` (áo và n
 - **Đất và nhà ở xa** gộp thành một tấm thưa hoặc ẩn đi. Thêm nhóm lưới mới trải khắp xã thì cho nó qua `far-view.js`, đừng để vẽ cả xã lúc đang đua.
 - **Đừng đọc cỡ trang (`innerWidth`, `getBoundingClientRect`) xen giữa các lần đổi kiểu dáng**: mỗi lần đọc là trình duyệt xếp lại cả trang.
 - Hình chiêu dựng sẵn dồn vào lúc đếm ngược (`dungMotCai` trong `effects/pool.js`). Vật cưỡi tải xong mới vẽ thử.
-- Trận đua, Shoot, ném còn dùng bộ vẽ nhẹ `shooter/light-render.js` (`window.VE_NHE`): một mức, máy đuối thì tự bớt nét, `shooter/sharpen.js` phóng to có làm nét nên đừng bật khử răng cưa của canvas, đường đua không vẽ nhà cây xa hơn 400 m. Khi đó `pool.js` chỉ giữ vật cưỡi và lồng trói (`coHinh`), dấu báo còn lại ở `skill-visuals.js`; màu nhân vật đi thẳng ra màn hình (`mauThang` trong `hero-shading.js`).
+- Trận đua, Shoot, ném còn dùng bộ vẽ nhẹ `shooter/light-render.js` (`window.VE_NHE`): một mức, máy đuối thì tự bớt nét, `graphics/sharpen.js` phóng to có làm nét nên đừng bật khử răng cưa của canvas, đường đua không vẽ nhà cây xa hơn 400 m. Khi đó `pool.js` chỉ giữ vật cưỡi và lồng trói (`coHinh`), dấu báo còn lại ở `skill-visuals.js`; màu nhân vật đi thẳng ra màn hình (`mauThang` trong `hero-shading.js`).
 - Sửa `graphics/block-visibility.js` hay tệp cảnh thì xã dựng sẵn thành cũ, phải `npm run bake`.
 
 ## Giữ bộ nhớ thấp
@@ -201,9 +223,13 @@ Thêm một mục vào `ANH_HUNG` trong `data/heroes.js`: tên, `mau` (áo và n
 - `tests/mouse.mjs`: chuột của đấu súng và ném còn (`--con`) trên máy tính.
 - `tests/shooter-speed.mjs`: đo tốc độ vẽ của đấu súng và ném còn (`--con`, `--dt`, `--cham=4` ép máy chậm, `--soi` tìm hàm nặng), chỉ đo, không chấm.
 - `tests/nem-con-online.mjs`: Loạn 12 Linh Thú qua mạng: phòng, con giáp không trùng, trận 12 người có độ trễ, trang thật. `tests/slow-net.mjs`: đường truyền chậm giả, dùng chung.
+- `tests/tic-tac-toe.mjs`: Cờ X O: luật, sức ba mức máy, chơi thật ở ba cỡ màn hình. `tic-tac-toe-cover.mjs`: chụp ảnh bìa.
 - `tests/shooter-online.mjs`: đấu súng qua mạng: phòng, sẵn sàng, ghép nhanh, trận 8 người có độ trễ, nối lại, bấm thử trên trang thật.
 - `tests/speed.mjs`: đo lượng tải, thời gian vào và mili giây mỗi khung của bốn chế độ; `--ho-so` in hàm tốn thời gian.
-- `tests/flow.mjs`: luồng vào xã, vào phòng, đua, về xã.
+- `tests/server.mjs`: mở máy chủ thử với kho tạm, tạo tài khoản thử. Bài nào cần máy chủ đều dùng tệp này.
+- `tests/account.mjs`, `tests/firestore.mjs`, `tests/postgres.mjs`, `tests/crowd.mjs`: tài khoản và chat; kho Firebase; kho Postgres (`--dong` để đo 50.000 tài khoản); 100 người trong xã.
+- `tests/flow.mjs`: hai người đăng kí, gặp nhau, chat, mời nhau vào phòng đua, đua, rời trận.
+- `key-art/`: ảnh nền điện ảnh: `shoot.mjs` chụp từng lớp trong game, `compose.py` ghép ánh sáng, khói, tàn lửa.
 - `map/`: tải và đóng gói dữ liệu bản đồ của xã, xem `MAP.md`.
 - `map/fill-corridor.mjs`: thêm khối nhà và ngõ còn thiếu dọc đường Hồ Chí Minh vào `data/stage-1.json`, theo hình nhà thật. Chạy lại được nhiều lần: phần thêm lần trước (`them: 1`) được thay mới. Xong thì chạy `npm run export-cover`.
 - `hero/`: dựng nhân vật 3D từ ảnh mẫu, xem `HEROES-3D.md`.

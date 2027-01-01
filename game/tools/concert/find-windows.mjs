@@ -1,15 +1,14 @@
 // Dò mặt tường thật của nhà dọc các tuyến đường quanh Ngã Ba, chọn chỗ gắn ô cửa sáng đèn ban đêm, ghi ra src/concert/windows.json.
 // Chạy lại khi thêm, bớt, dời nhà ở khu trung tâm:   npm run build && node tools/concert/find-windows.mjs
 // Cách dò: đứng ở tim đường nhìn thẳng sang hai bên, đọc lại toạ độ từng điểm ảnh; chỗ nào là tường vữa phẳng, trống, đủ rộng thì nhận.
-import {spawn} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {mo} from '../tests/browser.mjs';
+import {moMay as moMayThu} from '../tests/server.mjs';
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..'), CONG = 18000 + process.pid % 900;
-const mc = spawn(process.execPath, [path.join(GOC, 'server', 'index.mjs')], {env: {...process.env, PORT: CONG}, stdio: ['ignore', 'pipe', 'inherit']});
-await new Promise(r => mc.stdout.once('data', r));
+const {mc} = await moMayThu(CONG);
 const b = await mo(640, 360);
 try {
   const p = await b.tab();

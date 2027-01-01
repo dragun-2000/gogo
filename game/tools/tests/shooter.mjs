@@ -1,15 +1,14 @@
 // Thử màn chọn chế độ và chế độ đấu súng. Chừng một phút.
 //   node tools/tests/shooter.mjs
 // Hỏng nếu: nút Dừng, Bỏ trận bấm không ăn, chế độ tải nhầm dữ liệu cả xã, ống ngắm không báo trúng, điện thoại không tự bắn, xe không chạy, xe đâm vào vật rồi mắc luôn, khe hẹp không lọt, trận tự hết giờ, đường mở thêm không nối được, trận máy đấu máy không kết thúc.
-import {spawn} from 'node:child_process';
 import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {mo} from './browser.mjs';
+import {moMay, taoTrongTrang} from './server.mjs';
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..'), CONG = 15000 + process.pid % 1000;
 const cho = ms => new Promise(r => setTimeout(r, ms)), loi = [], ok = (dk, t) => { if (!dk) loi.push(t); };
-const mc = spawn(process.execPath, [path.join(GOC, 'server', 'index.mjs')], {env: {...process.env, PORT: CONG}, stdio: ['ignore', 'pipe', 'inherit']});
-await new Promise((r, hong) => { mc.stdout.once('data', r); mc.once('exit', () => hong(Error('máy chủ không mở được'))); });
+const {mc} = await moMay(CONG);
 const WEB = `http://localhost:${CONG}/`;
 const den = async (p, dk, giay, ten) => {
   for (let i = 0; i < giay * 5; i++) { if (await p.chay(dk).catch(() => false)) return; await cho(200); }
@@ -32,7 +31,9 @@ const web = async b => {
   console.log(`Đấu súng tải ${(await nang(p)).toFixed(1)} MB`);
   loi.push(...await p.chay('LOI'));
   await moMan();
-  await p.chay(`{document.getElementById('cd-dua').click(); document.querySelector('#cd input').value = 'Thử'; document.querySelector('#cd form').requestSubmit(); 0}`);
+  await taoTrongTrang(p, 'nguoithu', 'Thử', 'trung-trac');
+  await moMan();
+  await p.chay(`document.getElementById('cd-dua').click(); 0`);
   await den(p, `location.hash.includes('dua=1') && !!window.MANG`, 40, 'vào chạy đua');
   await p.chay('{ setInterval(() => chayKhung(2), 30); 0 }');
   await den(p, `MANG.man.phong && !document.getElementById('pc').hidden && !document.getElementById('tai')`, 20, 'vào thẳng phòng đua');

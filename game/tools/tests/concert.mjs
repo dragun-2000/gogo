@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {mo} from './browser.mjs';
+import {moMay, taoTk, taoTrongTrang} from './server.mjs';
 
 if (!process.argv.some(a => a.startsWith('--phan='))) {
   const chay = n => new Promise(r => spawn(process.execPath, [fileURLToPath(import.meta.url), '--phan=' + n, ...process.argv.slice(2)], {stdio: 'inherit'}).once('exit', r));
@@ -15,23 +16,26 @@ if (!process.argv.some(a => a.startsWith('--phan='))) {
 const PHAN = +process.argv.find(a => a.startsWith('--phan=')).slice(7);
 const ANH = process.argv.find(a => a.startsWith('--shots='))?.slice(8), DT = process.argv.includes('--phone');
 const CONG = 17000 + process.pid % 1000 + PHAN * 1000, cho = ms => new Promise(r => setTimeout(r, ms)), loi = [], ok = (dk, t) => { if (!dk) loi.push(t); };
-const mc = spawn(process.execPath, [fileURLToPath(new URL('../../server/index.mjs', import.meta.url))], {env: {...process.env, PORT: CONG}, stdio: ['ignore', 'pipe', 'inherit']});
+const {mc, goc} = await moMay(CONG);
 let b, n = 0;
 const t0 = Date.now(), moc = t => console.log(`[${PHAN}] ${((Date.now() - t0) / 1000).toFixed(0)} giây: ${t}`);
 try {
-  await new Promise((r, hong) => { mc.stdout.once('data', r); mc.once('exit', () => hong(Error('máy chủ không mở được'))); });
   b = await mo(DT ? 390 : 1280, DT ? 844 : 720);
   const p = await b.tab();
   await p.goi('Page.addScriptToEvaluateOnNewDocument', {source: 'window.MO_HOI = true'}); // đêm hội đang tạm ẩn (concert/on.js)
   if (DT) { await p.goi('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 5}); await p.goi('Emulation.setEmulatedMedia', {features: [{name: 'pointer', value: 'coarse'}]}); }
   const anh = async ten => { if (ANH) { fs.mkdirSync(ANH, {recursive: true}); await p.anh(path.join(ANH, `${DT ? 'dt' : 'mt'}-${++n}-${ten}.png`)); } };
   const den = async (dk, giay, ten) => { for (let i = 0; i < giay * 5; i++) { if (await p.chay(`chayKhung(1);!!(${dk})`)) return; await cho(200); } throw Error('chờ quá lâu: ' + ten); };
-  if (PHAN == 2) await trongXa(p, {anh, den}); else {
+  await p.goi('Page.navigate', {url: goc + '/status'});
+  await cho(500);
+  await taoTrongTrang(p, 'an0001', 'An', 'trung-trac');
+  const binh = await taoTk(goc, 'binh01', 'Bình', 'son-tinh');
+  if (PHAN == 2) await trongXa(p, {anh, den, binh}); else {
   await p.vao(`http://localhost:${CONG}/#xa=1`);
   moc('đã vào xã');
   await p.chay('chayKhung(6)');
   await den('MANG.noi.dangNoi', 20, 'nối máy chủ');
-  await p.chay(`document.getElementById('chao-tao').click();document.getElementById('nv-ten').value='An';document.getElementById('nv-xong').click();chayKhung(30);0`);
+  await p.chay(`chayKhung(30);0`);
   const SO = `(() => { const g = G.tran, m = []; g.scene.traverse(e => { if (e.isHemisphereLight) m.push(e.intensity); }); return JSON.stringify([g.sun.intensity, g.sun.color.getHex(), g.DP.SUN.toArray(), g.scene.fog.near, g.scene.fog.far, g.scene.fog.color.getHex(), g.R.toneMappingExposure, g.scene.environmentIntensity, m, g.sky.material.uniforms.K.value, !!g.HET.loa]); })()`;
   const ngay = await p.chay(SO);
   ok(await p.chay('!G.tran.tet.dem && !G.tran.tet.cho'), 'ban ngày không được dựng gì của đêm hội');
@@ -72,11 +76,11 @@ try {
   if (ANH && !DT) for (const [g, m] of [[30, 2], [60, 3], [410, 4], [190, 5], [290, 6], [300, 7], [140, 8]]) await xem(g, m, 'may' + (m + 1));
   if (DT) { await p.chay(`document.querySelector('.tt-nutmay').click(); chayKhung(2)`); await cho(500); await anh('chon-may'); await p.chay(`document.querySelector('.tt-dongtam').click()`); }
   // người thứ hai, nối thẳng vào máy chủ
-  const ws = new WebSocket(`ws://localhost:${CONG}/noi`), nhan = [];
+  const ws = new WebSocket(`ws://localhost:${CONG}/noi`, {headers: {cookie: binh.ck}}), nhan = [];
   await new Promise(r => { ws.onopen = r; });
   ws.onmessage = e => { if (typeof e.data == 'string') nhan.push(JSON.parse(e.data)); };
   const gui = x => ws.send(JSON.stringify(x));
-  gui({k: 'vao', ten: 'Bình', anh: 'x', canh: 1}); gui({k: 'tet', v: 1});
+  gui({k: 'vao', canh: 1}); gui({k: 'tet', v: 1});
   await cho(500);
   ok(nhan.some(x => x.k == 'tet' && Math.abs(x.gio - Date.now()) < 5000), 'máy chủ chưa báo giờ chung');
   gui({k: 'tetloi', t: 'Chúc  cả nhà <b>vui</b>'}); gui({k: 'tetloi', t: 'gửi dồn'}); gui({k: 'tetcam', i: 1});
@@ -113,7 +117,7 @@ console.log(loi.length ? 'HỎNG\n' + loi.join('\n') : 'Đạt');
 process.exit(loi.length ? 1 : 0);
 
 // phần 2: khách chưa tạo nhân vật vào thẳng đêm hội
-async function trongXa(p, {anh, den}) {
+async function trongXa(p, {anh, den, binh}) {
   await p.goi('Page.addScriptToEvaluateOnNewDocument', {source: 'setTimeout(() => { window.GIO_VN = 20; }, 0)'});
   await p.vao(`http://localhost:${CONG}/#xa=1&tet=1`);
   await p.chay('window.GIO_VN = 20; chayKhung(3)');
@@ -122,7 +126,7 @@ async function trongXa(p, {anh, den}) {
     window.toi = (a, b, nx, nz) => { const w = O.cho.W(a, 0, b), e = O.cho.W(nx, 0, nz); Object.assign(X.vt, {x: w.x, z: w.z, y: X.nen.cao(w.x, w.z), toc: 0, h: 0, vh: 0}); X.quay.yaw = X.vt.huong = Math.atan2(e.x - w.x, e.z - w.z); X.veLai(); };
     window.phim = (code, type = 'keydown') => window.dispatchEvent(new KeyboardEvent(type, {code, bubbles: true})); chayKhung(12); 0`);
   moc('khách đã đứng trong phố');
-  ok(await p.chay(`X.kieu === 'di' && !!document.body.dataset.hoi && document.getElementById('chao').hidden && !document.body.dataset.tet`), 'khách phải đứng ngay trong xã, không qua màn chào hay màn xem');
+  ok(await p.chay(`X.kieu === 'di' && !!document.body.dataset.hoi && !document.body.dataset.tet`), 'khách phải đứng ngay trong xã, không qua màn chào hay màn xem');
   ok(await p.chay('(p => Math.abs(p.x) < 2 && p.z > 8 && p.z < 24)(L())'), 'chưa đứng trước sân khấu');
   await anh('khach-vao');
   // đi bộ về phía sân khấu, đám đông né ra
@@ -161,11 +165,11 @@ async function trongXa(p, {anh, den}) {
   await p.chay(`{ const q = O.pho.lixi.find(q => !(q.an > 0) && q.z > 4); toi(q.x, q.z, 0, 0); window.Q = q; chayKhung(3); } 0`);
   ok(await p.chay('Q.an > 0'), 'chạm vào lì xì mà không nhặt');
   // người khác đứng cạnh nhảy và chúc
-  const ws = new WebSocket(`ws://localhost:${CONG}/noi`), nhan = [];
+  const ws = new WebSocket(`ws://localhost:${CONG}/noi`, {headers: {cookie: binh.ck}}), nhan = [];
   await new Promise(r => { ws.onopen = r; });
   ws.onmessage = e => { if (typeof e.data == 'string') nhan.push(JSON.parse(e.data)); };
   const gui = x => ws.send(JSON.stringify(x));
-  gui({k: 'vao', ten: 'Bình', anh: 'x', canh: 1}); gui({k: 'tet', v: 1});
+  gui({k: 'vao', canh: 1}); gui({k: 'tet', v: 1});
   await p.chay('toi(0, 17, 0, 0); chayKhung(2); 0');
   const v = JSON.parse(await p.chay('(w => JSON.stringify([w.x, X.nen.cao(w.x, w.z), w.z]))(O.cho.W(1.2, 0, 14.5))')), b2 = new ArrayBuffer(16), dv = new DataView(b2);
   dv.setUint8(0, 3); v.forEach((q, i) => dv.setFloat32(4 + i * 4, q)); ws.send(b2);
@@ -186,10 +190,10 @@ async function trongXa(p, {anh, den}) {
   await p.chay(`document.getElementById('xa-cao').click(); chayKhung(4); O.dao(); chayKhung(14); 0`);
   ok(await p.chay(`X.kieu === 'cao' && !!document.body.dataset.hoi && G.tran.cam.position.y - O.cho.cha.position.y > 15`), 'chưa nhìn được từ trên cao');
   await anh('tu-tren-cao');
-  await p.chay(`document.getElementById('xa-cao').click(); chayKhung(6); 0`);
+  await p.chay(`document.getElementById('xa-nhap').click(); chayKhung(6); 0`);
   ok(await p.chay(`X.kieu === 'di'`), 'từ trên cao chưa về lại nhân vật');
   // sáng ra: hết hội, nút trả về chỗ cũ
   await p.chay('window.GIO_VN = 7; chayKhung(2); 0');
   await p.chay('for (let i = 0; i < 8; i++) chayKhung(55); 0');
-  ok(await p.chay(`!O.dem && !document.body.dataset.hoi && document.getElementById('xa-tran').parentNode.id === 'xa-duoi'`), 'sáng rồi mà nút đêm hội còn');
+  ok(await p.chay(`!O.dem && !document.body.dataset.hoi && document.getElementById('xa-che').parentNode.id === 'xa-duoi'`), 'sáng rồi mà nút đêm hội còn');
 }

@@ -1,28 +1,22 @@
-// Các màn ngoài trận: chào, tạo nhân vật, đi trong xã, khách ngắm từ trên cao, phòng, kết quả.
-// Luồng và lý do: docs/FLOW.md. Lúc nào cũng chỉ có một màn, `den(tên)` là chỗ duy nhất đổi màn.
+// Các màn của Chạy đua ở bản web: phòng chờ, đang đua, kết quả. Luồng: docs/FLOW.md.
+// Lúc nào cũng chỉ có một màn, `den(tên)` là chỗ duy nhất đổi màn.
 import {roiDi} from '../graphics/device.js';
-import {DOI, doiCua, MAN_PHONG, MAN_XA, PHIEN_BAN, SO_NGUOI} from './protocol.js';
+import {DOI, doiCua, MAN_PHONG, PHIEN_BAN, SO_NGUOI} from './protocol.js';
 import {ANH_HUNG} from '../data/heroes.js';
 import {MAN} from '../data/tracks.js';
 import {ANH_MAN} from '../ui/maps/index.js';
 import {CHAN_DUNG} from '../ui/portraits/index.js';
 
-const MO = {chao: 'chao', nv: 'nv', xa: 'xa', khach: 'xa', phong: 'pc'}; // màn → khung hiện ra
-const NHIN = {chao: 'nen', nv: 'soi', xa: 'di', khach: 'cao', phong: 'di'}; // màn → cách nhìn xã
-
-// Mỗi lần mở trang chỉ dựng một cảnh. Đổi bản đồ là tải lại trang; máy chủ giữ chỗ trong lúc đó.
-const DUA = /[#&]dua=1/.test(location.hash); // vào phòng đua từ màn chọn chế độ, không qua xã (ui/loading/modes.js)
-const taiCanh = (man, dua) => {
-  if (DUA && !dua)
-    return window.CHE_DO.ve(); // rời phòng thì về màn chọn chế độ
-  window.TAI.den(man, dua);
-  location.hash = DUA ? 'dua=1&m=' + man : man == MAN_XA ? 'xa=1' : 'm=' + man;
+// Mỗi lần mở trang chỉ dựng một cảnh. Đổi bản đồ là tải lại trang; máy chủ giữ chỗ trong phòng lúc đó.
+const taiCanh = man => {
+  window.TAI.den(man, true);
+  location.hash = 'dua=1&m=' + man;
   roiDi();
   window.G?.tran?.R?.forceContextLoss(); // trả card đồ họa ngay, không thì máy yếu có thể không mở được cảnh sau
   location.reload();
 };
 
-export function cacMan(game, noi, xa) {
+export function cacMan(game, noi) {
   const {$, nho, gio} = game;
   const tao = (the, chu, lop) => {
     const e = document.createElement(the);
@@ -30,21 +24,9 @@ export function cacMan(game, noi, xa) {
     if (lop) e.className = lop;
     return e;
   };
-  let phongXa = null;
-  const daCo = () => nho.get('dk') == 1; // đã tạo nhân vật
-  // khách chưa tạo nhân vật vẫn xuống phố đi lại được: mượn một anh hùng và cái tên tạm, chỉ trong lần mở trang này
-  let tam = '';
-  const coNguoi = () => daCo() || !!tam, tenDung = () => daCo() ? nho.get('ten') : tam;
-  const muonNguoi = () => {
-    if (coNguoi())
-      return;
-    tam = 'Khách ' + (100 + Math.random() * 900 | 0);
-    game.chonAnhHung(ANH_HUNG[Math.random() * ANH_HUNG.length | 0].id);
-    guiNv();
-    xa?.guiLai();
-  };
   const anhHung = () => ANH_HUNG.find(a => a.id == nho.get('nv')) || ANH_HUNG[0];
-  let man = '', idToi = 0, P = null, truocNv = 'chao', anhCu = '', henNhac = 0;
+  let man = '', idToi = 0, P = null, DS = [], henNhac = 0;
+  let maMoi = /[#&]phong=(\w+)/.exec(location.hash)?.[1]; // phòng trong lời mời hoặc đường dẫn bạn gửi
   $('pc-choi').append(document.querySelector('#menu .pt'), document.querySelector('#menu .kb'), ...document.querySelectorAll('#menu .tch'));
   $('pc-dh').append(document.querySelector('#menu .dh'));
 
@@ -57,71 +39,21 @@ export function cacMan(game, noi, xa) {
 
   // ---- đổi màn
   const den = m => {
-    if (!xa && m != 'phong' && m != 'dua')
-      return;
     man = m;
-    for (const id of new Set(Object.values(MO)))
-      $(id).hidden = id != MO[m];
+    $('pc').hidden = m != 'phong';
+    window.TK.dang({o: 'dua', dau: m == 'dua', phong: P?.ma});
     if (m == 'dua') {
       $('pc-kq').hidden = true;
-      xa?.tat();
       return;
     }
-    if (xa) {
-      xa.mo(NHIN[m]);
-      xa.khoa = m != 'xa' && m != 'khach';
-    }
-    if (m == 'nv' || m == 'xa' || m == 'phong')
-      game.napTuong();
-    if (m == 'nv' || m == 'phong')
-      $(m == 'nv' ? 'nv-anh' : 'pc-anh').append($('anh'), $('mtc'));
-    if (m == 'xa' || m == 'khach')
-      veXa();
-    if (m == 'phong') {
-      moChieu(0);
-      ve();
-    }
+    game.napTuong();
+    $('pc-anh').append($('anh'), $('mtc'));
+    moChieu(0);
+    ve();
   };
-
-  // ---- màn chào, tạo nhân vật
-  const moNv = tu => {
-    truocNv = tu;
-    anhCu = anhHung().id;
-    const co = daCo();
-    $('nv-td').textContent = co ? 'Nhân vật của bạn' : 'Chọn anh hùng';
-    $('nv-xong').textContent = co ? 'Lưu' : 'Vào xã';
-    $('nv-ten').value = co ? nho.get('ten') : '';
-    $('nv-loi').hidden = true;
-    den('nv');
-  };
-  $('chao-tao').onclick = () => moNv('chao');
-  $('chao-khach').onclick = () => den('khach');
-  $('nv-thoi').onclick = () => {
-    game.chonAnhHung(anhCu); // không lưu thì giữ anh hùng cũ
-    den(truocNv);
-  };
-  $('nv').firstElementChild.onsubmit = e => {
-    e.preventDefault();
-    const t = $('nv-ten').value.replace(/\s+/g, ' ').trim();
-    if (!t) {
-      $('nv-loi').textContent = 'Bạn chưa nhập tên.';
-      $('nv-loi').hidden = false;
-      $('nv-ten').focus();
-      return;
-    }
-    const lanDau = !daCo();
-    tam = '';
-    nho.set('ten', t);
-    nho.set('dk', 1);
-    document.activeElement?.blur?.();
-    guiNv();
-    xa?.guiLai();
-    den('xa');
-    nhac(lanDau ? `Chào mừng ${t} đến Xã Thạch Quảng!` : 'Đã lưu nhân vật.');
-  };
-  const guiNv = () => noi.gui({k: 'nv', ten: tenDung(), anh: anhHung().id});
+  const guiNv = () => noi.gui({k: 'nv', anh: anhHung().id});
   $('anh').addEventListener('click', e => {
-    if (e.target.closest('[data-nv]') && daCo() && man != 'nv')
+    if (e.target.closest('[data-nv]'))
       guiNv();
     if (man == 'phong')
       moChieu(0);
@@ -145,61 +77,10 @@ export function cacMan(game, noi, xa) {
   });
   // bấm ra ngoài thì đóng bảng cách chơi
   $('pc').addEventListener('click', e => {
-    const d = $('pc').querySelector('details');
-    if (d.open && !d.contains(e.target))
-      d.open = false;
+    for (const d of $('pc').querySelectorAll('details'))
+      if (d.open && !d.contains(e.target))
+        d.open = false;
   });
-  // ---- trong xã
-  const veXa = () => {
-    if (!xa)
-      return;
-    const co = coNguoi(), a = anhHung(), n = xa.dong || 0;
-    $('xa-ten').hidden = !co;
-    $('xa-ten').querySelector('b').textContent = tenDung() || '';
-    $('xa-ten').querySelector('small').textContent = a.ten;
-    $('xa-ten').querySelector('img').src = CHAN_DUNG[a.id];
-    $('xa-dong').textContent = (daCo() || tam ? '' : 'Khách tham quan · ') + (noi.dangNoi ? `Xã Thạch Quảng · ${n} người` : 'chưa nối được máy chủ');
-    $('xa-tran').textContent = !daCo() ? 'Tạo nhân vật' : P ? 'Mở lại phòng chờ' : 'Tham gia chiến trường';
-    $('xa-pc').textContent = !co || !phongXa?.so ? '' : phongXa.pha == 'cho' ? `${phongXa.so} người trong phòng` : `Đang đua, ${phongXa.so} người trong phòng`;
-    $('xa-pc').hidden = !$('xa-pc').textContent;
-    $('xa-cao').querySelector('span').textContent = man == 'khach' ? co ? 'Về nhân vật' : 'Xuống đi dạo' : 'Từ trên cao';
-    const ta = document.body.classList.contains('ta');
-    $('xa-phim').textContent = man == 'khach' ? ta ? 'Kéo để di chuyển, hai ngón để phóng to và xoay' : 'Kéo chuột để di chuyển, lăn để phóng to, chuột phải để xoay'
-      : 'W A S D để đi, Shift chạy nhanh, Space nhảy. Phím 1, 2 ra chiêu, 3 bay, đang bay bấm Space để lên cao';
-    $('xa-phim').hidden = man == 'xa' && ta;
-  };
-  $('xa-ten').onclick = () => moNv(man);
-  $('xa-cao').onclick = () => {
-    $('xa-cao').blur();
-    muonNguoi();
-    den(man == 'khach' ? 'xa' : 'khach');
-  };
-  $('xa-tran').onclick = () => {
-    $('xa-tran').blur();
-    if (!daCo())
-      moNv(man);
-    else
-      vaoPhong();
-  };
-  // Cả xã có một phòng: bấm nút hoặc bước vào cổng là vào thẳng, người vào đầu tiên làm chủ
-  const vaoPhong = () => {
-    if (P)
-      den('phong');
-    else if (noi.dangNoi)
-      noi.gui({k: 'vaophong'});
-    else
-      nhac('Chưa nối được máy chủ, bạn thử lại sau ít giây.');
-  };
-  const veAm = () => {
-    $('xa-am').setAttribute('aria-label', game.cam_ ? 'Bật tiếng' : 'Tắt tiếng');
-    $('xa-am').classList.toggle('tat', !!game.cam_);
-  };
-  $('xa-am').onclick = () => {
-    $('am').click(); // nút tiếng của trận đua giữ trạng thái
-    $('xa-am').blur();
-    veAm();
-  };
-
   // ---- phòng
   const laChu = () => P?.chu == idToi;
   const gheToi = () => P ? P.ghe.findIndex(g => g?.id == idToi) : -1;
@@ -219,9 +100,29 @@ export function cacMan(game, noi, xa) {
   $('pc-0may').onclick = () => [0, 1].forEach(d => datMay(d, 0));
   $('pc-du').onclick = () => [0, 1].forEach(d => datMay(d, SO_NGUOI));
   $('pc-doi').onclick = () => noi.gui({k: 'doi'});
-  $('pc-roi').onclick = () => noi.gui({k: 'roi'});
-  $('pc-dao').onclick = () => den('xa');
-  $('pc-dao').hidden = !xa;
+  $('pc-roi').onclick = () => P ? noi.gui({k: 'roi'}) : window.CHE_DO.ve();
+  $('pc-moi').onclick = async () => {
+    const u = `${location.origin}${location.pathname}#dua=1&m=${P?.man ?? game.chiMan}&phong=${P?.ma}`, t = `Chạy đua với mình, phòng ${P?.ma}: ${u}`;
+    if (matchMedia('(pointer:coarse)').matches && navigator.share)
+      try { return await navigator.share({text: t}); } catch (e) { if (e.name == 'AbortError') return; }
+    try {
+      await navigator.clipboard.writeText(t);
+      nhac('Đã chép lời mời, bạn dán vào tin nhắn gửi cho bạn bè nhé.');
+    } catch { nhac('Mã phòng của bạn: ' + P?.ma); }
+  };
+  // sáu phòng đua: bấm để sang phòng khác
+  const TIN = {cho: 'Đang chờ', tai: 'Sắp đua', dua: 'Đang đua'};
+  const veDs = () => $('pc-ds').replaceChildren(...DS.map(p => {
+    const b = tao('button'), co = p.ma == P?.ma;
+    b.append(tao('b', 'Phòng ' + p.ma), tao('small', `${p.so}/${SO_NGUOI} người. ${p.so ? TIN[p.pha] : 'Trống'}`));
+    b.setAttribute('aria-pressed', co);
+    b.disabled = co || p.so >= SO_NGUOI;
+    b.onclick = () => {
+      $('pc-cho').open = false;
+      noi.gui({k: 'vaophong', ma: p.ma});
+    };
+    return b;
+  }));
   $('pc-san').onclick = () => {
     game.mo?.();
     game.ngang?.(); // điện thoại: mở toàn màn hình và xoay ngang
@@ -252,6 +153,8 @@ export function cacMan(game, noi, xa) {
   const ve = () => {
     if (!P)
       return;
+    $('pc-cho').firstElementChild.textContent = 'Phòng ' + P.ma;
+    veDs();
     const chu = laChu(), toi = P.ghe[gheToi()], N = P.ghe.filter(Boolean), so = N.length, may = P.may[0] + P.may[1], cho = P.pha == 'cho';
     $('pc').classList.toggle('chu', chu);
     const q = MAN[P.man];
@@ -338,54 +241,42 @@ export function cacMan(game, noi, xa) {
     noi.gui({k: 'roi'});
   };
 
-  veAm();
   return {
-    den, vaoPhong, moTrang() {
-      if (/[#&](tet=1|noi=)/.test(location.hash))
-        muonNguoi(); // từ ô Đêm hội Tết hay một trường học: đứng ngay ở đó, khỏi qua màn chào
-      den(coNguoi() ? 'xa' : 'chao');
-    },
+    den,
     get man() { return man; },
     get phong() { return P; },
-    chaoHoi: canh => ({ten: tenDung(), anh: anhHung().id, khach: !coNguoi(), canh}),
-    chao(x, canh) {
+    chao(x) {
       if (x.pb != PHIEN_BAN) {
         noi.thoi();
-        nhac('Game vừa được cập nhật. Hãy tải lại trang.');
-        return;
+        window.TAI.tha();
+        return nhac('Game vừa được cập nhật. Hãy tải lại trang.');
       }
       idToi = x.id;
-      if (!x.phong) {
-        const cu = P;
-        P = null;
-        khoaTuong();
-        if (DUA)
-          return noi.gui({k: 'vaophong'});
-        if (canh != MAN_XA)
-          return taiCanh(MAN_XA); // cảnh đua chỉ dành cho người đang ở trong phòng
-        if (cu && man == 'phong')
-          den('xa');
-      }
-      if (man == 'xa' || man == 'khach')
-        veXa();
+      if (x.phong && !maMoi)
+        return; // còn chỗ trong phòng cũ, máy chủ sẽ gửi phòng ngay sau đây
+      P = null;
+      noi.gui({k: 'vaophong', ma: maMoi});
     },
-    xaDoi(x) {
-      phongXa = x.phong;
-      if (man == 'xa' || man == 'khach')
-        veXa();
+    dsPhong(d) {
+      DS = d;
+      veDs();
     },
     // Trả true nếu phải tải lại trang để sang bản đồ khác
     phongMoi(x, canh) {
-      const moiVao = !P, toi = x.ghe.find(g => g?.id == idToi);
+      if (maMoi) {
+        maMoi = null;
+        history.replaceState(history.state, '', `#dua=1&m=${canh}`); // tải lại trang thì về phòng đang đứng, không theo lời mời cũ
+      }
+      const toi = x.ghe.find(g => g?.id == idToi);
       P = x;
       khoaTuong();
-      if (toi && man != 'nv' && toi.anh != anhHung().id)
+      if (toi && toi.anh != anhHung().id)
         game.chonAnhHung(toi.anh); // máy chủ quyết định ai được dùng anh hùng nào
       if (x.man != canh)
         window.KHO?.truocBanDo(MAN[x.man].c); // chủ phòng vừa chọn: lấy sẵn trong lúc chờ mọi người
       const dua = x.pha == 'dua' && toi?.dua;
       if ((x.pha == 'tai' || dua) && x.man != canh) {
-        taiCanh(x.man, true);
+        taiCanh(x.man);
         return true;
       }
       if (dua)
@@ -395,10 +286,7 @@ export function cacMan(game, noi, xa) {
         window.TAI.cho(`Chờ mọi người, đã tới ${N.filter(ok).length}/${N.length}`, N.length > 1 ? N.map(g => ({ten: g.ten, anh: CHAN_DUNG[g.anh], ok: ok(g)})) : []);
       } else
         window.TAI.tha();
-      if (moiVao || x.pha == 'tai' || man == 'dua' || man == 'phong')
-        den('phong');
-      else
-        veXa();
+      den('phong');
       return false;
     },
     roi(x) {
@@ -408,18 +296,25 @@ export function cacMan(game, noi, xa) {
       dongKq();
       if (x.vi)
         nhac(x.vi);
-      if (!xa)
-        return x.vi ? setTimeout(taiCanh, 1500, MAN_XA) : taiCanh(MAN_XA);
-      den('xa');
+      setTimeout(window.CHE_DO.ve, x.vi ? 1500 : 0); // rời phòng thì về chỗ chọn trò
     },
-    loi(x) { nhac(x.t); },
-    mat() {
+    loi(x) {
+      nhac(x.t);
+      if (P)
+        return;
+      if (maMoi) { // phòng được mời không vào được: vào phòng nào còn chỗ
+        maMoi = null;
+        return noi.gui({k: 'vaophong'});
+      }
+      setTimeout(window.CHE_DO.ve, 2500);
+    },
+    mat(ma) {
       window.TAI.tha();
-      if (man == 'phong' || man == 'dua') {
-        den('phong');
-        ve();
-      } else
-        veXa();
+      den('phong');
+      if (ma == 4001)
+        nhac('Bạn vừa mở Chạy đua ở một thẻ khác, thẻ này dừng lại.');
+      if (ma == 4003) // phiên đã hết hạn
+        window.TK.hoi().then(() => window.TK.can('Đăng nhập để chơi online.')).then(co => co ? noi.mo() : window.CHE_DO.ve());
     },
     ketQua(x) {
       const toi = x.hang.findIndex(h => h.ghe == gheToi()), d = doiCua(gheToi());

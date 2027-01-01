@@ -9,7 +9,7 @@ const NOI = [
   [TAM, 0, 'Ngã Ba Thạch Quảng'], [1259, 0, 'Cầu Quảng Công'], [1330, 0, 'Phố trung tâm'], [1420, 0, 'Phố bắc']
 ];
 
-export function tenNoi(game, {VV, vt, cong, nen}) {
+export function tenNoi(game, {VV, vt, nen}) {
   const {$, rN, D, P} = game;
   // ---- tên nơi
   let noiCu = null, noiHen = 0;
@@ -46,15 +46,15 @@ export function tenNoi(game, {VV, vt, cong, nen}) {
   };
   const quenNoi = () => { noiCu = null; };
 
-  const moc = [...NOI, [cong.m, cong.t, 'Cổng chiến trường', 1]].map(([m, t, chu, c]) => {
+  const moc = NOI.map(([m, t, chu]) => {
     const e = document.createElement('div');
-    e.className = 'moc' + (c ? ' cong' : '');
+    e.className = 'moc';
     e.append(Object.assign(document.createElement('span'), {textContent: chu}));
     e.hidden = true;
     $('xa-moc').append(e);
     const p = P(m, t);
-    p.y += c ? 5 : 9;
-    return {e, p, uu: c || m == TAM ? 1 : 0};
+    p.y += 9;
+    return {e, p, uu: m == TAM ? 1 : 0};
   });
   for (const q of VV?.noi || []) {
     if (!q.gan && NOI.some(([m, t]) => { const p = P(m, t); return Math.hypot(p.x - q.x, p.z + q.y) < 90; }))

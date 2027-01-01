@@ -4,12 +4,14 @@
 import * as T from 'three';
 import {LOAI_CHIEU} from '../../data/heroes.js';
 import {khoChieu} from './effects/pool.js';
+import {vungTay} from './arm-swing.js';
 
 
 export function chieuHinh(game) {
   const {scene, P, W, cl, lp, ra, TAU, RC, me, hat, huong, cv} = game;
   const XA = 70; // xa hơn chừng này thì không vẽ
   const {veRieng, dungSan} = khoChieu(game);
+  game.tayChieu = vungTay(game);
 
   // ---- kho hình dùng lại, mỗi khung chỉ đổi chỗ và đổi màu
   // Không cộng sáng: cảnh ban ngày vốn sáng, cộng thêm là màu cháy thành trắng
@@ -259,16 +261,5 @@ export function chieuHinh(game) {
     }
   };
 
-  // Tay giơ lên rồi vung ra khi ra chiêu
-  const tayChieu = (o, r) => {
-    const x = game.tDua - r.ra.t0,
-      a = x < .5 ? cl(x / .25, 0, 1) : 1 - cl((x - .55) / .15, 0, 1), len = x < .5;
-    for (const [s, co] of [[o.R, true], [o.L, r.ra.c.kieu != 'duoi']])
-      if (co) {
-        s[0].rotation.x = lp(s[0].rotation.x, len ? -2.8 : -1.45, a);
-        s[1].rotation.x = lp(s[1].rotation.x, len ? -.4 : -.05, a);
-      }
-  };
-
-  Object.assign(game, {toeChieu, veChieu, tayChieu, dungSanChieu: dungSan});
+  Object.assign(game, {toeChieu, veChieu, dungSanChieu: dungSan});
 }

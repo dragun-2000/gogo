@@ -6,6 +6,7 @@ import * as T from 'three';
 import {SUC} from '../graphics/device.js';
 import {dungLoa} from './bloom.js';
 import {gocMay} from './camera.js';
+import {gioVN, laDem} from './clock.js';
 import {chanMay} from './crowd.js';
 import {dungTay} from './hands.js';
 import {dungNha} from './homes.js';
@@ -23,16 +24,13 @@ import {KIEU} from './style.js';
 import {dungDanPho} from './townsfolk.js';
 
 export const CO_NHAC = true; // false: màn xem im lặng, ẩn nút âm lượng
-const LEN_DEN = 18, TAT_DEN = 6; // giờ Việt Nam
 const GAN = SUC > 1 ? 170 : 450, TOI = 7; // mét: gần chừng này mới dựng và diễn; giây: trời tối dần
 const HOI = 95; // mét: gần chừng này thì hiện nút hưởng ứng, chữ hát, và vào hội với mọi người
 
-// giờ ở Việt Nam, 0 đến 24, không theo múi giờ của máy. window.GIO_VN: công cụ kiểm tra đặt giờ giả
-export const gioVN = (ms = Date.now()) => window.GIO_VN ?? (ms / 36e5 + 7) % 24;
-export const laDem = h => h >= LEN_DEN || h < TAT_DEN;
+export {gioVN, laDem};
 
 export function demHoi(game) {
-  const {$, R, HET, cam, scene, sky, sun, DP, INS, nho} = game, H = location.hash, WEB = !!$('chao');
+  const {$, R, HET, cam, scene, sky, sun, DP, INS, nho} = game, H = location.hash, WEB = !!window.TK;
   if (game.chg != 1 || WEB && !game.xa || window.VE_NHE) // cảnh khác không có Ngã Ba; bộ vẽ nhẹ không vẽ được đêm hội: nút ở màn chính tải lại trang
     return;
   if (!CO_HOI)
@@ -318,7 +316,7 @@ export function demHoi(game) {
   game.ve = dt => {
     nhip(dt);
     if (dich) datMuc();
-    if (o.xem && xa && (!xa.dung || !$('pc').hidden)) o.ra(); // phòng đua gọi vào trận
+    if (o.xem && xa && !xa.dung) o.ra(); // phòng đua gọi vào trận
     if (o.xem && hud.man == 'xem' && show) veXem(dt); else ve(dt);
   };
 }

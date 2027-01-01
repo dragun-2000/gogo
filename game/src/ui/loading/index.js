@@ -11,6 +11,12 @@ import m3 from '../maps/3.webp';
 import m4 from '../maps/4.webp';
 import anhBan from '../maps/shooter.webp';
 import anhCon from '../maps/nem-con.webp';
+import anhDua from '../maps/race.webp';
+import docBan from '../maps/shooter-tall.webp';
+import docCon from '../maps/nem-con-tall.webp';
+import docDua from '../maps/race-tall.webp';
+import anhXo from '../maps/tic-tac-toe.webp';
+import docXo from '../maps/tic-tac-toe-tall.webp';
 import anhLop from '../maps/classroom.webp';
 import {baiTrongDiaChi} from '../../learn/lessons/index.js';
 
@@ -19,6 +25,8 @@ const $ = id => document.getElementById(id), hash = new URLSearchParams(location
 const cham = matchMedia('(pointer:coarse)').matches;
 const BAN = /[#&]ban=1/.test(location.hash); // khu đấu quanh ngã tư: bắn súng (shooter/) hay ném còn (nem-con/)
 const CON = /[#&]con=1/.test(location.hash); // ném còn
+const XO = /[#&]xo=1/.test(location.hash); // Cờ X O (tic-tac-toe/)
+const DOC = innerHeight > innerWidth; // điện thoại cầm dọc dùng áp phích dọc
 const TEP = .3; // phần thanh dành cho việc tải dữ liệu, còn lại là dựng cảnh
 
 const MEO = {
@@ -47,10 +55,18 @@ const MEO = {
     'Sai không bị trừ điểm. Cứ thử!',
     'Nói to theo cô, từ mới sẽ nhớ lâu hơn.'
   ],
+  xo: [
+    'Bàn cờ không có điểm dừng: đánh tới đâu, phiến đá nổi lên tới đó.',
+    'Tạo hai đường ba quân cùng lúc, đối thủ chỉ chặn được một.',
+    'Thấy ba quân hở hai đầu thì chặn ngay, đừng đợi đủ bốn.',
+    cham ? 'Kéo một ngón để dời bàn, chụm hai ngón để phóng to, thu nhỏ.' : 'Kéo chuột để dời bàn, lăn chuột để phóng to, thu nhỏ.',
+    'Thắng ván thì linh thú của bạn chạy ra ăn mừng.'
+  ],
   xa: [
     cham ? 'Chạm nút Bay để cưỡi vật bay, rồi Bay cao để vượt qua mái nhà.' : 'Bấm 3 để cưỡi vật bay, rồi bấm Space để vượt qua mái nhà.',
-    'Chiêu trong xã không phải chờ hồi, cứ ra liên tục.',
-    'Bước qua cổng đỏ Chiến trường là vào phòng ngay.',
+    'Bấm vào một tên ở góc phải để mời bạn ấy chơi cùng.',
+    'Nghỉ chơi thì nhân vật của bạn đứng đợi đúng chỗ đó.',
+    'Câu bạn nói trong bảng Trò chuyện hiện ngay trên đầu nhân vật.',
     'Mở Bản đồ, chọn một nơi rồi bấm Tới đây để tới thẳng đó.'
   ],
   dua: [
@@ -80,22 +96,28 @@ const doc = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } cat
 // i: số bản đồ; dua: đang ra chiến trường hay về xã
 const ve = (i, dua) => {
   const q = MAN[i] || MAN[1];
-  $('tai-anh').style.backgroundImage = `url("${ANH[i] || ANH[q.c == 2 ? 4 : 2]}")`;
-  $('tai-loai').textContent = dua ? 'Ra chiến trường' : 'Đang vào';
+  $('tai-anh').style.backgroundImage = `url("${dua ? DOC ? docDua : anhDua : ANH[i] || ANH[q.c == 2 ? 4 : 2]}")`;
+  $('tai-loai').textContent = dua ? 'Chạy đua' : 'Đang vào';
   $('tai-ten').textContent = dua ? q.n : 'Xã Thạch Quảng';
   $('tai-ta').textContent = dua ? q.d : 'Ngã Ba, chợ, núi và Thác Mây, đi đâu cũng được';
-  const L = MEO[/[#&]bai=/.test(location.hash) ? 'hoc' : CON ? 'con' : BAN ? 'ban' : dua ? 'dua' : 'xa'], dau = Math.floor(Date.now() / 1000) % L.length;
+  const L = MEO[/[#&]bai=/.test(location.hash) ? 'hoc' : XO ? 'xo' : CON ? 'con' : BAN ? 'ban' : dua ? 'dua' : 'xa'], dau = Math.floor(Date.now() / 1000) % L.length;
   if (BAN) {
     $('tai-loai').textContent = CON ? 'Đội Xanh và Đội Đỏ' : 'Đội Sấm và Đội Hổ';
     $('tai-ten').textContent = CON ? 'Loạn 12 Linh Thú' : 'Shoot';
     $('tai-ta').textContent = 'Ngã Ba sinh tử';
-    $('tai-anh').style.backgroundImage = `url("${CON ? anhCon : anhBan}")`;
+    $('tai-anh').style.backgroundImage = `url("${CON ? DOC ? docCon : anhCon : DOC ? docBan : anhBan}")`;
   }
   const truong = !dua && !BAN && truongTrongDiaChi();
   if (truong) {
     $('tai-loai').textContent = 'Đang tới';
     $('tai-ten').textContent = truong.n;
     $('tai-ta').textContent = truong.lop;
+  }
+  if (XO) {
+    $('tai-loai').textContent = 'Sân cờ hồ sen';
+    $('tai-ten').textContent = 'Cờ X O';
+    $('tai-ta').textContent = 'Ném còn vào ô, năm quân thẳng hàng là thắng';
+    $('tai-anh').style.backgroundImage = `url("${DOC ? docXo : anhXo}")`;
   }
   const bai = baiTrongDiaChi();
   if (bai) {
@@ -224,10 +246,10 @@ TAI.khung = $('tai');
   // bản web: #m=<bản đồ>, không có là vào xã. Bản một người: #c=<cảnh>&man=<bản đồ>
   const m = hash.get('m'), web = TAI.khung.dataset.ban == 'mang', c = +(hash.get('c') || 3);
   const i = web ? +(m ?? 1) : +(hash.get('man') ?? MAN.findIndex(q => q.c == c));
-  khoa = 'chaybay.tai.' + (BAN ? 'ban' : (web ? 'm' : 'c') + i);
+  khoa = 'chaybay.tai.' + (XO ? 'xo' : BAN ? 'ban' : (web ? 'm' : 'c') + i);
   cu = doc(khoa);
   if (!Object.keys(cu).length)
-    cu = MAC_DINH[web ? 'm' + i : 'c' + c] || MAC_DINH.m1;
+    cu = MAC_DINH[XO ? 'xo' : web ? 'm' + i : 'c' + c] || MAC_DINH.m1;
   tong = Object.values(cu).reduce((a, b) => a + b, 0) || 1;
   ve(BAN ? 1 : i, !web || m != null);
 }

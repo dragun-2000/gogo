@@ -19,17 +19,19 @@ export class SanhBan {
     this.phong = cacMa.map(ma => new Phong({ma, ban, gio, khiDoi: () => { this.doi = true; }}));
   }
 
-  vao(noi, x) {
-    let g = typeof x.ve == 'string' ? this.ng.get(x.ve) : null;
+  // tk: tài khoản. Máy chủ thật luôn đòi có (index.mjs); bài thử luật gọi thẳng vào đây thì không cần
+  vao(noi, x, tk) {
+    let g = tk ? [...this.ng.values()].find(q => q.tk === tk) : typeof x.ve == 'string' ? this.ng.get(x.ve) : null;
+    if (g && !g.tk !== !tk) g = null;
     if (g) {
       const cu = g.noi;
-      if (cu) { cu.khiDong = () => {}; cu.dong(4001); }
-      g.noi = noi;
+      g.noi = noi; // gán trước: matMang thấy đường dây cũ không còn là của người này thì bỏ qua
+      cu?.dong(4001);
     } else {
-      g = {id: ++this.so, ve: randomBytes(12).toString('hex'), noi, ten: '', phong: null, r: null, san: false, roi: 0};
+      g = {id: tk?.id ?? ++this.so, tk, ve: randomBytes(12).toString('hex'), noi, ten: '', phong: null, r: null, san: false, roi: 0};
       this.ng.set(g.ve, g);
     }
-    if (!g.phong || !g.ten) this.dangKy(g, x.ten);
+    if (!g.phong || !g.ten) this.dangKy(g, tk?.ten ?? x.ten);
     noi.chu({k: 'chao', id: g.id, ve: g.ve, pb: this.pb, ten: g.ten, phong: g.phong?.ma || null});
     noi.chu(this.dsPhong());
     g.phong?.noiLai(g);
@@ -53,12 +55,19 @@ export class SanhBan {
   lenh(g, x) {
     if (x.k === 'ping') return g.noi.chu({k: 'pong', t: +x.t || 0});
     if (x.k === 'ten') {
-      if (g.r) return;
+      if (g.r || g.tk) return; // có tài khoản thì tên theo tài khoản
       this.dangKy(g, x.ten);
       g.noi.chu({k: 'ten', ten: g.ten});
       return g.phong?.baoPhong();
     }
     if (x.k === 'roi') return this.roi(g);
+    if (g.phong && x.k === 'vaophong') { // được mời sang phòng khác: còn chỗ mới rời phòng cũ
+      const p = this.phong.find(p => p.ma === docMa(x.ma, this.cacMa));
+      if (p === g.phong) return g.phong.baoPhong();
+      if (!p || p.nguoi.length >= p.soGhe) return g.noi.chu({k: 'loi', t: !p ? 'Không có phòng nào mang mã này.' : `Phòng ${p.ma} đã đủ ${p.soGhe} người.`});
+      g.phong.ra(g);
+      return this.vaoPhong(g, p);
+    }
     if (g.phong) return g.phong.lenh(g, x);
     if (x.k === 'vaophong') {
       const p = this.phong.find(p => p.ma === docMa(x.ma, this.cacMa));

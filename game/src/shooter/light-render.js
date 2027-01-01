@@ -3,7 +3,8 @@
 // kèm chỉnh màu ngay trong lúc tô nên không cần ảnh hậu kỳ. Mỗi chế độ là một lần tải trang nên không ảnh hưởng tới đua và tham quan.
 import * as T from 'three';
 import {SUC} from '../graphics/device.js';
-import {canvasGon, phongNet} from './sharpen.js';
+import {gonVatLieu, lopVe} from '../graphics/lean-ground.js';
+import {canvasGon, phongNet} from '../graphics/sharpen.js';
 
 // màu trời, đất hắt lên vật; tone chung của cả chế độ: nắng chiều vàng ấm, bóng râm xanh lạnh
 const SANG = `
@@ -76,29 +77,6 @@ c+=vec3(1.,.66,.32)*(pow(s,5.)*.22+pow(s,90.)*.7);gl_FragColor=vec4(c,1.);
   sky.renderOrder = 4;
 }
 
-// Bớt số lần đọc ảnh trong mã tô của đất, đường, tường và bỏ ảnh gồ ghề: hai thứ này chiếm nửa màn hình mà nhìn ở tốc độ chơi không thấy khác.
-// Phải gọi trước khi card biên dịch vật liệu.
-const BOT = [
-  ['texture(uA,vec3(vQ,floor(vL.x+.5)))', 'texture(uA,vec3(vQ,floor(vL.x+.5)),-.6)'],
-  [/mix\(texture2D\((gC|gD),p\/([\d.]+)\)\.rgb,texture2D\(\1,p\.yx\/[\d.]+\)\.rgb,\.4\)/g, 'texture2D($1,p/$2).rgb'],
-  [/k=mix\(k,(texture2D\(rk[^;]+)\.rgb,r\*\.9\);/, 'if(r>.01)k=mix(k,$1.rgb,r*.9);'],
-  ['b=texture2D(gN,vWP.xz/6.1),c=texture2D(gN,vWP.xz/1.3)', 'b=texture2D(gN,vWP.xz/6.1),c=b.barg'],
-  ['e=texture2D(gN,q/1.9+.37)', 'e=b.gbra']
-];
-function gonVatLieu(scene, VL) {
-  const L = new Set(VL.map(q => q.m)), goc = T.Material.prototype.onBeforeCompile;
-  scene.traverse(e => { for (const m of [e.material].flat()) m && L.add(m); });
-  for (const m of L) {
-    if (m.normalMap) { m.normalMap = null; m.needsUpdate = true; }
-    const cu = m.onBeforeCompile;
-    if (cu === goc) continue;
-    m.onBeforeCompile = (s, R) => {
-      cu.call(m, s, R);
-      for (const [a, b] of BOT) s.fragmentShader = s.fragmentShader.replace(a, b);
-    };
-  }
-}
-
 // Đường đua: nhà, bụi cây xa hơn 400 m từng chiếm hai phần ba số lệnh vẽ mà chỉ còn là vài chấm trong sương.
 // Mặt đất, đồi núi luôn vẽ, kẻo thủng chân trời.
 function catXa(DGC) {
@@ -151,13 +129,7 @@ export function veNhe({canh, DGC, cam, camUng, dua}) {
   HET.nhe = true;
   const mt = !camUng && !dua, DIEM = mt ? SO_DIEM_MT : SO_DIEM, net = HET.net = phongNet(R, mt ? 2 : 4);
   // Vẽ từ gần ra xa, chỗ bị che khỏi phải tô. Khu đấu: nhà và người trước, rồi mặt đất, rồi cỏ lá, trời sau cùng (đo được nhanh hơn chừng 12%)
-  const lopCua = new WeakMap(), lop = o => {
-    if (dua) return 0;
-    const m = o.material;
-    let n = lopCua.get(m);
-    if (n == null) lopCua.set(m, n = /^dat|^duong/.test(String(m.customProgramCacheKey())) ? 1 : m.alphaTest > 0 ? 2 : 0);
-    return n;
-  };
+  const lop = dua ? () => 0 : lopVe();
   R.setOpaqueSort((a, b) => a.groupOrder - b.groupOrder || (dua ? a.renderOrder - b.renderOrder : (a.object === sky) - (b.object === sky) || lop(a) - lop(b)) || a.z - b.z || a.id - b.id);
   scene.traverse(e => { if (e.isHemisphereLight) e.visible = false; });
   sun.color.set('#ffdca6');
@@ -175,7 +147,7 @@ export function veNhe({canh, DGC, cam, camUng, dua}) {
     sky.scale.setScalar(.04);
   }
   troiChieu(sky, DP.NT, DP.SUN, dua);
-  gonVatLieu(scene, canh.san?.VL || []);
+  gonVatLieu(scene, canh.san?.VL || [], true);
   for (const t in TY) { TY[t].d[0] = 0; TY[t].d[1] *= t == 'cay' ? .3 : .45; }
   DGC.he = .45;
   if (dua) catXa(DGC);

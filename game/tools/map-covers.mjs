@@ -1,17 +1,16 @@
 // Chụp ảnh nền màn tải và thẻ chọn chế độ, 1920x1080, không chữ không nút. Chạy sau npm run build; đổi ra webp bằng tools/map-covers.py
 //   node tools/map-covers.mjs THƯ_MỤC [1,nem-con,shooter,0,2,3,4]
 // 1, nem-con, shooter: Ngã Ba nhìn từ phía nam, góc đẹp nhất. Các số khác: đầu đường đua cùng số (data/tracks.js).
-import {spawn} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {MAN} from '../src/data/tracks.js';
 import {mo} from './tests/browser.mjs';
+import {moMay as moMayThu} from './tests/server.mjs';
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), [RA, CAC = '1,nem-con,shooter,0,2,3,4'] = process.argv.slice(2), CONG = 17000 + process.pid % 1000;
 fs.mkdirSync(RA, {recursive: true});
-const mc = spawn(process.execPath, [path.join(GOC, 'server/index.mjs')], {env: {...process.env, PORT: CONG}, stdio: ['ignore', 'pipe', 'inherit']});
-await new Promise(r => mc.stdout.once('data', r));
+const {mc} = await moMayThu(CONG);
 process.on('exit', () => mc.kill());
 const cho = ms => new Promise(r => setTimeout(r, ms));
 const AN = `document.querySelectorAll('body *').forEach(e => { if (e !== CV && !e.contains(CV)) e.style.setProperty('visibility', 'hidden', 'important'); });`;

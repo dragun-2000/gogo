@@ -1,0 +1,23 @@
+/* lời chỉ dẫn lần đầu: một ô nhỏ cạnh nút cần bấm, không phủ tối và không chặn màn hình phía sau */
+#hd-vien,#hd{position:fixed;z-index:75}
+#hd-vien{border:3px solid #ffd877;border-radius:14px;pointer-events:none;box-shadow:0 0 0 3px rgba(20,11,8,.55),0 0 22px rgba(255,206,97,.75);animation:hd-nhip 1.4s ease-in-out infinite alternate}
+#hd{box-sizing:border-box;width:min(320px,calc(100vw - 24px));padding:14px 16px 12px;border:1px solid #ffe6a6;border-radius:12px;background:#2a1810;color:#fff;font:600 18px/1.4 "Segoe UI",Arial,sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.65);animation:hd-hien .2s ease-out}
+#hd p{margin:0 0 10px;text-wrap:pretty}
+#hd>div{display:flex;gap:8px;align-items:center}
+#hd small{margin-right:auto;font:400 14px/1 "Segoe UI",Arial,sans-serif;color:#eadfc8}
+#hd button{min-height:44px;padding:4px 16px;border-radius:8px;border:1px solid transparent;background:none;color:#eadfc8;font:600 16px/1.2 "Segoe UI",Arial,sans-serif;cursor:pointer;touch-action:manipulation}
+#hd button:last-child{background:linear-gradient(#f4d890,#d9a94d);border-color:#f8e3ae;color:#2a1708}
+#hd button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#hd::after{content:"";position:absolute;width:14px;height:14px;background:#2a1810;border:solid #ffe6a6;border-width:1px 0 0 1px}
+#hd[data-p=duoi]::after{top:-8px;left:var(--m);transform:rotate(45deg)}
+#hd[data-p=tren]::after{bottom:-8px;left:var(--m);transform:rotate(225deg)}
+#hd[data-p=phai]::after{left:-8px;top:var(--m);transform:rotate(-45deg)}
+#hd[data-p=trai]::after{right:-8px;top:var(--m);transform:rotate(135deg)}
+#hd[data-p=giua]::after{display:none}
+.hd-lai{width:48px;height:48px;min-width:48px;min-height:44px;padding:0;flex:none;border:1px solid rgba(255,255,255,.3);border-radius:50%;background:rgba(24,16,12,.5);color:#ffe2a3;font:700 21px/1 "Segoe UI",Arial,sans-serif;cursor:pointer;touch-action:manipulation}
+.hd-lai:hover{background:rgba(24,16,12,.8)}
+body>.hd-lai{position:fixed;z-index:61;right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom))}
+@keyframes hd-hien{from{opacity:0;transform:scale(.96)}}
+@keyframes hd-nhip{to{box-shadow:0 0 0 3px rgba(20,11,8,.55),0 0 8px rgba(255,206,97,.35)}}
+@media(max-height:500px){#hd{font-size:16px;padding:10px 14px 8px}#hd p{margin-bottom:6px}}
+@media(prefers-reduced-motion:reduce){#hd,#hd-vien{animation:none}}

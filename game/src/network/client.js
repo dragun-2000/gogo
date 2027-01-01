@@ -1,15 +1,14 @@
-// Chơi chung, phía máy người chơi. Thay nhịp trận bằng dữ liệu máy chủ gửi về:
+// Chạy đua qua mạng, phía máy người chơi (máy chủ: server/race-lobby.js, room.js). Thay nhịp trận bằng dữ liệu máy chủ gửi về:
 // - Mình: đoán trước ngay khi bấm phím, rồi chạy lại từ vị trí máy chủ xác nhận (tuaLai).
 // - Người khác: chạy tiếp theo tốc độ đang có cho kịp giờ của mình, lệch thì kéo về từ từ.
 // - Bẫy, đạn, chiêu: máy chủ báo thời điểm bắt đầu, hình tính ra từ đó.
 import * as T from 'three';
 import {ANH_HUNG, soKieu} from '../data/heroes.js';
-import {docPhim, DOI, doiCua, DT, ganPhim, MAN_XA, moViTri, moXa, NHAY, SO_NGUOI, tinhDiem, VAT} from './protocol.js';
+import {docPhim, DOI, doiCua, DT, ganPhim, moViTri, NHAY, SO_NGUOI, tinhDiem, VAT} from './protocol.js';
 import {MAN} from '../data/tracks.js';
 import {goiPhim} from './protocol.js';
 import {ketNoi} from './connection.js';
 import {cacMan} from './lobby.js';
-import {xa as dungXa} from '../village/index.js';
 
 export function khach(game) {
   const {RC, me, VJ, GG, W, cl, keu, P, ganAnhHung, buocDi, capBay, capPhuc, hienMo, hienDinh, toeChieu, datY, CHO, nhan, cham, huong, $} = game;
@@ -31,7 +30,6 @@ export function khach(game) {
   const DU = [...RC]; // đủ 8 hình nhân vật; RC chỉ giữ những người có mặt trong trận
   const lech = RC.map(() => ({m: 0, t: 0, h: 0}));
 
-  document.body.classList.add('mang');
   const canh = game.chiMan; // bản đồ trang này đã dựng
   game.M = MAN[canh];
 
@@ -290,8 +288,6 @@ export function khach(game) {
 
   game.tick = dt => {
     game.tg += dt;
-    if (xa?.dung)
-      xa.tick(dt);
     const nay = performance.now(), troi = Math.min(.5, (nay - gioTruoc) / 1000);
     gioTruoc = nay;
     if (!dangDua || !nThuc)
@@ -330,8 +326,6 @@ export function khach(game) {
 
   const veThat = game.ve;
   game.ve = dt => {
-    if (xa?.dung)
-      return xa.ve(dt);
     const k = Math.exp(-dt * DON_BAY);
     RC.forEach((r, i) => {
       const e = lech[i];
@@ -434,25 +428,15 @@ export function khach(game) {
       game[loai] = [];
   };
 
-  // giữ mã người chơi theo từng thẻ, để rớt mạng hay đổi bản đồ còn về đúng chỗ
-  const maGiu = v => {
-    try { return v === undefined ? sessionStorage.getItem('chaybay.ghe') : sessionStorage.setItem('chaybay.ghe', v); } catch { return null; }
-  };
   const noi = ketNoi({
-    nhi(b) {
-      if (new Uint8Array(b, 0, 1)[0] == 4)
-        xa?.nhanCho(moXa(b));
-      else
-        nhanViTri(b);
-    },
+    nhi: nhanViTri,
     chu(x) {
       if (x.k == 'chao') {
         idToi = x.id;
-        maGiu(x.ve);
-        xa?.guiLai();
-        man.chao(x, canh);
-        game.tet?.noiLai(x.id);
-      } else if (x.k == 'tran') {
+        man.chao(x);
+      } else if (x.k == 'ds')
+        man.dsPhong(x.d);
+      else if (x.k == 'tran') {
         if (x.man == canh)
           vaoTran(x);
       } else if (x.k == 'sk') {
@@ -471,38 +455,28 @@ export function khach(game) {
         roiTran();
         man.den('phong');
         man.ketQua(x);
-      } else if (x.k == 'xa') {
-        xa?.nhanTen(idToi, x);
-        man.xaDoi(x);
       } else if (x.k == 'roi') {
         roiTran();
         man.roi(x);
-      } else if (x.k == 'tet')
-        game.tet?.tin(x);
-      else if (x.k == 'loi')
+      } else if (x.k == 'loi')
         man.loi(x);
     },
-    mat() {
+    mat(ma) {
       roiTran();
-      xa?.matMang();
-      man.mat();
+      man.mat(ma);
     }
   });
   let idToi = 0;
-  const DUA = /[#&]dua=1/.test(location.hash); // vào thẳng phòng đua, trang này không dựng xã để đi lại
-  const xa = canh == MAN_XA && !DUA ? dungXa(game, {noi, khiCong: () => man.vaoPhong()}) : null;
-  game.xa = xa;
   game.noi = noi;
-  const man = cacMan(game, noi, xa);
-  noi.chaoHoi = () => ({...man.chaoHoi(canh), ve: maGiu()});
+  const man = cacMan(game, noi);
+  noi.chaoHoi = () => ({dua: 1, canh});
   xepGhe([...Array(SO_NGUOI).keys()]);
-  if (!xa)
-    window.TAI.giu(); // bản đồ đua: giữ màn tải tới khi mọi người tới đủ
+  window.TAI.giu(); // giữ màn tải tới khi vào phòng, hoặc mọi người tới đủ
   game.khiXong.push(() => {
-    man.moTrang();
+    man.den('phong');
     noi.mo();
   });
 
   // cho công cụ kiểm tra đọc
-  window.MANG = {noi, lech, xa, man, get n() { return n; }, get nChu() { return nChu; }, get chinh() { return chinh; }, get dangDua() { return dangDua; }, get ghe() { return gheToi; }};
+  window.MANG = {noi, lech, man, get n() { return n; }, get nChu() { return nChu; }, get chinh() { return chinh; }, get dangDua() { return dangDua; }, get ghe() { return gheToi; }};
 }

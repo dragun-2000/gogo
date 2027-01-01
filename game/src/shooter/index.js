@@ -40,7 +40,7 @@ const nho = {
   get: k => { try { return localStorage.getItem('chaybay.' + k); } catch { return null; } },
   set: (k, v) => { try { localStorage.setItem('chaybay.' + k, v); } catch {} }
 };
-const WEB = () => !!$('chao'); // bản web có màn chào của phòng chờ
+const WEB = () => !!window.TK; // bản web có tài khoản và máy chủ
 
 // san: xã dựng sẵn (bản web), có thì chỉ nạp khu quanh phố; không có thì tự dựng đoạn phố
 export async function vaoBanSung(dungCanh, san) {
@@ -291,6 +291,7 @@ export async function vaoBanSung(dungCanh, san) {
     }
     if (k != 'choi')
       document.pointerLockElement && document.exitPointerLock();
+    window.TK?.dang({o: 'ban', dau: k == 'choi' || k == 'nghi', phong: net?.phong?.ma});
   };
   // ---- chơi qua mạng: bản web có xã dựng sẵn mới có, vì máy chủ dùng đúng bản đồ đó
   const coMang = WEB() && !!canh.san?.ban;

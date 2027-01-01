@@ -58,6 +58,7 @@ Người dùng chê hình và hiệu ứng kém, bảng chọn rườm rà; mu�
 
 - Người dùng chê các cảnh ngoài Thác Mây sơ sài. Nay mọi địa điểm đều là tranh vẽ theo đúng khung hình 3D của xã, rồi cho chuyển động; thêm bản nhà sàn, mâm cỗ, sạp chợ. Dài 2 phút 57 giây, nhạc viết dài thêm cho khớp.
 - AI hay vẽ sai chữ biển, quốc kỳ, tượng: `compose.py` lấy lại những chỗ đó từ khung 3D và chỉnh theo ánh sáng của tranh (`compose.json`). Tranh có người thì xóa.
+- Người dùng báo cảnh Ngã Ba sai: tranh AI bịa nhà cửa, góc máy lệch. Nay quay thẳng trong game đúng chỗ (`nga` trong `shots.js`, nắng `chieuPho` trong `light.mjs`), không dùng tranh.
 - Người dùng muốn chốt bản dọc trước, bản ngang làm sau: các cảnh mới chưa có tranh ngang.
 - Biển trạm y tế trong game bị dấu thập đè chữ: đã sửa.
 

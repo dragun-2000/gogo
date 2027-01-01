@@ -2,6 +2,14 @@
 
 Việc đã làm, số đo và lý do chọn, mới ở trên. Mỗi mục ghi theo lúc nó được viết: các dòng "chờ duyệt", "chưa đưa lên web" có thể đã cũ. Việc còn dở hiện nay: `IN-PROGRESS.md`.
 
+## Trailer dọc một phút về Thạch Quảng (01/01/2027)
+
+Người dùng thấy phim 2 phút 57 giây quá chậm, thiếu điện ảnh; muốn trailer nhanh, nhạc có lời, dùng bài có sẵn chứ không tự sáng tác.
+
+- `tools/film/trailer.py`: 60 giây, 52 cảnh, cắt đúng phách của bài hát, cảnh ngắn dần từ 2,5 giây xuống 0,3 giây rồi lặng một nhịp trước tên xã. Máy quay giật theo trống, chớp trắng, vụt ngang, chữ lớn.
+- Hai cú máy mới trong game: `pho` chạy sát đường dưới hàng cờ, `troixuong` lao từ trời xuống Ngã Ba.
+- Nhạc: "The Old Ways Know" của MoonpetalMedia trên Pixabay, giọng nữ hát tiếng Anh, tác giả ghi là làm bằng AI. Giấy phép Pixabay cho dùng trong phim nhưng cấm phát tán riêng tệp nhạc, nên tệp nhạc không lên git. Chưa tìm được bài tiếng Việt có lời vừa hay vừa chắc được phép dùng.
+
 ## Đưa lên web, sửa nút "Vào phòng" (01/01/2027)
 
 - Đưa `fec4802` lên web trưa 01/01/2027 theo lời người dùng: màn chính mới, chiêu gọn, PickGunny và Ném Còn mới, cùng các phần đã có sẵn trên `develop`.

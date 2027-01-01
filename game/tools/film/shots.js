@@ -118,6 +118,12 @@ export const CANH = {
   nga: {dai: 5.5, sang: 'chieuPho', tam: 90, quay() { // đúng Ngã Ba (47, -2453): từ trên đường Hồ Chí Minh bay vào góc Minh Sơn Mobile, tạp hóa Bản Nhàn
     return may(5.5, [D(40, -2489, 18), D(36.5, -2477, 15), D(36, -2465, 12.5)], [D(55, -2448, 3.5), D(60, -2448, 3), D(65, -2449, 3)], 57, 60);
   }},
+  pho: {dai: 3, sang: 'chieuPho', tam: 90, quay() { // trailer: lao sát mặt đường qua Ngã Ba, dưới dây cờ rồi vút lên
+    return may(3, [D(42, -2478, 2.4), D(47, -2436, 3.4), D(53, -2395, 7), D(60, -2352, 13)], [D(50, -2420, 3.2), D(56, -2380, 5), D(63, -2335, 8), D(72, -2290, 11)], 74, 84);
+  }},
+  troixuong: {dai: 3, sang: 'chieuPho', tam: 90, quay() { // trailer: nhìn thẳng xuống Ngã Ba, xoáy lao xuống
+    return t => { const u = (t / 3) ** 1.6, g = .5 + u * 1.5; return {e: D(47 + Math.sin(g) * 9, -2453 + Math.cos(g) * 9, 120 - 88 * u), l: D(48, -2452, 0), f: 58}; };
+  }},
   benxe: {dai: 4, sang: 'sang', tam: 50, quay() {
     return may(4, [D(74, -2800, 5.2), D(77, -2806, 4.4)], [D(94, -2820, 4), D(94, -2820, 4.4)], 54);
   }},

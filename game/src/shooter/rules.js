@@ -1,4 +1,4 @@
-// Luật "PickGunny": hai đội bắt đầu ở hai đầu khu, vòng an toàn thu dần về ngã tư, đội nào không còn ai đứng thì thua.
+// Luật "Shoot": hai đội bắt đầu ở hai đầu khu, vòng an toàn thu dần về ngã tư, đội nào không còn ai đứng thì thua.
 // Máu không tự hồi: phải nhặt túi cứu thương rồi bơm. Hết máu thì gục, đồng đội cứu dậy được.
 // Mọi con số của chế độ này nằm ở đây. Không đụng tới hình ảnh.
 export const DOI = [
@@ -60,7 +60,7 @@ export const KHOI = {cho: 1.1, r: 5.5, giay: 13, so: 1, toiDa: 2}; // lựu đ�
 
 // Thùng của ném còn (crates.js)
 export const THUNG = {nho: {giap: 50, mau: 30, bom: 2}, to: {giap: 100, mau: 100, bom: 4}}, SO_THUNG = 14, DU = [1, 2];
-// Đồ nhặt của PickGunny (supplies.js). Thùng cho giáp, bom, khói; muốn máu phải nhặt túi cứu thương. Thùng to thả dù ở đầu đợt bo thứ `DU`, kèm một khẩu mạnh
+// Đồ nhặt của Shoot (supplies.js). Thùng cho giáp, bom, khói; muốn máu phải nhặt túi cứu thương. Thùng to thả dù ở đầu đợt bo thứ `DU`, kèm một khẩu mạnh
 export const DO_THUNG = {nho: {giap: 50, bom: 2, khoi: 1, kim: 0}, to: {giap: 100, bom: 4, khoi: 2, kim: 2}}, SO_KIM = 18;
 export const LOAI_DO = ['thung', 'kim', 'sung']; // số gửi qua mạng
 

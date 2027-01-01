@@ -1,4 +1,4 @@
-// Chuột trên máy tính, dùng chung cho PickGunny và Ném còn: khoá con trỏ, lấy đúng quãng tay di chuyển, báo khi chưa khoá được.
+// Chuột trên máy tính, dùng chung cho Shoot và Ném còn: khoá con trỏ, lấy đúng quãng tay di chuyển, báo khi chưa khoá được.
 // xoay(dx, dy, k): xoay nhìn; choi(): đang trong trận; dung(): người chơi bấm Esc thì mở màn dừng; lucBam(e), lucTha(e): nút chuột
 const NHAY = .0012; // rađian cho mỗi nấc chuột ở độ nhạy 10: chuột phổ thông quay hết một vòng chừng 15 cm
 const MEP = .04, TOC_MEP = 2.2; // chưa khoá được con trỏ: đưa chuột tới mép màn hình thì quay tiếp, rađian mỗi giây

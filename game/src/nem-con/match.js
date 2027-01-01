@@ -1,4 +1,4 @@
-// Trận ném còn với máy: đi lại, vòng bo, xe, thùng, thắng thua giống PickGunny (../shooter/match.js); ném còn, bắt còn và chiêu ở throws.js.
+// Trận ném còn với máy: đi lại, vòng bo, xe, thùng, thắng thua giống Shoot (../shooter/match.js); ném còn, bắt còn và chiêu ở throws.js.
 // Không đụng tới màn hình; phần hình nghe qua `bao(sự kiện)`.
 import {BO, CHIEU, CHO_HOI, CON, DOI, BAT_TU, G, HOI, MAU, TOC, TOC_NGAM, TOC_NHANH, VJ} from './rules.js';
 import {TAM, boMoi, cachTam, nhipBo} from '../shooter/zone.js';

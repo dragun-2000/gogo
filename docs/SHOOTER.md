@@ -1,4 +1,6 @@
-# Đấu súng "PickGunny"
+# Đấu súng "Shoot"
+
+Tên cũ: Truy Kích, rồi PickGunny; người dùng đổi thành Shoot ngày 01/01/2027.
 
 Đội Sấm (xanh) đấu Đội Hổ (cam) quanh ngã tư trung tâm, bán kính gần nửa cây số. Máy tính 5 đấu 5, điện thoại 4 đấu 4. Đấu với máy, hoặc với người khác qua mạng ở bản web. Bản đồ: `shooter-map.png`. Mẫu xe: `shooter-cars.png`.
 

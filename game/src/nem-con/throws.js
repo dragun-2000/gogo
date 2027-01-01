@@ -8,7 +8,7 @@ export function donDanh({khu, van, bao, xe}) {
   const {nen, tia} = khu;
   const song = r => r.chet < 0 && van.pha == 'choi';
   const lai = r => r.xe && !r.ghe; // người lái không ném được
-  // máy ném máy và máy ném người chơi thì nhẹ tay như PickGunny
+  // máy ném máy và máy ném người chơi thì nhẹ tay như Shoot
   const nhe = (r, q) => r.may ? q.may ? MAY_MAY : van.muc.st : 1;
   const giam = (r, s) => { for (let i = 0; i < 3; i++) r.chieu[i] = Math.max(0, r.chieu[i] - s); };
   const doan = (s, x, z) => Math.hypot(x - s.x, z - s.z) < s.r;

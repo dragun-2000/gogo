@@ -250,6 +250,6 @@ export const khungMan = (SUNG, BOM) => {
 <div id="bs-tay" hidden><div id="bs-can"><i></i></div>${nutTay('ban', 'dan', 'Bắn')}${nutTay('ngam', 'ngam', 'Ngắm')}${nutTay('nhay', 'nhay', 'Nhảy')}${nutTay('bom', 'bom', 'Bom', '<b></b>')}${nutTay('khoi', 'khoi', 'Lựu đạn khói', '<b></b>')}${nutTay('tiem', 'tiem', 'Bơm máu', '<b></b>')}<div id="bs-doi">${nutTay('nap', 'nap', 'Nạp đạn')}${nutTay('doi', 'doi', 'Đổi súng')}<button data-n="ghe" aria-label="Đổi ghế" hidden>${hinh('ghe')}</button></div></div>
 <div id="bs-nut2"><button id="bs-dung" aria-label="Dừng">${hinh('dung')}</button></div>
 </div>
-${manChao('Pick<b>Gunny</b>', [{d: 1, ten: 'Đội Sấm', than: the('canh-sat')}, {d: 0, ten: 'Đội Hổ', than: the('ke-trom')}], `<button id="bs-mang" class="bs-lon" hidden>${hinh('nhom')}Chơi với mọi người</button>`)}
+${manChao('<b>Shoot</b>', [{d: 1, ten: 'Đội Sấm', than: the('canh-sat')}, {d: 0, ten: 'Đội Hổ', than: the('ke-trom')}], `<button id="bs-mang" class="bs-lon" hidden>${hinh('nhom')}Chơi với mọi người</button>`)}
 ${MAN_PHU(PHIM)}`;
 };

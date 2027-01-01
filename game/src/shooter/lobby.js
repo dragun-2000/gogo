@@ -1,4 +1,4 @@
-// Sảnh và phòng chờ của PickGunny qua mạng: bốn phòng có sẵn, tạo phòng, nhập mã, mời bạn, sẵn sàng, bắt đầu, ghép trận nhanh.
+// Sảnh và phòng chờ của Shoot qua mạng: bốn phòng có sẵn, tạo phòng, nhập mã, mời bạn, sẵn sàng, bắt đầu, ghép trận nhanh.
 // Chỉ vẽ theo lời máy chủ (server/shooter-lobby.js, shooter-room.js), mọi luật nằm bên đó.
 import {docMa, doiGhe, MA_PHONG, SO_GHE} from './net-protocol.js';
 import {DOI} from './rules.js';
@@ -163,7 +163,7 @@ export function sanhMang({$, net, nho, mo, man, quayVe}) {
   };
 
   const chep = async () => {
-    const {ma} = net.phong, u = `${location.origin}${location.pathname}#m=1&ban=1&phong=${ma}`, t = `Vào đấu PickGunny với mình, phòng ${ma}: ${u}`;
+    const {ma} = net.phong, u = `${location.origin}${location.pathname}#m=1&ban=1&phong=${ma}`, t = `Vào đấu Shoot với mình, phòng ${ma}: ${u}`;
     if (matchMedia('(pointer:coarse)').matches && navigator.share)
       try { return await navigator.share({text: t}); } catch (e) { if (e.name == 'AbortError') return; }
     try {

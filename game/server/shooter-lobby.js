@@ -1,4 +1,4 @@
-// Sảnh PickGunny: ai đang nối vào, bốn phòng có sẵn, hàng chờ ghép trận nhanh.
+// Sảnh Shoot: ai đang nối vào, bốn phòng có sẵn, hàng chờ ghép trận nhanh.
 import {randomBytes} from 'node:crypto';
 import {docMa, MA_PHONG, PB_BAN, SO_GHE} from '../src/shooter/net-protocol.js';
 import {PhongBan} from './shooter-room.js';

@@ -2,6 +2,10 @@
 
 Việc đã làm, số đo và lý do chọn, mới ở trên. Mỗi mục ghi theo lúc nó được viết: các dòng "chờ duyệt", "chưa đưa lên web" có thể đã cũ. Việc còn dở hiện nay: `IN-PROGRESS.md`.
 
+## PickGunny đổi tên thành Shoot (01/01/2027)
+
+- Đổi ở màn chọn, màn chờ, màn vào chơi, lời mời vào phòng, chú thích mã và tài liệu. Các mục cũ dưới đây giữ tên cũ. Địa chỉ trang và mã phòng không đổi nên lời mời cũ vẫn dùng được.
+
 ## PickGunny: hình nét trên máy tính, súng rocket (01/01/2027)
 
 Người dùng thấy hình trên máy tính quá mờ, khó nhìn cho game bắn súng; muốn thêm rocket.

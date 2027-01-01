@@ -1,4 +1,4 @@
-// Một phòng PickGunny: ghế ngồi, sẵn sàng, đội trưởng, và trận đấu. Máy chủ tính cả trận bằng đúng luật ở src/shooter/match.js,
+// Một phòng Shoot: ghế ngồi, sẵn sàng, đội trưởng, và trận đấu. Máy chủ tính cả trận bằng đúng luật ở src/shooter/match.js,
 // máy người chơi chỉ gửi lên mình bấm gì. Không có máy đấu hộ: ai cũng là người thật.
 import {tranDau} from '../src/shooter/match.js';
 import {KHAU, LOAI_DO} from '../src/shooter/rules.js';

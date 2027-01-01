@@ -150,7 +150,7 @@ Thêm một mục vào `ANH_HUNG` trong `data/heroes.js`: tên, `mau` (áo và n
 - **Đất và nhà ở xa** gộp thành một tấm thưa hoặc ẩn đi. Thêm nhóm lưới mới trải khắp xã thì cho nó qua `far-view.js`, đừng để vẽ cả xã lúc đang đua.
 - **Đừng đọc cỡ trang (`innerWidth`, `getBoundingClientRect`) xen giữa các lần đổi kiểu dáng**: mỗi lần đọc là trình duyệt xếp lại cả trang.
 - Hình chiêu dựng sẵn dồn vào lúc đếm ngược (`dungMotCai` trong `effects/pool.js`). Vật cưỡi tải xong mới vẽ thử.
-- Trận đua, PickGunny, ném còn dùng bộ vẽ nhẹ `shooter/light-render.js` (`window.VE_NHE`): một mức, máy đuối thì tự bớt nét, `shooter/sharpen.js` phóng to có làm nét nên đừng bật khử răng cưa của canvas, đường đua không vẽ nhà cây xa hơn 400 m. Khi đó `pool.js` chỉ giữ vật cưỡi và lồng trói (`coHinh`), dấu báo còn lại ở `skill-visuals.js`; màu nhân vật đi thẳng ra màn hình (`mauThang` trong `hero-shading.js`).
+- Trận đua, Shoot, ném còn dùng bộ vẽ nhẹ `shooter/light-render.js` (`window.VE_NHE`): một mức, máy đuối thì tự bớt nét, `shooter/sharpen.js` phóng to có làm nét nên đừng bật khử răng cưa của canvas, đường đua không vẽ nhà cây xa hơn 400 m. Khi đó `pool.js` chỉ giữ vật cưỡi và lồng trói (`coHinh`), dấu báo còn lại ở `skill-visuals.js`; màu nhân vật đi thẳng ra màn hình (`mauThang` trong `hero-shading.js`).
 - Sửa `graphics/block-visibility.js` hay tệp cảnh thì xã dựng sẵn thành cũ, phải `npm run bake`.
 
 ## Giữ bộ nhớ thấp
@@ -193,7 +193,7 @@ Thêm một mục vào `ANH_HUNG` trong `data/heroes.js`: tên, `mau` (áo và n
 - `tests/nem-con.mjs`: màn ném còn: từng đòn và chiêu, nút máy tính và điện thoại, bản web, trọn trận máy đấu máy; `--tran=12` để đo cân sức hai đội.
 - `nem-con-people/`: dựng và soi bốn nhân vật ném còn.
 - `tests/race-speed.mjs`: đo tốc độ vẽ của đường đua lúc cả đoàn cùng ra chiêu (`--man`, `--dt`, `--file` để so với bản khác), chỉ đo, không chấm.
-- `tests/shooter-rules.mjs`: luật PickGunny bằng mã, không cần trình duyệt: bơm máu, gục và cứu, đổi súng, khói, máy đấu máy.
+- `tests/shooter-rules.mjs`: luật Shoot bằng mã, không cần trình duyệt: bơm máu, gục và cứu, đổi súng, khói, máy đấu máy.
 - `tests/mouse.mjs`: chuột của đấu súng và ném còn (`--con`) trên máy tính.
 - `tests/shooter-speed.mjs`: đo tốc độ vẽ của đấu súng và ném còn (`--con`, `--dt`), chỉ đo, không chấm.
 - `tests/shooter-online.mjs`: đấu súng qua mạng: phòng, sẵn sàng, ghép nhanh, trận 8 người có độ trễ, nối lại, bấm thử trên trang thật.

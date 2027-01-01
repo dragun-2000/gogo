@@ -1,4 +1,4 @@
-// PickGunny qua mạng, phía người chơi. Máy chủ là trọng tài, ở đây lo cho mượt:
+// Shoot qua mạng, phía người chơi. Máy chủ là trọng tài, ở đây lo cho mượt:
 //   mình       bấm là chạy ngay (tự tính trước bằng đúng luật của máy chủ), máy chủ báo lệch thì tính lại từ chỗ đúng rồi trượt êm về đó
 //   người khác vẽ chậm hơn máy chủ chừng 0,1 giây để lúc nào cũng có hai hình mà nối ở giữa
 // Ghi kết quả thẳng vào `van` nên phần hình, tiếng, bảng tin ở index.js dùng y như khi đấu với máy.

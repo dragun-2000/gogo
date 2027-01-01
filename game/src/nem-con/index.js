@@ -1,6 +1,6 @@
-// Màn "Đại Chiến Ném Còn": cùng bản đồ, vòng bo, ô tô, luật thắng thua với PickGunny (../shooter), chỉ khác nhân vật và đòn đánh. Đấu với máy.
+// Màn "Đại Chiến Ném Còn": cùng bản đồ, vòng bo, ô tô, luật thắng thua với Shoot (../shooter), chỉ khác nhân vật và đòn đánh. Đấu với máy.
 // Vào bằng địa chỉ có `ban=1&con=1`: `ban=1` để tải đúng phần bản đồ của khu đấu, `con=1` để chọn màn này. Tài liệu: docs/NEM-CON.md.
-// Những phần dùng chung với PickGunny lấy thẳng từ ../shooter; xóa phần súng sau này thì giữ lại các tệp được nhắc tới ở đây.
+// Những phần dùng chung với Shoot lấy thẳng từ ../shooter; xóa phần súng sau này thì giữ lại các tệp được nhắc tới ở đây.
 import * as T from 'three';
 import {KHU_DAU} from '../data/tracks.js';
 import {DONGGOI} from '../graphics/mesh-packing.js';

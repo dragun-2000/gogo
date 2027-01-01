@@ -1,4 +1,4 @@
-// PickGunny qua mạng: thứ máy chủ (server/shooter-*.js) và máy người chơi (net.js) phải hiểu giống nhau. Đổi ở đây thì cả hai bên cùng đổi.
+// Shoot qua mạng: thứ máy chủ (server/shooter-*.js) và máy người chơi (net.js) phải hiểu giống nhau. Đổi ở đây thì cả hai bên cùng đổi.
 import {GUC, KHAU, MAU, O_TO} from './rules.js';
 
 export const PB_BAN = 3; // tăng khi đổi cách gửi, để trang cũ biết mà tải lại

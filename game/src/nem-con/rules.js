@@ -1,8 +1,8 @@
-// Luật "Đại Chiến Ném Còn": bản đồ, vòng bo, một mạng mỗi người, ô tô, thùng tiếp tế, máy dễ khó đều lấy nguyên của PickGunny (../shooter/rules.js).
+// Luật "Đại Chiến Ném Còn": bản đồ, vòng bo, một mạng mỗi người, ô tô, thùng tiếp tế, máy dễ khó đều lấy nguyên của Shoot (../shooter/rules.js).
 // Chỉ đòn đánh là khác: ném còn, bắt còn và sáu chiêu. Mọi con số của phần khác đó nằm ở đây.
 import {MUC as MUC_CU} from '../shooter/rules.js';
 export * from '../shooter/rules.js';
-export const CHO_HOI = 5, HOI = 22; // yên 5 giây thì hồi 22 máu mỗi giây (PickGunny thì không tự hồi)
+export const CHO_HOI = 5, HOI = 22; // yên 5 giây thì hồi 22 máu mỗi giây (Shoot thì không tự hồi)
 
 export const DOI = [
   {k: 'do', n: 'Đội Đỏ', mau: '#ff7a3d'},

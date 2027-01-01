@@ -1,4 +1,4 @@
-// Chuột của PickGunny trên máy tính, bấm và rê bằng chuột thật của trình duyệt: khoá con trỏ, tâm đi đúng theo tay, khoá lại sau khi bấm Esc.
+// Chuột của Shoot trên máy tính, bấm và rê bằng chuột thật của trình duyệt: khoá con trỏ, tâm đi đúng theo tay, khoá lại sau khi bấm Esc.
 //   node tools/tests/mouse.mjs [--con] [--anh=THƯ_MỤC]     --con: thử ném còn
 import {spawn} from 'node:child_process';
 import path from 'node:path';

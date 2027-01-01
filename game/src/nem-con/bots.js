@@ -1,5 +1,5 @@
 // Máy điều khiển: tìm địch, ném đón đầu, tụ lực khi ở xa, bắt còn, ra chiêu đúng lúc, núp khi yếu, vào vòng bo, nhặt thùng. Mỗi máy nghĩ khoảng 6 lần một giây.
-// Chuyện đi lại giống máy của PickGunny (../shooter/bots.js); lái xe dùng chung ../shooter/bot-driver.js.
+// Chuyện đi lại giống máy của Shoot (../shooter/bots.js); lái xe dùng chung ../shooter/bot-driver.js.
 import {CHIEU, CON, KHEO, LUC_V} from './rules.js';
 import {TAM, cachTam} from '../shooter/zone.js';
 import {ngoiXe, timXe} from '../shooter/bot-driver.js';

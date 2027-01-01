@@ -1,6 +1,6 @@
 # Màn "Đại Chiến Ném Còn"
 
-Cùng bản đồ, vòng bo, ô tô, thùng tiếp tế, một mạng mỗi người như PickGunny (`SHOOTER.md`); thay súng bằng quả còn và chiêu thức, thay nhân vật bằng Đội Xanh và Đội Đỏ. Hiện chỉ **đấu với máy** (5 đấu 5, điện thoại 4 đấu 4), chưa chơi qua mạng.
+Cùng bản đồ, vòng bo, ô tô, thùng tiếp tế, một mạng mỗi người như Shoot (`SHOOTER.md`); thay súng bằng quả còn và chiêu thức, thay nhân vật bằng Đội Xanh và Đội Đỏ. Hiện chỉ **đấu với máy** (5 đấu 5, điện thoại 4 đấu 4), chưa chơi qua mạng.
 
 Vào từ nút "Ném còn" ở màn chọn chế độ, nút "Đại Chiến Ném Còn" ở menu bản một người, hoặc địa chỉ `#m=1&ban=1&con=1`. `ban=1` để tải đúng phần bản đồ của khu đấu, `con=1` để chọn màn này.
 
@@ -21,7 +21,7 @@ Mọi con số ở `src/nem-con/rules.js`.
 - Ném trúng thì chiêu hồi nhanh hơn 0,7 giây. Nhặt thùng tiếp tế thì đầy túi và hồi hết chiêu.
 - Người lái xe không ném được, khách ngồi cùng thì ném được nhưng không ra chiêu.
 
-Máy tính: chuột trái ném, giữ chuột phải tụ lực, E bắt, 1 2 3 chiêu, R lấy còn; còn lại như PickGunny. Điện thoại: tâm chỉ đúng địch thì tự ném.
+Máy tính: chuột trái ném, giữ chuột phải tụ lực, E bắt, 1 2 3 chiêu, R lấy còn; còn lại như Shoot. Điện thoại: tâm chỉ đúng địch thì tự ném.
 
 ## Tệp trong `src/nem-con`
 
@@ -37,7 +37,7 @@ Máy tính: chuột trái ném, giữ chuột phải tụ lực, E bắt, 1 2 3 
 
 Bản đồ, vật chắn, vòng bo, ô tô, bản đồ nhỏ lấy thẳng từ `src/shooter`. **Khi xóa phần súng phải giữ lại** những tệp `index.js`, `match.js`, `bots.js` và `rules.js` ở đây còn gọi tới: `arena`, `roads`, `ground`, `covers`, `cover-spots`, `road-view`, `zone`, `cars`, `car-size`, `car-view`, `crates`, `minimap`, `bot-driver`, `effects`, `style`, `rules`, `hud-common`, `icons`, `light-render`.
 
-Cách vẽ, màn vào chơi và cài đặt giống PickGunny (`SHOOTER.md`, mục Cách vẽ nhẹ). Màu nhân vật đứng ngoài khâu chỉnh màu của cảnh (`toneMapped: false` trong `toon.js`).
+Cách vẽ, màn vào chơi và cài đặt giống Shoot (`SHOOTER.md`, mục Cách vẽ nhẹ). Màu nhân vật đứng ngoài khâu chỉnh màu của cảnh (`toneMapped: false` trong `toon.js`).
 
 ## Nhân vật
 

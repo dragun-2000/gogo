@@ -1,4 +1,4 @@
-// Thử luật PickGunny bằng mã, không cần trình duyệt, chừng mười giây: máu không tự hồi, bơm máu, gục và cứu, đổi và nhặt súng, khói, máu trừ chậm, gói mạng, máy đấu máy.
+// Thử luật Shoot bằng mã, không cần trình duyệt, chừng mười giây: máu không tự hồi, bơm máu, gục và cứu, đổi và nhặt súng, khói, máu trừ chậm, gói mạng, máy đấu máy.
 //   node tools/tests/shooter-rules.mjs [số trận máy đấu máy = 4]
 import {dungKhu} from '../../server/shooter-map.js';
 import {tranDau} from '../../src/shooter/match.js';
@@ -194,5 +194,5 @@ ok(L.some(q => q[3]), 'máy không biết bơm máu');
 ok(hoa > N, `máy không biết dùng Hỏa Tiễn, ${N} trận nổ ${hoa} quả`);
 console.log(`Máy bắn ${hoa} quả Hỏa Tiễn trong ${N} trận`);
 console.log('Máy đấu máy [giây, gục, cứu dậy, bơm máu, khói]: ' + L.map(q => q.join(' ')).join(' | '));
-console.log(loi.length ? 'HỎNG\n- ' + loi.join('\n- ') : 'Luật PickGunny đúng.');
+console.log(loi.length ? 'HỎNG\n- ' + loi.join('\n- ') : 'Luật Shoot đúng.');
 process.exit(loi.length ? 1 : 0);

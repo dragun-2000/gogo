@@ -1,4 +1,4 @@
-// Máy chủ chơi chung: phát trang game, giữ xã chung, phòng đua (world.js) và bốn phòng bắn súng PickGunny (shooter-lobby.js).
+// Máy chủ chơi chung: phát trang game, giữ xã chung, phòng đua (world.js) và bốn phòng bắn súng Shoot (shooter-lobby.js).
 //   node server/index.mjs            mở ở cổng 8090
 //   PORT=9000 node server/index.mjs  mở ở cổng khác
 import {createHash} from 'node:crypto';

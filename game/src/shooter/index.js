@@ -1,4 +1,4 @@
-// Chế độ bắn súng "PickGunny": Đội Sấm đấu Đội Hổ quanh ngã tư trung tâm, mỗi người một mạng, có ô tô. Đấu với máy, hoặc với người khác qua mạng (net.js, lobby.js).
+// Chế độ bắn súng "Shoot": Đội Sấm đấu Đội Hổ quanh ngã tư trung tâm, mỗi người một mạng, có ô tô. Đấu với máy, hoặc với người khác qua mạng (net.js, lobby.js).
 // Vào bằng địa chỉ có `ban=1`. Dùng lại cảnh 1, chỉ dựng kỹ khu quanh ngã tư. Luật: rules.js; tài liệu: docs/SHOOTER.md.
 import * as T from 'three';
 import {KHU_DAU} from '../data/tracks.js';

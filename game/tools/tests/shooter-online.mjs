@@ -1,4 +1,4 @@
-// Thử PickGunny qua mạng: mở máy chủ thật, cho nhiều người máy nối vào bằng đúng mã mạng của trang chơi (src/shooter/net.js). Chừng một phút.
+// Thử Shoot qua mạng: mở máy chủ thật, cho nhiều người máy nối vào bằng đúng mã mạng của trang chơi (src/shooter/net.js). Chừng một phút.
 //   node tools/tests/shooter-online.mjs [trễ một chiều, ms = 60] [rung thêm, ms = 30] [giây đánh nhiều nhất = 50] [phần: phong, tran, web; bỏ trống là cả ba, chạy cùng lúc]
 // Hỏng nếu: mã phòng, sẵn sàng, đội trưởng, ghép nhanh sai luật; nhân vật mình đi bị giật vì đoán lệch; bắn không trúng; lên xe, nối lại, bỏ trận, hết trận không đúng;
 // bản đồ trên máy chủ khác bản đồ trên trang; các màn sảnh, phòng, trận trên trang thật bấm không ăn.
@@ -120,7 +120,7 @@ const web = async () => {
       for (const type of ['mousePressed', 'mouseReleased']) await p.goi('Input.dispatchMouseEvent', {type, x, y, button: 'left', clickCount: 1});
     };
     await p.goi('Page.navigate', {url: `http://localhost:${CONG}/#m=1&ban=1&phong=TK02`});
-    await khi('!!window.G?.ban', 40, 'mở PickGunny');
+    await khi('!!window.G?.ban', 40, 'mở Shoot');
     await p.chay('{ setInterval(() => chayKhung(2), 33); 0 }');
     await khi(`!document.getElementById('bs-sanh').hidden && document.getElementById('bs-ds').innerText.includes('TK04')`, 10, 'đường dẫn mời mở sảnh');
     // bản đồ hai bên phải là một
@@ -349,5 +349,5 @@ try {
   }
 } catch (e) { if (e) loi.push(e.stack); }
 mc?.kill();
-console.log(`[${PHAN}]`, loi.length ? 'HỎNG\n- ' + loi.join('\n- ') : 'PickGunny qua mạng chạy đúng.');
+console.log(`[${PHAN}]`, loi.length ? 'HỎNG\n- ' + loi.join('\n- ') : 'Shoot qua mạng chạy đúng.');
 process.exit(loi.length ? 1 : 0);

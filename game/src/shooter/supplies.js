@@ -1,4 +1,4 @@
-// Đồ nhặt của PickGunny: thùng đạn dược (giáp, bom, khói), túi cứu thương (máu bơm), súng nằm trên đất. Ném còn dùng crates.js.
+// Đồ nhặt của Shoot: thùng đạn dược (giáp, bom, khói), túi cứu thương (máu bơm), súng nằm trên đất. Ném còn dùng crates.js.
 // Mỗi món: {k: 'thung' | 'kim' | 'sung', x, y, z, cao: còn cách đất mấy mét khi thả dù, to: thùng lớn, s: khẩu súng, dan: số đạn trong băng}
 import {BOM_MAU, DO_THUNG, DU, SO_KIM, SO_THUNG, SUNG, SUNG_BAY, SUNG_DU, SUNG_RAI} from './rules.js';
 import {TAM} from './zone.js';

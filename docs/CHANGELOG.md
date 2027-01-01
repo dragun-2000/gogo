@@ -6,6 +6,7 @@ Việc đã làm, số đo và lý do chọn, mới ở trên. Mỗi mục ghi t
 
 Người dùng muốn 12 con giáp không trùng, mỗi bên 6 người, chiêu cân bằng và khôn hơn, chiêu cuối là linh thú, bớt hiệu ứng nặng; rồi đổi tên game từ "Đại Chiến Ném Còn".
 
+- **Đã đưa lên web** ngày 01/01/2027 (bản `0337445`) theo lời người dùng, cùng ba trang Tham quan, Học tập, Giải trí và bài tiếng Anh mẫu.
 - Thêm Tý, Ngọ, Tuất, Hợi. Hình trong trận là 12 mô hình con giáp mới; màu đội ở viền người, vòng chân và quả còn.
 - Chiêu cuối của cả 12 con là linh thú (`spirits.js`, `spirit-view.js`). Dựng thêm chuột, trâu, hổ, khỉ bằng mã.
 - Bỏ Mưa Còn, Gọi Gió, Pháo Tép, Xoáy Nước, Màn Sương, Hội Xuân, Dậm Đất, Bão Còn. Choáng có 1,6 giây miễn sau mỗi lần.

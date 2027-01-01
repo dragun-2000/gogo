@@ -9,8 +9,8 @@ Ghi ngày 01/01/2027. Chỉ giữ việc còn mở. Việc đã xong, số đo v
 
 ## Chờ người dùng quyết
 
-- **Chia web thành ba trang Tham quan, Học tập, Giải trí** (01/01/2027): đã làm trang chọn, bốn trường ở trung tâm xã và gói mã riêng từng trò; **chưa đưa lên web**, chưa thử điện thoại thật. Chat chưa làm. Kế hoạch: `THREE-PAGES-PLAN.md`.
-- **Học tiếng Anh bằng trò chơi cho bốn cấp** (01/01/2027): nội dung ở `ENGLISH-GAMES.md`. **Bài mẫu lớp 3 "My school things" đã chơi được trọn bài**, chưa đưa lên web, chưa thử điện thoại thật và với trẻ em thật. Chờ người dùng chơi thử rồi mới làm bài tiếp; cần giáo viên tiếng Anh rà chủ đề theo lớp, cần ảnh THCS Thạch Quảng và THPT Thạch Thành IV.
+- **Chia web thành ba trang Tham quan, Học tập, Giải trí** (01/01/2027): đã làm trang chọn, bốn trường ở trung tâm xã và gói mã riêng từng trò; đã đưa lên web 01/01/2027, chưa thử điện thoại thật. Chat chưa làm. Kế hoạch: `THREE-PAGES-PLAN.md`.
+- **Học tiếng Anh bằng trò chơi cho bốn cấp** (01/01/2027): nội dung ở `ENGLISH-GAMES.md`. **Bài mẫu lớp 3 "My school things" đã chơi được trọn bài**, đã đưa lên web 01/01/2027, chưa thử điện thoại thật và với trẻ em thật. Chờ người dùng chơi thử rồi mới làm bài tiếp; cần giáo viên tiếng Anh rà chủ đề theo lớp, cần ảnh THCS Thạch Quảng và THPT Thạch Thành IV.
 - **Lạc Hồng: màn chính mới, nút "Chơi với mọi người", chiêu gọn, hết khựng** (01/01/2027): xong, đã đưa lên web trưa 01/01/2027 theo lời người dùng. Chờ người dùng chơi thử; chưa thử điện thoại thật.
 - **PickGunny nét hơn trên máy tính, súng rocket Hỏa Tiễn** (01/01/2027): xong, người dùng cho đưa lên web để duyệt. Tên game đổi từ PickGunny thành **Shoot** theo lời người dùng cùng ngày; mục cũ giữ tên cũ. Chữ ký "Pickgunny" trên phim là tên tác giả, không đổi.
 - **PickGunny luật mới** (01/01/2027): máu không tự hồi, túi cứu thương, gục và cứu, khói, bảy khẩu súng. Làm xong, đưa lên web chiều 01/01/2027 theo lời người dùng. Chờ người dùng chơi thử xem độ khó đã vừa chưa; chưa thử điện thoại thật.

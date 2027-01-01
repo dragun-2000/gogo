@@ -24,7 +24,7 @@ Mỗi lần mở trang chỉ dựng một cảnh, ghi trong địa chỉ (`#c=1`
 | `ui/home/` | Màn chính của bản một tệp: tướng 3D, chọn đường, nút vào các chế độ, nối sang trang chơi chung |
 | `ui/hero-select/` | Màn chọn tướng của bản web: `stage.js` là sân khấu 3D, `index.js` nối với bảng chọn, `backdrops/` là phông nền từng người |
 | `village/` | Bản web: đi lại trong xã, bản đồ nhỏ, bản đồ lớn. `village/region/` dựng phần xã nằm ngoài dải dọc đường Hồ Chí Minh. Xem `MAP.md` |
-| `village/music/` | Nhạc và tiếng nền lúc tham quan |
+| `village/sound-panel.js` | Bảng âm thanh lúc tham quan |
 | `shooter/` | Chế độ đấu súng. Xem `SHOOTER.md` |
 | `concert/` | Đêm hội Tết ở Ngã Ba: ngày đêm, sân khấu, đi hội ngay trong xã, màn xem, nhạc. Xem `CONCERT.md` |
 | `nem-con/` | Màn ném còn, dùng chung bản đồ với `shooter/`. Xem `NEM-CON.md` |
@@ -49,7 +49,7 @@ Mỗi lần mở trang chỉ dựng một cảnh, ghi trong địa chỉ (`#c=1`
 | Lớp hình kiểu tu tiên của mọi chiêu (trận pháp, linh thú, sóng), màu từng anh hùng | `race/skills/effects/aura.js`, bảng `KHI`; tranh linh thú: `effects/spirits/` (nền đen, chỗ sáng là chỗ hiện) |
 | Vật cưỡi bay khi tăng tốc, độ cao bay | `race/skills/effects/mounts.js` (từng con); nạp tệp hình và dáng phi: `effects/mount-models.js` |
 | Vùng trúng của chiêu | `KIEU` trong `data/heroes.js` |
-| Tiếng của khung cảnh: bước chân, chiêu, trống, nhạc trận, tiếng làng quê; to nhỏ, nghe được bao xa | `race/core/soundscape.js` |
+| Tiếng của khung cảnh: bước chân, chiêu, trống đếm ngược, tiếng làng quê; to nhỏ, nghe được bao xa | `race/core/soundscape.js` |
 | Cách tạo ra từng tiếng (tính bằng công thức, không có tệp âm thanh) | `race/core/sound-bank.js` |
 | Tiếng báo hiệu cho riêng mình (bị nhắm, lách, trúng), mở loa trên iPhone | `race/core/audio.js` |
 | Số chỗ trong phòng; luật mỗi anh hùng một người | `SO_NGUOI` trong `network/protocol.js`; `aiGiu` trong `server/room.js`, `khoaTuong` trong `network/lobby.js` |
@@ -100,7 +100,7 @@ Mỗi lần mở trang chỉ dựng một cảnh, ghi trong địa chỉ (`#c=1`
 | Sông, suối trong xã: lòng sông, mặt nước, bờ cát, cây ven bờ | `village/region/data.js` (`tamSong`), `ground.js`, `index.js` (`oBo`) |
 | Màn chọn chế độ | `ui/loading/modes.js` |
 | Chơi trọn màn hình trên điện thoại (chạm là mở), lời nhắc thêm vào màn hình chính | `ui/loading/app-mode.js`; khai báo app: `khaiBaoApp` trong `tools/build.mjs`; biểu tượng: `ui/app/`, vẽ lại bằng `node tools/make-app-icons.mjs` |
-| Bài nhạc, nhạc cụ, bảng âm thanh trong xã | `village/music/songs.js`, `index.js` |
+| Bảng âm thanh trong xã | `village/sound-panel.js` |
 | Màn chào, tạo nhân vật, phòng | `network/lobby.*`; luồng: `FLOW.md` |
 | Nhà cửa một cảnh | tệp cùng tên địa danh trong `scenes/stage-N/` |
 

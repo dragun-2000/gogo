@@ -8,6 +8,7 @@
 //   #m=<số>        đang ở trong xã rồi vào trận đua; xong thì về lại xã
 import anhBan from '../maps/shooter.webp';
 import anhCon from '../maps/nem-con.webp';
+import {CO_HOI} from '../../concert/on.js';
 import anhTet from '../maps/tet.webp';
 import {nhacCai} from './app-mode.js';
 
@@ -70,7 +71,7 @@ export function chon({chiTran = false, khiDua} = {}) {
   e.setAttribute('role', 'dialog');
   e.setAttribute('aria-label', chiTran ? 'Chọn loại chiến trường' : 'Chọn chế độ chơi');
   e.innerHTML = `<div><h1>${chiTran ? 'Vào chiến trường' : 'Lạc Hồng'}</h1>
-<div id="cd-hang">${chiTran ? '' : `<section><h2>Tham quan</h2><div>${the('cd-xa', A[1], 'Dạo xã Thạch Quảng', 'Đi chơi, gặp người khác')}${the('cd-tet', anhTet, 'Đêm hội Tết 2027', 'Nhảy múa, nhặt lì xì. Lên đèn từ 18 giờ')}</div></section>`}
+<div id="cd-hang">${chiTran ? '' : `<section><h2>Tham quan</h2><div>${the('cd-xa', A[1], 'Dạo xã Thạch Quảng', 'Đi chơi, gặp người khác')}${CO_HOI ? the('cd-tet', anhTet, 'Đêm hội Tết 2027', 'Nhảy múa, nhặt lì xì. Lên đèn từ 18 giờ') : ''}</div></section>`}
 <section><h2>Chiến trường</h2><div>${the('cd-con', anhCon, 'Ném còn', 'Đội Xanh và Đội Đỏ. Đấu với máy')}${the('cd-ban', anhBan, 'Shoot', 'Đội Sấm và Đội Hổ. Đấu với máy hoặc mọi người')}${the('cd-dua', A[2], 'Chạy đua', '<span id="cd-phong" style="padding:0">Hai đội, 8 người thật cùng đua</span>')}</div></section></div>
 <form hidden><label>Tên của bạn<input maxlength="14" autocomplete="off" spellcheck="false"></label><button>Vào phòng</button></form>
 ${chiTran ? '<button type="button" id="cd-dong">Ở lại xã</button>' : ''}</div>`;

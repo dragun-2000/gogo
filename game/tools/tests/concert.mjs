@@ -22,6 +22,7 @@ try {
   await new Promise((r, hong) => { mc.stdout.once('data', r); mc.once('exit', () => hong(Error('máy chủ không mở được'))); });
   b = await mo(DT ? 390 : 1280, DT ? 844 : 720);
   const p = await b.tab();
+  await p.goi('Page.addScriptToEvaluateOnNewDocument', {source: 'window.MO_HOI = true'}); // đêm hội đang tạm ẩn (concert/on.js)
   if (DT) { await p.goi('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 5}); await p.goi('Emulation.setEmulatedMedia', {features: [{name: 'pointer', value: 'coarse'}]}); }
   const anh = async ten => { if (ANH) { fs.mkdirSync(ANH, {recursive: true}); await p.anh(path.join(ANH, `${DT ? 'dt' : 'mt'}-${++n}-${ten}.png`)); } };
   const den = async (dk, giay, ten) => { for (let i = 0; i < giay * 5; i++) { if (await p.chay(`chayKhung(1);!!(${dk})`)) return; await cho(200); } throw Error('chờ quá lâu: ' + ten); };
@@ -104,10 +105,6 @@ try {
   ok(sau === ngay, `ban ngày không trả lại như cũ:\n${ngay}\n${sau}`);
   await anh('sang-lai');
   // nút đổi tay
-  await p.chay(`document.getElementById('xa-dem').click(); 0`);
-  await den('G.tran.tet.dem', 30, 'nút ban đêm');
-  await p.chay(`chayKhung(5); document.getElementById('xa-dem').click(); 0`);
-  await den('!G.tran.tet.dem', 30, 'nút ban ngày');
   }
   const L = await p.chay('LOI');
   ok(!L.length, L.join('\n'));

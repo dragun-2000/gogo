@@ -69,7 +69,7 @@ try {
     for (let i = 0; i < 25; i++) { await new Promise(r => setTimeout(r, 30)); n.getFloatTimeDomainData(b); for (const x of b) to = Math.max(to, Math.abs(x)); }
     return a.state === 'running' ? +to.toFixed(4) : -2;
   })()`);
-  await den('Object.keys(TIENG.kho).length === 18', 20, 'kho tiếng đủ 18 tiếng');
+  await den('Object.keys(TIENG.kho).length === 17', 20, 'kho tiếng đủ 17 tiếng');
   await cho(1500);
   const toXa = await nghe();
   ok(toXa > .01, 'trong xã không có tiếng: ' + toXa);
@@ -94,19 +94,12 @@ try {
   for (const q of ['#xa-can', '#xa-nhay', '#xa-chieu button:nth-child(1)', '#xa-chieu button:nth-child(2)', '#xa-chieu button:nth-child(3)', '#xa-tran']) ok(await thay(q), 'cầm dọc trong xã không thấy hết ' + q);
   await anh('e-di-doc');
   await co(844, 390);
-  // bảng âm thanh: đổi loại nhạc, tắt riêng nhạc và tiếng nền
-  const am = () => p.chay(`[NHAC.kieu, NHAC.bai?.n ?? '', NHAC.nen].join('|')`);
+  // bảng âm thanh: không còn nhạc nền, chỉ còn tiếng chim gió
   await bam('#xa-am');
-  await den(`!document.getElementById('at').hidden && NHAC.kieu === 'nhe' && !!NHAC.bai`, 5, 'nhạc nhẹ khi tham quan');
-  await bam('[data-nhac="tet"]');
-  await den(`NHAC.kieu === 'tet' && !!NHAC.bai`, 5, 'nhạc Tết');
-  const bai1 = await am();
-  await bam('#at-doi button');
-  ok(await am() !== bai1, 'Đổi bài khác mà vẫn bài cũ');
-  await bam('[data-nhac="tat"]');
-  ok(await am() === 'tat||true', 'tắt nhạc phải còn tiếng nền: ' + await am());
+  await den(`!document.getElementById('at').hidden && BANG_AM.nen && BANG_AM.to > .1`, 8, 'tiếng chim gió khi tham quan');
+  ok(!await p.chay(`document.querySelector('[data-nhac]') || 'nhac' in TIENG.kho`), 'vẫn còn nhạc nền');
   await bam('[data-nen="0"]');
-  await den('NHAC.to < .01', 5, 'tắt tiếng nền');
+  await den('BANG_AM.to < .01', 5, 'tắt tiếng nền');
   await anh('e-am-thanh');
   await bam('#at-dong');
   await bam('#xa-tran');
@@ -137,7 +130,7 @@ try {
   await anh('3-tran-ngang');
   await cho(1200);
   const toTran = await nghe();
-  ok(toTran > .05 && await p.chay(`'nhac' in TIENG.vong`), 'trong trận không có tiếng: ' + toTran);
+  ok(toTran > .05 && await p.chay(`'lang' in TIENG.vong`), 'trong trận không có tiếng: ' + toTran);
   await bam('#am');
   await cho(900);
   const toTat = await nghe();

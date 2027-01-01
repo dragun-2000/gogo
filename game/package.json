@@ -19,6 +19,7 @@
     "test:flow": "node tools/tests/flow.mjs",
     "test:app": "node tools/tests/app-mode.mjs",
     "test:mobile": "node tools/tests/mobile.mjs",
+    "test:night": "node tools/tests/night.mjs",
     "test:concert": "node tools/tests/concert.mjs",
     "test:memory": "node tools/tests/memory.mjs",
     "export-cover": "node tools/build.mjs --online && node tools/export-cover-spots.mjs",

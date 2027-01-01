@@ -1,5 +1,7 @@
 # Đêm hội Tết 2027 ở Ngã Ba
 
+**Đang tạm ẩn từ 01/01/2027 vì quá lag.** Mở lại: đổi `CO_HOI` thành `true` ở `game/src/concert/on.js`. Lúc ẩn, trời đêm của xã do `night-only.js` lo. Không còn nút đổi ngày đêm.
+
 Sân khấu đứng giữa giao lộ, năm tiết mục nối nhau không nghỉ, ai vào lúc nào cũng xem cùng một câu hát. Mã ở `game/src/concert/`, phần chung nhiều người ở `game/server/concert.js`.
 
 ## Ngày và đêm

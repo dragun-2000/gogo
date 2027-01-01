@@ -1,5 +1,6 @@
 // Đêm hội Tết 2027 ở Ngã Ba: ngày đêm của xã, sân khấu giữa giao lộ, người xem đi lại ngay trong xã; màn xem theo góc máy là phần thêm.
-// Trời tự tối lúc 18 giờ, tự sáng lúc 6 giờ theo giờ Việt Nam; nút trong xã đổi tay được, tới giờ kế tiếp thì lại theo giờ.
+// Trời tự tối lúc 18 giờ, tự sáng lúc 6 giờ theo giờ Việt Nam. Không có nút đổi tay.
+// Đêm hội đang tạm ẩn (on.js): lúc đó chỉ chạy phần trời đêm ở night-only.js.
 // Trận đua, đấu súng, ném còn luôn là ban ngày. Tài liệu: docs/CONCERT.md.
 import * as T from 'three';
 import {SUC} from '../graphics/device.js';
@@ -12,6 +13,8 @@ import {manXem} from './hud.js';
 import {KIEU_XA, trongXa} from './live.js';
 import {nhacHoi} from './music.js';
 import {ngayDem} from './night.js';
+import {demTheoGio} from './night-only.js';
+import {CO_HOI} from './on.js';
 import {choSanKhau, DAY} from './place.js';
 import {dungDem, lichPhao} from './show.js';
 import {DAI, dangO} from './songs.js';
@@ -32,6 +35,8 @@ export function demHoi(game) {
   const {$, R, HET, cam, scene, sky, sun, DP, INS, nho} = game, H = location.hash, WEB = !!$('chao');
   if (game.chg != 1 || WEB && !game.xa || window.VE_NHE) // cảnh khác không có Ngã Ba; bộ vẽ nhẹ không vẽ được đêm hội: nút ở màn chính tải lại trang
     return;
+  if (!CO_HOI)
+    return game.xa && demTheoGio(game, () => laDem(gioVN()));
   const xa = game.xa, dem = ngayDem(game), nhac = CO_NHAC ? nhacHoi(game) : null;
   let cho = null, pho = null, show = null, may = null, loa = null, dangDung = null, dangLen = false;
   let muon = null, tuDong = null, dich = 0, nhipDem = 0, lech = 0, quet = 0, dieu = null, muc = -1, luuNen = false, daVao = false, pho_ = null;
@@ -273,7 +278,6 @@ export function demHoi(game) {
   };
   o.phim = e => hud.phim?.(e) || live?.phim(e);
   o.moCua = () => hud.mo('cua');
-  o.doi = () => { muon = !dich; };
   o.chan = (x, z) => dich > 0 && !!show && cho.chan(x, z);
   if (xa) {
     const {chan, cao} = xa.nen, co = () => dich > 0 && !!show;
@@ -293,22 +297,12 @@ export function demHoi(game) {
   const hud = o.hud = manXem(game, o, {coMang: WEB, nhac, bat: k => show && (show.bat[k] = 1)});
   const live = o.live = xa ? trongXa(game, o, {nhac, bat: k => show && (show.bat[k] = 1)}) : null;
 
-  // ---- nút: trong xã là nút ngày đêm và nút vào xem, bản một tệp là một nút ở menu
-  let nutDem = null, nutXem = null;
+  // ---- nút vào xem: trong xã một nút, bản một tệp một nút ở menu
+  let nutXem = null;
   function veNut() {
-    if (!nutDem) return;
-    const co = dich > 0;
-    nutDem.setAttribute('aria-label', co ? 'Chuyển sang ban ngày' : 'Chuyển sang ban đêm');
-    nutDem.lastChild.textContent = co ? 'Ban ngày' : 'Ban đêm';
-    nutDem.querySelector('path').setAttribute('d', co ? 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2' : 'M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z');
-    nutXem.hidden = !co;
+    if (nutXem) nutXem.hidden = !dich;
   }
   if (xa) {
-    nutDem = document.createElement('button');
-    nutDem.id = 'xa-dem';
-    nutDem.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path/></svg><span></span>';
-    nutDem.onclick = () => { nutDem.blur(); o.doi(); };
-    $('xa-cao').after(nutDem);
     nutXem = document.createElement('button');
     nutXem.id = 'xa-tet';
     nutXem.textContent = 'Tới sân khấu đêm hội Tết';

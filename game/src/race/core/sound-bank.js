@@ -86,21 +86,6 @@ export function khoTieng() {
       let d = 1e-6;
       for (const x of A) d = Math.max(d, Math.abs(x));
       return A.map(x => x / d);
-    },
-    // trống hội và đàn gảy, thang năm cung, 16 phách
-    nhac: () => {
-      const P = 60 / 132, A = trong_(P * 32), N = [294, 330, 392, 440, 494, 587, 659];
-      for (let b = 0; b < 32; b++) {
-        if (b % 4 == 0) cong(A, trong(92, .5), b * P, .8);
-        if (b % 8 == 3 || b % 8 == 6) cong(A, trong(125, .4), b * P, .5);
-        if (b % 2) cong(A, tang(760), b * P, .22);
-        if (b % 4 == 3) { cong(A, tang(760), (b + .5) * P, .16); cong(A, tang(640), (b + .75) * P, .12); }
-      }
-      const L = [3, -1, 4, 3, 2, -1, 1, 2, 3, 4, 5, -1, 4, 3, 2, -1, 5, -1, 6, 5, 4, -1, 3, 4, 3, 2, 1, -1, 2, 1, 0, -1];
-      L.forEach((k, b) => { if (k >= 0) { cong(A, day(N[k], .9), b * P, .42); if (b % 8 == 2) cong(A, day(N[k] * 2, .5), (b + .5) * P, .2); } });
-      let d = 1e-6;
-      for (const x of A) d = Math.max(d, Math.abs(x));
-      return A.map(x => x / d);
     }
   };
 }

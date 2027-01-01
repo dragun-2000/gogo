@@ -35,7 +35,7 @@ Mở web ─► Màn chào (nhìn xã từ trên cao)
 
 ## Âm thanh khi tham quan
 
-Nút loa mở bảng: nhạc Nhẹ nhàng, Nhạc Tết hoặc Tắt nhạc; tiếng chim gió bật tắt riêng; và tắt mọi tiếng. Lựa chọn được nhớ trên máy. Mã: `src/village/music/`; các bài ở `songs.js` do dự án tự soạn, tính ra tại chỗ nên không phải tải. Có tệp nhạc được phép dùng thì bỏ vào `game/src/music` (mp3, ogg, m4a, tên tệp là tên bài) rồi dựng lại: bài đó vào danh sách Nhạc Tết. Không bỏ bài có bản quyền khi chưa được phép.
+Game không có nhạc nền. Nút loa mở bảng: bật tắt tiếng chim gió, và tắt mọi tiếng. Lựa chọn được nhớ trên máy. Mã: `src/village/sound-panel.js`. Xã tự tối lúc 18 giờ, sáng lúc 6 giờ, không có nút đổi; Đêm hội Tết đang tạm ẩn (`CONCERT.md`).
 
 ## Chiêu khi đi lại trong xã
 

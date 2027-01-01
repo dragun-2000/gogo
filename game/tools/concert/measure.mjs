@@ -69,7 +69,7 @@ const mayNguoiChoi = async () => {
       await p.goi('Emulation.setEmulatedMedia', {features: [{name: 'pointer', value: 'coarse'}]});
       await p.goi('Emulation.setDeviceMetricsOverride', {width: 390, height: 844, deviceScaleFactor: 1, mobile: true});
     }
-    await p.goi('Page.addScriptToEvaluateOnNewDocument', {source: 'setTimeout(()=>{window.GIO_VN=20},0)'});
+    await p.goi('Page.addScriptToEvaluateOnNewDocument', {source: 'window.MO_HOI=true;setTimeout(()=>{window.GIO_VN=20},0)'});
     await p.vao(`http://localhost:${CONG}/#xa=1&tet=1`);
     await chay(`window.GIO_VN=20;window.MUC_HOI=${MUC};chayKhung(2)`);
     for (const t = Date.now(); !await chay('chayKhung(1);!!(G.tran.tet?.pho && G.tran.tet.show.nhom.visible)');) {

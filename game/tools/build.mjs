@@ -117,16 +117,12 @@ function dungMang() {
     hero[id] = ghi(f.slice(0, -5), 'hero', dongHero(JSON.parse(doc('models', 'heroes', f))));
   const [ma] = ghi('main', 'js', goi('main-online.js')), xa = docXa(); // xã dựng sẵn
 
-  // tệp nhạc được phép dùng, nếu có: tên tệp là tên bài (src/village/music)
-  const nhac = !fs.existsSync(src('music')) ? [] : fs.readdirSync(src('music')).filter(f => /\.(mp3|ogg|m4a)$/i.test(f))
-    .map(f => [path.parse(f).name, ghi('nhac', path.extname(f).slice(1).toLowerCase(), fs.readFileSync(src('music', f)))[0]]);
-
   let trang = doc('ui', 'page.html');
   trang = thay(trang, '/*KIEU*/', '\n' + doc('ui', 'style.css') + doc('network', 'lobby.css'));
   trang = thay(trang, '<!--MA-->', doc('network', 'lobby.html') + `<script defer src="${ma}" onerror="TAI.hong(Error('Không tải được mã game'))"></script>`);
   trang = thay(trang, '<!--BAN-->', 'mang');
   trang = thay(trang, '<!--APP-->', khaiBaoApp(ghi));
-  trang = thay(trang, '<!--TAI-->', the(`window.BANG=${JSON.stringify({data, hero, ...(xa && {xa}), ...(nhac.length && {nhac})})};` + goi('ui', 'loading', 'online.js')));
+  trang = thay(trang, '<!--TAI-->', the(`window.BANG=${JSON.stringify({data, hero, ...(xa && {xa})})};` + goi('ui', 'loading', 'online.js')));
   // bản dựng cũ: chỉ dọn tệp đúng kiểu tên của mình
   for (const q of Object.values(xa || {}))
     dung_.add(path.basename(q[0]));

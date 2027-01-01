@@ -14,7 +14,7 @@ await new Promise((r, hong) => { mc.stdout.once('data', r); mc.once('exit', () =
 process.on('exit', () => mc.kill());
 const CAC = [ // tên, trang, phần sau #, mức cho phép (MB), chờ tới khi nào mới đo
   ['Tham quan', `http://localhost:${CONG}/`, '#xa=1', 220],
-  ['Đêm hội Tết', `http://localhost:${CONG}/`, '#xa=1&tet=1', 235, 'G.tran.tet.pho && G.tran.tet.show.nhom.visible'], // đi hội trong xã: thêm sân khấu, khán giả, nhạc
+  ['Xã ban đêm', `http://localhost:${CONG}/`, '#xa=1', 225, '(window.GIO_VN = 20, window.DEM_XA?.muc === 1)'],
   ['Đấu súng', `http://localhost:${CONG}/`, '#m=1&ban=1', 130],
   ['Ném còn', `http://localhost:${CONG}/`, '#m=1&ban=1&con=1', 130],
   ['Cảnh 1', mot, '#c=1', 280],

@@ -12,7 +12,7 @@ import {NGA_TU} from './shooter/roads.js';
 import {choNhe} from './shooter/light-render.js';
 import {dungMauThang} from './race/hero/hero-shading.js';
 import {khach} from './network/client.js';
-import {nhacXa} from './village/music/index.js';
+import {bangAm} from './village/sound-panel.js';
 import {BAN, moCua, vaoBanSung} from './shooter/index.js';
 import {CON_, vaoNemCon} from './nem-con/index.js';
 import {MAN_PHONG, MAN_XA, SO_NGUOI} from './network/protocol.js';
@@ -40,6 +40,6 @@ const hoi = +/[#&]m=(\d)/.exec(location.hash)?.[1], man = MAN_PHONG.includes(hoi
   const game = await vaoTran(canh, c, {vung: V, soNguoi: SO_NGUOI, chiMan: man, khach: true, chen: khach});
   if (V) {
     moCua();
-    nhacXa(game);
+    bangAm(game);
   }
 })().catch(e => { window.TAI.hong(e); throw e; });

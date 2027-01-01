@@ -6,7 +6,7 @@ import {KHI} from '../skills/effects/aura.js';
 const SR = 22050; // giống sound-bank.js
 const XA = 36; // xa hơn chừng này mét thì không nghe
 const TOI_DA = 10; // số tiếng cùng lúc, kẻo đông người thì thành ồn
-const NEN = ['lang', 'gioBay', 'nhac']; // các vòng lặp
+const NEN = ['lang', 'gioBay']; // các vòng lặp
 
 export function tiengCanh(game) {
   const {RC, me} = game, kho = {}, vong = {}, cuoi = {}, nho = new WeakMap();
@@ -96,9 +96,8 @@ export function tiengCanh(game) {
 
   // ---- trong trận
   const tran = () => {
-    const chay = game.pha == 'chay', gan = chay && !me.xong && game.M.b - me.m < 120;
+    const chay = game.pha == 'chay';
     datNen('lang', .1);
-    datNen('nhac', chay && !me.xong ? .3 : 0, gan ? 1.12 : 1); // sắp tới đích thì trống dồn
     datNen('gioBay', chay && me.nhanh > game.tDua && !me.xong ? .3 : 0);
     if (game.pha == 'dem' || dem != null && chay) {
       const c = Math.max(0, Math.ceil(game.dem - .6));
@@ -135,8 +134,7 @@ export function tiengCanh(game) {
   const xaChung = () => {
     const v = game.xa?.vt;
     dem = null;
-    datNen('nhac', 0);
-    datNen('lang', game.imNen ? 0 : .32); // nút tắt ở bảng Âm thanh (village/music)
+    datNen('lang', game.imNen ? 0 : .32); // nút tắt ở bảng Âm thanh (village/sound-panel.js)
     if (!v)
       return;
     const bay = v.cuoi || v.dap;

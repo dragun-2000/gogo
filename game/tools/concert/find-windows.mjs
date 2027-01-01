@@ -13,7 +13,7 @@ await new Promise(r => mc.stdout.once('data', r));
 const b = await mo(640, 360);
 try {
   const p = await b.tab();
-  await p.goi('Page.addScriptToEvaluateOnNewDocument', {source: 'setTimeout(() => { window.GIO_VN = 20; }, 0)'});
+  await p.goi('Page.addScriptToEvaluateOnNewDocument', {source: 'window.MO_HOI=true;setTimeout(() => { window.GIO_VN = 20; }, 0)'});
   await p.vao(`http://localhost:${CONG}/#xa=1&tet=1`);
   for (let i = 0; i < 200 && !await p.chay('window.GIO_VN = 20; chayKhung(1); !!(G.tran.tet?.pho && G.tran.tet.show.nhom.visible)'); i++) await new Promise(r => setTimeout(r, 300));
   await p.chay('chayKhung(20); 0');

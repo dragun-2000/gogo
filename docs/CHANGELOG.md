@@ -2,6 +2,17 @@
 
 Việc đã làm, số đo và lý do chọn, mới ở trên. Mỗi mục ghi theo lúc nó được viết: các dòng "chờ duyệt", "chưa đưa lên web" có thể đã cũ. Việc còn dở hiện nay: `IN-PROGRESS.md`.
 
+## Tạm ẩn Đêm hội Tết, bỏ nút ngày đêm (01/01/2027)
+
+- Theo lời người dùng: chế độ này quá lag nên tạm ẩn. Công tắc `CO_HOI` ở `game/src/concert/on.js`, đổi thành `true` là có lại. Địa chỉ cũ `#xa=1&tet=1` thì vào xã như thường.
+- Xã vẫn tự tối lúc 18 giờ, sáng lúc 6 giờ: `concert/night-only.js`, chỉ có trời tối, đèn đường, cửa sổ sáng; không sân khấu, khán giả, pháo hoa, nhạc, hiệu ứng lóa. Một hình 1280×720 trên Intel UHD 730: ngày khoảng 24 ms, đêm khoảng 27 ms (`npm run test:night`).
+- Bỏ nút đổi ngày đêm trong xã.
+
+## Bỏ nhạc nền và tiếng sáo (01/01/2027)
+
+- Theo lời người dùng: bỏ nhạc lúc tham quan (sáo, đàn tranh, đàn bầu, nhạc Tết) và vòng nhạc trống lúc chạy đua, xóa luôn mã và chỗ nạp tệp nhạc. Bảng Âm thanh còn tiếng chim gió và tắt mọi tiếng.
+- Giữ: tiếng chim gió, bước chân, chiêu, trống đếm ngược, súng, và nhạc biểu diễn của Đêm hội Tết.
+
 ## PickGunny đổi tên thành Shoot (01/01/2027)
 
 - Đổi ở màn chọn, màn chờ, màn vào chơi, lời mời vào phòng, chú thích mã và tài liệu. Các mục cũ dưới đây giữ tên cũ. Địa chỉ trang và mã phòng không đổi nên lời mời cũ vẫn dùng được.

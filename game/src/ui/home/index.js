@@ -5,6 +5,7 @@ import {ANH_HUNG} from '../../data/heroes.js';
 import {sanKhau} from '../hero-select/stage.js';
 import anhBan from '../maps/shooter.webp';
 import anhCon from '../maps/nem-con.webp';
+import {CO_HOI} from '../../concert/on.js';
 import anhTet from '../maps/tet.webp';
 
 // Nơi có phòng chơi chung: máy chủ đang mở trên chính máy này (play-online.bat), không có thì trang web của game
@@ -26,6 +27,8 @@ export function manChinh(game) {
     $(id).style.setProperty('--a', `url("${anh}")`);
     $(id).onclick = () => di(h);
   }
+
+  $('vao-tet').hidden = !CO_HOI;
 
   // ---- tên tướng đang đứng trên sân khấu
   let id = '';

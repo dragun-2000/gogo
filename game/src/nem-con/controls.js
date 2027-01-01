@@ -1,5 +1,7 @@
 // Bàn phím, chuột và cảm ứng của màn ném còn. Ghi thẳng ý muốn vào người chơi `toi()`.
 // phongTo: phóng to bản đồ; xemTiep: chết rồi thì chuyển sang xem đồng đội khác
+import {chuot} from '../shooter/mouse.js';
+
 export function dieuKhien({$, canvas, van, cam, nho, choi, dung, mo, phongTo, xemTiep}) {
   const phim = new Set(), toi = () => van.toi;
   let nhay = +nho.get('bs.nhay') || 10, zoom = false, tiLe = 1, ham = 1, can = null, ngonBan = false, ngonPhanh = false;
@@ -39,36 +41,22 @@ export function dieuKhien({$, canvas, van, cam, nho, choi, dung, mo, phongTo, xe
   addEventListener('keyup', e => phim.delete(e.code));
   addEventListener('blur', () => { phim.clear(); toi() && (toi().bop = false); });
 
-  // ---- chuột: khoá con trỏ; trình duyệt không cho khoá thì vẫn xoay được bằng cách rê chuột
-  const khoa = () => { if (!cam) try { canvas.requestPointerLock()?.catch?.(() => {}); } catch {} };
-  let coKhoa = false;
-  document.addEventListener('pointerlockchange', () => {
-    const k = document.pointerLockElement == canvas;
-    if (coKhoa && !k && choi())
-      dung();
-    coKhoa = k;
-  });
-  if (!cam) {
-    addEventListener('mousemove', e => choi() && (document.pointerLockElement ? Math.abs(e.movementX) < 400 : e.buttons) && xoay(e.movementX, e.movementY, .0022));
-    canvas.addEventListener('mousedown', e => {
-      if (!choi())
-        return;
+  // ---- chuột: mouse.js
+  const ch = !cam && chuot({canvas, choi, dung, xoay,
+    lucBam(e) {
       mo();
-      if (!document.pointerLockElement)
-        khoa();
       if (e.button == 0)
         song() ? toi().bop = true : xemTiep();
       if (e.button == 2)
         zoom = true;
-    });
-    addEventListener('mouseup', e => {
+    },
+    lucTha(e) {
       if (e.button == 0 && toi())
         toi().bop = false;
       if (e.button == 2)
         zoom = false;
-    });
-    canvas.addEventListener('contextmenu', e => e.preventDefault());
-  }
+    }
+  });
 
   $('bs-xe').onclick = () => goi('xe');
   $('bs-map').onclick = phongTo;
@@ -140,7 +128,7 @@ export function dieuKhien({$, canvas, van, cam, nho, choi, dung, mo, phongTo, xe
   }
 
   return {
-    khoa,
+    khoa() { ch && ch.khoa(); },
     get nhay() { return nhay; },
     set nhay(v) { nhay = v; nho.set('bs.nhay', v); },
     get tiLe() { return tiLe; },
@@ -148,6 +136,7 @@ export function dieuKhien({$, canvas, van, cam, nho, choi, dung, mo, phongTo, xe
     set ham(v) { ham = v; }, // tay chậm lại khi tâm đang nằm trên địch
     // mỗi khung hình: ghi hướng đi. tuBan: tâm ngắm đang chỉ đúng địch và người chơi bật tự ném
     nhip(r, tuBan) {
+      ch && ch.nhip();
       if (!r)
         return;
       if (cam)

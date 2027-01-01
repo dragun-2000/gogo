@@ -3,7 +3,7 @@ import {GUC, KHAU, MAU, O_TO} from './rules.js';
 
 export const PB_BAN = 2; // tăng khi đổi cách gửi, để trang cũ biết mà tải lại
 export const MA_PHONG = ['TK01', 'TK02', 'TK03', 'TK04']; // bốn phòng luôn có sẵn
-export const SO_GHE = 8, MOI_DOI = SO_GHE / 2; // ghế 0..3 là đội trộm, 4..7 là cảnh sát
+export const SO_GHE = 8, MOI_DOI = SO_GHE / 2; // ghế 0..3 là Đội Hổ, 4..7 là Đội Sấm
 export const doiGhe = i => i < MOI_DOI ? 0 : 1;
 // gõ "tk1", "1", "TK 01" đều hiểu là TK01; không đúng phòng nào thì null
 export const docMa = s => {

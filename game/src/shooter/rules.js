@@ -2,8 +2,8 @@
 // Máu không tự hồi: phải nhặt túi cứu thương rồi bơm. Hết máu thì gục, đồng đội cứu dậy được.
 // Mọi con số của chế độ này nằm ở đây. Không đụng tới hình ảnh.
 export const DOI = [
-  {k: 'ke-trom', n: 'Trộm', mau: '#ff7a3d'},
-  {k: 'canh-sat', n: 'Cảnh sát', mau: '#5aa0ff'}
+  {k: 'ke-trom', n: 'Đội Hổ', mau: '#ff7a3d'},
+  {k: 'canh-sat', n: 'Đội Sấm', mau: '#5aa0ff'}
 ];
 export const BAT_TU = 2;
 export const TOC = 4.6, TOC_NHANH = 7, TOC_NGAM = 2.6, VJ = 4.6, G = 13;

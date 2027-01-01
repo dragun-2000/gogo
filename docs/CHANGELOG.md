@@ -10,6 +10,19 @@ Người dùng thấy phim 2 phút 57 giây quá chậm, thiếu điện ảnh; 
 - Hai cú máy mới trong game: `pho` chạy sát đường dưới hàng cờ, `troixuong` lao từ trời xuống Ngã Ba.
 - Nhạc: "The Old Ways Know" của MoonpetalMedia trên Pixabay, giọng nữ hát tiếng Anh, tác giả ghi là làm bằng AI. Giấy phép Pixabay cho dùng trong phim nhưng cấm phát tán riêng tệp nhạc, nên tệp nhạc không lên git. Chưa tìm được bài tiếng Việt có lời vừa hay vừa chắc được phép dùng.
 
+## PickGunny trên máy tính: chuột đi đúng theo tay; tên hai đội mới (01/01/2027)
+
+Người dùng thấy chơi bằng điện thoại thì được, còn máy tính thì chuột không mượt, khó ngắm, không theo tay. Phần chuột gom về `shooter/mouse.js`, Ném Còn dùng chung.
+
+- Lấy thẳng số đo của chuột (`unadjustedMovement`), bỏ phần Windows tự tăng tốc.
+- Bản cũ bỏ hẳn mọi cú rê quá 400 nấc trong một khung nên vẩy nhanh thì tâm đứng im. Nay tính đủ.
+- Bản cũ cho tâm chậm lại 25% khi nằm trên địch và nhanh lên khi chạy. Nay với chuột thì tốc độ luôn như nhau, chỉ đổi khi ngắm. Điện thoại giữ nguyên.
+- Độ nhạy gốc giảm còn hơn một nửa (`NHAY` = .0012), thanh Độ nhạy trong Cài đặt vẫn chỉnh được.
+- Bấm Esc rồi bấm Chơi tiếp ngay thì trình duyệt từ chối khoá chuột hơn một giây; nay game tự thử lại. Chưa khoá được thì có dòng nhắc, rê vẫn xoay, tới mép màn hình thì quay tiếp.
+- Máy tính lỡ quá 5% số khung thì tự bớt nét một bậc (`light-render.js`).
+- Bỏ chữ "Cảnh sát", "113", "Trộm" trên áo, súng, bom, ảnh bìa và mọi màn. Hai đội là **Đội Sấm** (xanh) và **Đội Hổ** (cam); mã bên trong (`canh-sat`, `ke-trom`) giữ nguyên. Chữ sửa thẳng trong `models/fighters/*.model`, **nguồn ở nhánh `nguon-hinh` chưa sửa**: đóng gói lại từ đó thì chữ cũ quay về.
+- Bài thử mới `npm run test:mouse`, rê và bấm bằng chuột thật của trình duyệt.
+
 ## PickGunny: luật mới, nhiều súng, máu phải nhặt (01/01/2027)
 
 Người dùng thấy chết quá nhanh, muốn nhiều vũ khí, nhiều cách đánh, và máu phải nhặt đồ cứu thương rồi bơm chứ không tự tăng.

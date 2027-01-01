@@ -367,9 +367,11 @@ export async function vaoNemCon(dungCanh, san) {
     cam.up.set(0, 1, 0);
     cam.lookAt(v0.set(cam.position.x + s * cp, cam.position.y + sp, cam.position.z + c * cp));
     // tụ lực thì thu hẹp góc nhìn một chút cho dễ nhắm; xe chạy nhanh thì mở rộng góc nhìn cho thấy tốc độ
-    cam.fov = (mat ? 68 : 64) - 20 * cu.z * (.5 + .5 * r.luc) + (xe ? Math.min(14, Math.abs(xe.v) * .6) * (1 - cu.z) : r.nhanh && Math.hypot(r.vx, r.vz) > 5.5 ? 4 : 0);
+    const goc0 = (mat ? 68 : 64) - 20 * cu.z * (.5 + .5 * r.luc);
+    cam.fov = goc0 + (xe ? Math.min(14, Math.abs(xe.v) * .6) * (1 - cu.z) : r.nhanh && Math.hypot(r.vx, r.vz) > 5.5 ? 4 : 0);
     cam.updateProjectionMatrix();
-    dk.tiLe = Math.tan(cam.fov * Math.PI / 360) / Math.tan(33 * Math.PI / 180);
+    // độ nhạy chỉ đổi theo lúc ngắm; chạy nhanh hay ngồi xe cũng làm góc nhìn rộng ra nhưng tay không được nhanh lên theo
+    dk.tiLe = Math.tan(goc0 * Math.PI / 360) / Math.tan(33 * Math.PI / 180);
     if (mat && !xe) tay.ve(dt, r);
     else tay.an();
     tren = null;
@@ -382,10 +384,10 @@ export async function vaoNemCon(dungCanh, san) {
     r.nham = {x: o.x + a * d, y: o.y + sp * d, z: o.z + c2 * d};
     tren = n?.r || null;
   };
-  // giúp ngắm. Tâm đang nằm trên địch thì tay chậm lại cho khỏi trượt qua (cả chuột); điện thoại thì tâm còn tự nhích về phía địch và bám theo khi địch chạy
+  // giúp ngắm. Chỉ cho điện thoại, chuột thì giữ nguyên tốc độ để tay quen: tâm đang nằm trên địch thì tay chậm lại cho khỏi trượt qua, tâm còn tự nhích về phía địch và bám theo khi địch chạy
   const giupNgam = dt => {
     const r = van.toi;
-    dk.ham = tren ? camUng ? .55 : .75 : 1;
+    dk.ham = tren && camUng ? .55 : 1;
     if (!camUng || !r || r.chet >= 0 || r.xe && !r.ghe)
       return;
     const o = van.mat(r);

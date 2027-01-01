@@ -146,14 +146,14 @@ export function veNhe({canh, DGC, cam, camUng, dua}) {
   if (dua) catXa(DGC);
 
   // ---- độ nét
-  let bac = (camUng ? 2 : 3) - (dua ? 1 : 0), tb = NHIP, cho = 120, dep = 0, cao = dua ? 3 : SO_DIEM.length - 1; // đường đua nhìn xa nên nặng hơn: bắt đầu thấp một bậc
+  let bac = (camUng ? 2 : 3) - (dua ? 1 : 0), tb = NHIP, cho = 120, dep = 0, tre = 0, cao = dua ? 3 : SO_DIEM.length - 1; // đường đua nhìn xa nên nặng hơn: bắt đầu thấp một bậc
   const co = () => {
     const css = innerWidth * innerHeight, ra = Math.min(devicePixelRatio, Math.sqrt((camUng ? 1.5e6 : 2.1e6) / css)), k = Math.min(ra, Math.sqrt(SO_DIEM[bac] / css));
     if (Math.abs(R.getPixelRatio() - ra) > .01) R.setPixelRatio(ra);
     R.setSize(innerWidth, innerHeight);
     net.co(Math.round(innerWidth * k), Math.round(innerHeight * k));
   };
-  const dat = b => { bac = b; co(); cho = 90; dep = 0; tb = NHIP; };
+  const dat = b => { bac = b; co(); cho = 90; dep = tre = 0; tb = NHIP; };
   dat(bac);
   return {
     co, dat,
@@ -173,7 +173,8 @@ export function veNhe({canh, DGC, cam, camUng, dua}) {
       ms = Math.min(ms, 120); // máy rất yếu cũng phải được giảm
       if (cho > 0) { cho--; return; }
       tb += (ms - tb) * .04;
-      if (tb > 18.8 && bac > 0) { cao = bac - 1; dat(bac - 1); } // tụt vì bậc này quá sức: đừng leo lại, khỏi nhấp nháy
+      if (!camUng && !dua) tre += ((ms > 25) - tre) * .01; // chuột: lỡ vài khung trong trăm khung đã thấy khựng tay, dù tính trung bình vẫn đủ nhanh
+      if ((tb > 18.8 || tre > .05) && bac > 0) { cao = bac - 1; dat(bac - 1); } // tụt vì bậc này quá sức: đừng leo lại, khỏi nhấp nháy
       else if (tb < 17.5 && bac < cao && ++dep > 300) dat(bac + 1);
     }
   };

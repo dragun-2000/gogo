@@ -1,5 +1,7 @@
 // Bàn phím, chuột và cảm ứng của chế độ bắn súng. Ghi thẳng ý muốn vào người chơi `toi()`.
 // lenh(k): chơi qua mạng thì việc này đi theo nhịp gửi lên máy chủ, trả về true; phongTo: phóng to bản đồ; xemTiep: chết rồi thì chuyển sang xem đồng đội khác
+import {chuot} from './mouse.js';
+
 export function dieuKhien({$, canvas, van, cam, nho, choi, dung, mo, phongTo, xemTiep, lenh}) {
   const phim = new Set(), toi = () => van.toi;
   let nhay = +nho.get('bs.nhay') || 10, zoom = false, tiLe = 1, ham = 1, can = null, ngonBan = false, ngonPhanh = false;
@@ -45,37 +47,25 @@ export function dieuKhien({$, canvas, van, cam, nho, choi, dung, mo, phongTo, xe
   addEventListener('keyup', e => phim.delete(e.code));
   addEventListener('blur', () => { phim.clear(); toi() && (toi().bop = false); });
 
-  // ---- chuột: khoá con trỏ; trình duyệt không cho khoá thì vẫn xoay được bằng cách rê chuột
-  const khoa = () => { if (!cam) try { canvas.requestPointerLock()?.catch?.(() => {}); } catch {} };
-  let coKhoa = false;
-  document.addEventListener('pointerlockchange', () => {
-    const k = document.pointerLockElement == canvas;
-    if (coKhoa && !k && choi())
-      dung();
-    coKhoa = k;
-  });
-  if (!cam) {
-    addEventListener('mousemove', e => choi() && (document.pointerLockElement ? Math.abs(e.movementX) < 400 : e.buttons) && xoay(e.movementX, e.movementY, .0022));
-    canvas.addEventListener('mousedown', e => {
-      if (!choi())
-        return;
+  // ---- chuột: mouse.js
+  const ch = !cam && chuot({canvas, choi, dung, xoay,
+    lucBam(e) {
       mo();
-      if (!document.pointerLockElement)
-        khoa();
       if (e.button == 0)
         song() ? toi().bop = true : xemTiep();
       if (e.button == 2)
         zoom = true;
-    });
-    let lan = 0; // lăn chuột: đổi súng, mỗi cú lăn chỉ tính một lần
-    addEventListener('wheel', e => { if (choi() && e.timeStamp - lan > 250) { lan = e.timeStamp; goi('doi'); } }, {passive: true});
-    addEventListener('mouseup', e => {
+    },
+    lucTha(e) {
       if (e.button == 0 && toi())
         toi().bop = false;
       if (e.button == 2)
         zoom = false;
-    });
-    canvas.addEventListener('contextmenu', e => e.preventDefault());
+    }
+  });
+  if (!cam) {
+    let lan = 0; // lăn chuột: đổi súng, mỗi cú lăn chỉ tính một lần
+    addEventListener('wheel', e => { if (choi() && e.timeStamp - lan > 250) { lan = e.timeStamp; goi('doi'); } }, {passive: true});
   }
 
   $('bs-xe').onclick = () => goi('xe');
@@ -148,7 +138,7 @@ export function dieuKhien({$, canvas, van, cam, nho, choi, dung, mo, phongTo, xe
   }
 
   return {
-    khoa,
+    khoa() { ch && ch.khoa(); },
     get nhay() { return nhay; },
     set nhay(v) { nhay = v; nho.set('bs.nhay', v); },
     get tiLe() { return tiLe; },
@@ -156,6 +146,7 @@ export function dieuKhien({$, canvas, van, cam, nho, choi, dung, mo, phongTo, xe
     set ham(v) { ham = v; }, // tay chậm lại khi tâm đang nằm trên địch
     // mỗi khung hình: ghi hướng đi. tuBan: tâm ngắm đang chỉ đúng địch và người chơi bật tự bắn
     nhip(r, tuBan) {
+      ch && ch.nhip();
       if (!r)
         return;
       if (cam)

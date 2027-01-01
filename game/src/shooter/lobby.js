@@ -159,7 +159,7 @@ export function sanhMang({$, net, nho, mo, man, quayVe}) {
     $('bs-san').disabled = $('bs-sang').disabled = !!toi?.danh;
     $('bs-batdau').hidden = !laChu;
     $('bs-batdau').disabled = !!p.vuong;
-    $('bs-sang').textContent = `Sang đội ${DOI[1 - doiGhe(Math.max(0, i))].n}`;
+    $('bs-sang').textContent = `Sang ${DOI[1 - doiGhe(Math.max(0, i))].n}`;
   };
 
   const chep = async () => {

@@ -1,6 +1,6 @@
 # Đấu súng "PickGunny"
 
-Cảnh sát đấu trộm quanh ngã tư trung tâm, bán kính gần nửa cây số. Máy tính 5 đấu 5, điện thoại 4 đấu 4. Đấu với máy, hoặc với người khác qua mạng ở bản web. Bản đồ: `shooter-map.png`. Mẫu xe: `shooter-cars.png`.
+Đội Sấm (xanh) đấu Đội Hổ (cam) quanh ngã tư trung tâm, bán kính gần nửa cây số. Máy tính 5 đấu 5, điện thoại 4 đấu 4. Đấu với máy, hoặc với người khác qua mạng ở bản web. Bản đồ: `shooter-map.png`. Mẫu xe: `shooter-cars.png`.
 
 ## Luật
 
@@ -14,7 +14,7 @@ Cảnh sát đấu trộm quanh ngã tư trung tâm, bán kính gần nửa cây
 
 | Súng | Hợp với | Hạ người đầy máu, trúng thân hết |
 |---|---|---|
-| Lôi Phong (cảnh sát), Hắc Hổ (trộm) | Mọi tầm, có ống ngắm | 0,9 giây |
+| Lôi Phong (Đội Sấm), Hắc Hổ (Đội Hổ) | Mọi tầm, có ống ngắm | 0,9 giây |
 | Ong Vàng | Gần, chạy nhanh | 0,8 giây |
 | Hoa Cải | Sát mặt, mỗi phát tám viên | 2 phát |
 | Mắt Ưng | Rất xa, phải ngắm | 2 phát |

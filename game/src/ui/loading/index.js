@@ -74,7 +74,7 @@ const ve = (i, dua) => {
   $('tai-ta').textContent = dua ? q.d : 'Ngã Ba, chợ, núi và Thác Mây, đi đâu cũng được';
   const L = MEO[CON ? 'con' : BAN ? 'ban' : dua ? 'dua' : 'xa'], dau = Math.floor(Date.now() / 1000) % L.length;
   if (BAN) {
-    $('tai-loai').textContent = CON ? 'Đội Xanh và Đội Đỏ' : 'Cảnh sát và Trộm';
+    $('tai-loai').textContent = CON ? 'Đội Xanh và Đội Đỏ' : 'Đội Sấm và Đội Hổ';
     $('tai-ten').textContent = CON ? 'Đại Chiến Ném Còn' : 'PickGunny';
     $('tai-ta').textContent = 'Ngã Ba sinh tử';
   }

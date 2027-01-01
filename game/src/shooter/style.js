@@ -6,6 +6,7 @@ export const KIEU = `
 body.bs>*:not(canvas):not(#tai):not(#bs){display:none!important}
 body.bs{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 body.bs.choi>canvas{cursor:none}
+.bs-khoa{position:absolute;left:50%;top:64%;transform:translateX(-50%);padding:10px 18px;border-radius:999px;background:rgba(12,18,28,.72);color:#fff;font:600 17px/1.2 var(--day);white-space:nowrap;pointer-events:none}.bs-khoa[hidden]{display:none}
 #bs{position:fixed;inset:0;z-index:5;pointer-events:none;font:500 15px/1.3 var(--chu);color:#fff;--d0:#ff8a45;--d1:#58a9ff;--than:#0d1118;--nen:rgba(13,17,24,.66);--net:rgba(255,255,255,.16);--mo:#aeb8c6;--nhan:#ffd23f;--chu:"Bahnschrift","Segoe UI","Roboto Condensed","Roboto","Helvetica Neue",Arial,sans-serif;--day:"Bahnschrift Condensed","Bahnschrift","Roboto Condensed","sans-serif-condensed","Arial Narrow",Arial,sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.7)}
 #bs [hidden]{display:none!important}
 #bs .ic{display:inline-block;width:1.25em;height:1.25em;flex:none;vertical-align:-.25em}
@@ -246,6 +247,6 @@ export const khungMan = (SUNG, BOM) => {
 <div id="bs-tay" hidden><div id="bs-can"><i></i></div>${nutTay('ban', 'dan', 'Bắn')}${nutTay('ngam', 'ngam', 'Ngắm')}${nutTay('nhay', 'nhay', 'Nhảy')}${nutTay('bom', 'bom', 'Bom', '<b></b>')}${nutTay('khoi', 'khoi', 'Lựu đạn khói', '<b></b>')}${nutTay('tiem', 'tiem', 'Bơm máu', '<b></b>')}<div id="bs-doi">${nutTay('nap', 'nap', 'Nạp đạn')}${nutTay('doi', 'doi', 'Đổi súng')}<button data-n="ghe" aria-label="Đổi ghế" hidden>${hinh('ghe')}</button></div></div>
 <div id="bs-nut2"><button id="bs-dung" aria-label="Dừng">${hinh('dung')}</button></div>
 </div>
-${manChao('Pick<b>Gunny</b>', [{d: 1, ten: 'Cảnh sát', than: the('canh-sat')}, {d: 0, ten: 'Trộm', than: the('ke-trom')}], `<button id="bs-mang" class="bs-lon" hidden>${hinh('nhom')}Chơi với mọi người</button>`)}
+${manChao('Pick<b>Gunny</b>', [{d: 1, ten: 'Đội Sấm', than: the('canh-sat')}, {d: 0, ten: 'Đội Hổ', than: the('ke-trom')}], `<button id="bs-mang" class="bs-lon" hidden>${hinh('nhom')}Chơi với mọi người</button>`)}
 ${MAN_PHU(PHIM)}`;
 };

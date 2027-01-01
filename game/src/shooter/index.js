@@ -1,4 +1,4 @@
-// Chế độ bắn súng "PickGunny": cảnh sát đấu trộm quanh ngã tư trung tâm, mỗi người một mạng, có ô tô. Đấu với máy, hoặc với người khác qua mạng (net.js, lobby.js).
+// Chế độ bắn súng "PickGunny": Đội Sấm đấu Đội Hổ quanh ngã tư trung tâm, mỗi người một mạng, có ô tô. Đấu với máy, hoặc với người khác qua mạng (net.js, lobby.js).
 // Vào bằng địa chỉ có `ban=1`. Dùng lại cảnh 1, chỉ dựng kỹ khu quanh ngã tư. Luật: rules.js; tài liệu: docs/SHOOTER.md.
 import * as T from 'three';
 import {KHU_DAU} from '../data/tracks.js';
@@ -86,7 +86,7 @@ export async function vaoBanSung(dungCanh, san) {
   scene.add(...chan.luoi, ...datMoi);
   const khu = khuDau({nen, duong});
 
-  await TAI.buoc('bs.nguoi', 'Gọi cảnh sát và trộm');
+  await TAI.buoc('bs.nguoi', 'Gọi hai đội');
   const kho = await napDauSi(window.HEROES.motions);
   delete window.HEROES;
 
@@ -303,8 +303,6 @@ export async function vaoBanSung(dungCanh, san) {
     nhanMang(true);
     mo('choi');
     dk.khoa();
-    // trình duyệt chỉ cho khóa chuột sau một cú bấm, mà người bấm bắt đầu là đội trưởng
-    if (!camUng) setTimeout(() => man == 'choi' && !document.pointerLockElement && bang.bao('Bấm chuột vào màn hình để ngắm bắn', 2.6), 600);
   }});
   const sanh = sanhMang({$, net, nho, mo: k => mo(k), man: () => man, quayVe: () => mo('menu')});
   const nhanMang = co => { // chữ trên màn dừng và bảng kết quả
@@ -460,9 +458,11 @@ export async function vaoBanSung(dungCanh, san) {
     cam.lookAt(v0.set(cam.position.x + s * cp, cam.position.y + sp, cam.position.z + c * cp));
     // ống ngắm phóng gấp bốn; xe chạy nhanh thì mở rộng góc nhìn cho thấy tốc độ
     const sung = sungCua(r);
-    cam.fov = (mat ? 68 : 64) - (r.nap < 0 && r.tiem < 0 ? sung.zoom * (mat ? 1 : .9) : Math.min(16, sung.zoom)) * cu.z + (xe ? Math.min(14, Math.abs(xe.v) * .6) * (1 - cu.z) : r.nhanh && Math.hypot(r.vx, r.vz) > 5.5 ? 4 : 0);
+    const goc0 = (mat ? 68 : 64) - (r.nap < 0 && r.tiem < 0 ? sung.zoom * (mat ? 1 : .9) : Math.min(16, sung.zoom)) * cu.z;
+    cam.fov = goc0 + (xe ? Math.min(14, Math.abs(xe.v) * .6) * (1 - cu.z) : r.nhanh && Math.hypot(r.vx, r.vz) > 5.5 ? 4 : 0);
     cam.updateProjectionMatrix();
-    dk.tiLe = Math.tan(cam.fov * Math.PI / 360) / Math.tan(33 * Math.PI / 180);
+    // độ nhạy chỉ đổi theo lúc ngắm; chạy nhanh hay ngồi xe cũng làm góc nhìn rộng ra nhưng tay không được nhanh lên theo
+    dk.tiLe = Math.tan(goc0 * Math.PI / 360) / Math.tan(33 * Math.PI / 180);
     if (mat && !xe && (cu.z < .75 || r.nap >= 0 || r.tiem >= 0 || !sung.ong) && r.guc < 0) tay.ve(dt, r, cu.z);
     else tay.an();
     tren = null;
@@ -475,10 +475,10 @@ export async function vaoBanSung(dungCanh, san) {
     r.nham = {x: o.x + a * d, y: o.y + sp * d, z: o.z + c2 * d};
     tren = n?.r && !van.khuat(o, n.r) ? n.r : null; // địch sau màn khói thì không báo, không tự bắn
   };
-  // giúp ngắm. Tâm đang nằm trên địch thì tay chậm lại cho khỏi trượt qua (cả chuột); điện thoại thì tâm còn tự nhích về phía địch và bám theo khi địch chạy
+  // giúp ngắm. Chỉ cho điện thoại, chuột thì giữ nguyên tốc độ để tay quen: tâm đang nằm trên địch thì tay chậm lại cho khỏi trượt qua, tâm còn tự nhích về phía địch và bám theo khi địch chạy
   const giupNgam = dt => {
     const r = van.toi;
-    dk.ham = tren ? camUng ? .55 : .75 : 1;
+    dk.ham = tren && camUng ? .55 : 1;
     if (!camUng || !r || r.chet >= 0 || r.guc >= 0 || r.xe && !r.ghe)
       return;
     const o = van.mat(r);

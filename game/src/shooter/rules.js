@@ -32,13 +32,19 @@ export const SUNG = {
   'ong-vang': {n: 'Ong Vàng', st: 8, dau: 1.5, nhip: .068, bang: 36, nap: 1.7, tan: .019, ngam: .55, giat: .0050, hat: .0042, xa: 42, toc: 1.08, zoom: 16},
   'hoa-cai': {n: 'Hoa Cải', st: 8, dau: 1, nhip: .85, bang: 6, nap: 2.7, tan: .050, ngam: .75, giat: .0200, hat: .0260, xa: 26, toc: 1, zoom: 12, vien: 8},
   'mat-ung': {n: 'Mắt Ưng', st: 68, dau: 2, nhip: 1.35, bang: 5, nap: 3.0, tan: .045, ngam: .03, giat: .0200, hat: .0300, xa: 320, toc: .94, zoom: 57, ong: true},
-  'trau-rung': {n: 'Trâu Rừng', st: 12, dau: 1.5, nhip: .09, bang: 80, nap: 4.4, tan: .022, ngam: .45, giat: .0060, hat: .0075, xa: 100, toc: .84, zoom: 24}
+  'trau-rung': {n: 'Trâu Rừng', st: 12, dau: 1.5, nhip: .09, bang: 80, nap: 4.4, tan: .022, ngam: .45, giat: .0060, hat: .0075, xa: 100, toc: .84, zoom: 24},
+  // phóng tên lửa: xem HOA_TIEN. st ở đây là khi trúng giữa tâm nổ
+  'hoa-tien': {n: 'Hỏa Tiễn', st: 95, dau: 1, nhip: 1, bang: 1, nap: 3.6, tan: .016, ngam: .2, giat: .0250, hat: .0340, xa: 220, toc: .86, zoom: 30, no: true}
 };
+// Đạn của Hỏa Tiễn: bay thẳng `v` mét mỗi giây, chạm là nổ, mọi địch trong `r` mét đều dính, càng xa tâm càng nhẹ; bay quá `giay` giây thì tự nổ. xe: hại xe gấp mấy lần.
+// Nổ gần quá thì người bắn cũng dính nửa phần, nên đứng cách hơn `gan` mét hãy bắn
+export const HOA_TIEN = {v: 72, r: 8.5, giay: 3.2, xe: 4, gan: 10};
 export const KHAU = Object.keys(SUNG);
 export const sungCua = r => SUNG[r.cam == 'dai' ? r.sung : 'luc']; // khẩu đang cầm trên tay
 export const DOI_SUNG = .4; // đổi súng xong chờ bấy nhiêu giây mới bắn được
-// Súng nằm rải trên bản đồ; hai khẩu mạnh chỉ có trong thùng thả dù
-export const SUNG_RAI = ['ong-vang', 'hoa-cai', 'mat-ung', 'ong-vang', 'hoa-cai', 'trau-rung', 'ong-vang', 'hoa-cai', 'mat-ung', 'hoa-cai'], SUNG_DU = ['mat-ung', 'trau-rung'];
+// Súng nằm rải trên bản đồ; khẩu mạnh hay có trong thùng thả dù
+export const SUNG_RAI = ['ong-vang', 'hoa-cai', 'mat-ung', 'ong-vang', 'hoa-cai', 'trau-rung', 'ong-vang', 'hoa-cai', 'mat-ung', 'hoa-tien'], SUNG_DU = ['mat-ung', 'trau-rung', 'hoa-tien'];
+export const SUNG_BAY = ['ong-vang', 'hoa-cai', 'mat-ung', 'hoa-tien']; // bày sẵn trước mặt mỗi đội
 export const BOM = {
   'canh-sat': {n: 'Sấm Chớp', cho: 1.4, r: 13, st: 20, rST: 4, mu: 3.6}, // choáng: lóa mắt, sát thương ít
   'ke-trom': {n: 'Tử Thần 13', cho: 2.6, r: 7.5, st: 80, rST: 7.5, mu: 0}

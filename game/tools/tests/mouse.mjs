@@ -57,6 +57,12 @@ try {
   await bam('bs-tiep');
   ok(await doiKhoa(true), 'bấm Chơi tiếp mà không khoá lại được chuột');
 
+  // điều khiển máy từ xa: số đo thẳng của chuột toàn 0 thì game phải tự khoá lại kiểu thường
+  await p.chay('{ const g = HTMLCanvasElement.prototype.requestPointerLock; window.kieuKhoa = []; HTMLCanvasElement.prototype.requestPointerLock = function (o) { kieuKhoa.push(!!o); return g.call(this, o); }; for (let i = 0; i < 9; i++) dispatchEvent(new MouseEvent("mousemove", {movementX: 0, movementY: 0})); } 0');
+  ok((await p.chay('kieuKhoa.join()')).endsWith('false'), 'chuột qua điều khiển từ xa không ra số đo mà game không đổi cách khoá');
+  await cho(300);
+  ok(await khoa(), 'đổi cách khoá xong thì mất khoá chuột');
+
   // trình duyệt không cho khoá: có lời nhắc, không cần giữ nút vẫn xoay được, tới mép thì quay tiếp
   await p.chay('{ HTMLCanvasElement.prototype.requestPointerLock = () => Promise.reject(new DOMException("", "SecurityError")); document.exitPointerLock(); } 0');
   await doiKhoa(false);

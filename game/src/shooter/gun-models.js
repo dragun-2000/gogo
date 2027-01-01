@@ -34,6 +34,19 @@ const tay = (x, v) => mieng([[x - .012, -.035], [x + .034, -.035], [x + .012, -.
 const co = x => [mieng([[x + .03, -.035], [x + .088, -.035], [x + .088, -.041], [x + .03, -.041]], .012, DEN), mieng([[x + .03, -.082], [x + .088, -.082], [x + .088, -.076], [x + .03, -.076]], .012, DEN), mieng([[x + .084, -.082], [x + .090, -.082], [x + .090, -.036], [x + .084, -.036]], .012, DEN), mieng([[x + .045, -.036], [x + .053, -.036], [x + .047, -.066], [x + .042, -.064]], .007, THEP)]; // vòng cò
 const ray = (x0, x1, y) => Array.from({length: Math.floor((x1 - x0) / .018)}, (_, i) => hop(x0 + i * .018, x0 + i * .018 + .010, y, y + .008, .020, DEN)); // ray gắn kính
 
+// ống phóng vác vai: ống dài, loe sau, tấm che mặt, kính ngắm bên trái
+const ONG = ['#3d4729', .72, .1], ONG2 = ['#2c331f', .75, .1], OP = ['#553319', .7, 0];
+const ongPhong = () => [
+  ong(-.34, .74, .050, .038, ONG, 0, .038, 22), ong(-.46, -.34, .050, .056, DEN, 0, .039, 22), ong(.72, .80, .050, .043, DEN, 0, .043, 22), ong(.12, .32, .050, .042, OP, 0, .042, 22), ong(.45, .58, .050, .042, OP, 0, .042, 22),
+  ...[.12, .31, .45, .57].map(x => ong(x, x + .010, .050, .0435, THEP, 0, .0435, 22)), ...[-.20, .66].map(x => ong(x, x + .016, .050, .041, ONG2, 0, .041, 22)), ong(-.27, -.255, .050, .0392, VANG, 0, .0392, 22),
+  tay(.215, NHUA), ...co(.205), hop(.17, .32, -.036, .014, .026, DEN), mieng([[.470, .004], [.506, .004], [.492, -.108], [.464, -.104]], .028, NHUA),
+  hop(.235, .247, .084, .112, .012, DEN, -.020), hop(.300, .312, .084, .112, .012, DEN, -.020), ong(.20, .35, .122, .0125, DEN, -.020), ong(.348, .351, .122, .0105, KINH, -.020), ong(.199, .202, .122, .0095, KINH, -.020), hop(.60, .608, .086, .122, .008, DEN)
+];
+// đầu đạn ló ra trước ống; x: chỗ bắt đầu
+const dauDan = x => [ong(x - .10, x, .050, .026, THEP), ong(x, x + .06, .050, .030, ONG, 0, .050, 20), ong(x + .06, x + .14, .050, .050, ONG, 0, .050, 20), ong(x + .14, x + .152, .050, .051, VANG, 0, .051, 20), ong(x + .152, x + .28, .050, .050, ONG2, 0, .012, 20), ong(x + .28, x + .305, .050, .009, DONG)];
+// quả tên lửa đang bay: đầu đạn, thân, bốn cánh đuôi; tâm ở gốc tọa độ
+const quaBay = () => [...dauDan(0).map(g => g.translate(0, -.050, 0)), ong(-.42, .02, 0, .030, THEP), ong(-.46, -.42, 0, .036, DEN, 0, .028), hop(-.44, -.30, -.110, .110, .008, REU2), to(new T.BoxGeometry(.14, .008, .22).translate(-.37, 0, 0), REU2)];
+
 const LAM = {
   'ong-vang': () => [ // tiểu liên: ngắn, băng đạn dài cong
     hop(.13, .46, -.036, .040, .046, DEN), hop(.18, .44, .004, .026, .050, VANG), hop(.15, .24, -.030, -.014, .050, VANG),
@@ -63,15 +76,21 @@ const LAM = {
     hop(.33, .50, -.190, -.046, .082, REU2, .012), hop(.35, .48, -.176, -.062, .088, REU, .012), ...Array.from({length: 7}, (_, i) => ong(.375, .435, -.040 + i * .010, .0052, DONG, .052 - Math.abs(i - 3) * .004)),
     hop(.56, .78, -.030, .024, .044, NHUA), ...[.60, .64, .68, .72].map(x => hop(x, x + .020, -.006, .010, .048, DEN)), ong(.78, 1.04, .006, .014, THEP), ong(1.04, 1.12, .006, .021, DEN, 0, .017), ong(.74, .96, -.020, .008, DEN),
     ...[.50, .62].map(x => hop(x, x + .012, .050, .098, .012, DEN)), ong(.48, .655, .104, .010, NHUA), hop(.98, .992, .018, .062, .008, DEN), hop(.24, .255, .054, .074, .024, DEN), chan(.86, -.032, DEN), chan(.86, .032, DEN)
-  ]
+  ],
+  'hoa-tien': () => [...ongPhong(), ...dauDan(.86)],
+  'hoa-tien-rong': ongPhong // vừa bắn xong, chưa nạp
 };
 // chỗ hai tay nắm và đầu nòng của từng khẩu (fighter-model.js)
 export const NAM = {
   'ong-vang': {p: [.245, -.085], t: [.50, -.030], nong: [.70, .004]},
   'hoa-cai': {p: [.240, -.085], t: [.585, -.048], nong: [.99, .016]},
   'mat-ung': {p: [.225, -.095], t: [.540, -.050], nong: [1.25, .010]},
-  'trau-rung': {p: [.245, -.085], t: [.650, -.034], nong: [1.12, .006]}
+  'trau-rung': {p: [.245, -.085], t: [.650, -.034], nong: [1.12, .006]},
+  'hoa-tien': {p: [.225, -.085], t: [.487, -.062], nong: [.90, .050]}
 };
+NAM['hoa-tien-rong'] = NAM['hoa-tien'];
+// hình khẩu súng dài của một người lúc này: ống phóng đã bắn thì mất đầu đạn, nạp quá nửa mới có lại
+export const hinhSung = r => r.sung == 'hoa-tien' && !(r.cam == 'dai' ? r.dan : r.danKhac) && !(r.nap > .6) ? 'hoa-tien-rong' : r.sung;
 
 const TRANG = ['#f1f4f2', .6, 0], XANH = ['#12a150', .5, 0, .55];
 const tui = () => { // túi cứu thương trắng, dấu cộng xanh hai mặt
@@ -83,4 +102,5 @@ const tui = () => { // túi cứu thương trắng, dấu cộng xanh hai mặt
 export function themSung(g) {
   for (const k in LAM) g[k + '-dai'] = mergeGeometries(LAM[k]());
   g.kim = mergeGeometries(tui());
+  g['hoa-tien-bay'] = mergeGeometries(quaBay());
 }

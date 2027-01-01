@@ -2,6 +2,7 @@
 // thay đạn, đổi súng, ném bom đều dùng lại động tác trong fighter-model.js.
 import * as T from 'three';
 import {DauSi} from './fighter-model.js';
+import {hinhSung} from './gun-models.js';
 
 const TAY = new Set([5, 6, 7, 9, 10, 11]); // xương bắp tay, cẳng tay, bàn tay hai bên
 const TO = 3; // phóng to và đẩy ra xa cùng một lượng: nhìn y như cũ mà không bị cắt vì đứng quá sát máy quay
@@ -49,7 +50,7 @@ export function tayCam({kho, cam, R, scene}) {
     ve(dt, r, ngam) {
       h = lay(r.loai);
       goc.visible = true;
-      h.sungDai(r.sung);
+      h.sungDai(hinhSung(r));
       h.chon(r.cam);
       for (const k of ['dai', 'ngan', 'bom']) h.vk[k].visible = h.vk[k].parent == h.root; // món đang đeo thì ở ngoài tầm mắt
       h.dang({dt, vz: 0, vx: 0, pitch: 0, h: 0, giat: Math.max(0, r.giat), nap: Math.max(r.nap, r.tiem), nem: r.nem, chet: -1, bom: false, cui: 0});
@@ -58,9 +59,9 @@ export function tayCam({kho, cam, R, scene}) {
       nhun += dt * (4 + v * 1.5);
       lac += (Math.max(-.05, Math.min(.05, Math.atan2(Math.sin(r.yaw - cu), Math.cos(r.yaw - cu)) * 1.2)) - lac) * Math.min(1, dt * 9);
       cu = r.yaw;
-      const dai = r.cam == 'dai', x = dai ? .035 : .06, y = dai ? .035 : -.03, z = dai ? .10 : .0;
+      const dai = r.cam == 'dai', vai = dai && r.sung == 'hoa-tien', x = vai ? .065 : dai ? .035 : .06, y = vai ? -.035 + .015 * ngam : dai ? .035 : -.03, z = vai ? -.16 : dai ? .10 : .0; // vai: ống phóng to, để thấp và đẩy ra xa cho khỏi che màn hình
       goc.position.set(
-        (x + (dai ? -.153 : -.105) * ngam + lac + Math.sin(nhun) * .010 * chay) * TO,
+        (x * (vai ? 1 - .5 * ngam : 1) + (dai ? -.153 : -.105) * ngam + lac + Math.sin(nhun) * .010 * chay) * TO,
         (-1.615 + y + (dai ? .055 : .10) * ngam + Math.abs(Math.cos(nhun)) * .012 * chay - Math.max(0, r.h > .05 ? .02 : 0)) * TO,
         (z - r.giat * .015) * TO);
     }

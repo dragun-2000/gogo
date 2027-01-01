@@ -51,6 +51,8 @@ export function amThanh(nho) {
     'hoa-cai': (o, t) => { nhieu(o, t, .30, 1.3, 'lowpass', 4200, 180); am(o, t, .18, 1.1, 120, 34); nhieu(o, t + .34, .05, .3, 'bandpass', 1500, 900, 4); nhieu(o, t + .50, .05, .3, 'bandpass', 1900, 1300, 4); },
     'mat-ung': (o, t) => { nhieu(o, t, .10, 1.3, 'highpass', 1600, 700); nhieu(o, t, .55, .9, 'lowpass', 3600, 140); am(o, t, .16, 1, 170, 40); nhieu(o, t + .55, .05, .28, 'bandpass', 2200, 1400, 4); },
     'trau-rung': (o, t) => { nhieu(o, t, .12, .9, 'lowpass', 4200, 400); am(o, t, .09, .8, 130, 48); },
+    'hoa-tien': (o, t) => { nhieu(o, t, .12, 1.3, 'lowpass', 3000, 300); am(o, t, .16, .9, 120, 40); nhieu(o, t + .05, .9, .7, 'bandpass', 2600, 500, .8); },
+    'no-lon': (o, t) => { nhieu(o, t, 2.1, 1.9, 'lowpass', 2600, 45); am(o, t, .9, 1.7, 78, 20); nhieu(o, t + .12, .5, .5, 'bandpass', 900, 200); },
     tiem: (o, t) => { nhieu(o, t, .10, .25, 'bandpass', 3000, 1600, 3); nhieu(o, t + .5, .9, .10, 'bandpass', 1200, 2600, 6); },
     tiemxong: (o, t) => { am(o, t, .10, .26, 520, 780, 'triangle'); am(o, t + .10, .20, .26, 780, 1040, 'triangle'); },
     doi: (o, t) => { nhieu(o, t, .04, .3, 'bandpass', 1700, 1000, 4); nhieu(o, t + .12, .04, .35, 'bandpass', 2600, 1700, 4); },

@@ -129,7 +129,7 @@ export class PhongBan {
     if (k === 'va') return [k, e.c.id, lam(e.manh)];
     if (k === 'nhat') return [k, e.r.id, e.q.to ? 1 : 0, LOAI_DO.indexOf(e.q.k), KHAU.indexOf(e.q.s)];
     if (k === 'bo') return [k, e.e, e.cuoi ? 1 : 0];
-    if (k === 'no') return [k, ...d(e.q), e.choang ? 1 : 0];
+    if (k === 'no') return [k, ...d(e.q), e.choang ? 1 : e.lon ? 2 : 0];
     if (k === 'cham') return [k, ...d(e.q)];
     if (k === 'dem') return [k, e.n];
     if (k === 'tha') return [k];

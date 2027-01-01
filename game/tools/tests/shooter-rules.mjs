@@ -2,7 +2,7 @@
 //   node tools/tests/shooter-rules.mjs [số trận máy đấu máy = 4]
 import {dungKhu} from '../../server/shooter-map.js';
 import {tranDau} from '../../src/shooter/match.js';
-import {BOM_MAU, GUC, KHAU, MAU, MUC, SUNG, sungCua} from '../../src/shooter/rules.js';
+import {BOM_MAU, GUC, HOA_TIEN, KHAU, MAU, MUC, SUNG, sungCua} from '../../src/shooter/rules.js';
 
 const ban = dungKhu(), loi = [], ok = (dk, t) => dk || loi.push(t), gan = (a, b, e = .5) => Math.abs(a - b) < e;
 const mo = (so = 2) => {
@@ -116,19 +116,59 @@ const yen = (so = 2) => { // trận không có máy, mọi người đứng yên
   chay(14);
   ok(!van.khoi.length, 'khói không tan');
 }
+{ // Hỏa Tiễn: bay thật, nổ diện rộng, xa 80 m vẫn tới, không hại đồng đội, bắn sát mình thì tự dính, mỗi phát một quả
+  const dat = (van, r, m, t = 0) => { const p = ban.P(m, t); Object.assign(r, {x: p.x, z: p.z, y: ban.khu.nen.cao(p.x, p.z), h: 0}); };
+  const bay = (xa, dongDoi) => {
+    const m = yen(3), {van, toi, dich, su} = m;
+    dat(van, toi, 1180);
+    dat(van, dich[0], 1180 + xa);
+    dat(van, dich[1], 1180 + xa, 2.5);
+    dat(van, dich[2], 1180 + xa + 20);
+    dat(van, m.ban, 1180 + xa, dongDoi ? 1.5 : 30);
+    dat(van, van.ds.find(r => r.doi == toi.doi && r != toi && r != m.ban), 1100);
+    Object.assign(toi, {sung: 'hoa-tien', dan: 1, ngam: true, nham: {x: dich[0].x, y: dich[0].y + .9, z: dich[0].z}});
+    toi.bop = true;
+    m.chay(.04);
+    toi.bop = false;
+    return m;
+  };
+  const m = bay(30, true), {van, toi, dich: [a, b, c], su} = m;
+  ok(van.bom.length == 1 && a.mau == MAU && toi.dan == 0, 'vừa bắn mà tên lửa chưa bay hay đã trúng');
+  m.chay(1);
+  ok(!van.bom.length && su.filter(e => e.k == 'no' && e.lon).length == 1, 'tên lửa không nổ đúng một lần');
+  ok(a.mau < 30 && a.guc < 0 && b.mau < 60, `nổ diện rộng sai: người ở tâm còn ${a.mau | 0}, người bên cạnh còn ${b.mau | 0}`);
+  ok(c.mau == MAU && m.ban.mau == MAU && toi.mau == MAU, 'nổ trúng cả người ở xa, đồng đội hay người bắn');
+  m.chay(SUNG['hoa-tien'].nap + 1);
+  toi.bop = true;
+  m.chay(.1);
+  toi.bop = false;
+  m.chay(SUNG['hoa-tien'].nap + .3);
+  ok(toi.dan == 1, 'bắn hết mà không nạp được quả mới');
+  const g = bay(4);
+  g.chay(.5);
+  ok(g.toi.mau < MAU - 15, 'bắn sát mình mà không dính');
+  let trung = 0;
+  for (let i = 0; i < 12; i++) { const x = bay(80); x.chay(2); ok(!x.van.bom.length, 'tên lửa bay mãi'); if (x.dich[0].mau < MAU) trung++; }
+  ok(trung > 6, `ngắm kỹ cách 80 m mà chỉ trúng ${trung}/12`);
+  console.log(`Hỏa Tiễn: cách 30 m người ở tâm còn ${a.mau | 0} máu, người bên cạnh còn ${b.mau | 0}; cách 80 m trúng ${trung}/12`);
+}
 // trúng thân liên tục thì bao lâu mới hạ: mỗi khẩu, tầm hợp với nó
 console.log('Hạ người đầy máu, trúng thân hết: ' + KHAU.map(k => { const s = SUNG[k], n = Math.ceil(MAU / (s.st * (s.vien || 1))); return `${s.n} ${((n - 1) * s.nhip).toFixed(2)} giây (${n} phát)`; }).join(', '));
 for (const k of KHAU) { const s = SUNG[k]; ok((Math.ceil(MAU / (s.st * (s.vien || 1))) - 1) * s.nhip > .7, `${s.n} hạ người quá nhanh`); }
 
 const N = +process.argv[2] || 4, L = [];
+let hoa = 0;
 for (let i = 0; i < N; i++) { // máy đấu máy: phải xong, có bơm máu
   const {van, su} = mo(5), dem = k => su.filter(e => e.k == k).length;
   van.toi.may = true;
   while (van.pha != 'xong' && van.t < 600) van.nhip(.02);
   ok(van.pha == 'xong', 'máy đấu máy mười phút chưa xong');
+  hoa += su.filter(e => e.k == 'no' && e.lon).length;
   L.push([van.t | 0, dem('guc'), dem('cuu'), dem('tiemxong'), dem('khoi')]);
 }
 ok(L.some(q => q[3]), 'máy không biết bơm máu');
+ok(hoa > N, `máy không biết dùng Hỏa Tiễn, ${N} trận nổ ${hoa} quả`);
+console.log(`Máy bắn ${hoa} quả Hỏa Tiễn trong ${N} trận`);
 console.log('Máy đấu máy [giây, gục, cứu dậy, bơm máu, khói]: ' + L.map(q => q.join(' ')).join(' | '));
 console.log(loi.length ? 'HỎNG\n- ' + loi.join('\n- ') : 'Luật PickGunny đúng.');
 process.exit(loi.length ? 1 : 0);

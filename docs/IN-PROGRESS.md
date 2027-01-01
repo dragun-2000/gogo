@@ -11,6 +11,7 @@ Ghi ngày 01/01/2027. Chỉ giữ việc còn mở. Việc đã xong, số đo v
 
 - **Chia web thành ba trang Tham quan, Giải trí, Học tập** (01/01/2027): đã viết thiết kế và kế hoạch ở `THREE-PAGES-PLAN.md`, chưa sửa mã. Chờ người dùng duyệt và trả lời năm câu ở mục 10.
 - **Lạc Hồng: màn chính mới, nút "Chơi với mọi người", chiêu gọn, hết khựng** (01/01/2027): xong, đã đưa lên web trưa 01/01/2027 theo lời người dùng. Chờ người dùng chơi thử; chưa thử điện thoại thật.
+- **PickGunny nét hơn trên máy tính, súng rocket Hỏa Tiễn** (01/01/2027): xong, người dùng cho đưa lên web để duyệt. Người dùng muốn **đổi tên game bắn súng** nhưng tin nhắn để trống tên mới: chờ họ cho tên.
 - **PickGunny luật mới** (01/01/2027): máu không tự hồi, túi cứu thương, gục và cứu, khói, bảy khẩu súng. Làm xong, đưa lên web chiều 01/01/2027 theo lời người dùng. Chờ người dùng chơi thử xem độ khó đã vừa chưa; chưa thử điện thoại thật.
 - **PickGunny và Ném Còn làm lại hình, màn vào chơi, tốc độ, độ nét, điều khiển** (01/01/2027): xong, đạt mọi bài thử, đã đưa lên web trưa 01/01/2027 theo lời người dùng. Chờ người dùng chơi thử; chưa thử điện thoại thật và nhiều người thật. Ảnh: `docs/lam-lai-2027-01/`.
 - **Đêm hội Tết 2027 ở Ngã Ba**: người dùng duyệt thiết kế và đã nối vào game tối 31/12/2026; tự lên đèn 18 giờ, về ban ngày 6 giờ sáng theo giờ Việt Nam. Người dùng cho đưa lên web cùng tối. **Nhạc đang ghép tạm** (bản remix tự soạn), người dùng sẽ chỉnh sau; bản nghe thử ở `docs/new-year-songs/`. Chưa thử trên điện thoại thật. Cách làm và chỗ sửa: `CONCERT.md`.

@@ -227,7 +227,7 @@ export function noiMang({van, khu, bao, nho, nghe, khiVao}) {
     van.bom.length = 0;
     for (const q of a.bom) {
       const p = b.bom.find(p => p.id == q.id) || q;
-      van.bom.push({r: van.ds[q.r], x: lerp(q.x, p.x, u), y: lerp(q.y, p.y, u), z: lerp(q.z, p.z, u), t: xem + q.id});
+      van.bom.push({id: q.id, hoa: q.hoa, r: van.ds[q.r], x: lerp(q.x, p.x, u), y: lerp(q.y, p.y, u), z: lerp(q.z, p.z, u), t: xem + q.id});
     }
     Object.assign(van.bo, {i: a.bo.i, thu: a.bo.thu, con: a.bo.con - (xem - a.t), r: lerp(a.bo.r, b.bo.r, u), rSau: BO[a.bo.i].r, st: BO[a.bo.i].st});
     for (const q of van.thung) q.cao = Math.max(0, q.cao - dt * 5);
@@ -263,7 +263,7 @@ export function noiMang({van, khu, bao, nho, nghe, khiVao}) {
       case 'va': { const c = oto(x[0]); return c && c != laiXe(toi) && bao({k, c, manh: x[1]}); }
       case 'nhat': return bao({k, r, q: {to: !!x[1], k: LOAI_DO[x[2]], s: KHAU[x[3]]}});
       case 'bo': return bao({k, e: x[0], cuoi: !!x[1]});
-      case 'no': return bao({k, q, choang: !!x[3]});
+      case 'no': return bao({k, q, choang: x[3] == 1, lon: x[3] == 2});
       case 'cham': return bao({k, q});
       case 'dem': return bao({k, n: x[0]});
       case 'tha': return bao({k});

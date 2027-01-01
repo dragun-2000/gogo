@@ -212,11 +212,29 @@ export function hieuUng({scene, cam}) {
       }
       if (!mau) them({p: p.clone(), v: new T.Vector3(), tl: .07, s: .34, s2: .12, c: '#ffd27a', lua: 2});
     },
-    no(p, choang) {
+    // tên lửa: luồng lửa khói phụt ra sau ống phóng; h: hướng bắn
+    phut(p, h) {
+      for (let i = 0; i < 6; i++) them({p: p.clone(), v: h.clone().multiplyScalar(-ra(3, 9)).add(v.set(ra(-.6, .6), ra(0, .8), ra(-.6, .6))), tl: ra(.5, 1), s: .3, s2: ra(1.2, 2), c: '#a8a49c', mo: .7});
+      them({p: p.clone(), v: h.clone().multiplyScalar(-6), tl: .14, s: 1.2, s2: .5, c: '#ffb04a', lua: 1.6});
+    },
+    // vệt của tên lửa đang bay: đốm lửa ngay đuôi, khói trắng nở dần
+    duoi(p, h) {
+      them({p: p.clone(), v: h.clone().multiplyScalar(40), tl: .07, s: .9, s2: .5, c: '#ffb55a', lua: 2});
+      them({p: p.clone(), v: new T.Vector3(ra(-.3, .3), ra(.1, .5), ra(-.3, .3)), tl: ra(.7, 1.1), s: .38, s2: 1.5, c: '#d6d2ca', mo: .7});
+    },
+    // to: nổ to gấp mấy lần quả bom thường
+    no(p, choang, to = 1) {
       const g = p.clone().add(v.set(0, .7, 0));
-      them({p: g, v: new T.Vector3(), tl: .13, s: 4, s2: choang ? 12 : 6.5, c: choang ? '#f2f8ff' : '#ffcf80', lua: choang ? 3 : 1.7});
+      if (to > 1) { // tên lửa: thêm lớp lửa khói vòng ngoài, số hạt vẫn có trần
+        for (let i = 0; i < 9; i++) {
+          const a = i * .7 + ra(0, .5), x = Math.cos(a), z = Math.sin(a);
+          them({p: g.clone().add(v.set(x * 1.6, ra(0, 1), z * 1.6)), v: new T.Vector3(x * ra(5, 9), ra(.8, 3), z * ra(5, 9)), tl: ra(.35, .6), s: 1.4, s2: ra(3, 4.4), c: i % 2 ? '#ff7a22' : '#ffae45', lua: 1.2});
+          if (i % 2) them({p: g.clone(), v: new T.Vector3(x * 4, ra(3, 6), z * 4), tl: ra(1.8, 2.8), s: 1.4, s2: ra(4.5, 6.5), c: '#35302c', cham: .2, mo: .8});
+        }
+      }
+      them({p: g, v: new T.Vector3(), tl: .13, s: 4 * to, s2: choang ? 12 : 6.5 * to, c: choang ? '#f2f8ff' : '#ffcf80', lua: choang ? 3 : 1.7});
       if (vong.length >= N_VONG) vong.shift();
-      vong.push({p: p.clone().add(v.set(0, .12, 0)), t: 0, tl: .42, s: choang ? 12 : 8, c: choang ? '#cfe4ff' : '#c98a4a'});
+      vong.push({p: p.clone().add(v.set(0, .12, 0)), t: 0, tl: .42, s: choang ? 12 : 8 * to, c: choang ? '#cfe4ff' : '#c98a4a'});
       for (let i = 0; i < (choang ? 8 : 16); i++) { // cầu lửa nở ra rồi tắt dần thành khói
         const a = ra(0, 6.28), k = ra(.6, choang ? 4 : 4.6), h = ra(.8, 5);
         if (!choang && i < 11) them({p: g.clone(), v: new T.Vector3(Math.cos(a) * k, h, Math.sin(a) * k), tl: ra(.32, .62), s: ra(.7, 1.2), s2: ra(1.8, 3), c: i % 3 ? '#ff8a30' : '#ffb850', lua: 1.15});

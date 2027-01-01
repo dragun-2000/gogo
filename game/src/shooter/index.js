@@ -6,7 +6,8 @@ import {DONGGOI} from '../graphics/mesh-packing.js';
 import {choNhe, veNhe} from './light-render.js';
 import {SUC, napXong} from '../graphics/device.js';
 import {napDauSi, DauSi} from './fighter-model.js';
-import {BOM, DOI, KHAU, MUC, O_TO, SUNG, sungCua} from './rules.js';
+import {BOM, DOI, HOA_TIEN, KHAU, MUC, O_TO, SUNG, sungCua} from './rules.js';
+import {hinhSung} from './gun-models.js';
 import {TAM, cachTam} from './zone.js';
 import {CUNG} from './roads.js';
 import {XE} from './car-size.js';
@@ -114,6 +115,11 @@ export async function vaoBanSung(dungCanh, san) {
   const bong = new T.InstancedMesh(new T.PlaneGeometry(1.25, 1.25).rotateX(-Math.PI / 2), bongM, 24);
   bong.frustumCulled = false;
   scene.add(bong);
+  const hoaI = new T.InstancedMesh(kho.sung.g['hoa-tien-bay'], kho.sung.m, 10), vetHoa = new Map(), TRUC_X = new T.Vector3(1, 0, 0);
+  let soHoa = 0; // đấu với máy thì tên lửa chưa có số: tự đánh số âm
+  hoaI.frustumCulled = false;
+  hoaI.count = 0;
+  scene.add(hoaI);
   const bomI = {};
   for (const d of DOI) {
     const e = bomI[d.k] = new T.InstancedMesh(kho.sung.g[d.k + '-bom'], kho.sung.m, 8);
@@ -168,10 +174,18 @@ export async function vaoBanSung(dungCanh, san) {
       case 'dem':
         bang.dem(e.n);
         am.keu(e.n ? 'dem' : 'gianh', .8);
-        if (!e.n) bang.bao('Tiến về Ngã Ba!', 1.6);
+        if (!e.n) bang.bao(camUng ? 'Chọn súng ngay trước mặt' : 'Chọn súng ngay trước mặt, bấm F', 1.6);
         break;
       case 'ban': {
         const p = nongSung(e.r), d = v1.set(e.den.x, e.den.y, e.den.z);
+        if (sungCua(e.r).no) { // tên lửa: lửa trước nòng, khói phụt sau lưng
+          const [to, lech] = nghe(e.r.x, e.r.z), n = v2.subVectors(d, p).normalize();
+          hieu.luaNong(p, 1.5);
+          if (e.r != toi || !nhapVai) hieu.phut(p.clone().addScaledVector(n, -1.5), n);
+          am.keu('hoa-tien', ...(e.r == toi ? [.7, 0] : [Math.min(1, to * 2.5), lech]));
+          if (e.r == toi) { e.r.pitch = Math.min(1.1, e.r.pitch + van.giatSung(e.r)); rung = Math.max(rung, .25); }
+          break;
+        }
         const s = sungCua(e.r), mau = e.r.doi ? '#bcd9ff' : '#ffc890';
         hieu.vetDan(p, d, mau);
         for (let i = 1; i < (s.vien || 1); i += 2) { // súng hoa cải: thêm mấy vệt tỏa quanh viên chính
@@ -237,9 +251,10 @@ export async function vaoBanSung(dungCanh, san) {
       case 'can': if (e.r == toi) am.keu('can'); break;
       case 'cham': am.keu('buoc', nghe(e.q.x, e.q.z)[0]); break;
       case 'no': {
-        const [to, lech] = nghe(e.q.x, e.q.z);
-        hieu.no(v0.set(e.q.x, e.q.y, e.q.z).clone(), e.choang);
-        am.keu(e.choang ? 'choang' : 'no', Math.min(1, to * 2.2), lech);
+        let [to, lech] = nghe(e.q.x, e.q.z);
+        if (e.lon) to = 1 / (1 + (e.q.x - cam.position.x) ** 2 / 2500 + (e.q.z - cam.position.z) ** 2 / 2500); // tên lửa nổ thì cả khu nghe thấy
+        hieu.no(v0.set(e.q.x, e.q.y, e.q.z).clone(), e.choang, e.lon ? 1.7 : 1);
+        am.keu(e.choang ? 'choang' : e.lon ? 'no-lon' : 'no', Math.min(1, to * 2.2), lech);
         rung = Math.max(rung, e.choang ? 0 : to);
         break;
       }
@@ -508,7 +523,7 @@ export async function vaoBanSung(dungCanh, san) {
       g.rotation.y = r.xe && !r.ghe ? r.xe.yaw : r.yaw;
       // người ở xa: cử động thưa hơn cho nhẹ máy
       if (d < (SUC ? 25 : 45) || (khung + r.id) % (d > 80 ? 4 : 2) == 0) {
-        h.sungDai(r.sung);
+        h.sungDai(hinhSung(r));
         h.chon(r.cam);
         const x = r.xe, q = x && XE[x.k], g_ = q?.ghe[r.ghe], quy = x && r.ghe >= (q.dung ?? 9); // quỳ trong thùng bán tải
         const s = Math.sin(r.yaw), c = Math.cos(r.yaw);
@@ -527,12 +542,30 @@ export async function vaoBanSung(dungCanh, san) {
     bong.count = n;
     bong.instanceMatrix.needsUpdate = true;
     for (const k in bomI) bomI[k].count = 0;
+    hoaI.count = 0;
     for (const q of van.bom) {
+      if (q.hoa) { // tên lửa: quay mũi theo hướng bay, để lại vệt khói
+        const c = vetHoa.get(q.id ??= --soHoa) || {x: q.x, y: q.y, z: q.z, h: null};
+        vetHoa.set(q.id, c);
+        v1.set(q.x - c.x, q.y - c.y, q.z - c.z);
+        const l = v1.length();
+        if (q.vx != null) c.h = new T.Vector3(q.vx, q.vy, q.vz).normalize();
+        else if (l > .05) c.h = v1.clone().multiplyScalar(1 / l);
+        c.t = tg;
+        if (!c.h) continue;
+        if (l > 1.8) { hieu.duoi(v1.set(q.x, q.y, q.z).addScaledVector(c.h, -.5), c.h); Object.assign(c, {x: q.x, y: q.y, z: q.z}); }
+        if (hoaI.count < 10 && cam.position.distanceTo(v0.set(q.x, q.y, q.z)) > 1.6)
+          hoaI.setMatrixAt(hoaI.count++, m0.compose(v0, q0.setFromUnitVectors(TRUC_X, c.h), s1));
+        continue;
+      }
       const e = bomI[q.r.loai];
       if (e.count < 8)
         e.setMatrixAt(e.count++, m0.compose(v0.set(q.x, q.y + .05, q.z), q0.setFromEuler(e0.set(q.t * 7, q.t * 5, 0)), s1));
     }
     for (const k in bomI) bomI[k].instanceMatrix.needsUpdate = true;
+    hoaI.visible = hoaI.count > 0;
+    hoaI.instanceMatrix.needsUpdate = true;
+    for (const [k, c] of vetHoa) if (tg - c.t > 1 || tg < c.t) vetHoa.delete(k);
   };
   // tên đồng đội và mốc chỉ đường: vào vòng bo, hoặc thùng lớn đang thả
   const nhan = [];
@@ -596,7 +629,7 @@ export async function vaoBanSung(dungCanh, san) {
   const nhip = dt => {
     const chay = man == 'choi';
     if (chay) {
-      dk.nhip(van.toi, camUng && tuBan && !!tren && Math.hypot(tren.x - van.toi.x, tren.z - van.toi.z) < Math.min(van.toi.ngam ? 90 : 55, sungCua(van.toi).xa * .7));
+      dk.nhip(van.toi, camUng && tuBan && !!tren && !(sungCua(van.toi).no && Math.hypot(tren.x - van.toi.x, tren.z - van.toi.z) < HOA_TIEN.gan) && Math.hypot(tren.x - van.toi.x, tren.z - van.toi.z) < Math.min(van.toi.ngam ? 90 : 55, sungCua(van.toi).xa * .7));
       giupNgam(dt);
       // rảnh tay thì tự nạp khi băng còn ít
       vang = tren || van.toi.bop ? 0 : vang + dt;

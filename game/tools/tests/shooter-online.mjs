@@ -302,6 +302,16 @@ try {
       Object.assign(that.thung.at(-1), {x: d.x, z: d.z});
       p.net.lam('xe');
       await den(() => N.every(q => q.van.ds[d.id].sung == 'mat-ung'), 2, 'mọi máy thấy người ta nhặt Mắt Ưng');
+      // Hỏa Tiễn qua mạng: mọi máy thấy quả đạn bay và nghe nổ
+      await cho(500);
+      Object.assign(d, {sung: 'hoa-tien', cam: 'dai', dan: 1, nap: -1, hoi: 0});
+      await den(() => p.van.toi.sung == 'hoa-tien', 2, 'máy mình cầm Hỏa Tiễn');
+      const noCu = N.map(q => q.dem.no || 0);
+      let bay = 0;
+      p.tuLai = r => { r.di[0] = r.di[1] = 0; r.pitch = .5; r.bop = true; };
+      await den(() => { bay = Math.max(bay, N.filter(q => q.van.bom.some(e => e.hoa)).length); return bay == N.length; }, 3, 'mọi máy thấy tên lửa bay');
+      p.tuLai = r => { r.di[0] = r.di[1] = 0; r.bop = false; };
+      await den(() => N.every((q, i) => (q.dem.no || 0) > noCu[i]), 5, 'mọi máy thấy tên lửa nổ');
       p.net.lam('tiem');
       await den(() => p.van.toi.kim == 1 && p.van.toi.mau > 90 && p.dem.tiemxong, 5, 'bơm máu qua mạng');
       p.net.lam('khoi');

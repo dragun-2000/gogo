@@ -2,6 +2,15 @@
 
 Việc đã làm, số đo và lý do chọn, mới ở trên. Mỗi mục ghi theo lúc nó được viết: các dòng "chờ duyệt", "chưa đưa lên web" có thể đã cũ. Việc còn dở hiện nay: `IN-PROGRESS.md`.
 
+## PickGunny: hình nét trên máy tính, súng rocket (01/01/2027)
+
+Người dùng thấy hình trên máy tính quá mờ, khó nhìn cho game bắn súng; muốn thêm rocket.
+
+- Vì sao mờ: game vẽ ở 1006 × 566 rồi phóng lên 1920 × 1080, lại có luật thấy chậm là hạ tiếp và không lên nữa. Đo trên Intel UHD 730: 4 mẫu khử răng cưa 1920 × 1080 mất 28,6 ms, 2 mẫu 19,7 ms mà nhìn gần như nhau. Nay dùng 2 mẫu, vẽ 1764 × 992 tới đủ điểm ảnh.
+- Chọn độ nét bằng thời gian card vẽ thật, không đoán qua nhịp màn hình. Màn hình điều khiển từ xa chỉ nhận chừng 30 hình mỗi giây; nhìn nhịp thì tưởng máy yếu và hạ nét mãi.
+- Điều khiển từ xa còn làm số đo thẳng của chuột bằng 0: `mouse.js` nhận ra và đổi sang cách lấy thường.
+- Hỏa Tiễn: bài thử luật cho thấy cách 30 m người ở tâm còn 6 máu, người bên cạnh còn 16; cách 80 m trúng 12/12. Máy đấu máy vẫn xong trong 3 tới 4 phút. Đổi gói tin nên `PB_BAN` lên 3.
+
 ## Trailer dọc một phút về Thạch Quảng (01/01/2027)
 
 Người dùng thấy phim 2 phút 57 giây quá chậm, thiếu điện ảnh; muốn trailer nhanh, nhạc có lời, dùng bài có sẵn chứ không tự sáng tác.

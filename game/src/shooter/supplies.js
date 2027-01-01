@@ -1,6 +1,6 @@
 // Đồ nhặt của PickGunny: thùng đạn dược (giáp, bom, khói), túi cứu thương (máu bơm), súng nằm trên đất. Ném còn dùng crates.js.
 // Mỗi món: {k: 'thung' | 'kim' | 'sung', x, y, z, cao: còn cách đất mấy mét khi thả dù, to: thùng lớn, s: khẩu súng, dan: số đạn trong băng}
-import {BOM_MAU, DO_THUNG, DU, SO_KIM, SO_THUNG, SUNG, SUNG_DU, SUNG_RAI} from './rules.js';
+import {BOM_MAU, DO_THUNG, DU, SO_KIM, SO_THUNG, SUNG, SUNG_BAY, SUNG_DU, SUNG_RAI} from './rules.js';
 import {TAM} from './zone.js';
 import {NHA} from './roads.js';
 
@@ -24,10 +24,10 @@ export function tiepTe({khu, P, van, bao}) {
   return {
     moi() {
       L.length = hen = 0;
-      // ngay trước mặt mỗi đội bày sẵn ba khẩu và hai túi cứu thương: chọn lối đánh từ đầu trận
+      // ngay trước mặt mỗi đội bày sẵn bốn khẩu và hai túi cứu thương: chọn lối đánh từ đầu trận
       NHA.forEach(m => {
         const s = Math.sign(GIUA - m), o = (d, t) => { const a = P(m + s * d, t); return khu.cho(a.x, a.z); };
-        ['ong-vang', 'hoa-cai', 'mat-ung'].forEach((k, i) => dat(o(9, (i - 1) * 2.6), sung(k)));
+        SUNG_BAY.forEach((k, i) => dat(o(9, (i - 1.5) * 2.4), sung(k)));
         dat(o(13, -1.6), {k: 'kim'});
         dat(o(13, 1.6), {k: 'kim'});
       });

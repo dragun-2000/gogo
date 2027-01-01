@@ -112,7 +112,33 @@ function catXa(DGC) {
 }
 
 const SO_DIEM = [210e3, 300e3, 410e3, 570e3, 800e3]; // số điểm ảnh của tấm vẽ ở mỗi bậc nét; sharpen.js đưa lên cỡ màn hình
+// Máy tính: màn hình to, ngồi gần nên phải vẽ gần đủ điểm ảnh mới nhìn ra người ở xa. Bù lại chỉ khử răng cưa 2 mẫu thay vì 4: card liền bộ xử lý vẽ nhanh gấp rưỡi.
+// Từ bậc MO trở xuống là bắt đầu mờ, chỉ dùng khi máy thật sự đuối
+const SO_DIEM_MT = [570e3, 880e3, 1.18e6, 1.45e6, 1.75e6, 2.08e6, 2.8e6, 3.7e6], MO = 2;
 const NHIP = 1000 / 60;
+// Đo card đồ họa mất mấy mili giây để vẽ cảnh, cứ 6 khung đo một lần. Trình duyệt không cho đo thì trả về null
+function doCard(R, net) {
+  const g = R.getContext(), e = g.getExtension('EXT_disjoint_timer_query_webgl2');
+  if (!e) return null;
+  const o = {ms: 0, xoa() { o.ms = 0; lo = L.length; }}, L = [], ve = net.ve;
+  let n = 0, lo = 0; // lo: số lần đo còn dở của độ nét cũ, bỏ đi
+  net.ve = (...a) => {
+    while (L.length && g.getQueryParameter(L[0], g.QUERY_RESULT_AVAILABLE)) {
+      const q = L.shift(), t = g.getQueryParameter(q, g.QUERY_RESULT) / 1e6;
+      g.deleteQuery(q);
+      if (lo > 0) lo--;
+      else if (!g.getParameter(e.GPU_DISJOINT_EXT) && t > 0 && t < 200) o.ms = o.ms ? o.ms + (t - o.ms) * .15 : t;
+    }
+    if (++n % 6 || L.length > 4) return ve(...a);
+    const q = g.createQuery();
+    g.beginQuery(e.TIME_ELAPSED_EXT, q);
+    const k = ve(...a);
+    g.endQuery(e.TIME_ELAPSED_EXT);
+    L.push(q);
+    return k;
+  };
+  return o;
+}
 // Gọi sau khi dựng cảnh. Trả về `do(ms)`: gọi mỗi khung, máy đuối thì bớt nét, máy rảnh thì nét lại
 // dua: đường đua nhìn xa tới núi nên giữ tầm nhìn, sương xanh; khu đấu chỉ nhìn trong phố
 export function veNhe({canh, DGC, cam, camUng, dua}) {
@@ -121,7 +147,7 @@ export function veNhe({canh, DGC, cam, camUng, dua}) {
   R.toneMappingExposure = 1.02;
   scene.environment = null;
   HET.nhe = true;
-  const net = HET.net = phongNet(R);
+  const mt = !camUng && !dua, DIEM = mt ? SO_DIEM_MT : SO_DIEM, net = HET.net = phongNet(R, mt ? 2 : 4);
   // cùng thứ tự ưu tiên thì vẽ từ gần ra xa: chỗ bị che khỏi phải tô
   R.setOpaqueSort((a, b) => a.groupOrder - b.groupOrder || a.renderOrder - b.renderOrder || a.z - b.z || a.id - b.id);
   scene.traverse(e => { if (e.isHemisphereLight) e.visible = false; });
@@ -146,14 +172,16 @@ export function veNhe({canh, DGC, cam, camUng, dua}) {
   if (dua) catXa(DGC);
 
   // ---- độ nét
-  let bac = (camUng ? 2 : 3) - (dua ? 1 : 0), tb = NHIP, cho = 120, dep = 0, tre = 0, cao = dua ? 3 : SO_DIEM.length - 1; // đường đua nhìn xa nên nặng hơn: bắt đầu thấp một bậc
+  let bac = mt ? 4 : (camUng ? 2 : 3) - (dua ? 1 : 0), tb = NHIP, cho = 120, dep = 0, tre = 0, cao = dua ? 3 : DIEM.length - 1; // đường đua nhìn xa nên nặng hơn: bắt đầu thấp một bậc
+  let dau = null, ghim = 0; // dau: {bac, tb} trước khi thử bớt nét; ghim: bớt nét không nhanh hơn thì giữ nguyên, trừ khi chậm quá số này
+  const card = mt ? doCard(R, net) : null;
   const co = () => {
-    const css = innerWidth * innerHeight, ra = Math.min(devicePixelRatio, Math.sqrt((camUng ? 1.5e6 : 2.1e6) / css)), k = Math.min(ra, Math.sqrt(SO_DIEM[bac] / css));
+    const css = innerWidth * innerHeight, ra = Math.min(devicePixelRatio, Math.sqrt((camUng ? 1.5e6 : mt ? 3.7e6 : 2.1e6) / css)), k = Math.min(ra, Math.sqrt(DIEM[bac] / css));
     if (Math.abs(R.getPixelRatio() - ra) > .01) R.setPixelRatio(ra);
     R.setSize(innerWidth, innerHeight);
     net.co(Math.round(innerWidth * k), Math.round(innerHeight * k));
   };
-  const dat = b => { bac = b; co(); cho = 90; dep = tre = 0; tb = NHIP; };
+  const dat = b => { bac = b; co(); cho = 90; dep = tre = 0; tb = NHIP; card?.xoa(); };
   dat(bac);
   return {
     co, dat,
@@ -167,14 +195,28 @@ export function veNhe({canh, DGC, cam, camUng, dua}) {
       });
     },
     get bac() { return bac; },
-    get ten() { return 'nét ' + (bac + 1) + '/' + SO_DIEM.length; },
+    get card() { return card?.ms; },
+    get ten() { return 'nét ' + (bac + 1) + '/' + DIEM.length; },
     do(ms) {
       if (document.hidden) return;
       ms = Math.min(ms, 120); // máy rất yếu cũng phải được giảm
       if (cho > 0) { cho--; return; }
       tb += (ms - tb) * .04;
-      if (!camUng && !dua) tre += ((ms > 25) - tre) * .01; // chuột: lỡ vài khung trong trăm khung đã thấy khựng tay, dù tính trung bình vẫn đủ nhanh
-      if ((tb > 18.8 || tre > .05) && bac > 0) { cao = bac - 1; dat(bac - 1); } // tụt vì bậc này quá sức: đừng leo lại, khỏi nhấp nháy
+      if (card?.ms) { // biết card mất bao lâu thì khỏi đoán qua nhịp màn hình
+        // màn hình chỉ nhận chừng 30 hình mỗi giây (điều khiển từ xa, tiết kiệm pin): card còn rảnh nhiều, cứ vẽ nét
+        const han = tb > 28 && card.ms < 20 ? 24 : 15.5, sau = bac < cao && DIEM[bac] < innerWidth * innerHeight * devicePixelRatio ** 2 && card.ms * (.35 + .65 * DIEM[bac + 1] / DIEM[bac]);
+        if (card.ms > han * (bac <= MO ? 1.5 : 1.08)) { if (bac > 0 && ++tre > 45) dat(bac - 1); }
+        else if (sau && sau < han * .93) { if (++dep > 150) dat(bac + 1); }
+        else dep = tre = 0;
+        return;
+      }
+      const cham = tb > Math.max(18.8, ghim);
+      if (dau && ++tre > 70) { // đã bớt nét: có nhanh hơn không?
+        if (tb < dau.tb * .93) dau = null;
+        else if (dau.bac - bac > 1 || !bac) { ghim = dau.tb * 1.25; cao = dau.bac; const b = dau.bac; dau = null; return dat(b); } // không: màn hình chậm hoặc nghẽn ở chỗ khác, trả lại độ nét
+      }
+      if (dau && tre <= 70) return;
+      if (cham && bac > 0) { dau ??= {bac, tb}; cao = bac - 1; dat(bac - 1); } // tụt vì bậc này quá sức: đừng leo lại, khỏi nhấp nháy
       else if (tb < 17.5 && bac < cao && ++dep > 300) dat(bac + 1);
     }
   };

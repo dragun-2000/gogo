@@ -1,6 +1,6 @@
 // Máy điều khiển: tìm địch, bắn từng loạt, núp khi yếu, bơm máu, cứu đồng đội gục, chạy vào vòng bo, nhặt đồ, lần theo tiếng súng. Mỗi máy nghĩ khoảng 6 lần một giây.
 // Việc liên quan tới ô tô ở bot-driver.js.
-import {sungCua} from './rules.js';
+import {HOA_TIEN, sungCua} from './rules.js';
 import {TAM, cachTam} from './zone.js';
 import {ngoiXe, timXe} from './bot-driver.js';
 
@@ -134,18 +134,20 @@ export function nghi(van, khu, r, dt) {
   r.bop = false;
   if (q) {
     n.thay += dt;
-    const d = xa2(q, r), y = q.y + q.h + (q.xe ? 1.0 : 1.12 - q.cui * .3) - mat.y;
+    // cầm tên lửa: địch tới gần thì rút súng lục kẻo nổ trúng mình, địch ở xa thì nhắm xuống chân, đón đầu một chút
+    if (r.sung == 'hoa-tien' && !r.xe && r.nem < 0 && xa2(q, r) < HOA_TIEN.gan + 3 == (r.cam == 'dai')) van.doiSung(r);
+    const hoa = sungCua(r).no, d = xa2(q, r), y = q.y + q.h + (q.xe ? 1.0 : hoa ? .35 : 1.12 - q.cui * .3) - mat.y, don = hoa ? d / HOA_TIEN.v * .7 : 0;
     // tay run: sai số nhỏ dần khi nhìn thấy lâu
     n.sai = Math.max(muc.lech * .35, (n.sai ?? muc.lech) - dt * muc.lech * 1.6);
     n.p = (n.p ?? Math.random() * 9) + dt * 2.3;
     const ex = Math.sin(n.p * 1.7) * n.sai, ey = Math.sin(n.p * 2.3 + 1) * n.sai * .6;
-    const f = Math.atan2(q.x - r.x, q.z - r.z), e = Math.min(1, dt * 9), dy = goc(f + ex - r.yaw);
+    const f = Math.atan2(q.x + (q.vx || 0) * don - r.x, q.z + (q.vz || 0) * don - r.z), e = Math.min(1, dt * 9), dy = goc(f + ex - r.yaw);
     r.yaw += dy * e;
     r.pitch += (Math.atan2(y, d) + ey - r.pitch) * e;
     n.loat -= dt;
     if (n.loat < -(.25 + d * .012))
       n.loat = d < 18 ? .8 + Math.random() * .5 : .25 + Math.random() * .35;
-    r.bop = n.thay > muc.phan && Math.abs(dy) < .16 && n.loat > 0 && r.mu <= .3;
+    r.bop = n.thay > muc.phan && Math.abs(dy) < .16 && n.loat > 0 && r.mu <= .3 && (!hoa || d > HOA_TIEN.gan);
     r.ngam = d > (tam > 200 ? 9 : 25);
     // ném bom khi địch ở tầm vừa
     if (r.bom && d > 9 && d < 24 && n.thay > 1.2 && Math.random() < dt * .16) {

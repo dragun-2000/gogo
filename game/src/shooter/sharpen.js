@@ -13,8 +13,9 @@ export function canvasGon() {
   };
 }
 
-export function phongNet(R) {
-  const rt = new T.WebGLRenderTarget(4, 4, {samples: 4, stencilBuffer: false, resolveDepthBuffer: false, generateMipmaps: false, minFilter: T.LinearFilter, magFilter: T.LinearFilter});
+// samples: số mẫu khử răng cưa
+export function phongNet(R, samples = 4) {
+  const rt = new T.WebGLRenderTarget(4, 4, {samples, stencilBuffer: false, resolveDepthBuffer: false, generateMipmaps: false, minFilter: T.LinearFilter, magFilter: T.LinearFilter});
   // để three.js chỉnh màu ngay trong mã tô như khi vẽ thẳng ra màn hình, khỏi cần ảnh 16 bit
   rt.isXRRenderTarget = true;
   rt.texture.colorSpace = T.SRGBColorSpace;

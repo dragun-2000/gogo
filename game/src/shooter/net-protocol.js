@@ -1,7 +1,7 @@
 // PickGunny qua mạng: thứ máy chủ (server/shooter-*.js) và máy người chơi (net.js) phải hiểu giống nhau. Đổi ở đây thì cả hai bên cùng đổi.
 import {GUC, KHAU, MAU, O_TO} from './rules.js';
 
-export const PB_BAN = 2; // tăng khi đổi cách gửi, để trang cũ biết mà tải lại
+export const PB_BAN = 3; // tăng khi đổi cách gửi, để trang cũ biết mà tải lại
 export const MA_PHONG = ['TK01', 'TK02', 'TK03', 'TK04']; // bốn phòng luôn có sẵn
 export const SO_GHE = 8, MOI_DOI = SO_GHE / 2; // ghế 0..3 là Đội Hổ, 4..7 là Đội Sấm
 export const doiGhe = i => i < MOI_DOI ? 0 : 1;
@@ -140,7 +140,7 @@ export function goiTran(van, nho, het) {
   v.setUint8(p++, bom.length);
   for (const q of bom) {
     v.setUint8(p, q.id);
-    v.setUint8(p + 1, q.r.id);
+    v.setUint8(p + 1, q.r.id | (q.hoa ? 128 : 0)); // số lớn hơn 127: tên lửa
     [q.x, q.y, q.z].forEach((x, i) => v.setFloat32(p + 2 + i * 4, x));
     p += BOM_;
   }
@@ -183,7 +183,7 @@ export function moTran(buf) {
     });
   const nb = v.getUint8(p++);
   for (let i = 0; i < nb; i++, p += BOM_)
-    g.bom.push({id: v.getUint8(p), r: v.getUint8(p + 1), x: f(p + 2), y: f(p + 6), z: f(p + 10)});
+    g.bom.push({id: v.getUint8(p), r: v.getUint8(p + 1) & 127, hoa: v.getUint8(p + 1) > 127, x: f(p + 2), y: f(p + 6), z: f(p + 10)});
   if (p < v.byteLength) {
     const o = g.rieng = {lai: null, nhan: v.getUint32(p + 1)}, lai = v.getUint8(p);
     RIENG_.forEach((k, i) => { o[k] = f(p + 5 + i * 4); });

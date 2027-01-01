@@ -10,7 +10,7 @@
 - **Hết máu thì gục**, chưa chết: bò được, không bắn được, 20 giây không ai cứu thì chết, địch bắn tiếp cũng chết. Đồng đội đứng yên bên cạnh 3 giây thì dậy với 40 máu. Không còn đồng đội nào đứng, hoặc gục ngoài vòng bo, thì chết luôn.
 - Chết rồi thì để lại súng và một túi cứu thương; xem tiếp theo đồng đội còn sống, bấm để đổi người.
 - Mang một súng dài và một súng lục, mỗi đội một loại bom, thêm lựu đạn khói. Khói che mắt cả người lẫn máy 13 giây, tự bắn cũng không xuyên qua.
-- Đồ nhặt: thùng vàng (giáp, bom, khói), túi cứu thương, súng nằm đất. Trước mặt mỗi đội có sẵn ba khẩu và hai túi. Đầu đợt bo thứ hai và ba thả dù thùng lớn kèm Mắt Ưng hoặc Trâu Rừng. Mỗi đợt bo thêm bốn túi cứu thương trong vòng; vòng đứng yên thì 25 giây lại thêm một túi, kéo hai đội ra tranh.
+- Đồ nhặt: thùng vàng (giáp, bom, khói), túi cứu thương, súng nằm đất. Trước mặt mỗi đội có sẵn bốn khẩu (Ong Vàng, Hoa Cải, Mắt Ưng, Hỏa Tiễn) và hai túi. Đầu đợt bo thứ hai và ba thả dù thùng lớn kèm Mắt Ưng, Trâu Rừng hoặc Hỏa Tiễn. Mỗi đợt bo thêm bốn túi cứu thương trong vòng; vòng đứng yên thì 25 giây lại thêm một túi, kéo hai đội ra tranh.
 
 | Súng | Hợp với | Hạ người đầy máu, trúng thân hết |
 |---|---|---|
@@ -19,8 +19,10 @@
 | Hoa Cải | Sát mặt, mỗi phát tám viên | 2 phát |
 | Mắt Ưng | Rất xa, phải ngắm | 2 phát |
 | Trâu Rừng | Băng 80 viên, đi chậm | 0,7 giây |
+| Hỏa Tiễn | Xa tới 220 m, cả nhóm đứng gần nhau, ô tô; đi chậm | 2 phát, nạp 3,6 giây mỗi quả |
 | Súng lục | Dự phòng khi hết đạn | 1,4 giây |
 
+- **Hỏa Tiễn** (súng rocket, người dùng yêu cầu 01/01/2027): quả đạn bay thật, 72 m mỗi giây, chạm là nổ trong 8,5 m. Một quả không hạ nổi người đầy máu. Tường che được. Không hại đồng đội, nhưng nổ gần quá thì người bắn dính nửa phần. Điện thoại không tự bắn khi địch gần hơn 10 m. Mỗi đội máy có một người mang; địch tới gần thì máy rút súng lục. Qua mạng, quả đạn đi chung gói với bom (`hoa` trong `net-protocol.js`).
 - Mọi con số ở `src/shooter/rules.js`.
 
 ## Ô tô
@@ -84,7 +86,8 @@ Cách hoạt động: máy chủ chạy đúng bộ luật `match.js` và quyế
 
 Người dùng chốt ngày 01/01/2027: **không có nút chọn đồ họa**, máy nào cũng dùng một mức nhẹ nhất. Ném còn dùng chung cách này.
 
-- `light-render.js`: `choNhe()` gọi trước khi dựng cảnh, thay phần tính ánh sáng của three.js bằng công thức gọn và chỉnh màu ngay lúc tô; `veNhe()` gọi sau khi dựng, đặt trời, sương, bóng đổ. Độ nét tự co giãn 5 bậc theo sức máy.
+- `light-render.js`: `choNhe()` gọi trước khi dựng cảnh, thay phần tính ánh sáng của three.js bằng công thức gọn và chỉnh màu ngay lúc tô; `veNhe()` gọi sau khi dựng, đặt trời, sương, bóng đổ. Độ nét tự co giãn theo sức máy.
+- Độ nét: điện thoại 5 bậc, khử răng cưa 4 mẫu. Máy tính 8 bậc từ 1006 × 566 tới hơn đủ điểm ảnh màn hình, 2 mẫu, bắt đầu ở 1764 × 992. Máy tính đo thẳng thời gian card vẽ (`doCard`); trình duyệt không cho đo thì nhìn nhịp khung hình, bớt nét mà không nhanh hơn thì trả lại độ nét. Dưới bậc `MO` là bắt đầu mờ, chỉ xuống khi máy thật sự đuối.
 - Khu đấu nạp trọn lúc còn màn tải (`giu` trong `shooter/start-online.js`, `lenCard` trong `village/baked/load.js`), vào trận không nạp gì thêm nên không khựng. Máy rất yếu (`SUC` = 2) vẫn nạp dần để đỡ tốn bộ nhớ.
 - Khối lớn của xã chẻ thành ô 110 m (xa) và 60 m (gần). Ô nhỏ hơn thì tăng lệnh vẽ và chậm đi.
 - Lưới va chạm theo ô nửa mét nên lỗ đạn chỉ dán trên mặt đất; dán lên tường thì lơ lửng.

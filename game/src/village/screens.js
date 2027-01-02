@@ -4,7 +4,8 @@ import {CHAN_DUNG} from '../ui/portraits/index.js';
 
 const NHIN = {xa: 'di', khach: 'cao', nv: 'soi'}; // màn → cách nhìn xã
 
-export function manXa(game, noi, xa) {
+// motMinh: bản công khai chỉ tham quan (tour/solo.js), không có máy chủ và tài khoản
+export function manXa(game, noi, xa, {motMinh} = {}) {
   const {$, me} = game, {TK} = window;
   let man = '', truocNv = 'xa', henNhac = 0;
   const nhac = t => {
@@ -16,13 +17,14 @@ export function manXa(game, noi, xa) {
 
   const ve = () => {
     const q = TK?.q, di = man == 'xa', ta = document.body.classList.contains('ta'), n = xa.dong;
-    document.body.classList.toggle('khach', !q);
+    document.body.classList.toggle('khach', !q && !motMinh);
     $('xa-ten').hidden = !q;
     if (q) {
       $('xa-ten').querySelector('b').textContent = q.ten;
       $('xa-ten').querySelector('small').textContent = me.anh.ten;
       $('xa-ten').querySelector('img').src = CHAN_DUNG[me.anh.id];
     }
+    $('xa-dong').hidden = !!motMinh;
     $('xa-dong').textContent = !noi.dangNoi ? 'Chưa nối được máy chủ' : n ? `${n} người đang dạo trong xã` : 'Chưa có ai dạo trong xã';
     $('xa-nhap').setAttribute('aria-pressed', di);
     $('xa-cao').setAttribute('aria-pressed', !di);
@@ -49,7 +51,7 @@ export function manXa(game, noi, xa) {
   $('xa-nhap').onclick = () => {
     $('xa-nhap').blur();
     den('xa');
-    if (!TK?.q)
+    if (!TK?.q && !motMinh)
       nhac('Bạn đang dạo một mình. Đăng nhập để mọi người thấy bạn.');
   };
   $('xa-cao').onclick = () => {

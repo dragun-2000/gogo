@@ -23,6 +23,8 @@
     "test:crowd": "node tools/tests/crowd.mjs",
     "test:speed": "node tools/tests/speed.mjs",
     "test:online": "node tools/tests/online.mjs",
+    "test:switches": "node tools/tests/switches.mjs",
+    "test:tour": "node tools/tests/tour.mjs",
     "test:home": "node tools/tests/home.mjs",
     "test:tic-tac-toe": "node tools/tests/tic-tac-toe.mjs",
     "test:learn": "node tools/tests/learn.mjs",

@@ -53,7 +53,7 @@ Cập nhật bản mới: `git pull` nhánh `develop`, `npm ci` trong `game`, m�
 
 ## Người quản trị
 
-Người quản trị: đăng kí một tài khoản trên web như người chơi thường, **rồi mới** điền tên đăng nhập đó vào `QUAN_TRI` (trong `game/.env` trên máy, mục Environment trên Render) và mở lại máy chủ. Vào trang `/quan-tri`. Tên đã khai trong `QUAN_TRI` thì không ai đăng kí được nữa. Nên dùng mật khẩu dài, riêng cho tài khoản này.
+Người quản trị: đăng kí một tài khoản trên web như người chơi thường, **rồi mới** điền tên đăng nhập đó vào `QUAN_TRI` (trong `game/.env` trên máy, mục Environment trên Render) và mở lại máy chủ. Vào trang `/quan-tri`. Tên đã khai trong `QUAN_TRI` thì không ai đăng kí được nữa. Nên dùng mật khẩu dài, riêng cho tài khoản này. Đăng kí tài khoản này **trước khi** bật "Chỉ cho tham quan", vì lúc đó không đăng kí được nữa.
 
 ## Không theo git
 

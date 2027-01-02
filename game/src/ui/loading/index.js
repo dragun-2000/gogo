@@ -62,6 +62,12 @@ const MEO = {
     cham ? 'Kéo một ngón để dời bàn, chụm hai ngón để phóng to, thu nhỏ.' : 'Kéo chuột để dời bàn, lăn chuột để phóng to, thu nhỏ.',
     'Thắng ván thì linh thú của bạn chạy ra ăn mừng.'
   ],
+  tq: [
+    cham ? 'Đẩy cần bên trái để đi, kéo bên phải để nhìn quanh.' : 'Bấm W A S D để đi, giữ Shift để chạy, kéo chuột để nhìn quanh.',
+    cham ? 'Chạm nút Bay để ngắm xã từ trên cao, rồi Bay cao để vượt qua mái nhà.' : 'Bấm 3 để bay, rồi bấm Space để vượt qua mái nhà.',
+    'Mở Bản đồ, chọn một nơi rồi bấm Tới đây để tới thẳng đó.',
+    'Bấm Xem từ trên cao để ngắm cả xã.'
+  ],
   xa: [
     cham ? 'Chạm nút Bay để cưỡi vật bay, rồi Bay cao để vượt qua mái nhà.' : 'Bấm 3 để cưỡi vật bay, rồi bấm Space để vượt qua mái nhà.',
     'Bấm vào một tên ở góc phải để mời bạn ấy chơi cùng.',
@@ -100,7 +106,7 @@ const ve = (i, dua) => {
   $('tai-loai').textContent = dua ? 'Chạy đua' : 'Đang vào';
   $('tai-ten').textContent = dua ? q.n : 'Xã Thạch Quảng';
   $('tai-ta').textContent = dua ? q.d : 'Ngã Ba, chợ, núi và Thác Mây, đi đâu cũng được';
-  const L = MEO[/[#&]bai=/.test(location.hash) ? 'hoc' : XO ? 'xo' : CON ? 'con' : BAN ? 'ban' : dua ? 'dua' : 'xa'], dau = Math.floor(Date.now() / 1000) % L.length;
+  const L = MEO[/[#&]bai=/.test(location.hash) ? 'hoc' : XO ? 'xo' : CON ? 'con' : BAN ? 'ban' : dua ? 'dua' : window.BANG?.tq ? 'tq' : 'xa'], dau = Math.floor(Date.now() / 1000) % L.length;
   if (BAN) {
     $('tai-loai').textContent = CON ? 'Đội Xanh và Đội Đỏ' : 'Đội Sấm và Đội Hổ';
     $('tai-ten').textContent = CON ? 'Loạn 12 Linh Thú' : 'Shoot';

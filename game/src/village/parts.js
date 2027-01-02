@@ -10,9 +10,8 @@ import {khoChieu} from '../race/skills/effects/pool.js';
 import {nutChieu} from '../race/skills/skill-buttons.js';
 import {tiengCanh} from '../race/core/soundscape.js';
 import {thietBi} from './device-input.js';
-import {khachXa} from './online.js';
 import {khoiDongXa} from './start.js';
 
-// dem: phần lo trời đêm, hoặc cả Đêm hội Tết
-export const phanXa = dem => [nen, nguoiChay, heroModel, amThanh, trangThai, thietBi, chieuLuat, khoChieu, nutChieu, tiengCanh, khachXa, dem, khoiDongXa];
-export const VIEC_XA = [[nguoiChay, 'Gọi tám anh hùng'], [khoChieu, 'Gọi vật cưỡi'], [khachXa, 'Dựng làng xóm khắp xã'], [khoiDongXa, 'Thắp sáng khung cảnh']];
+// dem: phần lo trời đêm, hoặc cả Đêm hội Tết. khach: phần dựng xã và người dạo, có mạng (online.js) hay một mình (tour/solo.js)
+export const phanXa = (dem, khach) => [nen, nguoiChay, heroModel, amThanh, trangThai, thietBi, chieuLuat, khoChieu, nutChieu, tiengCanh, khach, dem, khoiDongXa];
+export const viecXa = khach => [[nguoiChay, 'Gọi tám anh hùng'], [khoChieu, 'Gọi vật cưỡi'], [khach, 'Dựng làng xóm khắp xã'], [khoiDongXa, 'Thắp sáng khung cảnh']];

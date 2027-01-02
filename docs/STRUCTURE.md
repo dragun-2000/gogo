@@ -15,6 +15,7 @@ Bản web có gói riêng cho từng chế độ, trang chỉ tải gói của c
 |---|---|
 | `main-village.js` | Tham quan |
 | `main-village-festival.js` | Tham quan có Đêm hội Tết (đang ẩn) |
+| `main-tour.js` | Tham quan một mình, cho bản công khai. Xem `PUBLIC-TOUR.md` |
 | `main-race.js` | Chạy đua |
 | `main-shooter.js`, `main-nem-con.js`, `main-learn.js` | Shoot, Loạn 12 Linh Thú, Học tập |
 | `social/index.js` | Đăng nhập, online, chat; tải sau khi trang đã hiện |
@@ -123,7 +124,7 @@ Bản web có gói riêng cho từng chế độ, trang chỉ tải gói của c
 | Bảng đăng nhập, online, chat, lời mời | `social/login.js`, `social/index.js`, `social/style.css`; máy chủ: `server/social.js`, `server/account/` |
 | Lời chỉ dẫn lần đầu | `guide/steps.js` (câu chữ, chỗ chỉ), `guide/index.js` (cách hiện) |
 | Kho tài khoản | `server/account/store.mjs` chọn Postgres (`postgres.mjs`) hoặc tệp trên máy, cùng một bộ lệnh; thêm trường mới vào tài khoản thì không phải sửa bảng |
-| Trang quản trị `/quan-tri` | `server/account/admin.mjs` (quyền, việc làm được), `server/account/admin.html` (trang) |
+| Trang quản trị `/quan-tri` | `server/account/admin.mjs` (quyền, việc làm được), `server/account/admin.html` (trang); công tắc mở, tắt trò: `server/switches.mjs` |
 | Ảnh nền điện ảnh của ba trò | `ui/maps/{shooter,nem-con,race}{,-tall,-small}.webp`; dựng lại bằng `tools/key-art/` |
 | Độ nét của hình 3D | `graphics/sharpen.js` (phóng to có làm nét), `graphics/lean-ground.js` (tô đất gọn) |
 | Bóng nắng của người, mặt sông | `graphics/sun-shadow.js`, `graphics/water.js`; lề đất có cỏ: `leDat` ở `graphics/building-materials.js` |

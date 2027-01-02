@@ -153,7 +153,7 @@ async function dungMang() {
   trang = thay(trang, '<!--MA-->', ''); // khung riêng của từng chế độ nằm trong gói mã của nó
   trang = thay(trang, '<!--BAN-->', 'mang');
   trang = thay(trang, '<!--APP-->', khaiBaoApp(ghi));
-  trang = thay(trang, '<!--TAI-->', the(`window.BANG=${JSON.stringify({ma, data, hero, ...(xa && {xa})})};` + goi('ui', 'loading', 'online.js')));
+  trang = thay(trang, '<!--TAI-->', the(`window.TAT=/*TAT*/[];window.BANG=${JSON.stringify({ma, data, hero, ...(xa && {xa})})};` + goi('ui', 'loading', 'online.js')));
 
   // Bản công khai chỉ tham quan (server/tour.mjs): trang vỏ riêng không có khung của trò chơi, và danh sách tệp được phép phát
   const maXa = ghi('tour', 'js', goi('main-tour.js'))[0], dungTq = new Set(hinh);

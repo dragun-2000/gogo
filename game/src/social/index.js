@@ -99,7 +99,7 @@ const moNguoi = async (i, ten) => {
   if (!await TK.can('Đăng nhập để mời bạn chơi cùng.') || i == TK.q.id)
     return;
   const q = ds.get(i), che = an.has(i);
-  const e = khungBang('Mời ' + ten, `<h2></h2><p></p><div class="tro">${Object.entries(TRO).map(([k, t]) => `<button type="button" data-tro="${k}" style="--a:url('${t.anh}')">${t.ten}</button>`).join('')}</div><button type="button" class="che" style="margin-top:12px;width:100%"></button>`);
+  const e = khungBang('Mời ' + ten, `<h2></h2><p></p><div class="tro">${Object.entries(TRO).filter(([k]) => !window.TAT?.includes(k)).map(([k, t]) => `<button type="button" data-tro="${k}" style="--a:url('${t.anh}')">${t.ten}</button>`).join('')}</div><button type="button" class="che" style="margin-top:12px;width:100%"></button>`);
   e.querySelector('h2').textContent = `Mời ${ten}`;
   e.querySelector('p').textContent = !q ? 'Bạn ấy không còn online.' : q[4] ? q[3] == 'hoc' ? 'Bạn ấy đang học bài, chờ một lát nhé.' : 'Bạn ấy đang trong trận, chờ một lát nhé.' : 'Chọn trò, hai bạn sẽ vào chung một phòng.';
   e.querySelectorAll('[data-tro]').forEach(b => { b.disabled = !q || !!q[4]; b.onclick = () => { noi.gui({k: 'moi', id: i, choi: b.dataset.tro}); e.dong(); }; });
@@ -286,6 +286,17 @@ toi.firstElementChild.onclick = () => {
 };
 addEventListener('pointerdown', e => { if (!toi.contains(e.target)) toi.children[1].hidden = true; });
 
+// người quản trị vừa mở hay tắt trò: đang ở trò vừa tắt thì về trang chọn, đang ở trang chọn thì vẽ lại
+const doiTat = d => {
+  window.TAT = d;
+  if (d.includes(TK.o.o))
+    return TK.mat();
+  if (TK.o.o == 'chon' && !document.getElementById('xh-bang')) {
+    window.ROI = 1;
+    location.reload();
+  }
+};
+
 // ---- đường dây
 const noi = ketNoi({
   nhi() {},
@@ -297,6 +308,8 @@ const noi = ketNoi({
   },
   chu(x) {
     if (x.k == 'xh') {
+      if (x.tat?.includes(TK.o.o)) // trang mở từ trước, lúc nối lại thì trò này đã tắt
+        return TK.mat();
       noiDc = true;
       id = x.id;
       khach = x.khach;
@@ -325,6 +338,8 @@ const noi = ketNoi({
       traLoi(x);
     else if (x.k == 'xongmoi')
       moi.querySelector(`[data-tu="${x.tu}"]`)?.remove();
+    else if (x.k == 'tat')
+      doiTat(x.d);
     else if (x.k == 'loi')
       bao(x.t);
   }

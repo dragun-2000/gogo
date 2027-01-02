@@ -92,4 +92,7 @@ Khi sửa:
 
 - Địa chỉ `/quan-tri`. Chỉ tên đăng nhập có trong biến `QUAN_TRI` mới vào được; cách đặt ở `SETUP.md`.
 - Xem: số tài khoản, ai đang online, số lượt và 30 lượt gần nhất của từng người (lúc vào, ở lại bao lâu, đã tới đâu). Làm: đổi tên nhân vật, đặt mật khẩu mới cho người quên, khóa, xóa.
+- **Mở, tắt trò chơi** (`server/switches.mjs`): công tắc riêng cho Loạn 12 Linh Thú, Shoot, Chạy đua, Cờ X O, bài học tiếng Anh, và một công tắc "Chỉ cho tham quan" (`PUBLIC-TOUR.md`). Lưu trong kho tài khoản (bảng `cai_dat`, hoặc mục `cai` của tệp), chưa chỉnh bao giờ thì mọi trò đều mở.
+- Tắt một trò: máy chủ không nhận vào phòng, không phát mã của trò đó, không tìm phòng cho lời mời; người đang chơi bị ngắt (mã đóng 4004) hoặc nhận tin `tat` rồi về trang chọn; trang chọn bỏ nút. Trang mở sẵn từ trước khi có chức năng này thì phải tải lại mới theo.
+- Mã của năm trò gửi kèm `cache-control: private` để Cloudflare không giữ bản riêng. Thêm trò mới thì khai trong `TRO` và `GOI` của `switches.mjs`, `NOI` của `social.js`, `modes.js`.
 - Vắng quá 30 phút rồi quay lại mới tính là một lượt mới. Không ghi địa chỉ mạng hay loại máy. Khách chưa đăng nhập chỉ đếm số đang xem.

@@ -12,6 +12,8 @@ import {cungTrang, duongTaiKhoan, mangCua, maPhien, taiKhoanCua} from './account
 import {duongQuanTri} from './account/admin.mjs';
 import {moKho} from './account/store.mjs';
 import {khoTep} from './files.mjs';
+import {CongTac, LA_GOI} from './switches.mjs';
+import {nhacLienHe, TRANG_THAI, trangThamQuan} from './tour-page.mjs';
 import {SanhDua} from './race-lobby.js';
 import {XaHoi} from './social.js';
 import {TheGioi} from './world.js';
@@ -41,17 +43,31 @@ if (!fs.existsSync(TRANG)) {
   console.error('Chưa dựng trang chơi chung. Chạy: npm run build');
   process.exit(1);
 }
-const phat = khoTep(TRANG);
+const phat = khoTep(TRANG, {rieng: LA_GOI}), thamQuan = trangThamQuan(phat);
 
 const TK = await new TaiKhoan(await moKho().catch(e => { console.error('Không mở được kho tài khoản:', e.message); process.exit(1); })).mo();
+const ct = await new CongTac(TK.kho).mo();
 const tg = new TheGioi({TK}), sd = new SanhDua({TK});
 const khuBan = dungKhu(), sb = khuBan && new SanhBan({ban: khuBan}), st = khuBan && new SanhBan({ban: khuBan, Phong: PhongThu, cacMa: MA_THU, pb: PB_CON});
 if (!sb) console.warn('Trang này không có xã dựng sẵn nên không mở phòng bắn súng. Chạy: npm run bake');
-const xh = new XaHoi({cham: (q, o) => TK.cham(q, o), sanh: {dua: sd, ...(sb && {ban: sb, con: st})}});
+const xh = new XaHoi({cham: (q, o) => TK.cham(q, o), tat: () => ct.tat, sanh: {dua: sd, ...(sb && {ban: sb, con: st})}});
 TK.khiDoi = () => { xh.doi = true; };
 const noiDang = new Set();
 const cat = (q, ma) => { for (const n of [...noiDang]) if (n.tk === q && (ma === null || n.ma === ma)) n.dong(4002); }; // vừa đăng xuất hoặc xóa tài khoản
-const traTk = duongTaiKhoan(TK, cat), traQt = duongQuanTri(TK, xh, cat);
+const traTk = duongTaiKhoan(TK, cat, () => ct.tq), traQt = duongQuanTri(TK, xh, cat, ct);
+// Người quản trị vừa đổi công tắc: trang vỏ ghi sẵn trò nào đang tắt, ai đang ở chỗ vừa tắt thì bị đưa ra ngay
+const ghiVo = () => phat.thayVo(t => {
+  if (!t.includes('/*TAT*/[]')) throw Error('Trang đã dựng không có chỗ ghi trò đang tắt. Chạy: npm run build');
+  return t.replace('/*TAT*/[]', JSON.stringify(ct.tat));
+});
+ghiVo();
+ct.khiDoi = () => {
+  ghiVo();
+  if (ct.tq) nhacLienHe();
+  for (const n of [...noiDang]) if (ct.tq || n.tro && !ct.dangMo(n.tro)) n.dong(4004);
+  xh.baoTat();
+};
+if (ct.tq) nhacLienHe();
 const do_ = {ms: 0, nhip: 0, tre: 0}, doBan = {ms: 0, nhip: 0, tre: 0}, doThu = {ms: 0, nhip: 0, tre: 0};
 
 // phần trăm một nhân máy đã dùng kể từ lần hỏi trước
@@ -69,6 +85,12 @@ const may = http.createServer((req, res) => {
   const duong = (req.url || '/').split('?')[0];
   if (traTk(req, res, duong) || traQt(req, res, duong)) return;
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405).end(); return; }
+  if (ct.tq) {
+    if (duong === '/status') res.writeHead(200, {'content-type': 'application/json', 'cache-control': 'no-store'}).end(TRANG_THAI);
+    else thamQuan.tra(req, res, duong);
+    return;
+  }
+  if (ct.chanTep(duong)) { res.writeHead(404, {'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store'}).end('Trò này đang tắt'); return; }
   if (duong === '/status' || duong === '/tinh-trang') {
     res.writeHead(200, {'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'access-control-allow-origin': '*'}); // game.html mở từ máy cũng đọc được số người
     res.end(JSON.stringify({
@@ -88,6 +110,7 @@ may.on('upgrade', (req, socket, dau) => {
     socket.end('HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\n\r\n');
     return;
   }
+  if (ct.tq) { socket.end('HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n'); return; }
   const mang = mangCua(req);
   let cung = 0;
   for (const n of noiDang) if (n.mang === mang) cung++;
@@ -112,6 +135,8 @@ may.on('upgrade', (req, socket, dau) => {
     if (x.k === 'vao') {
       if (g) return;
       nha = x.xh ? xh : x.con ? st : x.ban ? sb : x.dua ? sd : tg;
+      noi.tro = x.xh ? null : x.con ? 'con' : x.ban ? 'ban' : x.dua ? 'dua' : null;
+      if (noi.tro && !ct.dangMo(noi.tro)) return noi.dong(4004);
       if (!nha) return noi.dong(1011);
       if (nha !== xh && nha !== tg && !tk) return noi.dong(4003); // phòng chơi: phải đăng nhập
       g = nha.vao(noi, x, tk);
@@ -159,8 +184,9 @@ may.on('error', e => {
 });
 may.listen(CONG, () => {
   phat.nenDan();
+  thamQuan.nenDan();
   const {port} = may.address();
-  console.log(`Chơi online đang mở (tài khoản: ${TK.kho.ten}):\n  Máy này:      http://localhost:${port}`);
+  console.log(`Chơi online đang mở (tài khoản: ${TK.kho.ten})${ct.tq ? ', đang chỉ cho tham quan' : ct.tat.length ? ', đang tắt ' + ct.tat.join(', ') : ''}:\n  Máy này:      http://localhost:${port}`);
   for (const L of Object.values(os.networkInterfaces()))
     for (const q of L) if (q.family === 'IPv4' && !q.internal) console.log(`  Cùng mạng:    http://${q.address}:${port}`);
 });

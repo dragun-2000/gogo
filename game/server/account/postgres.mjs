@@ -2,6 +2,7 @@
 // Mọi bảng nằm trong lược đồ "lac_hong", tự tạo lúc mở máy chủ lần đầu, nên dùng chung được database với ứng dụng khác mà không đụng bảng của họ.
 //   tai_khoan: cột riêng cho thứ hay tra; phần còn lại (anh hùng, chỗ đứng, lượt truy cập) nằm trong cột "them"
 //   phien:     mã phiên đã băm; xóa tài khoản thì phiên mất theo
+//   cai_dat:   công tắc mở, tắt trò chơi của người quản trị (switches.mjs)
 // Đăng kí thì ghi ngay và chờ xong. Việc khác gom lại ghi sau, kho hỏng thì giữ trong hàng rồi ghi bù.
 import pg from 'pg';
 
@@ -24,7 +25,11 @@ const BANG = `
     tk  integer not null references tai_khoan (id) on delete cascade,
     het timestamptz not null
   );
-  create index if not exists phien_tk on phien (tk);`;
+  create index if not exists phien_tk on phien (tk);
+  create table if not exists cai_dat (
+    khoa    text primary key,
+    gia_tri jsonb not null
+  );`;
 const COT = 'id integer, dn text, ten text, muoi text, mk text, khoa boolean, tao timestamptz, vao timestamptz, them jsonb';
 
 const raHang = ({id, dn, ten, muoi, mk, khoa, tao, vao, ...them}) => ({id, dn, ten, muoi, mk, khoa: !!khoa, tao: new Date(tao), vao: new Date(vao), them});
@@ -126,6 +131,8 @@ export async function khoPostgres(url, {gom = GOM, lai = CHO_LAI, luocDo = 'lac_
     xoaTk: id => { dat('q|' + id, null); return xa(); }, // kho đang hỏng thì lệnh xóa nằm trong hàng và sẽ gửi lại
     async luuPhien(ma, id, het) { dat('p|' + ma, {ma, tk: id, het: new Date(het)}); },
     async xoaPhien(ma) { dat('p|' + ma, null); },
+    docCai: async () => (await be.query("select gia_tri from cai_dat where khoa = 'cong_tac'")).rows[0]?.gia_tri ?? null,
+    luuCai: async x => { await be.query("insert into cai_dat (khoa, gia_tri) values ('cong_tac', $1) on conflict (khoa) do update set gia_tri = excluded.gia_tri", [JSON.stringify(x)]); },
     async dong() { await xa(); clearTimeout(hen); await be.end(); }
   };
 }

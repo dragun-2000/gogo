@@ -16,27 +16,37 @@ const nenBr = promisify(zlib.brotliCompress);
 //   chi     danh sách tên tệp trong t/ được phát; bỏ trống là phát hết
 //   trang   trang viết sẵn khác: {'/địa-chỉ': 'nội dung html'}
 //   dauThem phần đầu thêm vào mọi câu trả lời
-export function khoTep(TRANG, {chi, trang = {}, dauThem = {}} = {}) {
-  const TEP = new Map([['/', doc(TRANG)]]), KHO = path.join(path.dirname(TRANG), 't');
+//   san     kho khác đã mở: tệp nào có sẵn thì dùng chung, khỏi giữ hai bản trong bộ nhớ
+//   rieng   tệp khớp mẫu này thì chỉ trình duyệt được giữ, máy trung gian (Cloudflare) không được: tắt trò là không lấy được nữa
+export function khoTep(TRANG, {chi, trang = {}, dauThem = {}, san, rieng} = {}) {
+  const VO = fs.readFileSync(TRANG, 'utf8'), TEP = new Map([['/', goi(Buffer.from(VO), 'html')]]), KHO = path.join(path.dirname(TRANG), 't');
   for (const [d, html] of Object.entries(trang))
     TEP.set(d, goi(Buffer.from(html), 'html'));
   for (const f of chi || (fs.existsSync(KHO) ? fs.readdirSync(KHO) : []))
     if (LOAI[path.extname(f).slice(1)])
-      TEP.set('/t/' + f, doc(path.join(KHO, f)));
+      TEP.set('/t/' + f, san?.tep('/t/' + f) || doc(path.join(KHO, f)));
 
+  const nen = async tep => { tep.br = await nenBr(tep.than, {params: {[zlib.constants.BROTLI_PARAM_QUALITY]: 9, [zlib.constants.BROTLI_PARAM_LGWIN]: 22}}); };
   return {
+    tep: d => TEP.get(d),
+    // đổi trang vỏ lúc đang chạy; doi nhận bản gốc trên đĩa, trả bản mới
+    thayVo(doi) {
+      const t = goi(Buffer.from(doi(VO)), 'html');
+      TEP.set('/', t);
+      nen(t).catch(e => console.error('Nén trang:', e.message));
+    },
     // Nén chặt từng tệp ở luồng phụ sau khi đã mở cổng. Tệp nào chưa xong mà có người hỏi thì tạm phát bản gzip.
     async nenDan() {
       for (const tep of TEP.values())
         if (tep.nen && !tep.br)
-          tep.br = await nenBr(tep.than, {params: {[zlib.constants.BROTLI_PARAM_QUALITY]: 9, [zlib.constants.BROTLI_PARAM_LGWIN]: 22}});
+          await nen(tep);
     },
     tra(req, res, duong) {
       const tep = TEP.get(duong);
       if (!tep) { res.writeHead(404, {...dauThem, 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store'}).end('Không có trang này'); return; }
       const dau = {
         ...dauThem, 'content-type': tep.loai, etag: tep.etag, vary: 'accept-encoding', 'x-content-type-options': 'nosniff',
-        'cache-control': duong.startsWith('/t/') ? 'public, max-age=31536000, immutable' : 'no-cache'
+        'cache-control': duong.startsWith('/t/') ? `${rieng?.test(duong) ? 'private' : 'public'}, max-age=31536000, immutable` : 'no-cache'
       };
       if (req.headers['if-none-match'] === tep.etag) { res.writeHead(304, dau).end(); return; }
       const nhan = String(req.headers['accept-encoding'] || ''), k = !tep.nen ? '' : tep.br && /\bbr\b/.test(nhan) ? 'br' : /\bgzip\b/.test(nhan) ? 'gzip' : '';

@@ -10,15 +10,15 @@ const NOI = ['chon', 'xa', 'hoc', 'xo', 'dua', 'ban', 'con']; // đang ở đâu
 
 export class XaHoi {
   // phong: {dua, ban, con}: các sảnh, để tìm phòng cho lời mời
-  constructor({gio = () => performance.now() / 1000, gioThat = Date.now, sanh = {}, cham = () => {}} = {}) { // cham(tài khoản, nơi): ghi lượt truy cập
-    Object.assign(this, {gio, gioThat, sanh, cham, day: new Set(), chat: [], ds: new Map(), doi: false, so: 0, moi: new Map(), hen: new Map(), noi: new Map(), lucMoi: new WeakMap()});
+  constructor({gio = () => performance.now() / 1000, gioThat = Date.now, sanh = {}, cham = () => {}, tat = () => []} = {}) { // cham(tài khoản, nơi): ghi lượt truy cập; tat(): các trò đang tắt
+    Object.assign(this, {gio, gioThat, sanh, cham, tat, day: new Set(), chat: [], ds: new Map(), doi: false, so: 0, moi: new Map(), hen: new Map(), noi: new Map(), lucMoi: new WeakMap()});
   }
 
   vao(noi, x, tk) {
     const s = {noi, tk, o: 'chon', dau: false};
     this.datO(s, x);
     this.day.add(s);
-    noi.chu({k: 'xh', id: tk?.id ?? null, on: [...this.ds.values()], khach: this.khach, chat: this.chat});
+    noi.chu({k: 'xh', id: tk?.id ?? null, on: [...this.ds.values()], khach: this.khach, chat: this.chat, tat: this.tat()});
     this.doi = true;
     return s;
   }
@@ -30,6 +30,7 @@ export class XaHoi {
     this.doi = true;
   }
   chamTk(s) { if (s.tk) this.cham(s.tk, s.o); }
+  baoTat() { this.gui({k: 'tat', d: this.tat()}); } // trang đang mở trò vừa tắt thì tự về trang chọn
   chamHet() { for (const s of this.day) this.chamTk(s); }
   get khach() { let n = 0; for (const s of this.day) if (!s.tk) n++; return n; }
   cua(id) { return [...this.day].filter(s => s.tk?.id === id); }
@@ -61,7 +62,7 @@ export class XaHoi {
 
   // ---- mời chơi. Tìm phòng ngay lúc mời để hai người hẹn đúng một chỗ
   timPhong(choi, tk) {
-    const sanh = this.sanh[choi], nay = this.gio();
+    const sanh = !this.tat().includes(choi) && this.sanh[choi], nay = this.gio();
     if (!sanh) return null;
     const cho = p => (p.soGhe ?? p.ghe.length) - p.nguoi.length, dang = sanh.phong.find(p => p.nguoi.some(g => g.tk === tk));
     if (dang && cho(dang) > 0) return dang;

@@ -10,6 +10,7 @@ Ghi ngày 02/01/2027. Chỉ giữ việc còn mở. Việc đã xong, số đo v
 ## Chờ người dùng quyết
 
 - **Bản công khai chỉ tham quan** (02/01/2027, `PUBLIC-TOUR.md`): làm xong trên nhánh `ban-tham-quan-an-toan`, đạt bài thử trên máy, chưa ghép vào `develop`, chưa đưa lên web. Chờ người dùng điền người liên hệ và quyết định về biển hiệu thật. Chưa thử điện thoại thật.
+- **Công tắc mở, tắt trò chơi ở `/quan-tri`** (02/01/2027, `MULTIPLAYER.md`): làm xong trên nhánh `ban-tham-quan-an-toan`, đạt bài thử trên máy, chưa ghép vào `develop`, chưa đưa lên web. Cần `QUAN_TRI` trên máy chủ thì mới dùng được.
 - **Cờ X O bàn không giới hạn** (02/01/2027, `TIC-TAC-TOE.md`): làm xong, đạt bài thử trên máy, **chưa commit, chưa đưa lên web**. Luật năm quân: người dùng đã chốt. Chờ người dùng chơi thử. Chưa thử điện thoại thật, chưa chơi qua mạng.
 - **Tài khoản, chơi online, tham quan gọn, chat chung, ảnh nền điện ảnh** (02/01/2027, `ONLINE-PLAN.md`): làm xong, đạt mọi bài thử trên máy; đẩy lên `develop` cùng kho Postgres, **chưa đưa lên Render**. Đã bỏ Firebase theo lời người dùng, dự án `pick-info` đã xóa; kho tài khoản là Postgres. Render chưa có `DATABASE_URL` thì đừng đưa bản này lên, máy chủ sẽ không chạy. Chưa thử điện thoại thật, nhiều người thật.
 - **Lời chỉ dẫn lần đầu và trang quản trị `/quan-tri`** (02/01/2027, lời người dùng): làm xong, chưa commit, chưa đưa lên web. Chờ người dùng đăng kí tài khoản quản trị rồi điền tên đăng nhập vào `QUAN_TRI` (`SETUP.md`). Chưa thử điện thoại thật.

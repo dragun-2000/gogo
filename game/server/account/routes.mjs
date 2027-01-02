@@ -24,7 +24,8 @@ export const docThan = req => new Promise((ok, hong) => {
 });
 
 // Trả true nếu đã nhận trả lời yêu cầu này. khiDoi(tài khoản, mã phiên): báo để cắt đường dây của phiên vừa đăng xuất; mã null là tài khoản đã xóa
-export function duongTaiKhoan(TK, khiDoi = () => {}) {
+// chiQuanTri(): đang chỉ mở tham quan, chỉ người quản trị đăng nhập được (để vào /quan-tri mở lại)
+export function duongTaiKhoan(TK, khiDoi = () => {}, chiQuanTri = () => false) {
   const tra = (res, ma, x, dau = {}) => {
     if (res.headersSent || res.destroyed) return;
     res.writeHead(ma, {'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...dau});
@@ -32,6 +33,7 @@ export function duongTaiKhoan(TK, khiDoi = () => {}) {
   };
   return (req, res, duong) => {
     if (duong !== '/tai-khoan' && !duong.startsWith('/tai-khoan/')) return false;
+    if (chiQuanTri() && !['/tai-khoan/dang-nhap', '/tai-khoan/dang-xuat'].includes(duong)) { tra(res, 404, {loi: 'Trang đang chỉ mở tham quan.'}); return true; }
     if (duong === '/tai-khoan') {
       if (req.method !== 'GET') tra(res, 405, {loi: 'Chỉ nhận GET.'});
       else tra(res, 200, nhin(taiKhoanCua(req, TK)));
@@ -56,6 +58,7 @@ export function duongTaiKhoan(TK, khiDoi = () => {}) {
         return tra(res, 200, nhin(null), ck('', 0));
       }
       const m = viec === 'dang-ki' ? await TK.dangKi(than, mangCua(req)) : await TK.dangNhap(than, mangCua(req));
+      if (chiQuanTri() && !TK.laQuanTri(m)) throw new LoiTk('Trang đang chỉ mở tham quan, tài khoản thường chưa dùng được.');
       TK.dongPhien(cu); // đổi người thì bỏ phiên cũ của trình duyệt này, cắt luôn đường dây của nó ở thẻ khác
       if (q && q !== m) khiDoi(q, cu);
       tra(res, 200, nhin(m), ck(TK.moPhien(m), NGAY));

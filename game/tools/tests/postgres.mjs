@@ -9,6 +9,7 @@ import path from 'node:path';
 import pg from 'pg';
 import {TaiKhoan} from '../../server/account/account.mjs';
 import {khoPostgres} from '../../server/account/postgres.mjs';
+import {CongTac} from '../../server/switches.mjs';
 import {MK, cho, goi, moMay} from './server.mjs';
 
 const loi = [], ok = (dk, t) => { if (!dk) loi.push(t); };
@@ -71,6 +72,13 @@ b.datKhoa(b.theoDn.get('minh01'), false);
 goc.khoa = false;
 ok(b.cua(ma)?.dn === 'minh01', 'mở khóa rồi mà phiên đã lưu không dùng được');
 const ma2 = a.moPhien(goc);
+
+// ---- công tắc của người quản trị (server/switches.mjs)
+const ct = await new CongTac(a.kho).mo();
+ok(!ct.tq && !ct.tat.length, 'kho trống thì mọi trò phải mở');
+await Promise.all([ct.dat('ban', false), ct.dat('tq', true), ct.dat('xo', false)]);
+const ctB = await new CongTac(b.kho).mo();
+ok(ctB.tq && ctB.tat.join() === 'ban,xo', 'mở lại thì quên công tắc: ' + JSON.stringify(ctB.xem()));
 
 // ---- hai máy chủ chạy chồng nhau
 const loiCu = console.error, im = async viec => { const L = []; console.error = (...x) => L.push(x.join(' ')); try { await viec(); } finally { console.error = loiCu; } return L; };

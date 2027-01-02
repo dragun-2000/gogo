@@ -18,6 +18,9 @@ main{max-width:1240px;margin:0 auto;padding:20px 24px 60px}
 table{width:100%;border-collapse:collapse}th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--ke);white-space:nowrap}th{font-size:14px;color:var(--mo)}
 #bang tbody tr{cursor:pointer}#bang tbody tr:hover{background:#fbf6ee}tr:last-child td{border-bottom:0}.p{text-align:right;font-variant-numeric:tabular-nums}
 td button.ten{min-height:0;padding:2px 0;border:0;background:none;text-align:left}td small{display:block;color:var(--mo)}
+#tro{margin:0 0 24px;background:#fff;border:1px solid var(--ke);border-radius:10px;padding:16px 18px}#tro h2{margin:0 0 4px;font-size:20px}#tro>p{margin:0 0 8px;color:var(--mo)}
+#tro ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:0 28px}#tro .hang1{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:56px;border-top:1px solid var(--ke)}#tro .loi:empty{display:none}#tro .hang1>span{min-width:0;padding:8px 0}#tro .hang1 small{display:block;color:var(--mo)}
+#tro ul.mo{opacity:.5}button.gat{flex:0 0 auto;display:flex;align-items:center;gap:8px;border:0;background:none;padding:6px 0 6px 6px}button.gat::after{content:"";width:46px;height:26px;border-radius:13px;background:radial-gradient(circle at 13px 50%,#fff 9px,transparent 10px) #a79a8a;transition:background-color .15s}button.gat[aria-checked=true]::after{background:radial-gradient(circle at 33px 50%,#fff 9px,transparent 10px) var(--xanh)}button.gat.do[aria-checked=true]::after{background-color:var(--son)}
 .on{color:var(--xanh);font-weight:600}.khoa{color:var(--son);font-weight:600}.trong{padding:28px;text-align:center;color:var(--mo)}
 dialog{width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border:0;border-radius:14px;padding:22px;color:inherit;box-shadow:0 20px 80px rgba(0,0,0,.4)}dialog::backdrop{background:rgba(30,18,10,.55)}
 dialog h2{margin:0;font-size:24px}dialog h3{margin:22px 0 8px;font-size:17px}.dau{display:flex;justify-content:space-between;gap:12px;align-items:start}.dau p{margin:2px 0 0;color:var(--mo)}
@@ -26,7 +29,8 @@ dialog h2{margin:0;font-size:24px}dialog h3{margin:22px 0 8px;font-size:17px}.da
 </style></head><body>
 <form id="vao" hidden><h1>Quản trị Lạc Hồng</h1><label>Tên đăng nhập<input name="dn" autocomplete="username" autocapitalize="none" required></label><label>Mật khẩu<input name="mk" type="password" autocomplete="current-password" required></label><p class="loi" role="alert"></p><button class="chinh">Đăng nhập</button></form>
 <div id="trong" hidden><header><h1>Quản trị Lạc Hồng</h1><button id="moi">Tải lại</button><button id="ra">Đăng xuất</button></header>
-<main><dl id="so"></dl><div id="loc"><input id="tim" type="search" placeholder="Tìm theo tên" aria-label="Tìm theo tên"><select id="xep" aria-label="Sắp xếp"><option value="vao">Mới vào gần đây</option><option value="luot">Vào nhiều nhất</option><option value="tao">Mới đăng kí</option><option value="ten">Theo tên</option></select></div>
+<main><dl id="so"></dl>
+<section id="tro" aria-labelledby="tro-ten"><h2 id="tro-ten">Mở, tắt trò chơi</h2><p>Đổi là có tác dụng ngay. Ai đang chơi trò vừa tắt sẽ được đưa về trang chọn.</p><div class="hang1"><span id="t-tq"><b>Chỉ cho tham quan</b><small>Đóng mọi trò chơi, đăng kí và trò chuyện. Khách chỉ dạo xã một mình.</small></span><button class="gat do" role="switch" data-k="tq" aria-labelledby="t-tq"></button></div><ul></ul><p class="loi" role="alert"></p></section><div id="loc"><input id="tim" type="search" placeholder="Tìm theo tên" aria-label="Tìm theo tên"><select id="xep" aria-label="Sắp xếp"><option value="vao">Mới vào gần đây</option><option value="luot">Vào nhiều nhất</option><option value="tao">Mới đăng kí</option><option value="ten">Theo tên</option></select></div>
 <div class="cuon"><table id="bang"><thead><tr><th>Nhân vật<th>Trạng thái<th class="p">Lượt truy cập<th>Vào gần nhất<th class="phu">Ngày đăng kí</tr></thead><tbody></tbody></table><p class="trong" hidden></p></div></main></div>
 <dialog id="ho"><div class="dau"><div><h2></h2><p></p></div><button id="dong">Đóng</button></div>
 <h3>Lịch sử truy cập</h3><div class="cuon"><table id="ls"><thead><tr><th>Lúc vào<th>Ở lại<th>Đã tới</tr></thead><tbody></tbody></table></div>
@@ -48,6 +52,7 @@ const thap = t => t.toLocaleLowerCase('vi').normalize('NFD').replace(/[\u0300-\u
 const ve = () => {
   const homNay = new Date(D.gio).setHours(0, 0, 0, 0), tuan = D.gio - 7 * 864e5;
   $('#so').replaceChildren(...[['Tài khoản', D.d.length], ['Đang online', D.d.filter(q => q.on).length], ['Khách đang xem', D.khach], ['Lượt hôm nay', D.d.reduce((n, q) => n + q.ls.filter(l => l[0] >= homNay).length, 0)], ['Tổng lượt truy cập', D.d.reduce((n, q) => n + q.luot, 0)], ['Đăng kí trong 7 ngày', D.d.filter(q => q.tao >= tuan).length]].map(([t, n]) => { const o = tao('div'); o.append(tao('dt', t), tao('dd', n.toLocaleString('vi'))); return o; }));
+  veTro();
   const t = thap($('#tim').value.trim()), x = $('#xep').value;
   const L = D.d.filter(q => thap(q.ten + ' ' + q.dn).includes(t)).sort((a, b) => x == 'ten' ? a.ten.localeCompare(b.ten, 'vi') : (b[x] || 0) - (a[x] || 0));
   $('#bang tbody').replaceChildren(...L.slice(0, 500).map(q => {
@@ -60,6 +65,26 @@ const ve = () => {
   $('.trong').hidden = L.length > 0 && L.length <= 500;
   $('.trong').textContent = L.length ? `Đang hiện 500 trên ${L.length} tài khoản. Gõ tên để tìm nhanh hơn.` : t ? 'Không có ai khớp với tên này.' : 'Chưa có tài khoản nào.';
 };
+const veGat = (b, mo) => { b.setAttribute('aria-checked', mo); b.textContent = mo ? 'Bật' : 'Tắt'; };
+const veTro = () => {
+  const {tq, d} = D.tro, u = $('#tro ul');
+  veGat($('#tro [data-k=tq]'), tq);
+  if (!u.children.length)
+    u.append(...d.map(q => { const r = tao('li', null, 'hang1'), s = tao('span', q.ten), b = tao('button', null, 'gat'); s.id = 't-' + q.k; b.dataset.k = q.k; b.setAttribute('role', 'switch'); b.setAttribute('aria-labelledby', s.id); r.append(s, b); return r; }));
+  u.className = tq ? 'mo' : ''; // đang chỉ tham quan thì công tắc từng trò chưa có tác dụng
+  for (const q of d) { const b = u.querySelector(`[data-k=${q.k}]`); veGat(b, q.mo); b.disabled = tq; }
+};
+const gat = async b => {
+  const {k} = b.dataset, mo = b.getAttribute('aria-checked') != 'true', p = $('#tro .loi');
+  p.textContent = '';
+  if (k == 'tq' && !confirm(mo ? 'Chỉ cho tham quan? Mọi người đang chơi sẽ bị đưa ra, không ai đăng kí hay trò chuyện được.' : 'Mở lại đăng kí, trò chuyện và các trò đang bật cho mọi người?')) return;
+  b.disabled = true;
+  try { D.tro = await goi('/quan-tri/cong-tac', {k, mo}); } catch (e) { p.textContent = e.message; if (e.ma == 401 || e.ma == 403) return tai(); }
+  b.disabled = false;
+  veTro();
+  b.focus();
+};
+$('#tro').onclick = e => { const b = e.target.closest('.gat'); if (b && !b.disabled) gat(b); };
 const moHo = id => {
   const q = D.d.find(q => q.id == id);
   if (!q) return $('#ho').close();

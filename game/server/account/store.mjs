@@ -9,18 +9,19 @@ const CHO_GHI = 400; // gom các lần đổi sát nhau thành một lần ghi t
 
 const trongMay = tep => {
   const tk = new Map(), phien = new Map();
-  let hen = 0;
+  let hen = 0, cai = null;
   if (tep && fs.existsSync(tep)) {
     const d = JSON.parse(fs.readFileSync(tep, 'utf8')); // tệp hỏng thì dừng máy chủ, đừng ghi đè mất tài khoản của mọi người
     for (const q of d.tk) tk.set(q.id, q);
     for (const [ma, id, het] of d.phien) phien.set(ma, {tk: id, het});
+    cai = d.cai ?? null;
   }
   const ghi = () => {
     clearTimeout(hen);
     hen = 0;
     if (!tep) return;
     fs.mkdirSync(path.dirname(tep), {recursive: true});
-    fs.writeFileSync(tep + '.moi', JSON.stringify({tk: [...tk.values()], phien: [...phien].map(([ma, p]) => [ma, p.tk, p.het])}));
+    fs.writeFileSync(tep + '.moi', JSON.stringify({tk: [...tk.values()], phien: [...phien].map(([ma, p]) => [ma, p.tk, p.het]), ...(cai && {cai})}));
     fs.renameSync(tep + '.moi', tep); // đổi tên một phát: đang ghi mà mất điện thì bản cũ vẫn nguyên
   };
   const nhac = () => { if (tep) hen ||= setTimeout(() => { try { ghi(); } catch (e) { console.error('Không ghi được tài khoản:', e.message); } }, CHO_GHI); };
@@ -31,6 +32,13 @@ const trongMay = tep => {
     xoaTk: async id => { tk.delete(id); nhac(); },
     luuPhien: async (ma, id, het) => { phien.set(ma, {tk: id, het}); nhac(); },
     xoaPhien: async ma => { if (phien.delete(ma)) nhac(); },
+    // công tắc của người quản trị (switches.mjs): ghi ngay, hỏng thì báo lỗi và giữ như cũ
+    docCai: async () => cai,
+    luuCai: async x => {
+      const cu = cai;
+      cai = x;
+      try { ghi(); } catch (e) { cai = cu; nhac(); throw e; }
+    },
     dong: async () => { if (hen) ghi(); }
   };
 };

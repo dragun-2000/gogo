@@ -41,6 +41,7 @@ Chạy trong thư mục `game`:
 | `npm run test:mobile` | Thử chơi chung trên điện thoại giả lập: thêm bớt máy, xoay ngang, cần điều khiển (khoảng nửa phút) |
 | `npm run test:app` | Thử chơi trọn màn hình trên điện thoại giả lập và khai báo app (khoảng 10 giây) |
 | `npm run test:learn` | Chơi trọn bài học mẫu ở ba cỡ màn hình (khoảng một phút) |
+| `npm run test:switches` | Thử công tắc mở, tắt trò chơi ở trang quản trị (khoảng nửa phút) |
 | `npm run test:tour` | Thử bản công khai chỉ tham quan, xem `docs/PUBLIC-TOUR.md` (khoảng nửa phút) |
 | `npm run test:home` | Thử trang chọn: ba thể loại, bốn trường, chỉ tải phần đã chọn (khoảng một phút) |
 | `npm run test:flow` | Thử hai người đăng kí, gặp nhau, chat, mời nhau vào phòng đua rồi đua (khoảng một phút rưỡi) |

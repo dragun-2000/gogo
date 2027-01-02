@@ -8,24 +8,27 @@ Chơi nhiều người qua máy chủ là game G1 (Nghị định 147/2024, Đi�
 
 Bản này giảm rủi ro, không bảo đảm hết rủi ro: chưa có cơ quan nào trả lời rằng dạo xã 3D một mình không bị coi là trò chơi điện tử.
 
-## Bật
+## Hai cách bật
 
-Trong `game/.env` trên máy chủ:
+**Cách thường dùng: trang quản trị.** Vào `/quan-tri`, phần "Mở, tắt trò chơi", bật "Chỉ cho tham quan". Có tác dụng ngay, khởi động lại máy chủ vẫn nhớ, tắt đi là mở lại các trò đang bật. Khi đang bật, chỉ người có tên trong `QUAN_TRI` đăng nhập được, và chỉ qua trang đó. Để dùng cách này thì **đừng** khai `CHI_THAM_QUAN`.
+
+**Cách khóa cứng: `CHI_THAM_QUAN=1`.** Không mở kho tài khoản, không có cả trang quản trị; muốn mở lại phải sửa `.env` trên máy chủ.
+
+Cả hai cách đều cần người liên hệ. Trong `game/.env` trên máy chủ:
 
 ```
-CHI_THAM_QUAN=1
 LIEN_HE_TEN=tên người chịu trách nhiệm
 LIEN_HE_EMAIL=email nhận yêu cầu gỡ, sửa
 ```
 
-Khởi động lại máy chủ. Nhật ký phải ghi "Bản công khai: chỉ tham quan"; mở `/status` phải thấy `{"che":"tham-quan"}`. Không có dòng `CHI_THAM_QUAN` thì máy chủ vẫn mở **đủ mọi trò như cũ**.
+Khởi động lại máy chủ. Bật theo cách nào thì mở `/status` cũng phải thấy `{"che":"tham-quan"}`. Không bật cách nào thì máy chủ vẫn mở **đủ mọi trò như cũ**.
 
 ## Có gì, chặn gì
 
 | | |
 |---|---|
 | Còn | Dạo xã một mình, bay, bản đồ, xem từ trên cao, trang `/thong-tin` (giới thiệu, quyền riêng tư, liên hệ, nguồn dữ liệu) |
-| Chặn ở máy chủ | Tài khoản, trang quản trị, chat, đường dây `/noi`, mọi phòng chơi. Kho tài khoản không được mở |
+| Chặn ở máy chủ | Đăng kí, đăng nhập, chat, đường dây `/noi`, mọi phòng chơi. Trang quản trị chỉ còn khi bật từ chính trang đó |
 | Không phát | Mã và ảnh của các trò chơi, lớp học. Chỉ phát tệp có tên trong `server/public/tour.json` |
 | Không có | Cookie, kết nối ra trang khác (trình duyệt tự chặn theo `content-security-policy`) |
 
@@ -33,7 +36,9 @@ Khởi động lại máy chủ. Nhật ký phải ghi "Bản công khai: chỉ 
 
 | Tệp | Việc |
 |---|---|
-| `server/tour.mjs` | Máy chủ của bản này, `index.mjs` mở khi có `CHI_THAM_QUAN` |
+| `server/tour-page.mjs` | Trang tham quan và trang Thông tin, chung cho cả hai cách bật |
+| `server/tour.mjs` | Máy chủ khóa cứng, `index.mjs` mở khi có `CHI_THAM_QUAN` |
+| `server/switches.mjs` | Công tắc của trang quản trị |
 | `server/info.html` | Trang Thông tin. Đổi cách thu thập dữ liệu thì phải sửa lời ở đây |
 | `server/files.mjs` | Phát tệp, dùng chung với máy chủ chơi online |
 | `src/main-tour.js`, `src/tour/` | Trang đầu và xã không có mạng. Đừng thêm phần mạng, tài khoản hay trò chơi vào đây |

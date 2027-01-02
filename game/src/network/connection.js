@@ -1,5 +1,5 @@
 // Đường dây tới máy chủ: tự nối lại khi rớt, đo độ trễ.
-// Mã đóng: 4001 vừa mở ở thẻ khác, 4002 vừa đăng xuất, 4003 chỗ này phải đăng nhập. Ba mã này thì không tự nối lại.
+// Mã đóng: 4001 vừa mở ở thẻ khác, 4002 vừa đăng xuất, 4003 chỗ này phải đăng nhập, 4004 người quản trị vừa tắt trò này. Bốn mã này thì không tự nối lại.
 export function ketNoi({nhi, chu, mat}) {
   let ws = null, lanHong = 0, hen = 0, thoi = false;
   const L = [];
@@ -40,6 +40,8 @@ export function ketNoi({nhi, chu, mat}) {
       w.onclose = e => {
         if (ws !== w)
           return;
+        if (e.code == 4004)
+          return window.TK?.mat();
         mat(e.code);
         if (thoi || e.code >= 4001 && e.code <= 4003)
           return;

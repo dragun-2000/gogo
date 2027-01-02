@@ -26,14 +26,17 @@ import anhThcs from '../maps/school-lower-secondary.webp';
 import anhThpt from '../maps/school-high-school.webp';
 import {TRUONG} from '../../village/region/schools.js';
 import anhLop from '../maps/classroom.webp';
-import {BAI} from '../../learn/lessons/index.js';
+import {BAI as MOI_BAI} from '../../learn/lessons/index.js';
 import {daXong} from '../../learn/notebook.js';
 import {nhacCai} from './app-mode.js';
 
+// TAT: các trò người quản trị đang tắt, máy chủ ghi sẵn vào trang (server/switches.mjs)
+const TAT = window.TAT || [], mo = k => !TAT.includes(k), BAI = mo('hoc') ? MOI_BAI : [];
 const H = location.hash, ANH_TRUONG = {'mam-non': anhMamNon, 'tieu-hoc': anhTieuHoc, thcs: anhThcs, thpt: anhThpt};
 export const DUA = /[#&]dua=1/.test(H), BAN = /[#&]ban=1/.test(H), CON = BAN && /[#&]con=1/.test(H), HOC = /[#&]bai=/.test(H), XO = /[#&]xo=1/.test(H);
+const DONG = !mo(CON ? 'con' : BAN ? 'ban' : DUA ? 'dua' : HOC ? 'hoc' : XO ? 'xo' : ''); // địa chỉ dẫn tới trò đang tắt: về trang chọn
 // XUAT: tools/bake-village.mjs cần cả xã
-export const DA_CHON = /[#&](xa=1|xo=1|dua=1|m=\d|bai=)/.test(H) || !!window.XUAT;
+export const DA_CHON = /[#&](xa=1|xo=1|dua=1|m=\d|bai=)/.test(H) && !DONG || !!window.XUAT;
 const di = h => { window.ROI = 1; location.hash = h; location.reload(); };
 
 const KIEU = `
@@ -68,7 +71,7 @@ const KIEU = `
 const the = (id, anh, ten, ta, rong) => `<button type="button" class="the" id="${id}"><i style="--a:url('${anh}')${rong ? `;--r:url('${rong}')` : ''}"></i><span><b>${ten}</b><small>${ta}</small></span></button>`;
 const TEN_BUOC = {
   '': ['Lạc Hồng', 'Hôm nay bạn muốn làm gì ở xã Thạch Quảng?'],
-  hoc: ['Học tập', 'Chọn trường của bạn. Tiểu học đã có bài tiếng Anh đầu tiên, ba trường kia mới tới thăm được.'],
+  hoc: ['Học tập', BAI.length ? 'Chọn trường của bạn. Tiểu học đã có bài tiếng Anh đầu tiên, ba trường kia mới tới thăm được.' : 'Chọn trường bạn muốn tới thăm.'],
   'hoc-tieu-hoc': ['Tiểu học', 'Vào lớp học tiếng Anh, hoặc ra thăm trường.'],
   choi: ['Giải trí', 'Chọn một trò để vào chơi.']
 };
@@ -86,12 +89,13 @@ export function chon() {
   e.id = 'cd';
   e.setAttribute('role', 'dialog');
   e.setAttribute('aria-label', 'Chọn nơi muốn vào');
-  const tro = the('cd-con', anhCon, 'Loạn 12 Linh Thú', 'Hai đội 6 con giáp ném còn. Đấu với máy hoặc online', rongCon)
-    + the('cd-ban', anhBan, 'Shoot', 'Đội Sấm và Đội Hổ. Đấu với máy hoặc online', rongBan)
-    + the('cd-dua', anhDua, 'Chạy đua', '<span id="cd-phong" style="padding:0">Chơi online, hai đội 8 người</span>', rongDua)
-    + the('cd-xo', anhXo, 'Cờ X O', 'Năm quân thẳng hàng, bàn không giới hạn. Đấu với máy hoặc bạn bè', rongXo);
+  const tenTro = [['con', 'Loạn 12 Linh Thú'], ['ban', 'Shoot'], ['dua', 'chạy đua'], ['xo', 'cờ X O']].filter(([k]) => mo(k)).map(q => q[1]).concat(CO_HOI ? 'đêm hội Tết' : []).join(', ');
+  const tro = (mo('con') ? the('cd-con', anhCon, 'Loạn 12 Linh Thú', 'Hai đội 6 con giáp ném còn. Đấu với máy hoặc online', rongCon) : '')
+    + (mo('ban') ? the('cd-ban', anhBan, 'Shoot', 'Đội Sấm và Đội Hổ. Đấu với máy hoặc online', rongBan) : '')
+    + (mo('dua') ? the('cd-dua', anhDua, 'Chạy đua', '<span id="cd-phong" style="padding:0">Chơi online, hai đội 8 người</span>', rongDua) : '')
+    + (mo('xo') ? the('cd-xo', anhXo, 'Cờ X O', 'Năm quân thẳng hàng, bàn không giới hạn. Đấu với máy hoặc bạn bè', rongXo) : '');
   e.innerHTML = `<div><button type="button" id="cd-lui" hidden>Quay lại</button><h1></h1><p></p>
-<section data-buoc=""><div>${the('cd-xa', A[1], 'Tham quan', '<span id="cd-dong-nguoi" style="padding:0">Dạo quanh xã, gặp người khác</span>')}${the('cd-hoc', anhTieuHoc, 'Học tập', 'Bốn trường, từ mầm non tới cấp 3')}${the('cd-choi', rongCon, 'Giải trí', 'Loạn 12 Linh Thú, Shoot, chạy đua, cờ X O' + (CO_HOI ? ', đêm hội Tết' : ''))}</div></section>
+<section data-buoc=""><div>${the('cd-xa', A[1], 'Tham quan', '<span id="cd-dong-nguoi" style="padding:0">Dạo quanh xã, gặp người khác</span>')}${the('cd-hoc', anhTieuHoc, 'Học tập', 'Bốn trường, từ mầm non tới cấp 3')}${tenTro ? the('cd-choi', mo('con') ? rongCon : mo('ban') ? rongBan : mo('dua') ? rongDua : rongXo, 'Giải trí', tenTro[0].toUpperCase() + tenTro.slice(1)) : ''}</div></section>
 <section data-buoc="hoc"><div>${TRUONG.map(t => the('cd-' + t.ma, ANH_TRUONG[t.ma], t.cap, `${t.lop}<br>${t.n}`)).join('')}</div></section>
 <section data-buoc="hoc-tieu-hoc"><div>${BAI.map(b => the('cd-bai-' + b.ma, anhLop, b.ten, `${b.lop}, ${b.phut} phút${daXong(b.ma) ? '. Đã có dấu' : ''}<br>${b.taVi}`)).join('')}${the('cd-tham-tieu-hoc', anhTieuHoc, 'Thăm trường', 'Đi dạo trước cổng trường, gặp bạn bè')}</div></section>
 <section data-buoc="choi"><div>${tro}${CO_HOI ? the('cd-tet', anhTet, 'Đêm hội Tết 2027', 'Nhảy múa, nhặt lì xì. Lên đèn từ 18 giờ') : ''}</div></section>
@@ -107,8 +111,14 @@ export function chon() {
   // ---- hai bước của trang chọn; bước nằm trong địa chỉ nên nút Quay lại của điện thoại cũng dùng được
   let daSang = false;
   const veBuoc = () => {
-    const b = DUA && location.hash == H ? 'choi' : /^#(hoc-tieu-hoc|hoc|choi)$/.exec(location.hash)?.[1] || '';
+    let b = DUA && !DONG && location.hash == H ? 'choi' : /^#(hoc-tieu-hoc|hoc|choi)$/.exec(location.hash)?.[1] || '';
+    if (b == 'choi' && !tenTro)
+      b = '';
+    if (b == 'hoc-tieu-hoc' && !BAI.length)
+      b = 'hoc';
     [$('h1').textContent, $('p').textContent] = TEN_BUOC[b];
+    if (DONG && location.hash == H)
+      $('p').textContent = 'Trò này đang tạm đóng. Bạn chọn chỗ khác nhé.';
     $('#cd-lui').hidden = !b;
     e.querySelectorAll('section').forEach(s => { s.hidden = s.dataset.buoc != b; });
     $('section:not([hidden]) .the').focus({preventScroll: true});
@@ -124,7 +134,7 @@ export function chon() {
   let man = 1;
   const hoi = fetch('/status').then(r => r.json()).then(x => {
     man = x.dua?.nen.man ?? 1;
-    if (x.dua?.so)
+    if (x.dua?.so && mo('dua'))
       $('#cd-phong').textContent = `${x.dua.so} người đang ở phòng đua`;
     if (x.trongXa)
       $('#cd-dong-nguoi').textContent = `${x.trongXa} người đang dạo trong xã`;
@@ -139,7 +149,8 @@ export function chon() {
   if (CO_HOI)
     $('#cd-tet').onclick = () => di('xa=1&tet=1');
   $('#cd-hoc').onclick = () => sang('hoc');
-  $('#cd-choi').onclick = () => sang('choi');
+  const gan = (id, f) => { const n = $(id); if (n) n.onclick = f; }; // trò đang tắt thì không có nút
+  gan('#cd-choi', () => sang('choi'));
   for (const t of TRUONG)
     $('#cd-' + t.ma).onclick = () => BAI.some(b => b.truong == t.ma) ? sang('hoc-' + t.ma) : di('xa=1&noi=' + t.ma);
   for (const b of BAI)
@@ -157,14 +168,14 @@ export function chon() {
     daSang = false;
     /[#&]\w+=/.test(location.hash) ? location.reload() : veBuoc(); // lùi về một chế độ đã chọn thì tải lại để vào đó
   });
-  $('#cd-con').onclick = () => di('m=1&ban=1&con=1');
-  $('#cd-ban').onclick = () => di('m=1&ban=1');
-  $('#cd-xo').onclick = () => di('xo=1');
-  $('#cd-dua').onclick = vaoDua;
+  gan('#cd-con', () => di('m=1&ban=1&con=1'));
+  gan('#cd-ban', () => di('m=1&ban=1'));
+  gan('#cd-xo', () => di('xo=1'));
+  gan('#cd-dua', vaoDua);
   veBuoc();
   nhacCai(e.firstElementChild);
   // đường dẫn hay lời mời vào phòng đua mà chưa đăng nhập: hỏi luôn
-  if (DUA)
+  if (DUA && !DONG)
     vaoDua();
 }
 

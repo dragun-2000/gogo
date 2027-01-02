@@ -37,7 +37,7 @@ index.mjs ── HTTP: trang, tệp, /status, /tai-khoan/*
 
 - **Mật khẩu**: băm scrypt, muối riêng từng người. **Phiên**: mã ngẫu nhiên 32 byte trong cookie `HttpOnly`, `SameSite=Lax`, kho chỉ giữ bản băm, 90 ngày.
 - **Chống dò**: giới hạn lần thử theo địa chỉ mạng và theo tên đăng nhập; lệnh POST và WebSocket kiểm tra trang gửi.
-- **Kho**: có khóa Firebase thì dùng Firestore (dự án `pick-info`); không có thì ghi tệp `game/server/data/accounts.json` (không lên git). Máy chủ miễn phí của Render xóa tệp mỗi lần khởi động lại, nên lên web **phải có** khóa Firebase.
+- **Kho**: có `DATABASE_URL` thì dùng Postgres; không có thì ghi tệp `game/server/data/accounts.json` (không lên git). Máy chủ miễn phí của Render xóa tệp mỗi lần khởi động lại, nên lên đó **phải có** Postgres. (Ban đầu định dùng Firebase, đã bỏ ngày 02/01/2027.)
 - Phòng online do **máy chủ** chặn người chưa đăng nhập, không chỉ giấu nút.
 
 ## 4. Trang web

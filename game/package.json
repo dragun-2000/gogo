@@ -19,7 +19,6 @@
     "test:account": "node tools/tests/account.mjs",
     "test:admin": "node tools/tests/admin.mjs",
     "test:guide": "node tools/tests/guide.mjs",
-    "test:firestore": "node tools/tests/firestore.mjs",
     "test:postgres": "node tools/tests/postgres.mjs",
     "test:crowd": "node tools/tests/crowd.mjs",
     "test:speed": "node tools/tests/speed.mjs",

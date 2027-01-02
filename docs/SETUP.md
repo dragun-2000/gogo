@@ -28,18 +28,9 @@ Lệnh cuối in ra địa chỉ để mở game. Mở Claude trong thư mục `
 1. `npm run art-source` lấy nguồn hình về `art-source/`. Thư mục này là cây làm việc riêng của nhánh `nguon-hinh`: sửa xong phải commit và đẩy ngay trong đó.
 2. Cài công cụ vẽ và dựng khối theo skill `build-3d-models` (tải khoảng 15 GB, cần 25 GB trống, RAM 32 GB trở lên).
 
-## Khóa Firebase (lưu tài khoản)
+## Kho tài khoản Postgres (máy chủ riêng chạy Ubuntu)
 
-Không có khóa thì game trên máy mình vẫn chạy, tài khoản nằm trong tệp `game/server/data/accounts.json`. Muốn dùng kho thật, và **bắt buộc khi đưa lên web**:
-
-1. Mở https://console.firebase.google.com/project/pick-info/settings/serviceaccounts/adminsdk, bấm Generate new private key. Để tệp tải về ngoài thư mục dự án. Không gửi cho ai, không dán vào khung chat.
-2. Trên máy mình: chép `game/.env.example` thành `game/.env`, điền `FIREBASE_KEY_FILE=C:/đường/dẫn/tệp-khóa.json`.
-3. Trên Render, dịch vụ `play-fun`, mục Environment: thêm Secret File tên `firebase.json` với nội dung tệp khóa, rồi thêm biến `FIREBASE_KEY_FILE` = `/etc/secrets/firebase.json`.
-4. Thử kho thật: trong `game` chạy `node tools/tests/firestore.mjs --that`.
-
-## Kho Postgres (máy chủ riêng chạy Ubuntu)
-
-Dùng thay Firebase. Có `DATABASE_URL` thì máy chủ game dùng Postgres và bỏ qua khóa Firebase. Tài khoản đang ở kho cũ **không tự chuyển sang**.
+Không khai gì thì game trên máy mình vẫn chạy, tài khoản nằm trong tệp `game/server/data/accounts.json`. Có `DATABASE_URL` thì dùng Postgres; **bắt buộc khi chạy trên Render**. Tài khoản đang ở tệp **không tự chuyển sang**.
 
 Máy chủ của người dùng đã có Postgres 15 trong Docker, chứa database của một ứng dụng khác. Game dùng chung database đó: mọi bảng của game nằm trong lược đồ riêng `lac_hong`, tự tạo lúc mở lần đầu, không đụng bảng của ứng dụng kia. Tài khoản database phải có quyền tạo lược đồ.
 

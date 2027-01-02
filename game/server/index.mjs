@@ -25,7 +25,7 @@ import {PhongThu} from './spirit-room.js';
 import {MA_PHONG as MA_THU, PB_CON} from '../src/nem-con/net-protocol.js';
 import {batTay} from './ws.mjs';
 
-// game/.env (không lên git): chỗ đặt khóa Firebase trên máy này. Biến đã có sẵn thì giữ nguyên
+// game/.env (không lên git): địa chỉ kho Postgres, tên người quản trị. Biến đã có sẵn thì giữ nguyên
 try { process.loadEnvFile(fileURLToPath(new URL('../.env', import.meta.url))); } catch (e) { if (e.code !== 'ENOENT') throw e; }
 
 const CONG = +(process.env.PORT || 8090);

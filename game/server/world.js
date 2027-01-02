@@ -12,7 +12,7 @@ const NHAC = 50; // cứ 50 lượt (5 giây) nhắc lại chỗ của mọi ng�
 const QUEN = 60; // rớt mạng quá bấy nhiêu giây thì quên người đó
 // người vắng mặt: chỉ báo những ai đứng gần, xem lại mỗi 3 giây; lâu không vào thì thôi hiện
 const V_GAN = 260, V_NHIEU = 40, V_CACH = 3, V_LAU = 30 * 864e5;
-const LUU = 300; // cứ bấy nhiêu giây (gói Firebase miễn phí giới hạn số lần ghi mỗi ngày) ghi lại chỗ đứng của người đang đi lại, phòng khi máy chủ tắt đột ngột
+const LUU = 300; // cứ bấy nhiêu giây ghi lại chỗ đứng của người đang đi lại, phòng khi máy chủ tắt đột ngột
 const KHACH = 1e7; // mã của khách bắt đầu từ đây, khỏi trùng mã tài khoản
 
 export class TheGioi {

@@ -35,7 +35,6 @@ Chạy trong thư mục `game`:
 | `npm run test:admin` | Thử trang quản trị và đếm lượt truy cập (khoảng 15 giây) |
 | `npm run test:guide` | Thử lời chỉ dẫn lần đầu ở mọi màn, ba cỡ máy (khoảng 5 phút; một cỡ: `--may=doc`) |
 | `npm run test:postgres` | Thử kho Postgres trên một Postgres tạm tự mở rồi xóa, máy phải cài sẵn Postgres; thêm `-- --that` để thử kho khai trong `.env` (khoảng 15 giây) |
-| `npm run test:firestore` | Thử kho Firebase bằng máy chủ giả; thêm `-- --that` để thử kho thật (khoảng 5 giây) |
 | `npm run test:crowd` | Cho 100 người máy vào xã cùng lúc (khoảng nửa phút) |
 | `npm run test:speed` | Đo lượng tải, thời gian vào, mili giây mỗi khung |
 | `npm run test:online` | Cho 8 người máy đua một trận qua mạng (khoảng 2,5 phút) |

@@ -122,7 +122,7 @@ Bản web có gói riêng cho từng chế độ, trang chỉ tải gói của c
 | Phòng chờ chạy đua | `network/lobby.*`; luồng: `FLOW.md` |
 | Bảng đăng nhập, online, chat, lời mời | `social/login.js`, `social/index.js`, `social/style.css`; máy chủ: `server/social.js`, `server/account/` |
 | Lời chỉ dẫn lần đầu | `guide/steps.js` (câu chữ, chỗ chỉ), `guide/index.js` (cách hiện) |
-| Kho tài khoản | `server/account/store.mjs` chọn kho; `postgres.mjs`, `firestore.mjs` cùng một bộ lệnh, thêm trường mới vào tài khoản thì không phải sửa bảng |
+| Kho tài khoản | `server/account/store.mjs` chọn Postgres (`postgres.mjs`) hoặc tệp trên máy, cùng một bộ lệnh; thêm trường mới vào tài khoản thì không phải sửa bảng |
 | Trang quản trị `/quan-tri` | `server/account/admin.mjs` (quyền, việc làm được), `server/account/admin.html` (trang) |
 | Ảnh nền điện ảnh của ba trò | `ui/maps/{shooter,nem-con,race}{,-tall,-small}.webp`; dựng lại bằng `tools/key-art/` |
 | Độ nét của hình 3D | `graphics/sharpen.js` (phóng to có làm nét), `graphics/lean-ground.js` (tô đất gọn) |
@@ -227,7 +227,7 @@ Thêm một mục vào `ANH_HUNG` trong `data/heroes.js`: tên, `mau` (áo và n
 - `tests/shooter-online.mjs`: đấu súng qua mạng: phòng, sẵn sàng, ghép nhanh, trận 8 người có độ trễ, nối lại, bấm thử trên trang thật.
 - `tests/speed.mjs`: đo lượng tải, thời gian vào và mili giây mỗi khung của bốn chế độ; `--ho-so` in hàm tốn thời gian.
 - `tests/server.mjs`: mở máy chủ thử với kho tạm, tạo tài khoản thử. Bài nào cần máy chủ đều dùng tệp này.
-- `tests/account.mjs`, `tests/firestore.mjs`, `tests/postgres.mjs`, `tests/crowd.mjs`: tài khoản và chat; kho Firebase; kho Postgres (`--dong` để đo 50.000 tài khoản); 100 người trong xã.
+- `tests/account.mjs`, `tests/postgres.mjs`, `tests/crowd.mjs`: tài khoản và chat; kho Postgres (`--dong` để đo 50.000 tài khoản); 100 người trong xã.
 - `tests/flow.mjs`: hai người đăng kí, gặp nhau, chat, mời nhau vào phòng đua, đua, rời trận.
 - `key-art/`: ảnh nền điện ảnh: `shoot.mjs` chụp từng lớp trong game, `compose.py` ghép ánh sáng, khói, tàn lửa.
 - `map/`: tải và đóng gói dữ liệu bản đồ của xã, xem `MAP.md`.

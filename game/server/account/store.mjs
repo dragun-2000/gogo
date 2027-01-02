@@ -1,11 +1,9 @@
 // Kho tài khoản. Lúc mở máy chủ đọc hết vào bộ nhớ, sau đó chỉ ghi phần thay đổi, nên đang chơi không bao giờ phải chờ kho.
-//   Có DATABASE_URL: Postgres (postgres.mjs). Không có mà có khóa Firebase: Firestore (firestore.mjs).
-//   Không có cả hai: tệp data/accounts.json, đổi chỗ bằng DATA_DIR. KHO=tep: luôn dùng tệp.
-// Máy chủ miễn phí của Render xóa tệp mỗi lần khởi động lại, nên bản trên web phải có Postgres hoặc khóa Firebase.
+//   Có DATABASE_URL: Postgres (postgres.mjs). Không có: tệp data/accounts.json, đổi chỗ bằng DATA_DIR. KHO=tep: luôn dùng tệp.
+// Máy chủ miễn phí của Render xóa tệp mỗi lần khởi động lại, nên ở đó bắt buộc có Postgres.
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {khoFirestore} from './firestore.mjs';
 
 const CHO_GHI = 400; // gom các lần đổi sát nhau thành một lần ghi tệp, mili giây
 
@@ -37,19 +35,11 @@ const trongMay = tep => {
   };
 };
 
-// Khóa Firebase lấy từ FIREBASE_KEY_FILE (đường dẫn tới tệp tải ở Firebase) hoặc FIREBASE_SERVICE_ACCOUNT (dán cả nội dung tệp, hoặc bản base64 của nó)
-const khoaFirebase = () => {
-  const tep = process.env.FIREBASE_KEY_FILE, chu = tep ? fs.readFileSync(tep, 'utf8') : process.env.FIREBASE_SERVICE_ACCOUNT?.trim();
-  if (!chu) return null;
-  try { return JSON.parse(chu[0] === '{' || tep ? chu : Buffer.from(chu, 'base64').toString()); } catch { throw Error('khóa Firebase không đúng dạng JSON'); } // không in nội dung ra nhật ký
-};
-
-// tep: null thì chỉ giữ trong bộ nhớ, có đường dẫn thì ghi vào đó (bài thử). Bỏ trống: Postgres, rồi Firebase nếu đã khai, không thì tệp trên máy
+// tep: null thì chỉ giữ trong bộ nhớ, có đường dẫn thì ghi vào đó (bài thử). Bỏ trống: Postgres nếu đã khai, không thì tệp trên máy
 export async function moKho({tep} = {}) {
   const ngoai = tep === undefined && process.env.KHO !== 'tep', url = ngoai && process.env.DATABASE_URL?.trim();
   if (url) return (await import('./postgres.mjs')).khoPostgres(url); // chỉ nạp thư viện pg khi cần
-  const khoa = ngoai ? khoaFirebase() : null;
-  if (khoa) return khoFirestore(khoa);
+  if (ngoai && process.env.RENDER && !process.env.DATA_DIR) throw Error('trên Render phải có DATABASE_URL, không thì tài khoản mất mỗi lần khởi động lại');
   if (tep === undefined) tep = path.join(process.env.DATA_DIR || fileURLToPath(new URL('../data', import.meta.url)), 'accounts.json');
   return trongMay(tep);
 }

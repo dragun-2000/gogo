@@ -189,7 +189,7 @@ export class TaiKhoan {
     }
     this.doi_.add(q);
   }
-  // vài phút ghi gộp một lần, để không tốn số lần ghi miễn phí của Firebase
+  // vài phút ghi gộp một lần, để kho đỡ phải ghi nhiều
   luuLuot() {
     for (const q of this.doi_) this.luu(q);
     this.doi_.clear();

@@ -78,14 +78,14 @@ Khi sửa:
 
 - Trình duyệt giữ phiên trong cookie HttpOnly (90 ngày). Mật khẩu chỉ lưu dạng đã băm. Dò sai nhiều lần thì bị chặn một lúc.
 - Mỗi người hai đường dây: một cho kênh chung (`{xh: 1}`), một cho nơi đang chơi. Mã đóng: 4001 mở ở thẻ khác, 4002 vừa đăng xuất, 4003 phải đăng nhập. Ba mã này thì không tự nối lại.
-- **Kho**: có `DATABASE_URL` thì dùng Postgres (`server/account/postgres.mjs`, cho máy chủ riêng; bảng nằm trong lược đồ `lac_hong`); không có mà có khóa Firebase thì dùng Firestore (dự án `pick-info`, vùng Singapore, gói miễn phí Spark); không có thì dùng tệp `game/data/accounts.json`. Trên Render mà thiếu cả hai thì máy chủ không chạy, vì tệp ở đó mất mỗi lần khởi động lại. Cách đặt khóa: `SETUP.md`.
-- Bài thử mở máy chủ bằng `tools/tests/server.mjs` với kho tạm, không bao giờ đụng Firebase thật. Đừng mở `server/index.mjs` thẳng trong bài thử.
+- **Kho**: có `DATABASE_URL` thì dùng Postgres (`server/account/postgres.mjs`; bảng nằm trong lược đồ `lac_hong`); không có thì dùng tệp `game/server/data/accounts.json`. Trên Render mà thiếu `DATABASE_URL` thì máy chủ không chạy, vì tệp ở đó mất mỗi lần khởi động lại. Cách đặt: `SETUP.md`.
+- Bài thử mở máy chủ bằng `tools/tests/server.mjs` với kho tạm, không bao giờ đụng tài khoản thật. Đừng mở `server/index.mjs` thẳng trong bài thử.
 - Đo 100 người máy trong xã (02/01/2027): mỗi người nhận 4,6 KB mỗi giây.
 
 ## Tài khoản: những điều cần giữ
 
 - Mã tài khoản là số ngẫu nhiên. Lúc lên bản mới, hai máy chủ chạy chồng nhau vài phút; đếm tăng dần thì hai bên cấp trùng mã và một tài khoản bị mất. Máy mới đọc lại kho sau 1 và 4 phút để nhận người vừa đăng kí ở máy cũ.
-- Chỗ đứng và lượt truy cập ghi gộp năm phút một lần, để còn xa mức ghi miễn phí mỗi ngày của Firestore.
+- Chỗ đứng và lượt truy cập ghi gộp năm phút một lần để kho đỡ phải ghi nhiều.
 - **Cần thử khi lên Render:** máy chủ lấy địa chỉ mạng ở phần tử đầu của `X-Forwarded-For`. Nếu Render không xóa phần người dùng tự gửi lên thì người xấu giả được địa chỉ để tránh giới hạn theo mạng (giới hạn theo tên đăng nhập vẫn còn).
 
 ## Trang quản trị

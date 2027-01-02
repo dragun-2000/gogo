@@ -349,6 +349,13 @@ export function tranDau(game) {
       ]) {
         const d = document.createElement('td');
         d.textContent = x;
+        if (e.childElementCount == 1 && game.chanDung) {
+          const h = new Image();
+          h.src = game.chanDung[r.anh.id];
+          h.alt = '';
+          h.style.setProperty('--m', r.mau);
+          d.prepend(h);
+        }
         e.append(d);
       }
       b.append(e);

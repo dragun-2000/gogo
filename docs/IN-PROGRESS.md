@@ -9,7 +9,8 @@ Ghi ngày 02/01/2027. Chỉ giữ việc còn mở. Việc đã xong, số đo v
 
 ## Chờ người dùng quyết
 
-- **Cờ X O bàn không giới hạn** (02/01/2027, `TIC-TAC-TOE.md`): làm xong, đạt bài thử trên máy, **chưa commit, chưa đưa lên web**. Luật năm quân: người dùng đã chốt. Chờ người dùng chơi thử. Chưa thử điện thoại thật, chưa chơi qua mạng.
+- **Làm đẹp đường đua, nhân vật, bảng điều khiển, trang chọn** (02/01/2027, lời người dùng): làm xong trên máy, **chưa commit, chưa đưa lên web**. Chờ người dùng xem; chưa thử điện thoại thật.
+- **Cờ X O bàn không giới hạn** (02/01/2027, `TIC-TAC-TOE.md`): làm xong, đạt bài thử trên máy, **chưa commit, chưa đưa lên web**. Luật năm quân: người dùng đã chốt. Cùng ngày làm lại cảnh, cử động nhân vật và quân cờ theo lời người dùng (không hiệu ứng màu mè, ném chính quân cờ). Chờ người dùng chơi thử. Chưa thử điện thoại thật, chưa chơi qua mạng.
 - **Tài khoản, chơi online, tham quan gọn, chat chung, ảnh nền điện ảnh** (02/01/2027, `ONLINE-PLAN.md`): làm xong, đạt mọi bài thử trên máy; đẩy lên `develop` cùng kho Postgres, **chưa đưa lên Render**. Đã bỏ Firebase theo lời người dùng, dự án `pick-info` đã xóa; kho tài khoản là Postgres. Render chưa có `DATABASE_URL` thì đừng đưa bản này lên, máy chủ sẽ không chạy. Chưa thử điện thoại thật, nhiều người thật.
 - **Lời chỉ dẫn lần đầu và trang quản trị `/quan-tri`** (02/01/2027, lời người dùng): làm xong, chưa commit, chưa đưa lên web. Chờ người dùng đăng kí tài khoản quản trị rồi điền tên đăng nhập vào `QUAN_TRI` (`SETUP.md`). Chưa thử điện thoại thật.
 - **Kho Postgres** (02/01/2027): viết xong, đạt bài thử trên Postgres 14 và 17 ở Windows. Người dùng cho đẩy lên `develop` để máy chủ Ubuntu pull về; **chưa biết kết quả trên máy chủ đó**. Cách cài: `SETUP.md`. Chưa có lệnh chuyển tài khoản từ kho cũ sang.

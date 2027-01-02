@@ -75,7 +75,7 @@ export function khungXO({chon, doi, vao, lui, nhin, tieng, lai, ve}) {
   e.id = 'xo';
   const hang = (ten, id, L) => `<div class="xo-hang" role="group" aria-label="${ten}" data-k="${id}">${L.map(([v, t]) => `<button type="button" data-v="${v}">${t}</button>`).join('')}</div>`;
   const ben = i => `<div class="xo-ben" style="--c:var(--${'xo'[i]})"><img alt=""><div><b></b><span><i></i><i></i></span></div>${svg('xo'[i])}</div>`;
-  e.innerHTML = `<div id="xo-bang" role="dialog" aria-label="Chuẩn bị chơi Cờ X O"><div><h1>Cờ ${svg('x')} ${svg('o')}</h1><p class="ta">Ném còn vào ô, xếp năm quân thẳng hàng: ngang, dọc hoặc chéo.</p>
+  e.innerHTML = `<div id="xo-bang" role="dialog" aria-label="Chuẩn bị chơi Cờ X O"><div><h1>Cờ ${svg('x')} ${svg('o')}</h1><p class="ta">Ném quân vào ô, xếp năm quân thẳng hàng: ngang, dọc hoặc chéo.</p>
 ${hang('Đối thủ', 'che', [['may', 'Đấu với máy'], ['hai', 'Hai người một máy']])}${hang('Mức máy', 'muc', Object.entries(MUC))}<p id="xo-luat">Bàn cờ không giới hạn: đánh tới đâu, phiến đá nổi lên tới đó.</p>
 <div id="xo-hai">${[0, 1].map(i => `<button type="button" data-b="${i}" style="--c:var(--${'xo'[i]})"><img alt=""><span><small></small><b></b></span>${svg('xo'[i])}</button>`).join('')}</div>
 <div id="xo-giap" role="group" aria-label="Chọn nhân vật">${KGIAP.map(k => `<button type="button" data-g="${k}" aria-label="${tenGiap(k)}" title="${tenGiap(k)}"><img src="${CHAN_DUNG[k]}" alt=""></button>`).join('')}</div>

@@ -44,7 +44,7 @@ gl_FragColor=vec4(vec3(clamp(1.-o/float(NS)*1.75,0.,1.)),1.);}`,
 void main(){vec3 c=texture2D(C,v).rgb;float z=Z(v),s=0.,w=0.;if(on>.5&&z<230.){for(int i=-2;i<2;i++)for(int j=-2;j<2;j++){vec2 p=v+(vec2(float(i),float(j))+.5)/ar;float k=1./(.02+abs(Z(p)-z)/z*18.);s+=texture2D(A,p).r*k;w+=k;}float a=mix(s/w,1.,smoothstep(120.,230.,z));c*=mix(vec3(1.),vec3(a,a*a*.12+a*.88,a*a*.2+a*.8),.92);}
 vec2 q=v-.5;c*=1.-dot(q,q)*.22;gl_FragColor=vec4(c,1.);
 #include <tonemapping_fragment>
-vec3 g=gl_FragColor.rgb;float l=dot(g,vec3(.3,.59,.11));g=mix(vec3(l),g,.98);g=mix(g,g*g*(3.-2.*g),.18);gl_FragColor=vec4(clamp(g,0.,1.),1.);
+vec3 g=gl_FragColor.rgb;float l=dot(g,vec3(.3,.59,.11));float u=1.-clamp(max(g.r,max(g.g,g.b))-min(g.r,min(g.g,g.b)),0.,1.);g=mix(vec3(l),g,1.04+.16*u);g*=mix(vec3(.96,.99,1.05),vec3(1.035,1.01,.965),smoothstep(.12,.7,l));g=mix(g,g*g*(3.-2.*g),.24);gl_FragColor=vec4(clamp(g,0.,1.),1.);
 #include <colorspace_fragment>
 }`,
     {...PU, C: {value: rt.texture}, A: {value: ao.texture}, ar: {value: new T.Vector2()}, on: {value: 1}}

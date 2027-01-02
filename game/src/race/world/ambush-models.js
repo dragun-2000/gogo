@@ -98,24 +98,62 @@ export function hinhPhucKich(game) {
     return pc(g, '#8a877b');
   })();
 
+  // ống uốn theo các vòng [x, y, z, rộng, cao]; một khối liền nên vai, lưng, mông không lộ từng quả cầu
+  const ong = (V, n = 16, kin = 1) => {
+    const C = new T.CatmullRomCurve3(V.map(v => new T.Vector3(v[0], v[1], v[2]))), R = new T.CatmullRomCurve3(V.map(v => new T.Vector3(v[3], v[4], 0)));
+    const m = (V.length - 1) * 4, p = [], id = [], x = new T.Vector3(), y = new T.Vector3(), t = new T.Vector3(), q = new T.Vector3(), r = new T.Vector3();
+    for (let i = 0; i <= m; i++) {
+      C.getPoint(i / m, q);
+      C.getTangent(i / m, t);
+      R.getPoint(i / m, r);
+      x.set(0, 1, 0).cross(t);
+      x.lengthSq() < 1e-4 ? x.set(1, 0, 0) : x.normalize();
+      y.copy(t).cross(x);
+      const k = kin && (i == 0 || i == m) ? .02 : 1;
+      for (let j = 0; j <= n; j++) {
+        const a = j / n * TAU, c = Math.cos(a) * r.x * k, s = Math.sin(a) * r.y * k;
+        p.push(q.x + x.x * c + y.x * s, q.y + x.y * c + y.y * s, q.z + x.z * c + y.z * s);
+        if (i && j) {
+          const o = i * (n + 1) + j;
+          id.push(o - n - 2, o - n - 1, o - 1, o - 1, o - n - 1, o);
+        }
+      }
+    }
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
+    g.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array(p.length / 3 * 2), 2));
+    g.setIndex(id);
+    g.computeVertexNormals();
+    return g;
+  };
   const trauG = (() => {
-    const c = '#3d3a3c',
+    const c = '#4b4546', nhat = '#6f6664', sung = '#8d8474',
       L = [
-        pc(sp(.62, 20, 16), c, 0, 1.12, 0, 0, 0, 0, .8, .88, 1.65), pc(sp(.5, 16, 12), c, 0, 1.3, .65, 0, 0, 0, .85, .95, 1),
-        pc(sp(.3, 16, 12), c, 0, 1.2, 1.35, .5, 0, 0, .85, .95, 1.35),
-        pc(sp(.17, 12, 10), '#5a5456', 0, 1.02, 1.7, 0, 0, 0, 1.1, .8, .8), pc(cy(.02, .03, .8, 5), c, 0, .95, -1.1, -.25)
+        // mình: mông, bụng sệ, vai gù, cổ
+        pc(ong([[0, 1.2, -1.08, .2, .24], [0, 1.2, -.98, .4, .42], [0, 1.16, -.6, .5, .5], [0, 1.1, -.1, .55, .54], [0, 1.18, .42, .5, .54], [0, 1.26, .78, .38, .46], [0, 1.24, 1.1, .25, .32], [0, 1.2, 1.28, .2, .24]], 20), c),
+        // đầu cúi, mõm
+        pc(ong([[0, 1.36, 1.1, .16, .15], [0, 1.33, 1.24, .215, .2], [0, 1.2, 1.44, .18, .17], [0, 1.04, 1.64, .135, .13], [0, .95, 1.76, .145, .125], [0, .92, 1.82, .1, .09]], 14), c),
+        pc(sp(.125, 12, 9), nhat, 0, .95, 1.78, .5, 0, 0, 1.08, .78, .62),
+        pc(ong([[0, 1.4, -1.06, .035, .035], [0, 1.15, -1.2, .03, .03], [0, .8, -1.18, .022, .022], [0, .62, -1.14, .02, .02]], 7), c),
+        pc(sp(.06, 8, 6), '#1f1b1b', 0, .54, -1.13, 0, 0, 0, 1, 2, 1)
       ];
     for (const s of[-1, 1]) {
-      for (let i = 0; i < 7; i++) {
-        const a = i / 6;
-        L.push(pc(cy(.075 - .009 * i, .085 - .009 * i, .21, 8), '#7b756a', s * (.2 + .62 * Math.sin(a * 1.5)), 1.42 + .12 * a - .05 * Math.cos(a * 3), 1.22 - .75 * a * a, 0, s * .9 * a, s * (-1.45 + a * .75)));
-      }
-      L.push(pc(sp(.03, 6, 5), '#d5331f', s * .21, 1.3, 1.5), pc(sp(.12, 8, 6), c, s * .34, 1.28, 1.12, 0, 0, s * -.5, 1.4, .45, .8));
+      // sừng cong lưỡi liềm ra sau
+      L.push(pc(ong([[s * .12, 1.47, 1.2, .085, .065], [s * .38, 1.52, 1.14, .08, .06], [s * .62, 1.62, .94, .062, .046], [s * .66, 1.76, .66, .04, .03], [s * .52, 1.84, .46, .012, .01]], 9), sung));
+      L.push(pc(sp(.15, 10, 7), c, s * .36, 1.34, 1.14, .2, s * .35, s * -.35, 1.25, .5, .28), pc(sp(.1, 8, 6), '#8a716c', s * .37, 1.335, 1.168, .2, s * .35, s * -.35, 1.25, .42, .2));
+      L.push(pc(sp(.034, 8, 6), '#f0e7d8', s * .188, 1.3, 1.36), pc(sp(.022, 7, 5), '#180f0c', s * .206, 1.3, 1.378));
+      L.push(pc(sp(.022, 6, 5), '#191414', s * .055, .97, 1.855));
+      // bắp vai, bắp đùi
+      L.push(pc(sp(.27, 14, 10), c, s * .3, 1.02, .68, .15, 0, 0, .72, 1.35, 1), pc(sp(.31, 14, 10), c, s * .28, 1.04, -.68, -.15, 0, 0, .74, 1.35, 1));
     }
     return gop(L);
   })();
 
-  const chanTr = gop([pc(cy(.13, .09, .75, 8), '#353234', 0, -.36, 0), pc(cy(.1, .11, .12, 8), '#1d1a1a', 0, -.76, 0)]);
+  // chân: đùi thuôn xuống gối, ống chân nhạt màu, móng đen
+  const chanTr = gop([
+    pc(ong([[0, .12, 0, .15, .17], [0, -.14, .02, .125, .145], [0, -.36, .03, .082, .09], [0, -.5, .01, .066, .068], [0, -.66, 0, .07, .075]], 10), '#4b4546'),
+    pc(cy(.073, .07, .13, 10), '#7d736c', 0, -.58, .004), pc(cy(.08, .108, .13, 10), '#1d1a1a', 0, -.75, .02)
+  ]);
 
   const xoayG = (() => {
     const L = [

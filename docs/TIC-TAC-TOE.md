@@ -26,15 +26,22 @@ Mở ở trang chọn: Giải trí, thẻ Cờ X O; hoặc thẳng bằng `#xo=1
 | Tệp | Việc |
 |---|---|
 | `rules.js` | Luật và máy, không đụng hình ảnh. Khó tính trước chuỗi ép thắng nhưng dừng sau 90 mili giây để không đứng hình |
-| `arena.js` | Hồ sen, đình, tháp, bàn đá. Cảnh quanh hồ chia theo phía, bàn nới thì dạt ra theo (`gian`, `gianTinh`) |
-| `pieces.js` | Quân X ngọc, O chàm viền vàng, hạt sáng, pháo hoa. Quân nằm yên dồn vào lưới nhiều bản nên trăm quân vẫn ba lệnh vẽ |
+| `arena.js` | Hồ đêm hội: bàn đá lam ngọc khảm vàng, bệ cánh sen, đình ba mái, cầu cong, cây đào, dây đèn lồng. Cảnh quanh hồ chia theo phía, bàn nới thì dạt ra theo (`gian`, `gianTinh`) |
+| `acting.js` | Cử động nhân vật, chồng lên dáng cơ bản của `nem-con/fighter.js`: chân bám đất, lấy đà, bước tới, ném theo bảng mốc `NEM`; nghĩ, tung quân cờ chơi, vẫy chào, nhảy mừng, buồn; đầu dõi theo ô và quân đang bay; tai, đuôi trễ theo quán tính |
+| `pieces.js` | Quân X ngọc bích nạm vàng, O hổ phách đai vàng, vân đá tính bằng mã. Quân nằm yên dồn vào lưới nhiều bản nên trăm quân vẫn bốn lệnh vẽ |
 | `index.js` | Diễn biến ván, máy quay, chạm và phím |
 | `view.js` | Khung chữ |
 
 Nhân vật, linh thú, tiếng dùng lại của `nem-con/`.
 
+## Hình ảnh: người dùng đã chốt (02/01/2027)
+
+- Nâng chất lượng bằng cử động và chi tiết nhân vật, quân cờ; **không dùng hiệu ứng màu mè** (lóa sáng, quầng đèn, hạt sáng, cánh hoa rơi, pháo hoa) vì nặng máy.
+- Nhân vật cầm và ném **chính quân X, O**, không ném quả còn.
+- Cho nhẹ máy: bóng cảnh dưới hồ chỉ vẽ lại khi máy quay dời hoặc sau 20 khung hình; nhiễu vân đá, sóng nước đọc từ một ảnh nhỏ; vật liệu trơn gộp làm một (`mChung`). Chỉ có hai nhân vật nên mọi máy dùng lưới và ảnh đủ nét.
+
 ## Thử
 
 - `npm run test:tic-tac-toe` (thêm `-- --shots=THƯ_MỤC` để lưu hình). Đừng chạy cùng lúc với `npm run test`: hai bài tranh máy, `tracks.mjs` báo không khởi động được.
 - Ảnh bìa: `node tools/tic-tac-toe-cover.mjs THƯ_MỤC`, đổi sang webp rồi lưu vào `src/ui/maps/`.
-- Số đo trên máy làm việc, ngày 02/01/2027: tải 1,6 MB; bàn rộng nhất trong bài thử 130 đến 148 lệnh vẽ; Khó thắng Vừa 18 trên 20 ván, Vừa thắng Dễ 18 trên 20.
+- Số đo trên máy làm việc, ngày 02/01/2027: tải 1,7 đến 1,8 MB; bàn rộng nhất trong bài thử 113 đến 124 lệnh vẽ (tính cả bóng đổ); Khó thắng Vừa 18 trên 20 ván, Vừa thắng Dễ 18 trên 20.

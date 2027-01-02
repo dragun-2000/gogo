@@ -126,6 +126,7 @@ Bản web có gói riêng cho từng chế độ, trang chỉ tải gói của c
 | Trang quản trị `/quan-tri` | `server/account/admin.mjs` (quyền, việc làm được), `server/account/admin.html` (trang) |
 | Ảnh nền điện ảnh của ba trò | `ui/maps/{shooter,nem-con,race}{,-tall,-small}.webp`; dựng lại bằng `tools/key-art/` |
 | Độ nét của hình 3D | `graphics/sharpen.js` (phóng to có làm nét), `graphics/lean-ground.js` (tô đất gọn) |
+| Bóng nắng của người, mặt sông | `graphics/sun-shadow.js`, `graphics/water.js`; lề đất có cỏ: `leDat` ở `graphics/building-materials.js` |
 | Nhà cửa một cảnh | tệp cùng tên địa danh trong `scenes/stage-N/` |
 
 ## Thêm một anh hùng

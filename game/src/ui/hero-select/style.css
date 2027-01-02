@@ -1,6 +1,6 @@
 /* màn chọn tướng (#nv): sân khấu 3D nằm sau, chữ và thẻ nổi trên nền tranh */
 #nv{--vang:#e9c477;--kem:#fbf1dc;padding:0;overflow:hidden;color:var(--kem);
-  background:linear-gradient(90deg,rgba(13,8,6,.86),rgba(13,8,6,.5) 24%,transparent 40%,transparent 58%,rgba(13,8,6,.55) 74%,rgba(13,8,6,.88)),linear-gradient(transparent 70%,rgba(13,8,6,.65))}
+  background:linear-gradient(90deg,rgba(7,14,19,.86),rgba(7,14,19,.5) 24%,transparent 40%,transparent 58%,rgba(7,14,19,.55) 74%,rgba(7,14,19,.88)),linear-gradient(transparent 70%,rgba(7,14,19,.65))}
 #nv form{flex:1;min-width:0;display:grid;gap:14px 26px;
   grid-template:"dau dau dau" auto "ten san anh" auto "chieu san anh" 1fr "chieu san go" auto / minmax(290px,370px) minmax(0,1fr) minmax(330px,450px);
   padding:calc(20px + var(--at)) calc(34px + var(--ar)) calc(26px + var(--ab)) calc(34px + var(--al))}
@@ -47,7 +47,7 @@
 /* đặt tên và vào xã */
 #nv-go{grid-area:go;display:grid;gap:10px}
 #nv-go label{color:var(--vang)}
-#nv #nv-ten{min-height:54px;border:1px solid rgba(233,196,119,.7);border-radius:4px;background:rgba(14,9,7,.78);color:#fff;font-size:20px;padding:4px 16px}
+#nv #nv-ten{min-height:54px;border:1px solid rgba(233,196,119,.7);border-radius:4px;background:rgba(7,13,17,.78);color:#fff;font-size:20px;padding:4px 16px}
 #nv #nv-ten::placeholder{color:#b9ab92}
 #nv #nv-ten:focus-visible{outline:2px solid var(--vang);outline-offset:0}
 #nv #nv-loi{margin:0;padding:8px 14px;border-radius:4px;background:#7c1712;color:#fff!important;font-size:16px}
@@ -97,7 +97,7 @@
 
 /* cầm dọc: nhân vật ở trên, thẻ tướng và ô tên ở dưới */
 @media(orientation:portrait){
-  #nv{background:linear-gradient(rgba(13,8,6,.75),transparent 20%,transparent 42%,rgba(13,8,6,.88) 64%,rgba(13,8,6,.95))}
+  #nv{background:linear-gradient(rgba(7,14,19,.75),transparent 20%,transparent 42%,rgba(7,14,19,.88) 64%,rgba(7,14,19,.95))}
   #nv form{grid-template:"dau" auto "ten" auto "san" minmax(0,1fr) "chieu" auto "anh" auto "go" auto / minmax(0,1fr);gap:8px;padding:calc(10px + var(--at)) calc(14px + var(--ar)) calc(14px + var(--ab)) calc(14px + var(--al))}
   #nv #nv-td{font-size:20px}
   #nv-ten-tuong{margin:0;text-align:center}

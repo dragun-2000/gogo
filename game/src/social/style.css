@@ -11,7 +11,7 @@ body[data-xh=an] .xh{display:none!important} /* phải hơn display:grid của t
 #xh-toi>button>svg{margin-left:7px;color:var(--vang)}
 #xh-toi img{width:38px;height:38px;border-radius:50%;object-fit:cover;object-position:50% 0;box-shadow:0 0 0 2px var(--vang)}
 #xh-toi b{max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#xh-toi>div{position:absolute;left:0;top:calc(100% + 8px);width:230px;padding:12px;display:grid;gap:8px;border:1px solid var(--vien);border-radius:8px;background:rgba(27,17,12,.97);box-shadow:0 12px 40px rgba(0,0,0,.6)}
+#xh-toi>div{position:absolute;left:0;top:calc(100% + 8px);width:230px;padding:12px;display:grid;gap:8px;border:1px solid var(--vien);border-radius:8px;background:rgba(14,24,30,.97);box-shadow:0 12px 40px rgba(0,0,0,.6)}
 #xh-toi p{margin:0;color:var(--mo);font-size:14px}
 body[data-xh=xa] #xh-toi.co{display:none}
 
@@ -68,7 +68,7 @@ body[data-xh=xa] #xh-on{top:calc(214px + var(--at))}
 
 /* lời mời và lời báo */
 #xh-moi{left:50%;bottom:calc(20px + var(--ab));transform:translateX(-50%);z-index:70;display:grid;gap:8px;width:min(440px,calc(100vw - 24px))}
-#xh-moi article{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px;border:1px solid var(--vang);border-radius:10px;background:rgba(27,17,12,.97);box-shadow:0 10px 40px rgba(0,0,0,.65);animation:xh-len .25s ease-out}
+#xh-moi article{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px;border:1px solid var(--vang);border-radius:10px;background:rgba(14,24,30,.97);box-shadow:0 10px 40px rgba(0,0,0,.65);animation:xh-len .25s ease-out}
 #xh-moi article img{width:46px;height:46px;border-radius:50%;object-fit:cover;object-position:50% 0}
 #xh-moi article p{flex:1 1 180px;margin:0;font-size:16px}
 #xh-moi article button{flex:1 1 90px;padding:6px 16px}

@@ -1,4 +1,5 @@
 // Bảng thông tin khi chạy, tên trên đầu đối thủ
+import {CHAN_DUNG} from './portraits/index.js';
 export function hud(game) {
   const {RC, $, veNut, me, gio, cl} = game;
 
@@ -12,7 +13,7 @@ export function hud(game) {
   });
   const cham = RC.map(r => {
     const e = document.createElement('i');
-    e.style.background = r.mau;
+    e.style.setProperty('--m', r.mau);
     if (!r.i)
       e.className = 'toi';
     $('duong').append(e);
@@ -33,17 +34,28 @@ export function hud(game) {
     $('ht').style.setProperty('--p', me.toc / 4);
     $('hk').hidden = !me.kh;
     $('conl').textContent = Math.max(0, Math.round(game.M.b - me.m)) + ' m';
-    RC.forEach((r, i) => cham[i].style.left = cl((r.m - game.M.a) / (game.M.b - game.M.a), 0, 1) * 100 + '%');
+    RC.forEach((r, i) => {
+      cham[i].style.left = cl((r.m - game.M.a) / (game.M.b - game.M.a), 0, 1) * 100 + '%';
+      if (r.anh && cham[i].anh != r.anh.id)
+        cham[i].style.backgroundImage = `url("${CHAN_DUNG[cham[i].anh = r.anh.id]}")`;
+    });
+    $('duong').style.setProperty('--p', cl((me.m - game.M.a) / (game.M.b - game.M.a), 0, 1));
     const g = $('giua');
     if (game.pha == 'dem') {
       const n = Math.ceil(game.dem - .6);
       g.className = 'choi so';
-      g.innerHTML = '<b></b>';
-      g.firstChild.textContent = n > 0 ? n : 'Chạy!';
+      const so = n > 0 ? n + '' : 'Chạy!';
+      if (g.textContent != so) { // chỉ dựng lại khi đổi số, để chữ bật ra đúng một lần
+        g.innerHTML = '<b></b>';
+        g.firstChild.textContent = so;
+      }
     } else if (me.st > 0) {
       g.className = 'choi so xau';
-      g.innerHTML = '<b></b><span>Hồi sinh sau</span>';
-      g.firstChild.textContent = Math.ceil(me.st);
+      const so = Math.ceil(me.st) + '';
+      if (g.firstChild?.textContent != so || g.childNodes.length < 2) {
+        g.innerHTML = '<b></b><span>Hồi sinh sau</span>';
+        g.firstChild.textContent = so;
+      }
     } else {
       g.className = 'choi';
       if (g.firstChild)
@@ -52,5 +64,5 @@ export function hud(game) {
   };
 
   game.veHud = veHud;
-  Object.assign(game, {nhan, cham});
+  Object.assign(game, {nhan, cham, chanDung: CHAN_DUNG});
 }

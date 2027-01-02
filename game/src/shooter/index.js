@@ -5,6 +5,7 @@ import {KHU_DAU} from '../data/tracks.js';
 import {DONGGOI} from '../graphics/mesh-packing.js';
 import {choNhe, veNhe} from './light-render.js';
 import {SUC, napXong} from '../graphics/device.js';
+import {bongNang} from '../graphics/sun-shadow.js';
 import {napDauSi, DauSi} from './fighter-model.js';
 import {BOM, DOI, HOA_TIEN, KHAU, MUC, O_TO, SUNG, sungCua} from './rules.js';
 import {hinhSung} from './gun-models.js';
@@ -497,6 +498,16 @@ export async function vaoBanSung(dungCanh, san) {
       if (!tren) r.pitch += tot[1] * Math.min(1, dt * 5); // đã trúng người thì để yên cao thấp, cho nhắm đầu
     }
   };
+  // bóng nắng đúng dáng người (graphics/sun-shadow.js)
+  const NANG_XA = SUC ? 14 : 48, nO = new T.Vector3(), nN = new T.Vector3();
+  const nang = (h, hien, x = 0, y = 0, z = 0) => {
+    h.nang ??= bongNang(canh.DP.SUN).gan(h.root);
+    if (hien) {
+      const c = (a, b) => khu.nen.cao(x + a, z + b) ?? y;
+      nN.set(c(-.6, 0) - c(.6, 0), 1.2, c(0, -.6) - c(0, .6)).normalize();
+    }
+    h.nang.theo(hien, nO.set(x, y, z), nN);
+  };
   const veNguoi = dt => {
     for (const q of tuong) q.h.root.visible = false;
     let n = 0;
@@ -520,6 +531,7 @@ export async function vaoBanSung(dungCanh, san) {
         if (r.guc >= 0) g.rotation.x = .22; // gục: quỳ, người đổ về trước
         h.gop = 0;
       } else if (r.chet >= 0) g.position.y += .13;
+      nang(h, d < NANG_XA && !r.xe, r.x, r.y, r.z);
       if (r.xe)
         continue;
       m0.makeTranslation(r.x, r.y + .05, r.z);
@@ -669,6 +681,7 @@ export async function vaoBanSung(dungCanh, san) {
       xeHinh.an();
       bong.count = man == 'menu' ? tuong.length : 0;
       if (bong.count) {
+        for (const {h} of tuong) { const p = h.root.position; nang(h, true, p.x, p.y, p.z); }
         tuong.forEach((q, i) => bong.setMatrixAt(i, m0.makeTranslation(q.h.root.position.x, q.h.root.position.y + .03, q.h.root.position.z)));
         bong.instanceMatrix.needsUpdate = true;
       }

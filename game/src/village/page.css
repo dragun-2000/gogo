@@ -28,7 +28,7 @@ body[data-p=xa]>canvas:active{cursor:grabbing}
 #xa-am.tat .t{display:block}
 #xa-nho{width:140px;height:140px;border-radius:50%;border:3px solid var(--vang);box-shadow:0 0 0 3px #5d3f1d,0 4px 16px rgba(0,0,0,.5);cursor:pointer}
 #xa-duoi{left:50%;bottom:calc(22px + var(--ab));transform:translateX(-50%);justify-items:center;width:max-content;max-width:calc(100vw - 24px)}
-#xa-che{display:flex;padding:3px;border:1px solid var(--vien);border-radius:26px;background:rgba(27,17,12,.9)}
+#xa-che{display:flex;padding:3px;border:1px solid var(--vien);border-radius:26px;background:rgba(14,24,30,.9)}
 #xa #xa-che button{display:flex;gap:8px;align-items:center;border:0;border-radius:22px;padding:4px 18px;background:none;font-size:16px}
 #xa-che svg{width:20px;height:20px;flex:none}
 #xa #xa-che [aria-pressed=true]{background:var(--vang);color:#2a1708}

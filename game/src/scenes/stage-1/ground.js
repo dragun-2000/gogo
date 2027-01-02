@@ -148,7 +148,7 @@ export function matDat(canh) {
   const cut = (a, b, n, f) => { for (let i = a; i < b; i += n)
     f(i, Math.min(b, i + n)); } ;
   const aM = DP.duong(M('#fff', {normalMap: DP.nhua.normalMap, map: asph, side: T.DoubleSide}));
-  const dM = M('#fff', {normalMap: DP.datL.normalMap, map: dirt, side: T.DoubleSide});
+  const dM = DP.leDat(M('#fff', {normalMap: DP.datL.normalMap, map: dirt, side: T.DoubleSide}));
   for (const [a, b] of seg)
     cut(a, b, 60, (i, j) => {
       rib(i, j, OF, (x, y) => H(x, y), gM);

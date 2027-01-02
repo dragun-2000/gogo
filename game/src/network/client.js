@@ -53,7 +53,7 @@ export function khach(game) {
       r.doi = d + 1;
       r.nguoi = !j;
       r.mau = DOI[d].mau;
-      cham[j].style.background = r.mau;
+      cham[j].style.setProperty('--m', r.mau);
       if (j)
         nhan[j - 1].style.setProperty('--m', r.mau);
     }

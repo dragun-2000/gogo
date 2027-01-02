@@ -134,6 +134,7 @@ export async function napSan(canh) {
     let m, q;
     if (k == 'bui0') m = DP.bui0(tam());
     else if (k == 'duong') m = DP.duong(tam());
+    else if (k == 'ledat') m = DP.leDat(tam());
     else if (k == 'nf') canh.nfix(m = tam());
     else if (q = /^tg([\d.]+)_([\d.]+)$/.exec(k)) m = DP.tuong('#fff', +q[1], +q[2]);
     else if (q = /^dat([\d.]+)$/.exec(k)) m = DP.datM(tam(), q[1]);

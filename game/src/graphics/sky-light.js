@@ -18,7 +18,7 @@ export function troiNang(dh) {
     uniforms: {S: {value: SUN}, N: {value: NT}, E: {value: 0}},
     vertexShader: 'varying vec3 d;void main(){d=(modelMatrix*vec4(position,0.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader: `uniform vec3 S;uniform sampler2D N;uniform float E;varying vec3 d;
-void main(){vec3 n=normalize(d);float h=max(n.y,0.);vec3 c=mix(vec3(.60,.75,.92),vec3(.10,.29,.68),pow(h,.55));c=mix(c,vec3(.80,.86,.90),exp(-h*9.)*.75);float s=max(dot(n,S),0.);c+=vec3(1.,.86,.62)*(pow(s,6.)*.10+pow(s,60.)*.25);
+void main(){vec3 n=normalize(d);float h=max(n.y,0.);vec3 c=mix(vec3(.40,.64,.95),vec3(.07,.25,.68),pow(h,.55));c=mix(c,vec3(.74,.86,.95),exp(-h*9.)*.72);float s=max(dot(n,S),0.);c+=vec3(1.,.86,.62)*(pow(s,6.)*.10+pow(s,60.)*.25);
 vec2 p=n.xz/(n.y+.16);float a=texture2D(N,p*.055).r*.62+texture2D(N,p*.17+.3).g*.28+texture2D(N,p*.6).a*.10,b=texture2D(N,p*.055+S.xz*.012).r*.62+texture2D(N,p*.17+.3+S.xz*.03).g*.28+.05;float m=smoothstep(.47,.60,a)*smoothstep(.015,.16,n.y);vec3 k=mix(vec3(.62,.67,.74),vec3(1.12,1.09,1.04),clamp(.62+(a-b)*5.,0.,1.));k+=pow(s,8.)*.25;c=mix(c,k,m*.88);
 if(E>.5){c=mix(c,vec3(dot(c,vec3(.3,.5,.2)))*vec3(1.03,1.,.95),.5);c+=vec3(9.,8.,6.4)*pow(s,900.);c=mix(vec3(.17,.17,.11),c,smoothstep(-.06,.03,n.y));}gl_FragColor=vec4(c,1.);
 #include <tonemapping_fragment>

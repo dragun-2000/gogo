@@ -1,15 +1,16 @@
-// Cờ X O nhập vai: hai con giáp đứng trên bục trống giữa hồ sen, ném còn vào ô, quả còn hóa thành quân cờ. Thắng thì linh thú chạy dọc hàng quân.
+// Cờ X O nhập vai: hai con giáp đứng trên bục trống giữa hồ sen, cầm quân cờ ném vào ô. Thắng thì linh thú chạy dọc hàng quân.
 // Bàn không giới hạn: đánh tới đâu phiến đá nổi lên tới đó, hai bục và cảnh quanh hồ dạt ra theo. Kéo để dời bàn, lăn chuột hoặc chụm ngón để phóng.
-// Luật ở rules.js, cảnh ở arena.js, quân cờ và hạt sáng ở pieces.js, khung chữ ở view.js. Nhân vật, linh thú, tiếng mượn của nem-con/.
+// Luật ở rules.js, cảnh ở arena.js, quân cờ ở pieces.js, cử động nhân vật ở acting.js, khung chữ ở view.js. Nhân vật, linh thú, tiếng mượn của nem-con/.
 import * as T from 'three';
 import {canhBoVe, napXong, SUC} from '../graphics/device.js';
-import {NguoiNem, napNguoiNem} from '../nem-con/fighter.js';
+import {napNguoiNem} from '../nem-con/fighter.js';
 import {NV} from '../nem-con/rules.js';
 import {napMotThu} from '../nem-con/spirit-view.js';
 import {amThanh} from '../nem-con/sound.js';
 import {KGIAP} from '../nem-con/zodiac.js';
+import {CO_TAY, NguoiCo, NHA} from './acting.js';
 import {dungSan} from './arena.js';
-import {dungQuan, hieuUng, MAU} from './pieces.js';
+import {dungQuan, MAU, vachThang} from './pieces.js';
 import {banMoi, cua, dat, ketQua, ketTran, khoa, mayDi, trongKhung} from './rules.js';
 import {khungXO} from './view.js';
 
@@ -21,7 +22,7 @@ const KHOA = 'chaybay.xo', doc = () => { try { return JSON.parse(localStorage.ge
 
 export async function vaoCoXO() {
   await window.TAI.duLieu;
-  await window.TAI.buoc('san', 'Dựng sân cờ giữa hồ');
+  await window.TAI.buoc('san', 'Dựng sân cờ đêm hội');
   const cu = doc(), hop = (v, L, m) => L.includes(v) ? v : m;
   const chon = {ai: [hop(cu.ai?.[0], KGIAP, 'dan'), hop(cu.ai?.[1], KGIAP, 'thin')], che: hop(cu.che, ['may', 'hai'], 'may'), muc: hop(cu.muc, ['de', 'vua', 'kho'], 'vua'), nhin: hop(cu.nhin, ['vai', 'cao'], matchMedia('(pointer:coarse)').matches ? 'cao' : 'vai')};
   if (chon.ai[0] == chon.ai[1]) chon.ai[1] = KGIAP.find(k => k != chon.ai[0]);
@@ -31,12 +32,14 @@ export async function vaoCoXO() {
   R.shadowMap.enabled = true;
   R.shadowMap.type = T.PCFShadowMap;
   R.toneMapping = T.ACESFilmicToneMapping;
-  R.toneMappingExposure = 1.08;
+  R.toneMappingExposure = 1.05;
   R.domElement.setAttribute('aria-label', 'Sân cờ X O');
   document.body.append(R.domElement);
   canhBoVe(R.domElement);
   const S = new T.Scene(), cam = new T.PerspectiveCamera(50, 1, .2, 700);
-  const san = dungSan(S, R), {moi: quanMoi, nam} = dungQuan(), quanNam = nam(S), hat = hieuUng(S);
+  cam.layers.enable(1); // lớp 1: thứ không soi bóng xuống hồ (arena.js)
+  R.info.autoReset = false; // một khung vẽ nhiều lượt (bóng đổ, bóng hồ), đếm gộp
+  const san = dungSan(S, R), {moi: quanMoi, nam} = dungQuan(), quanNam = nam(S), vach = vachThang(S);
   const am = amThanh({get: k => { try { return localStorage.getItem('chaybay.xo.' + k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem('chaybay.xo.' + k, v); } catch {} }});
 
   // ---- đồng hồ: mọi chuyển động chạy theo khung hình, chay() xong thì trả lời
@@ -60,15 +63,16 @@ export async function vaoCoXO() {
     if (chon.ai[i] != k || q.k == k) return;
     q.h?.bo();
     q.k = k;
-    q.h = new NguoiNem(kho, k, i ? 'do' : 'xanh');
+    q.h = new NguoiCo(kho, k, i ? 'do' : 'xanh');
     q.h.mesh.castShadow = true;
+    q.h.mesh.layers.set(1);
+    q.h.qua.layers.disableAll(); // quả còn của trò Ném còn: chỉ mượn chỗ cầm, không vẽ
+    q.h.chao();
     q.h.root.position.copy(choDung(q));
     S.add(q.h.root);
-    bui(q);
   };
-  const bui = q => { const p = choDung(q); hat.bui(p.x, q.cao + .6, p.z, MAU[q.i], 30); };
   await Promise.all([0, 1].map(datNguoi));
-  const qua = ['xanh', 'do'].map(k => { const e = new T.Mesh(kho.qua[k].g, kho.qua[k].m); e.scale.setScalar(1.7); e.visible = false; e.castShadow = true; S.add(e); return e; });
+  const con = [0, 1].map(i => { const g = quanMoi(i); g.visible = false; S.add(g); return g; }), bay = [null, null]; // con: quân cờ mỗi bên đang cầm; bay: đã rời tay thì {p, q, co}
 
   // ---- máy quay
   let W = 1, H = 1;
@@ -85,7 +89,7 @@ export async function vaoCoXO() {
     cam.updateMatrixWorld();
   };
   const doc_ = () => H > W;
-  const NGHIENG = {vai: .6, cao: 1.02}; // góc nhìn xuống: sau lưng nhân vật, hoặc từ trên cao cho dễ chọn ô
+  const NGHIENG = {vai: .54, cao: 1.02}; // góc nhìn xuống: sau lưng nhân vật, hoặc từ trên cao cho dễ chọn ô
   const gocChoi = xa => {
     const a = NGHIENG[chon.nhin];
     return {P: V(tam.x1, .2 + Math.sin(a) * xa, tam.z1 + Math.cos(a) * xa), Q: V(tam.x1, .2, tam.z1), fov: doc_() ? 54 : 46, ox: 0, oy: doc_() ? -H * .02 : H * .01};
@@ -97,7 +101,7 @@ export async function vaoCoXO() {
     tam.x1 = tam.z1 = 0;
     for (xaVua = 7; xaVua < 40; xaVua += .25) {
       lenMay(gocChoi(xaVua), {x: 0, y: 0});
-      if ([[-b, -b], [b, -b], [-b, b], [b, b]].every(([x, z]) => { pq.set(x, 0, z).project(cam); return Math.abs(pq.x) < .97 && pq.y > (chon.nhin == 'vai' ? -.72 : -.9) && pq.y < .72; })) break;
+      if ([[-b, -b], [b, -b], [-b, b], [b, b], ...(chon.nhin == 'vai' ? [[-2.3, 7.4]] : [])].every(([x, z]) => { pq.set(x, 0, z).project(cam); return Math.abs(pq.x) < .97 && pq.y > (chon.nhin == 'vai' ? z > b ? -1.02 : -.72 : -.9) && pq.y < .72; })) break;
     }
     Object.assign(tam, {x1, z1});
   };
@@ -143,7 +147,6 @@ export async function vaoCoXO() {
     const d = Math.min(devicePixelRatio, SUC ? 1.6 : 2);
     R.setPixelRatio(d);
     R.setSize(W, H);
-    hat.co(H * d / 2);
     tinhXa();
   };
 
@@ -154,7 +157,7 @@ export async function vaoCoXO() {
   san.moi(b.khung);
   const cuaNguoi = q => chon.che == 'hai' || !q;
   const ma = [0, 1].map(i => { const g = quanMoi(i); g.userData.mo(.5); g.visible = false; g.traverse(e => { e.castShadow = false; }); S.add(g); return g; }); // bóng mờ báo quân sẽ đặt
-  const NGA = .2, CO = .66, CAO = .16 + .42 * Math.sin(NGA); // quân hơi ngả về phía người xem; CO: cỡ quân trong ô một mét
+  const NGA = .2, CO = .7, CAO = .17 + .44 * Math.sin(NGA); // quân hơi ngả về phía người xem; CO: cỡ quân trong ô một mét
   const qN = new T.Quaternion().setFromEuler(new T.Euler(-Math.PI / 2 + NGA, 0, 0));
   const xepNam = () => { const D = [[], []]; for (const [x, z] of b.cac) if (!quan.has(khoa(x, z))) D[cua(b, x, z)].push(new T.Matrix4().compose(V(x, CAO, z), qN, V(CO, CO, CO))); quanNam.dat(D); };
   const nhac = (x, z) => { // lấy quân đang nằm yên ra cho động đậy được
@@ -167,32 +170,36 @@ export async function vaoCoXO() {
     return g;
   };
   const choNam = m => { quan.get(m)?.userData.bo(); quan.delete(m); xepNam(); };
-  const xoaBan = () => { quan.forEach(q => q.userData.bo()); quan.clear(); hat.noi([0, 0], [1, 0], 0); thuDang?.e.removeFromParent(); thuDang = null; b.cac = []; xepNam(); };
+  const xoaBan = () => { quan.forEach(q => q.userData.bo()); quan.clear(); vach([0, 0], [1, 0], 0); thuDang?.e.removeFromParent(); thuDang = null; b.cac = []; xepNam(); };
   // dấu dưới quân vừa đặt và dưới ô đang trỏ
   const gDau = new T.RingGeometry(.4, .47, 4, 1, Math.PI / 4).rotateX(-Math.PI / 2), mDau = () => new T.MeshBasicMaterial({transparent: true, depthWrite: false});
   const [dauCuoi, dauTro] = [0, 1].map(() => { const e = new T.Mesh(gDau, mDau()); e.visible = false; S.add(e); return e; });
+  const qTam = new T.Quaternion(), Y = V(0, 1, 0), Z = V(0, 0, 1);
   const nem = async ([x, z], v) => {
     const q = nguoi[b.luot], phia = b.luot, p = choDung(q);
     nhinToi(x, z);
     const huong = Math.atan2(x - p.x, z - p.z);
     q.yawDich = Math.atan2(Math.sin(huong - goc0(q)), Math.cos(huong - goc0(q)));
-    await chay(.26, k => { q.luc = k; });
+    q.nhin = V(x, .2, z);
+    q.h.nem();
+    await chay(NHA, k => { q.luc = kep(k * 1.25, .01); });
     if (v != lan) return;
     q.luc = 0;
     q.giat = 1;
     am.keu('nang');
-    const e = qua[phia], a = q.h.root.localToWorld(q.h.nong.clone()), d = V(x, .25, z), xa = a.distanceTo(d);
-    e.visible = true;
-    await chay(Math.min(.75, .34 + xa * .022), k => {
-      e.position.lerpVectors(a, d, k).y += Math.sin(k * Math.PI) * Math.min(4, 1.2 + xa * .14);
-      e.rotation.set(k * 11, k * 5, 0);
-      hat.vet(e.position.x, e.position.y, e.position.z, phia);
+    // chính quân cờ rời tay: lớn dần, vừa xoay vừa lật, tới nơi thì nằm đúng hướng trong ô
+    const cam_ = con[phia], a = cam_.position.clone(), d = V(x, CAO, z), xa = a.distanceTo(d), cao = Math.min(3, .8 + xa * .12), q0 = cam_.quaternion.clone(), truc = V(z - a.z, 0, a.x - x).normalize(), e = bay[phia] = {p: a.clone(), q: q0.clone(), co: CO_TAY};
+    for (const n of nguoi) n.nhin = e.p; // cả hai dõi theo
+    await chay(Math.min(.95, .42 + xa * .03), k => {
+      e.p.lerpVectors(a, d, k).y += 4 * k * (1 - k) * cao;
+      e.q.copy(q0).slerp(qN, em(k)).premultiply(qTam.setFromAxisAngle(truc, k * 12.566)).multiply(qTam.setFromAxisAngle(Z, k * 12.566));
+      e.co = CO_TAY + (CO - CO_TAY) * em(k * 1.3);
     });
-    e.visible = false;
+    bay[phia] = null;
     if (v != lan) return;
     const noi = dat(b, x, z), g = nhac(x, z), m = khoa(x, z);
-    Object.assign(g.userData, {to: 0, sang1: 1});
-    hat.dap(x, .2, z, phia);
+    Object.assign(g.userData, {to: 0, sang1: 0});
+    san.nen(x, z);
     am.keu('roi');
     am.keu(phia ? 'doi' : 'nhat', .6);
     dauCuoi.visible = true;
@@ -203,11 +210,18 @@ export async function vaoCoXO() {
       am.keu('nang', .6);
     }
     q.yawDich = 0;
-    await chay(.36, k => { g.userData.to = k < .001 ? 0 : nay(k); g.userData.xoay = (1 - em(k)) * 5; g.userData.cao = Math.sin(k * Math.PI) * .5; g.userData.sang1 = 1 - k; });
+    // chạm đá: bẹp nhẹ, nảy lên rồi nằm yên
+    await chay(.38, k => {
+      const u = g.userData;
+      u.to = 1;
+      u.cao = Math.abs(Math.sin(k * Math.PI * 2)) * .16 * (1 - k) ** 2;
+      u.bep = Math.cos(k * Math.PI * 4) * (1 - k) ** 2 * .2;
+    });
     if (v == lan) choNam(m);
+    for (const n of nguoi) n.nhin = null;
   };
   const chonO = () => new Promise(r => { choChon = r; });
-  const ngat = () => { lan++; choChon = null; tro = null; dauCuoi.visible = false; for (const q of nguoi) Object.assign(q, {luc: 0, giat: 0, mung: false, cuiDich: 0, yawDich: 0}); qua.forEach(e => { e.visible = false; }); };
+  const ngat = () => { lan++; choChon = null; tro = null; dauCuoi.visible = false; for (const q of nguoi) Object.assign(q, {luc: 0, giat: 0, mung: false, cuiDich: 0, yawDich: 0, nhin: null}); bay.fill(null); };
 
   const mungThang = async (k, v) => {
     const q = nguoi[k.ai], a = k.hang[0], c = k.hang.at(-1), nguoiThang = cuaNguoi(k.ai), L = k.hang.map(h => nhac(...h));
@@ -215,7 +229,7 @@ export async function vaoCoXO() {
     benThang = k.ai;
     Object.assign(tam, {x: (a[0] + c[0]) / 2, z: (a[1] + c[1]) / 2, xa: Math.min(tam.xa, .85)});
     am.keu(nguoiThang ? 'gianh' : 'mat');
-    await chay(.55, t => { hat.noi(a, c, em(t), MAU[k.ai]); L.forEach(g => { g.userData.sang1 = t; }); });
+    await chay(.55, t => { vach(a, c, em(t), MAU[k.ai]); L.forEach(g => { g.userData.sang1 = t; }); });
     const t = await Promise.race([napThu(chon.ai[k.ai]), nghi(1.5)]); // mạng chậm thì bỏ qua linh thú, không bắt chờ
     if (v != lan) return;
     am.keu('trong');
@@ -228,13 +242,12 @@ export async function vaoCoXO() {
         t.e.rotation.set(Math.sin(pha * 2) * t.nhun * .5, Math.atan2(ux, uz), 0);
         t.e.scale.setScalar(t.to * .8 * Math.min(1, n * 7, (1 - n) * 7));
       }
-      hat.vet(x, .5, z, k.ai);
       for (const g of L) { // linh thú chạy tới đâu, quân bật lên tới đó
         const u = g.userData;
         if (!daBay.has(g) && (u.x - a[0]) * ux + (u.z - a[1]) * uz < l + .6) {
           daBay.add(g);
           am.keu('san');
-          hat.dap(u.x, .3, u.z, k.ai);
+          san.nen(u.x, u.z);
           chay(.7, m => { u.cao = Math.sin(m * Math.PI / 2) * .8; u.xoay = em(m) * 6.283; });
         }
       }
@@ -245,9 +258,6 @@ export async function vaoCoXO() {
     q.mung = true;
     q.caoDich = .55;
     nguoi[1 - k.ai].cuiDich = 1;
-    const s = q.s, p = choDung(q);
-    const phao = async () => { for (let i = 0; i < 5 && v == lan; i++) { hat.phao(p.x + (i % 2 ? 3 : -5) + Math.random() * 2, 5.5 + Math.random() * 3, p.z + s * (7 + Math.random() * 3), [MAU[k.ai], '#ff7a9c', '#8fd0ff'][i % 3]); am.keu('phao', .55); await nghi(.42); } };
-    phao();
     await quay('thang', 1.3);
   };
 
@@ -422,6 +432,7 @@ export async function vaoCoXO() {
   // ---- mỗi khung hình
   const goc0 = q => q.s > 0 ? Math.PI : 0; // quay mặt vào bàn cờ
   let truoc = 0, tg = 0;
+  const v1 = V();
   const veNguoi = (q, dt) => {
     if (!q.h) return;
     const m = 1 - Math.exp(-dt * 5), menu = K.moBang, r = q.h.root;
@@ -435,16 +446,29 @@ export async function vaoCoXO() {
     san.buc[q.i].position.set(p.x, q.cao, p.z);
     r.position.x = p.x;
     r.position.z = p.z;
-    r.position.y = q.cao + (q.mung ? Math.abs(Math.sin(tg * 5.5)) * .28 : 0);
+    r.position.y = q.cao + q.h.nhay;
     r.rotation.y = goc0(q) + q.yaw + q.quayMat * (Math.PI + .12);
-    q.h.dang({dt, vx: 0, vz: 0, pitch: q.pitch, h: q.mung ? r.position.y - q.cao : 0, luc: q.luc, giat: q.giat, nap: -1, khien: 0, da: null, chet: -1, dan: 1, cui: q.cui, mung: q.mung, mat: false});
+    const toi = gocCu == 'choi' && b.luot == q.i, nhin = menu || q.mung ? null : q.nhin || (toi && tro ? v1.set(tro[0], .2, tro[1]) : b.cac.length ? v1.set(b.cac.at(-1)[0], .2, b.cac.at(-1)[1]) : v1.set(tam.x1, .2, tam.z1));
+    r.rotation.y += q.h.xoayTron;
+    q.h.dang({dt, vx: 0, vz: 0, pitch: q.pitch, luc: q.luc, giat: q.giat, nap: -1, khien: 0, da: null, chet: -1, dan: 1, cui: q.cui, mung: q.mung, mat: false, nhin, vai: menu ? '' : choChon || gocCu == 'choi' ? toi ? 'nghi' : 'cho' : ''});
+    // quân cờ: trên tay, đang bay, hoặc vừa ném xong thì một lát sau mới lấy quân mới
+    const c = con[q.i], e = bay[q.i], t = q.h.tNem - NHA;
+    c.visible = !!e || t < .03 || t > .6;
+    if (e) { c.position.copy(e.p); c.quaternion.copy(e.q); c.scale.setScalar(e.co); } else {
+      r.updateMatrixWorld();
+      q.h.qua.getWorldPosition(c.position);
+      q.h.qua.getWorldQuaternion(c.quaternion);
+      if (!q.i) c.quaternion.multiply(qTam.setFromAxisAngle(Z, Math.PI / 4)); // X: nắm một cánh
+      c.scale.setScalar(CO_TAY * (t > .6 ? nay(kep((t - .6) * 4, .01)) : 1));
+    }
   };
   const veQuan = () => {
     for (const g of quan.values()) {
       const u = g.userData;
       g.position.set(u.x, CAO + u.cao, u.z);
       g.quaternion.setFromAxisAngle(Y, u.xoay).multiply(qN);
-      g.scale.setScalar(Math.max(.001, u.to * CO));
+      const n = Math.max(.001, u.to * CO), bep = u.bep || 0;
+      g.scale.set(n * (1 + bep * .5), n * (1 + bep * .5), n * (1 - bep)); // z của quân là chiều dày
       u.sang(u.sang1 + (u.sang1 > .9 ? Math.sin(tg * 7) * .25 : 0));
     }
     const hien = !!choChon && !!tro && cua(b, ...tro) < 0;
@@ -459,9 +483,8 @@ export async function vaoCoXO() {
       dauTro.material.color.set(MAU[k]);
     });
     dauCuoi.material.opacity = .65 + Math.sin(tg * 4) * .3;
-    san.mach.set('#8ff5dc').multiplyScalar(.95 + Math.sin(tg * 1.6) * .18);
+    san.mach.set('#ffb648').multiplyScalar(1 + Math.sin(tg * 1.6) * .22);
   };
-  const Y = V(0, 1, 0);
   const khung = ms => {
     requestAnimationFrame(khung);
     const dt = Math.min(.05, (ms - truoc) / 1000 || 0);
@@ -479,13 +502,12 @@ export async function vaoCoXO() {
     san.nhip(dt, {x: tam.x1, z: tam.z1}, kep(xaVua * tam.xa1 * .62, 9, 30));
     for (const q of nguoi) veNguoi(q, dt);
     veQuan();
-    hat.tam(tam.x1, tam.z1);
-    hat.nhip(dt);
     // kéo thì theo tay; đổi góc máy thì trả về giữa
     keo.x1 += (keo.x - keo.x1) * (1 - Math.exp(-dt * 12));
     keo.y1 += (keo.y - keo.y1) * (1 - Math.exp(-dt * 12));
     datMay();
     lenMay(may, {x: keo.x1 + (gocCu == 'chuan' ? Math.sin(tg * .25) * .16 : 0), y: keo.y1});
+    R.info.reset();
     R.render(S, cam);
   };
   addEventListener('resize', co);
@@ -495,7 +517,7 @@ export async function vaoCoXO() {
   requestAnimationFrame(khung);
 
   window.XO = { // cho công cụ kiểm tra
-    K, R, san, cam, chon, nguoi, quay, may, tam, hat, quanMoi, S,
+    K, R, san, cam, chon, nguoi, quay, may, tam, con, quanMoi, S,
     ghim(P, Q, fov) { quay('choi', 0); GOC.choi = () => ({P: V(...P), Q: V(...Q), fov, ox: 0, oy: 0}); }, // chụp ảnh bìa
     get b() { return b; }, get cho() { return !!choChon; }, get diem() { return diem; }, get van() { return van; },
     oManHinh

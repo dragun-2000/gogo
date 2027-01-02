@@ -93,7 +93,7 @@ export const MAN = [
     ['#hb-chu', 'Bấm đây để xem chữ.']
   ]},
   {ma: 'xo', o: '#xo-bang', b: [
-    ['#xo-luat', 'Ném còn vào ô, xếp đủ năm quân thẳng hàng là thắng.'],
+    ['#xo-luat', 'Ném quân vào ô, xếp đủ năm quân thẳng hàng là thắng.'],
     ['#xo-hai', 'Chọn đấu với máy, hoặc hai người chơi chung một máy.'],
     ['#xo-vao', 'Bấm đây để bắt đầu.']
   ]}

@@ -189,6 +189,8 @@ export function cayQuanhThac(canh) {
     botT.offset.y = -(t * .55) % 1;
     guong.w.rotation.z = -t * .55;
     canh.songT.offset.y = t * .035 * canh.songH % 1;
+    if (canh.songU)
+      canh.songU.value = t;
   };
   Object.assign(canh, {nuoc});
 }

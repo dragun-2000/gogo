@@ -17,17 +17,17 @@ const chup = async (ten, w, h, P, Q, fov) => {
       const X = [[-1, 3], [0, 2], [1, 1], [2, 0], [3, -1], [-2, 1], [2, 3]], O = [[0, 1], [1, 0], [2, 1], [3, 1], [1, -2], [-1, 0]];
       for (const [b, L] of [[0, X], [1, O]]) for (const [x, z] of L) {
         const g = XO.quanMoi(b);
-        g.position.set(x, .34, z);
-        g.rotation.set(-Math.PI / 2 + .4, 0, 0);
-        g.scale.setScalar(.72);
-        g.userData.sang(b ? 0 : .35);
+        g.position.set(x, .257, z);
+        g.rotation.set(-Math.PI / 2 + .2, 0, 0);
+        g.scale.setScalar(.7);
         XO.S.add(g);
       }
       XO.nguoi[1].quayMat = 0;
+      XO.nguoi[0].h.tChao = .5; // đang vẫy chào
       XO.ghim(${JSON.stringify(P)}, ${JSON.stringify(Q)}, ${fov});
       chayKhung(2); return 0; })()`);
     await cho(300);
     await p.anh(path.join(RA, ten + '.png'));
   } finally { await b.dong(); }
 };
-await Promise.all([chup('tic-tac-toe', 1600, 900, [-.9, 3.9, 13.6], [0, 1.4, 3.4], 37), chup('tic-tac-toe-tall', 1080, 1620, [-1.3, 3.9, 13.2], [-.7, 1.3, 4], 46)]);
+await Promise.all([chup('tic-tac-toe', 1600, 900, [-.7, 3.7, 13.4], [.1, 1.9, 3.4], 40), chup('tic-tac-toe-tall', 1080, 1620, [-1.3, 3.7, 13.2], [-.7, 2.1, 4], 50)]);

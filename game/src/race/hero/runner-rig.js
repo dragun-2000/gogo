@@ -44,7 +44,7 @@ export function nguoiChay(game) {
     bong.renderOrder = 2;
     scene.add(bong);
     scene.add(g);
-    const cot = new T.Mesh(cy(.55, .55, 2.6, 28).translate(0, 1.3, 0), new T.MeshBasicMaterial({
+    const cot = new T.Mesh(new T.CylinderGeometry(.74, .56, 1.9, 32, 1, true).translate(0, .95, 0), new T.MeshBasicMaterial({
       color: q.mau, transparent: true, opacity: 0, side: 2, depthWrite: false, blending: T.AdditiveBlending,
       alphaMap: cotT
     }));
@@ -90,6 +90,8 @@ export function nguoiChay(game) {
   const cotT = cv(4, 64, (c, w, h) => {
     const g = c.createLinearGradient(0, 0, 0, h);
     g.addColorStop(0, '#000');
+    g.addColorStop(.55, '#1c1c1c');
+    g.addColorStop(.86, '#787878');
     g.addColorStop(1, '#fff');
     c.fillStyle = g;
     c.fillRect(0, 0, w, h);

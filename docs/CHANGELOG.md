@@ -2,6 +2,27 @@
 
 Việc đã làm, số đo và lý do chọn, mới ở trên. Mỗi mục ghi theo lúc nó được viết: các dòng "chờ duyệt", "chưa đưa lên web" có thể đã cũ. Việc còn dở hiện nay: `IN-PROGRESS.md`.
 
+## Làm đẹp đường đua, nhân vật, bảng điều khiển và trang chọn (02/01/2027)
+
+Theo lời người dùng: bản đồ, nhân vật, hiệu ứng và bảng hiển thị còn xấu. **Chưa commit, chưa đưa lên web.**
+
+- Ánh sáng chung của đua, Shoot, Linh Thú (`shooter/light-render.js`): nắng ấm, bóng râm lạnh, mây và trời mới, sương xa ngả theo nắng. Người có bóng nắng đổ xuống đất (`graphics/sun-shadow.js`).
+- Sông có sóng, bọt, lòng sâu (`graphics/water.js`). Cỏ mọc lấn mép đường (`leDat` ở `building-materials.js`).
+- Máy tính có thêm bóng góc và quầng sáng nhẹ (`graphics/sharpen.js`), ở đường đua chỉ bật khi card còn dư sức. Điện thoại không có hai phần này.
+- Trâu nặn lại một khối liền. Vệt gió vuốt nhọn; bỏ vệt của người chạy sau lưng vì nó thành mảng sơn trên đường.
+- Khi đua: thẻ hạng đỏ vàng, thanh đường đua ở giữa có chân dung từng người, nút tròn chỉ có hình, ba chiêu to hơn. Tên trên đầu không đè nhau. Bảng kết quả có chân dung.
+- Trang chọn có nền ảnh sáng, thẻ to bo tròn. Màu bảng đổi từ nâu sang xanh đêm. Chụp lại ảnh năm đường đua.
+- Đo lúc nặng nhất trên máy đang làm, khung giữa: máy tính từ 15,2 lên 18,5 ms (vẽ 880 nghìn điểm ảnh thay vì 410 nghìn, máy đuối thì tự tụt về mức cũ); giả điện thoại từ 13,7 lên 15,3 ms.
+
+## Cờ X O: làm lại hình và cử động (02/01/2027)
+
+Theo lời người dùng: cảnh cũ xấu; không dùng hiệu ứng màu mè gây lag mà nâng cử động, chi tiết nhân vật và quân cờ; ném chính quân cờ thay quả còn. **Chưa đưa lên web.** Chi tiết: `TIC-TAC-TOE.md`.
+
+- Cảnh mới: hồ đêm hội, bàn đá lam ngọc viền sơn son thếp vàng, đình ba mái, cây đào, đèn lồng, mặt hồ soi bóng.
+- Nhân vật có phần diễn riêng (`acting.js`); quân X, O có vân đá và nạm vàng, rơi xuống thì nảy, phiến đá lún.
+- Đã thử rồi bỏ: lóa sáng hậu kỳ, quầng đèn, cánh hoa rơi, hạt sáng, pháo hoa.
+- `nem-con/fighter.js` nhận thêm dáng tay đưa từ ngoài (`s.rieng`); trò Ném còn không đổi.
+
 ## Bỏ Firebase (02/01/2027)
 
 Theo lời người dùng: kho tài khoản chỉ còn Postgres, hoặc tệp trên máy khi không khai `DATABASE_URL`.

@@ -139,6 +139,20 @@ float e=smoothstep(3.35,4.05,t+(b.r-.5)*1.3+(c.a-.5)*.5);diffuseColor.rgb=mix(di
     return m;
   };
 
+  // Lề đất hai bên đường: cỏ mọc lấn từng mảng, càng xa mép nhựa càng dày; sát mép nhựa là đất nện và sỏi. u của lưới như mặt đường
+  const leDat = m => {
+    m.onBeforeCompile = s => {
+      Object.assign(s.uniforms, {gN: {value: NT}, gC: {value: DP.co1.map}});
+      s.vertexShader = 'varying vec3 vWP;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvWP=position;');
+      s.fragmentShader = 'uniform sampler2D gN,gC;varying vec3 vWP;\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+{vec4 a=texture2D(gN,vWP.xz/31.),b=texture2D(gN,vWP.xz/5.3),c=texture2D(gN,vWP.xz/.9);float t=abs(vMapUv.x*6.);vec3 k=diffuseColor.rgb*vec3(.90,.93,.96)*(.80+.4*a.g);
+float s=smoothstep(.72,.80,c.a*.7+b.b*.3);k=mix(k,vec3(.36,.34,.30)*(.7+.6*c.r),s*.55*smoothstep(6.5,4.,t));k*=1.-.28*smoothstep(.56,.72,b.g*.6+a.b*.4);
+float g=smoothstep(.535,.625,a.r*.42+b.r*.40+c.g*.18+.10*smoothstep(4.3,8.5,t)-.06*smoothstep(4.8,3.9,t));k=mix(k,texture2D(gC,vWP.xz/2.3).rgb*vec3(.76,.84,.66)*(.7+.5*a.g),g*.9);diffuseColor.rgb=k;}`);
+    };
+    m.customProgramCacheKey = () => 'ledat';
+    return m;
+  };
+
   const buiD = tp(
     1024,
     (u, v) => {
@@ -250,5 +264,5 @@ float e=smoothstep(3.35,4.05,t+(b.r-.5)*1.3+(c.a-.5)*.5);diffuseColor.rgb=mix(di
     cua = new T.MeshStandardMaterial({map: cuaT, roughness: .6}),
     inox = new T.MeshStandardMaterial({color: '#c4c9cc', roughness: .24, metalness: .95, envMapIntensity: 1.25});
 
-  return {phong, innV, innN: 0, kinhV, tuong, bui0, ngoi, maiM, cuon, nhua, duong, buiD, datL, btong, kinh, inn, cua, inox};
+  return {phong, innV, innN: 0, kinhV, tuong, bui0, ngoi, maiM, cuon, nhua, duong, leDat, buiD, datL, btong, kinh, inn, cua, inox};
 };

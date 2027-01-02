@@ -35,7 +35,7 @@ export function chieuHinh(game) {
     vien: nhieu(new T.RingGeometry(.975, 1, 72).rotateX(-Math.PI / 2), sang({...satDat, opacity: .7}), 24), // vòng rộng: chỉ kẻ viền, kẻo thành mảng màu che đường
     khoa: nhieu(new T.TorusGeometry(.46, .045, 8, 32).rotateX(Math.PI / 2), sang({opacity: .95}), 24),
     vet: nhieu(new T.PlaneGeometry(.045, .5), sang({opacity: .5}), 72),
-    mu: nhieu(new T.PlaneGeometry(.07, 1.5).rotateX(-Math.PI / 2), sang({opacity: .7}), 60)
+    mu: nhieu(new T.CircleGeometry(1, 4).scale(.022, .8, 1).rotateX(-Math.PI / 2), sang({opacity: .6}), 60) // vệt gió: vuốt nhọn hai đầu
   };
   const mau = new T.Color();
   const dat = (k, p, ry, s, c, do_ = 1, rz = 0, rx = 0) => {
@@ -209,7 +209,8 @@ export function chieuHinh(game) {
       dat('vong', P(r.m, r.t, .05), 0, .85 - .45 * u, r.mauDinh, u);
       dat('vong', P(r.m, r.t, .05), 0, .85, r.mauDinh, .5);
     }
-    if (r.nhanh > game.tDua && r.st <= 0 && !da.has(r.i + 'chay')) {
+    // người chạy sau lưng mình sát máy quay, vệt gió phóng to thành mảng sơn trên đường nên bỏ
+    if (r.nhanh > game.tDua && r.st <= 0 && !da.has(r.i + 'chay') && r.m > me.m - 1.5) {
       const c = r.anh.sang, h = huong(r.m);
       HUONG.set(Math.sin(h), 0, Math.cos(h));
       for (let i = 0; i < 7; i++) {

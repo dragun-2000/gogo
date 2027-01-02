@@ -1,5 +1,7 @@
 // Vẽ một khung hình: máy quay, nhân vật, bẫy, hiệu ứng
 import * as T from 'three';
+import {SUC} from '../../graphics/device.js';
+import {bongNang} from '../../graphics/sun-shadow.js';
 
 
 export function khungHinh(game) {
@@ -30,6 +32,30 @@ export function khungHinh(game) {
     return v.multiplyScalar(1 / (2 * n + 1));
   };
 
+  // bóng nắng theo đúng dáng người; điện thoại chỉ vẽ cho người ở gần
+  const NANG_XA = SUC ? 12 : 55, nO = new T.Vector3(), nN = new T.Vector3(), nX = new T.Vector3();
+  const bongNguoi = (r, hien) => {
+    const h = r.o.hero;
+    if (!h || !window.VE_NHE)
+      return;
+    if (!h.nang) {
+      h.nang = bongNang(DP.SUN);
+      h.nang.them(h.mesh);
+      for (const s of h.sheets)
+        h.nang.them(s.mesh);
+      if (h.prop)
+        h.nang.them(h.prop);
+    }
+    if (hien) {
+      nX.copy(P(r.m + .8, r.t)).sub(P(r.m - .8, r.t));
+      nN.copy(P(r.m, r.t - .8)).sub(P(r.m, r.t + .8)).cross(nX).normalize();
+      if (nN.y < 0)
+        nN.negate();
+      nO.copy(P(r.m, r.t, -.04));
+    }
+    h.nang.theo(hien, nO, nN);
+  };
+
   const ve = dt => {
     nuoc?.(game.tg);
     for (const r of RC) {
@@ -53,15 +79,16 @@ export function khungHinh(game) {
       if (r.ra)
         tayChieu(o, r);
       poseHero(o, r);
+      bongNguoi(r, Math.abs(r.m - me.m) < NANG_XA);
       o.bong.position.copy(P(r.m, r.t, .02));
-      o.bong.scale.setScalar(1 / (1 + r.h * .8) * (r.st > 0 ? 1.25 : 1 + .45 * (o.hero?.idle || 0)));
+      o.bong.scale.setScalar((window.VE_NHE ? .8 : 1) / (1 + r.h * .8) * (r.st > 0 ? 1.25 : 1 + .45 * (o.hero?.idle || 0)));
       o.kh.visible = !!r.kh;
       o.kh.material.opacity = .17 + .06 * Math.sin(game.tg * 5);
       r.cotT = Math.max(0, (r.cotT || 0) - dt * 1.3);
       o.cot.visible = r.cotT > 0 || r.st > 0;
       if (o.cot.visible) {
         o.cot.position.copy(o.bong.position);
-        const k = r.st > 0 ? .18 + .16 * Math.sin(game.tg * 7) : r.cotT * .75;
+        const k = r.st > 0 ? .16 + .12 * Math.sin(game.tg * 7) : r.cotT * .5;
         o.cot.material.opacity = Math.max(0, k);
       }
     }
@@ -275,6 +302,7 @@ export function khungHinh(game) {
     HET();
     // đọc cỡ màn hình một lần trước khi ghi: đọc xen giữa các lần ghi thì mỗi cái tên bắt trình duyệt xếp lại cả trang
     const gon = document.body.classList.contains('ta'), rong = innerWidth, dai = innerHeight; // điện thoại: chỉ ghi tên người ở gần
+    const cho = [];
     nhan.forEach((e, i) => {
       const r = RC[i + 1];
       if (!r) {
@@ -297,8 +325,23 @@ export function khungHinh(game) {
           e.textContent = chu;
         e.classList.toggle('ra', !!r.ra && r.st <= 0);
         e.classList.toggle('bi', r.st > 0);
-        e.style.transform = `translate(-50%,-100%) translate(${((vt.x * .5 + .5) * rong).toFixed(1)}px,${((-vt.y * .5 + .5) * dai).toFixed(1)}px)`;
+        cho.push({e, d, x: (vt.x * .5 + .5) * rong, y: (-vt.y * .5 + .5) * dai, w: chu.length * (gon ? 3.2 : 4.2) + 14});
       }
+    });
+    // ai gần thì giữ đúng chỗ, tên người phía sau đè lên thì nhích dần lên trên
+    cho.sort((a, b) => a.d - b.d);
+    cho.forEach((a, i) => {
+      for (let lan = 0, cham = true; cham && lan < 6; lan++) {
+        cham = false;
+        for (let j = 0; j < i; j++) {
+          const b = cho[j], h = gon ? 17 : 25;
+          if (Math.abs(a.x - b.x) < a.w + b.w && Math.abs(a.y - b.y) < h) {
+            a.y = b.y - h;
+            cham = true;
+          }
+        }
+      }
+      a.e.style.transform = `translate(-50%,-100%) translate(${a.x.toFixed(1)}px,${a.y.toFixed(1)}px)`;
     });
   };
 

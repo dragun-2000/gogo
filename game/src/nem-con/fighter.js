@@ -22,13 +22,13 @@ const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), QT = () => new T.Quat
 const cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, em = x => (x = cl(x), x * x * (3 - 2 * x));
 const X = V(1, 0, 0), Y = V(0, 1, 0), Z = V(0, 0, 1);
 
-const doc = async (url, nho) => { // nho: con vật nhỏ, trên điện thoại ảnh chỉ cần nửa cỡ
+const doc = async (url, nho, net) => { // nho: con vật nhỏ, trên điện thoại ảnh chỉ cần nửa cỡ; net: giữ nguyên cỡ ảnh
   const b = await (await fetch(url)).arrayBuffer(), n = new DataView(b).getUint32(0, true), goc = 4 + n;
   const h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n)));
   const mang = (C, k) => new C(b.slice(goc + h.khoi[k][0], goc + h.khoi[k][0] + h.khoi[k][1]));
   const anh = async k => {
     const im = await createImageBitmap(new Blob([mang(Uint8Array, k)], {type: 'image/webp'}), {
-      premultiplyAlpha: 'none', colorSpaceConversion: 'none', ...(SUC && {resizeWidth: (k == 'huong' ? 256 : 512) >> nho, resizeHeight: (k == 'huong' ? 256 : 512) >> nho, resizeQuality: 'high'})
+      premultiplyAlpha: 'none', colorSpaceConversion: 'none', ...(SUC && !net && {resizeWidth: (k == 'huong' ? 256 : 512) >> nho, resizeHeight: (k == 'huong' ? 256 : 512) >> nho, resizeQuality: 'high'})
     });
     const t = new T.Texture(im);
     t.flipY = false;
@@ -43,8 +43,8 @@ const doc = async (url, nho) => { // nho: con vật nhỏ, trên điện thoại
 // dáng dựng cao 1,48 m; vào game phóng lên 1,73 m cho vừa cửa nhà, ô tô
 const CO = 1.17, CO_XE = .78; // CO_XE: ngồi ô tô thu nhỏ lại cho đầu khỏi chọc nóc
 
-export const napNguoi = async (url, mau, nho = false) => {
-  const {h, mang, anh} = await doc(url, nho), g = new T.BufferGeometry();
+export const napNguoi = async (url, mau, nho = false, net = false) => {
+  const {h, mang, anh} = await doc(url, nho, net), g = new T.BufferGeometry();
   const dat = (k, a, n, c) => g.setAttribute(k, new T.BufferAttribute(a, n, c));
   dat('position', Float32Array.from(mang(Int16Array, 'p'), x => x / 16000 * CO), 3);
   dat('normal', mang(Int8Array, 'n'), 4, true); // số thứ tư bỏ không, cho thẳng hàng 4 byte
@@ -66,9 +66,9 @@ export const napNguoi = async (url, mau, nho = false) => {
 };
 
 // HEROES.motions là gói động tác chung của các anh hùng
-// cac: chỉ nạp mấy con giáp này (Cờ X O, tic-tac-toe/); bỏ trống là cả mười hai
+// cac: chỉ nạp mấy con giáp này (Cờ X O, tic-tac-toe/); bỏ trống là cả mười hai. Ít người thì ảnh giữ nguyên cỡ trên mọi máy
 export async function napNguoiNem(motions, cac) {
-  const L = Object.fromEntries(await Promise.all(Object.entries({ty, suu, dan, mao, thin, ti, ngo, mui, than, dau, tuat, hoi}).filter(([k]) => !cac || cac.includes(k)).map(async ([k, url]) => [k, await napNguoi(url, '#3d9bff')])));
+  const L = Object.fromEntries(await Promise.all(Object.entries({ty, suu, dan, mao, thin, ti, ngo, mui, than, dau, tuat, hoi}).filter(([k]) => !cac || cac.includes(k)).map(async ([k, url]) => [k, await napNguoi(url, '#3d9bff', false, !!cac)])));
   const c = motions.clip.run, b = Uint8Array.from(atob(c.q), k => k.charCodeAt(0));
   const run = {n: c.n, y: c.y, q: Float32Array.from(new Int16Array(b.buffer), x => x / 32767)};
   return {...L, qua: {xanh: quaCon('xanh'), do: quaCon('do')}, run, thuTu: motions.bones};
@@ -150,7 +150,8 @@ export class NguoiNem {
     // tay đang làm gì
     const BO = s.mat ? DANG_MAT : DANG, L = n => BO[n] || BO[THAY[n]] || BO.tu;
     let D = L('nghi'), nhanh = 13;
-    if (s.mung) D = DANG.mung;
+    if (s.rieng) { D = s.rieng; nhanh = D.nhanh || 13; } // dáng do nơi gọi đưa vào (tic-tac-toe/acting.js)
+    else if (s.mung) D = DANG.mung;
     else if (s.giat > .62) { D = L('vung'); nhanh = 45; }
     else if (s.giat > .12) { D = L('nem'); nhanh = 26; }
     else if (s.khien > 0) { D = L('khien'); nhanh = 20; }

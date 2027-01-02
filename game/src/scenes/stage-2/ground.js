@@ -1,6 +1,7 @@
 // Mặt đất, mặt đường, sông, núi xa
 import {hoaTiet} from '../common/textures.js';
 import * as T from 'three';
+import {matSong} from '../../graphics/water.js';
 
 
 export function matDat(canh) {
@@ -160,7 +161,7 @@ export function matDat(canh) {
         n = [(b[1] - a[1]) / l, -(b[0] - a[0]) / l];
       for (const k of[-1, 1]) {
         v.push(q[0] + n[0] * k * (r.w[i] + 4), r.z[i], -(q[1] + n[1] * k * (r.w[i] + 4)));
-        u.push(k * (r.w[i] + 4) / 14, i * 6 / 22);
+        u.push(k, i * 6 / 22);
       }
       if (i)
         id.push(2 * i - 2, 2 * i - 1, 2 * i, 2 * i - 1, 2 * i + 1, 2 * i);
@@ -189,8 +190,11 @@ export function matDat(canh) {
     );
     canh.songT = song;
     canh.songH = r.z[0] > r.z[r.z.length - 1] ? -1 : 1;
-    if (!ghep) // trong xã thì sông do village/region/ground.js vẽ
-      geo(v, u, id, M('#fff', {map: song, roughness: .42, metalness: 0, envMapIntensity: .3, side: T.DoubleSide}));
+    if (!ghep) { // trong xã thì sông do village/region/ground.js vẽ
+      const nuocM = M('#fff', {map: song, roughness: .1, metalness: 0, envMapIntensity: .6, side: T.DoubleSide});
+      canh.songU = matSong(nuocM, DP.NT, canh.songH);
+      geo(v, u, id, nuocM);
+    }
 
     // đá cuội, đá tảng hai mép nước
     const b = i => Math.abs(Math.sin(i * 57.31) * 43758.5) % 1, da = [];

@@ -2,7 +2,7 @@
 // Game không có nhạc nền, người dùng đã cho bỏ ngày 01/01/2027. Nhạc biểu diễn của đêm hội Tết ở concert/music.js.
 
 const KIEU = `
-#at{position:fixed;z-index:8;right:calc(12px + var(--ar));top:calc(150px + var(--at));width:min(300px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:12px 14px 14px;border:1px solid var(--vien);border-radius:8px;background:rgba(27,17,12,.96);font-size:15px}
+#at{position:fixed;z-index:8;right:calc(12px + var(--ar));top:calc(150px + var(--at));width:min(300px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:12px 14px 14px;border:1px solid var(--vien);border-radius:8px;background:rgba(14,24,30,.96);font-size:15px}
 #at[hidden]{display:none}
 #at h3{margin:0 0 6px;font-size:15px;color:var(--vang)}
 #at div{display:flex;gap:6px;margin-bottom:12px}

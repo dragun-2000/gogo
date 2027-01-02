@@ -48,9 +48,14 @@ export function heroMaterial(o, lift = 1, shine = 0) {
         vec3 heroW = vec3(.2126, .7152, .0722);
         float heroL = dot(reflectedLight.directDiffuse + reflectedLight.indirectDiffuse, heroW) / max(dot(diffuseColor.rgb, heroW), .004);
         float heroS = mix(.74, 1.1, smoothstep(.15, 1.5, heroL)) * ${lift.toFixed(3)};
-        outgoingLight = heroUntone(${shine ? 'heroShine(diffuseColor.rgb, normal, normalize(vViewPosition))' : 'diffuseColor.rgb'} * heroS);
+        // chỗ râm ngả xanh, chỗ nắng ngả vàng; viền sáng mảnh ở mép trên do trời hắt, tách người khỏi nền
+        vec3 heroV = normalize(vViewPosition), heroT = mix(vec3(.88, .95, 1.14), vec3(1.05, 1.01, .94), smoothstep(.25, 1.3, heroL));
+        float heroF = 1. - abs(dot(normal, heroV)), heroU = .5 + .5 * dot(normal, normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz));
+        vec3 heroC = ${shine ? 'heroShine(diffuseColor.rgb, normal, heroV)' : 'diffuseColor.rgb'} * heroS * heroT;
+        heroC += (heroC * .9 + vec3(.030, .036, .045)) * smoothstep(.45, .95, heroF) * heroU * (.55 + .6 * smoothstep(.3, 1.4, heroL));
+        outgoingLight = heroUntone(heroC);
         #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'hero' + lift + '/' + shine;
+  m.customProgramCacheKey = () => 'hero2' + lift + '/' + shine;
   return m;
 }

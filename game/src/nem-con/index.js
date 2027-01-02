@@ -6,6 +6,7 @@ import {KHU_DAU} from '../data/tracks.js';
 import {DONGGOI} from '../graphics/mesh-packing.js';
 import {choNhe, veNhe} from '../shooter/light-render.js';
 import {SUC, napXong} from '../graphics/device.js';
+import {bongNang} from '../graphics/sun-shadow.js';
 import {napNguoiNem, NguoiNem, dangNguoi} from './fighter.js';
 import {DO, DOI, MUC, NHIN, NV, O_TO} from './rules.js';
 import {TAM, cachTam} from '../shooter/zone.js';
@@ -524,6 +525,16 @@ export async function vaoNemCon(dungCanh, san) {
     if (e) e.trung = van.ds.some(q => q.doi != r.doi && q.chet < 0 && Math.hypot(q.x - e.den.x, q.z - e.den.z) < e.r && van.thay(r, q));
     chieuVe.ngam(e, muc == 'kho' && !van.khach ? .5 : 1); // qua mạng thì ai cũng thấy đường ngắm như mức Dễ
   };
+  // bóng nắng đúng dáng người (graphics/sun-shadow.js)
+  const NANG_XA = SUC ? 14 : 48, nO = new T.Vector3(), nN = new T.Vector3();
+  const nang = (h, hien, x = 0, y = 0, z = 0) => {
+    h.nang ??= bongNang(canh.DP.SUN).gan(h.root);
+    if (hien) {
+      const c = (a, b) => khu.nen.cao(x + a, z + b) ?? y;
+      nN.set(c(-.6, 0) - c(.6, 0), 1.2, c(0, -.6) - c(0, .6)).normalize();
+    }
+    h.nang.theo(hien, nO.set(x, y, z), nN);
+  };
   const veNguoi = dt => {
     let n = 0, nv_ = 0;
     const toi = xem(), yaw = cu?.yaw ?? toi.yaw;
@@ -544,6 +555,7 @@ export async function vaoNemCon(dungCanh, san) {
         h.dang({dt: h.gop, vz: r.vx * s + r.vz * c, vx: r.vx * c - r.vz * s, pitch: r.pitch, h: r.h, giat: r.giat, nap: r.nap, luc: r.luc, khien: r.khien, da: r.da?.c.k || (r.cam >= 0 && r.cam < 3 ? NV[r.nv].chieu[r.cam].k : null), dan: r.dan, chet: r.chet, mung: van.pha == 'xong' && r.doi == van.xong && r.chet < 0 && !x, cui: quy ? 1 : r.cui, ngoi: x && !quy ? q.chan ?? true : false, xoay: x ? goc(x.yaw - r.yaw) : 0, lai: x && !r.ghe ? [q.lai[0] - g_[1], q.lai[1] - g_[2]] : null});
         h.gop = 0;
       } else if (r.chet >= 0) g.position.y += .13;
+      nang(h, d < NANG_XA && !r.xe, r.x, r.y, r.z);
       if (r.xe)
         continue;
       m0.makeTranslation(r.x, r.y + .05, r.z);
@@ -678,6 +690,7 @@ export async function vaoNemCon(dungCanh, san) {
       vongDoi.count = 0;
       bong.count = NEN.has(man) ? tuong.length : 0;
       if (bong.count) {
+        for (const {h} of tuong) { const p = h.root.position; nang(h, true, p.x, p.y, p.z); }
         tuong.forEach((q, i) => bong.setMatrixAt(i, m0.makeTranslation(q.h.root.position.x, q.h.root.position.y + .03, q.h.root.position.z)));
         bong.instanceMatrix.needsUpdate = true;
       }

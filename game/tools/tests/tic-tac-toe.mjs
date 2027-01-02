@@ -199,8 +199,8 @@ const choi = async (b, goc, ten, w, h) => {
   await p.chay('XO.tam.x = XO.tam.z = 0; XO.tam.xa = 3; 0');
   await cho(700);
   await anh('5-ban-rong');
-  // đo tốc độ vẽ lúc bàn rộng
-  const [ms, ve] = await p.chay(`(() => { DUNG = 1; const g = XO.R.getContext(), px = new Uint8Array(4), t = thoiGianThat(); for (let i = 0; i < 40; i++) { chayKhung(1); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); } const r = (thoiGianThat() - t) / 40; DUNG = 0; return [r, XO.R.info.render.calls]; })()`);
+  // đo tốc độ vẽ lúc bàn rộng; lấy khung tốn nhất vì lâu lâu mới có khung vẽ lại bóng hồ
+  const [ms, ve] = await p.chay(`(() => { DUNG = 1; const g = XO.R.getContext(), px = new Uint8Array(4), t = thoiGianThat(); let ve = 0; for (let i = 0; i < 40; i++) { chayKhung(1); ve = Math.max(ve, XO.R.info.render.calls); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); } const r = (thoiGianThat() - t) / 40; DUNG = 0; return [r, ve]; })()`);
   ok(ve < 160, `${ten}: bàn rộng mà tốn ${ve} lệnh vẽ`);
   await nut('#xo-ve');
   await den('XO.K.moBang', 'nút Quay lại về màn chuẩn bị');

@@ -2,6 +2,14 @@
 
 Việc đã làm, số đo và lý do chọn, mới ở trên. Mỗi mục ghi theo lúc nó được viết: các dòng "chờ duyệt", "chưa đưa lên web" có thể đã cũ. Việc còn dở hiện nay: `IN-PROGRESS.md`.
 
+## Cờ X O nhẹ hơn (02/01/2027)
+
+- Bàn cờ, quân cờ, người bị vẽ lại một lần nữa vào bóng hồ dù không cần: three.js chép cả lớp của máy quay chính. Sửa ở `matNuoc`.
+- Gộp ba dãy núi, bốn cột đèn; bỏ bóng đổ của bục và nẹp vàng vì không ai thấy.
+- Khung nặng nhất lúc bàn rộng, trước và sau: điện thoại dọc 206 xuống 140 lệnh vẽ, ngang 218 xuống 147, máy tính 216 xuống 149.
+- Thời gian vẽ, đo hai bản xen kẽ trên máy đang làm, cỡ điện thoại dọc, đầu ván: khung thường 16,4 xuống 15,7 ms; khung vẽ lại bóng hồ 23,3 xuống 20,3 ms. Số ms trong bài thử chạy ba màn hình cùng lúc nên lên xuống gấp đôi, đừng dùng để so.
+- Bài thử nay lấy khung tốn nhất trong 40 khung; trước chỉ xem khung cuối nên lúc đạt lúc hỏng.
+
 ## Công tắc mở, tắt trò chơi ở trang quản trị (02/01/2027)
 
 Theo lời người dùng: tự mở hay tắt trò cho trang web, không phải sửa máy chủ.

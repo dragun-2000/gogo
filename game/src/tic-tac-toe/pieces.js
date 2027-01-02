@@ -70,7 +70,7 @@ export function dungQuan() {
       if (q.e && q.e.instanceMatrix.count >= so) return;
       if (q.e) { S.remove(q.e); q.e.dispose(); }
       q.e = new T.InstancedMesh(q.g, q.m, Math.max(64, so * 2));
-      q.e.castShadow = true;
+      q.e.castShadow = q.m != mV; // nẹp vàng ôm sát thân quân: bóng của thân là đủ
       q.e.layers.set(1);
       q.e.frustumCulled = false;
       S.add(q.e);
@@ -91,7 +91,7 @@ export function dungQuan() {
       const c = m.clone(), e = new T.Mesh(h, c);
       c.onBeforeCompile = m.onBeforeCompile; // clone() bỏ sót hai món này
       c.customProgramCacheKey = m.customProgramCacheKey;
-      e.castShadow = true;
+      e.castShadow = m != mV;
       e.layers.set(1);
       g.add(e);
       mat.push([c, c.emissiveIntensity]);
@@ -110,6 +110,7 @@ export function dungQuan() {
 export function vachThang(S) {
   const e = new T.Mesh(new T.PlaneGeometry(1, 1).rotateX(-PI / 2), new T.MeshBasicMaterial({transparent: true, opacity: .8, depthWrite: false}));
   e.visible = false;
+  e.layers.set(1);
   S.add(e);
   return (a, b, k, mau) => {
     e.visible = k > 0;

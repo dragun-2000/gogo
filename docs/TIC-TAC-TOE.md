@@ -39,9 +39,10 @@ Nhân vật, linh thú, tiếng dùng lại của `nem-con/`.
 - Nâng chất lượng bằng cử động và chi tiết nhân vật, quân cờ; **không dùng hiệu ứng màu mè** (lóa sáng, quầng đèn, hạt sáng, cánh hoa rơi, pháo hoa) vì nặng máy.
 - Nhân vật cầm và ném **chính quân X, O**, không ném quả còn.
 - Cho nhẹ máy: bóng cảnh dưới hồ chỉ vẽ lại khi máy quay dời hoặc sau 20 khung hình; nhiễu vân đá, sóng nước đọc từ một ảnh nhỏ; vật liệu trơn gộp làm một (`mChung`). Chỉ có hai nhân vật nên mọi máy dùng lưới và ảnh đủ nét.
+- Bóng hồ chỉ soi lớp 0 (cảnh quanh hồ). Bàn, quân, người, cá, sen nằm ở lớp 1. Máy quay soi bóng của three.js chép cả lớp của máy quay chính nên `matNuoc` phải đặt lại lớp; quên thì mọi thứ bị vẽ hai lần.
 
 ## Thử
 
 - `npm run test:tic-tac-toe` (thêm `-- --shots=THƯ_MỤC` để lưu hình). Đừng chạy cùng lúc với `npm run test`: hai bài tranh máy, `tracks.mjs` báo không khởi động được.
 - Ảnh bìa: `node tools/tic-tac-toe-cover.mjs THƯ_MỤC`, đổi sang webp rồi lưu vào `src/ui/maps/`.
-- Số đo trên máy làm việc, ngày 02/01/2027: tải 1,7 đến 1,8 MB; bàn rộng nhất trong bài thử 113 đến 124 lệnh vẽ (tính cả bóng đổ); Khó thắng Vừa 18 trên 20 ván, Vừa thắng Dễ 18 trên 20.
+- Số đo trên máy làm việc, ngày 02/01/2027: tải 1,6 đến 1,7 MB; bàn rộng nhất trong bài thử tốn dưới 160 lệnh vẽ ở khung nặng nhất, là khung có vẽ lại bóng hồ (khung thường khoảng 100); Khó thắng Vừa 18 trên 20 ván, Vừa thắng Dễ 18 trên 20.

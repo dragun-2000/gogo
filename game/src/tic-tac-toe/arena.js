@@ -96,6 +96,7 @@ void main() {
     if (++dem < 20 && moi.elements.every((v, i) => Math.abs(v - cu.elements[i]) < .012)) return;
     dem = 0;
     cu.copy(moi);
+    e.getReflectionCamera(cam).layers.set(0); // three.js chép máy quay chính cả lớp 1, để nguyên thì bàn cờ và người cũng bị vẽ lại vào bóng hồ
     soi.call(e, R, S, cam);
   };
   return e;
@@ -297,7 +298,8 @@ export function dungSan(S, R) {
   S.add(nang, nang.target, ven);
 
   const nuiXa = new T.Group();
-  nuiXa.add(nui(215, 50, '#3b2f6e', '#a04a78', 5), nui(165, 31, '#232a62', '#6a3f7c', 11), nui(118, 15, '#121a44', '#3c3a72', 23));
+  const dayNui = [[215, 50, '#3b2f6e', '#a04a78', 5], [165, 31, '#232a62', '#6a3f7c', 11], [118, 15, '#121a44', '#3c3a72', 23]].map(q => nui(...q));
+  nuiXa.add(new T.Mesh(mergeGeometries(dayNui.map(e => e.geometry)), dayNui[0].material));
 
   // ---- bàn cờ: bệ cánh sen, viền sơn son thếp vàng, mạch sáng giữa các phiến đá lam ngọc
   const bo = new T.Group(), khungBan = {value: new T.Vector4()}; // khungBan: mép bàn [trái, xa, phải, gần] cho màu đá ấm dần ra mép
@@ -419,19 +421,21 @@ export function dungSan(S, R) {
   const buc = [1, -1].map(() => {
     const g = nhom(S);
     them(g, tien([[.7, -4], [.62, -1], [.6, -.7], [.74, -.3], [.96, -.14], [1, -.05], [.95, 0]]), mVang);
-    them(g, new T.CircleGeometry(.95, 48).rotateX(-PI / 2), mMatNho, 0, .002);
+    lop1(them(g, new T.CircleGeometry(.95, 48).rotateX(-PI / 2), mMatNho, 0, .002));
     them(g, gDai, mC);
+    g.traverse(e => { e.castShadow = false; }); // bóng bục chỉ rơi xuống nước
     return g;
   });
 
   // ---- đèn lồng: cột ở bốn góc, dây đèn giăng hai bên và phía xa
   const mLong = new T.MeshBasicMaterial({vertexColors: true}), GL = [0, 1, 2].map(gLong);
   const MAU_L = ['#ff4a2e', '#ffab24', '#ff5a8c', '#2fd0b0', '#b06bff', '#ffd35a'].map(c => new T.Color(c).multiplyScalar(1.75));
+  const mCot = tron_('#b0262f'); // cột mảnh: gộp vào vật liệu chung cho bớt lệnh vẽ
   for (const x of [-1, 1]) for (const z of [-1, 1]) {
     const X = x * 7.4, Z = z * 8.2, g = gianTinh(x, z);
     them(g, tru(.5, .66, .5, 8), mDa, X, NUOC + .2, Z);
     them(g, tien([[.3, 0], [.2, .1], [.13, .3], [.1, .5]]), mVang, X, NUOC + .42, Z);
-    them(g, tru(.085, .11, 5.6, 12), mSon, X, NUOC + 3.1, Z);
+    them(g, tru(.085, .11, 5.6, 12), mCot, X, NUOC + 3.1, Z);
     for (const y of [1.6, 4.4, 5.6]) them(g, tru(.14, .14, .1, 12), mVang, X, NUOC + y, Z);
     them(g, cau(.17), mVang, X, NUOC + 6, Z);
     them(g, new T.ConeGeometry(.07, .5, 8), mVang, X, NUOC + 6.3, Z);

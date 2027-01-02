@@ -7,18 +7,12 @@ import {LAN_SAP, batDauNap, baoHet} from '../../graphics/device.js';
 import {MAN} from '../../data/tracks.js';
 import {MAN_PHONG, MAN_XA} from '../../network/protocol.js';
 import {BAN, chon, CON, DA_CHON, DUA, HOC, XO} from './modes.js';
+import {taiMa} from './load-code.js';
 
 const {TAI, KHO} = window, hoi = +/[#&]m=(\d)/.exec(location.hash)?.[1], man = MAN_PHONG.includes(hoi) ? hoi : MAN_XA;
 // Chỉ tham quan mới cần dữ liệu cả xã, gồm đường vào trường mầm non của cảnh 3 và Thác Mây của cảnh 2.
 // Đấu súng và đua ở phố trung tâm chỉ cần địa hình của cảnh 1, nhà cửa thì nạp theo khu (village/baked/load.js)
 const can = BAN || DUA && man == MAN_XA ? ['stage-1'] : man == MAN_XA ? ['stage-1', 'stage-2', 'stage-3', 'village'] : ['stage-' + MAN[man].c];
-
-// Tải mã ngay, nhưng đợi trang đọc xong mới chạy vì game tìm các khung trong trang
-function taiMa(src) {
-  document.head.append(Object.assign(document.createElement('link'), {rel: 'preload', as: 'script', href: src}));
-  const chay = () => document.body.append(Object.assign(document.createElement('script'), {src, onerror: () => TAI.hong(Error('Không tải được mã game'))}));
-  document.readyState == 'loading' ? addEventListener('DOMContentLoaded', chay, {once: true}) : chay();
-}
 
 const MA = window.XUAT ? 'bake' : HOC ? 'hoc' : XO ? 'xo' : CON ? 'con' : BAN ? 'ban' : DUA ? 'dua' : window.MO_HOI ? 'tet' : 'xa';
 TK.o = {o: {bake: 'xa', tet: 'xa'}[MA] || MA, dau: HOC || XO}; // trong lớp học không ai mời chơi, chat không hiện

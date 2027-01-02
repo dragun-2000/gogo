@@ -15,6 +15,7 @@ Bản web có gói riêng cho từng chế độ, trang chỉ tải gói của c
 |---|---|
 | `main-village.js` | Tham quan |
 | `main-village-festival.js` | Tham quan có Đêm hội Tết (đang ẩn) |
+| `main-tour.js` | Tham quan một mình, cho bản công khai. Xem `PUBLIC-TOUR.md` |
 | `main-race.js` | Chạy đua |
 | `main-shooter.js`, `main-nem-con.js`, `main-learn.js` | Shoot, Loạn 12 Linh Thú, Học tập |
 | `social/index.js` | Đăng nhập, online, chat; tải sau khi trang đã hiện |

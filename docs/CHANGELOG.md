@@ -2,6 +2,11 @@
 
 Việc đã làm, số đo và lý do chọn, mới ở trên. Mỗi mục ghi theo lúc nó được viết: các dòng "chờ duyệt", "chưa đưa lên web" có thể đã cũ. Việc còn dở hiện nay: `IN-PROGRESS.md`.
 
+## Bản công khai chỉ tham quan (02/01/2027)
+
+- Theo đánh giá pháp lý, thêm chế độ `CHI_THAM_QUAN=1`: máy chủ chỉ phát trang dạo xã một mình và trang Thông tin. Cách bật, lý do: `PUBLIC-TOUR.md`.
+- Tách phần phát tệp ra `server/files.mjs`, phần mở cảnh xã không có mạng ra `village/open.js`. Bản online giữ nguyên cách chạy.
+
 ## Bỏ Firebase (02/01/2027)
 
 Theo lời người dùng: kho tài khoản chỉ còn Postgres, hoặc tệp trên máy khi không khai `DATABASE_URL`.

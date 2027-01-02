@@ -1,0 +1,331 @@
+<!DOCTYPE html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover"><title>Xã Thạch Quảng 3D</title><meta name="description" content="Mô hình 3D để dạo ngắm xã Thạch Quảng."><link rel="icon" type="image/png" href="/t/icon-192-a8ae4fef0a.png">
+<style>
+/* nền chung */
+*{box-sizing:border-box}
+:root{--vang:#e9c477;--kem:#fbf1dc;--mo:#d8c9ab;--son:#b3271c;--go:#1b110c;--vien:rgba(233,196,119,.45);--gach:rgba(233,196,119,.22);--tua:"Palatino Linotype",Palatino,Georgia,"Noto Serif",serif}
+body{margin:0;height:100vh;height:100dvh;overflow:hidden;font:14px/1.4 "Segoe UI",Arial,sans-serif;color:var(--kem);background:var(--go)}
+canvas{display:block}
+body>canvas{touch-action:none;cursor:grab}
+button{font:inherit;color:inherit;padding:5px 10px;min-height:32px;border:1px solid var(--vien);border-radius:4px;background:rgba(27,17,12,.82);cursor:pointer}
+button:hover{background:#4a2817}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+[aria-pressed=true]{background:var(--vang);border-color:var(--vang);color:#2a1708}
+[aria-pressed=true]:hover{background:var(--vang)}
+@media(max-width:700px){button{padding:4px 8px}}
+
+/* màn tải (ui/loading): phủ kín mọi thứ. Chỉ động đậy bằng transform và opacity để vẫn mượt khi trang đang bận dựng cảnh */
+#tai{position:fixed;inset:0;z-index:50;overflow:hidden;background:radial-gradient(circle at 60% 40%,#4b2415,var(--go) 75%);transition:opacity .55s}
+#tai.tan{opacity:0;pointer-events:none}
+#tai-anh{position:absolute;inset:0;background:center/cover;animation:tai-troi 40s ease-out both}
+#tai::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(20,12,8,.25),transparent 30%,rgba(20,12,8,.55) 58%,rgba(20,12,8,.96) 88%)}
+#tai-hop{position:absolute;z-index:1;left:0;right:0;bottom:0;padding:0 calc(5vw + var(--ar)) calc(5vh + var(--ab)) calc(5vw + var(--al))}
+#tai p{margin:0}
+#tai-loai{font-size:18px;font-weight:600;color:var(--vang);text-shadow:0 1px 4px #000}
+#tai-ten{margin:2px 0 6px;font:700 clamp(34px,6vw,76px)/1.08 var(--tua);color:#fff;text-shadow:0 3px 0 rgba(76,20,16,.9),0 4px 26px #000;text-wrap:balance}
+#tai-ta{font-size:clamp(15px,1.5vw,20px);text-shadow:0 1px 4px #000}
+#tai-meo{position:relative;height:3em;margin-top:clamp(10px,4vh,40px);font-size:clamp(15px,1.4vw,19px);color:var(--mo)}
+#tai-meo span{position:absolute;left:0;right:0;bottom:.4em;opacity:0;animation:linear infinite}
+#tai-duoi{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding-top:12px;border-top:1px solid var(--gach);font-size:17px;font-weight:600}
+#tai-thanh{height:10px;margin-top:8px;overflow:hidden;border-radius:5px;background:rgba(0,0,0,.55);box-shadow:0 0 0 1px var(--vien)}
+#tai-day{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#8c1713,#c93a27 55%,var(--vang));transform:translateX(-100%);will-change:transform}
+#tai-nguoi{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+#tai-nguoi:empty{display:none}
+#tai-nguoi li{display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-items:center;padding:4px 14px 4px 4px;border-radius:4px;background:rgba(27,17,12,.84);box-shadow:inset 0 0 0 1px var(--gach);opacity:.75}
+#tai-nguoi li.ok{opacity:1;box-shadow:inset 0 0 0 1px var(--vang)}
+#tai-nguoi img{grid-row:1/3;width:44px;height:44px;border-radius:3px;object-fit:cover;object-position:50% 0}
+#tai-nguoi b{line-height:1.2;font-size:15px}
+#tai-nguoi small{line-height:1.2;font-size:13px;color:var(--mo)}
+#tai-nguoi .ok small{color:#8fe08a}
+@keyframes tai-troi{from{transform:scale(1.1)}to{transform:scale(1)}}
+@keyframes meo4{0%{opacity:0}2%,23%{opacity:1}25%,100%{opacity:0}}
+@keyframes meo5{0%{opacity:0}2%,18%{opacity:1}20%,100%{opacity:0}}
+@media(max-height:500px){
+  #tai-hop{padding-bottom:calc(14px + var(--ab))}
+  #tai-meo{margin-top:4px;height:2.2em}
+  #tai-loai{font-size:15px}
+  #tai-duoi{padding-top:6px;font-size:15px}
+  #tai-thanh{margin-top:4px;height:8px}
+}
+@media(prefers-reduced-motion:reduce){#tai-anh{animation:none}}
+
+/* giao diện trận đua */
+:root{--k:1.1;--at:env(safe-area-inset-top,0px);--ab:env(safe-area-inset-bottom,0px);--al:env(safe-area-inset-left,0px);--ar:env(safe-area-inset-right,0px);--dem:rgba(27,17,12,.84)}
+@media(min-width:1800px) and (min-height:900px){
+  :root{--k:1.4}
+}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+body.ta[data-p=choi]{touch-action:none;position:fixed;inset:0}
+body>canvas{cursor:default}
+body.ta{--k:1}
+@media(min-width:700px) and (min-height:700px){
+  body.ta{--k:1.4}
+}
+#menu button,#kq button,#dg button{min-height:48px;font-weight:600;font-size:16px}
+.kb{display:block}
+.tch{display:none}
+.ta .kb{display:none}
+.ta .tch{display:block}
+
+/* menu */
+#menu,#kq,#dg{position:fixed;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(12px + var(--at)) calc(12px + var(--ar)) calc(12px + var(--ab)) calc(12px + var(--al));background:rgba(20,12,8,.6)}
+body[data-p=menu] .choi{display:none!important}
+#kq,#dg{display:flex}
+#kq[hidden],#dg[hidden],.choi[hidden],.ten[hidden],.tmh[hidden]{display:none!important}
+.hopn{margin:auto;width:min(800px,100%);background:linear-gradient(#2a1a12,var(--go));border:1px solid var(--vien);border-radius:6px;box-shadow:0 12px 50px rgba(0,0,0,.6);padding:20px 22px 0;display:grid;gap:14px}
+.hopn p{margin:0;color:var(--mo);font-size:16px;line-height:1.45}
+.pt{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:15px;line-height:1.25;color:var(--mo)}
+.pt div{display:grid;grid-template-columns:34px 1fr;gap:9px;align-items:center}
+.pt i{width:34px;height:34px;border-radius:6px;display:block;background-size:cover}
+.day2{position:sticky;bottom:calc(-12px - var(--ab));background:var(--go);display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 0 calc(16px + var(--ab));border-top:1px solid var(--gach)}
+.chinh2{font-family:var(--tua)!important;font-weight:700!important;background:linear-gradient(#c93a27,#8c1713);border-color:#f3d592;color:#fff6df;box-shadow:inset 0 0 0 3px #7a120f,inset 0 0 0 4px rgba(243,213,146,.7);text-shadow:0 2px 3px rgba(0,0,0,.5)}
+.chinh2{font-size:19px!important;padding:8px 28px}
+.chinh2:hover{background:linear-gradient(#de4b33,#a31e18)}
+.hopn{width:min(560px,100%)}
+.hopn h2{margin:0;font:700 30px/1.2 var(--tua);color:var(--vang)}
+#kq table{border-collapse:collapse;width:100%;font-size:17px;font-variant-numeric:tabular-nums}
+#kq td{padding:7px 8px;border-bottom:1px solid var(--gach)}
+#kq .toi{background:rgba(233,196,119,.22);font-weight:700}
+
+/* bảng thông tin khi chạy */
+.choi{position:fixed;color:#fff;pointer-events:none;font-size:calc(16px*var(--k))}
+.choi button{pointer-events:auto}
+#bang,#tph button,#tui>div{border-radius:12px!important}
+.o2 small{display:none!important}
+.dh[hidden]{display:none!important}
+#bang{left:calc(12px + var(--al));top:calc(12px + var(--at));box-sizing:border-box;background:var(--dem);border:1px solid var(--vien);border-radius:6px;padding:.3em .9em .7em;display:grid;grid-template-columns:auto auto auto;gap:.1em 1.3em;align-items:center;font-variant-numeric:tabular-nums}
+#tl{font-weight:700;font-size:1.35em;line-height:1;white-space:nowrap}
+#tl b{font-size:2em;color:var(--vang);font-family:var(--tua)}
+.o2 small{display:block;font-size:.94em;font-weight:600;color:var(--mo);line-height:1.3}
+.o2 b{display:block;font-size:1.5em;line-height:1.1;white-space:nowrap;min-width:4.1ch}
+#duong{position:relative;grid-column:1/-1;height:.7em;margin:.55em .45em 0;border-radius:1em;background:rgba(255,255,255,.28)}
+#duong i{position:absolute;top:50%;width:.95em;height:.95em;box-sizing:border-box;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #14201a}
+#duong .toi{width:1.4em;height:1.4em;z-index:2;border:3px solid #fff}
+#tph{right:calc(12px + var(--ar));top:calc(12px + var(--at));display:flex;gap:8px}
+#tph button{min-height:3em;min-width:3em;padding:0 .8em;display:flex;gap:.5em;align-items:center;justify-content:center;font-weight:700;font-size:1em}
+#tph svg{width:1.5em;height:1.5em;display:block}
+#am .t{display:none}
+#am.tat .s{display:none}
+#am.tat .t{display:block}
+.ta #tph button{padding:0}
+.ta #tph span{display:none}
+#tui{left:50%;bottom:calc(68px*var(--k) + 58px + var(--ab));transform:translateX(-50%);display:flex;gap:8px;align-items:center;font-weight:700;white-space:nowrap}
+#tui>div{background:var(--dem);border-radius:10px;padding:.5em .9em;font-size:1em}
+#ht{position:relative;overflow:hidden;background:#a85607!important}
+#ht:after{content:"";position:absolute;left:0;bottom:0;height:5px;width:100%;background:#fff;transform:scaleX(var(--p));transform-origin:0 0}
+#hk{background:#1b6aa5!important}
+#giua{inset:0;display:grid;place-content:center;justify-items:center;padding-bottom:16vh;text-shadow:0 2px 6px rgba(0,0,0,.8)}
+#giua b{font-size:min(120px,24vw,26vh);line-height:1}
+#giua span{order:-1;font-size:1.5em;font-weight:700;background:var(--dem);border-radius:8px;padding:.1em .6em}
+#giua.xau b{color:#ffd9d2}
+#tb{left:50%;top:calc(16px + var(--at));transform:translateX(-50%);display:grid;gap:6px;justify-items:center;width:min(38vw,560px)}
+#tb div{background:var(--dem);border-radius:99px;padding:.3em 1em;font-size:1em;box-shadow:0 3px 12px rgba(0,0,0,.3);line-height:1.3;font-weight:600;text-align:center}
+#tb .bien{background:#e0aa28;color:#241a08;font-size:1.35em;font-weight:700}
+#tb .tot{background:#1c6b3c}
+#tb .xau{background:#a02a24}
+#bo{display:none}
+.ten{position:fixed;left:0;top:0;pointer-events:none;color:#fff;font-weight:700;font-size:calc(15px*var(--k));padding:1px 8px;border-radius:5px;background:rgba(14,26,20,.78);border-bottom:3px solid var(--m);white-space:nowrap}
+.ten.bi{background:#a02a24}
+#nhan.tat{visibility:hidden}
+/* điện thoại: không để chữ che đường, tin báo bằng tiếng */
+.ta #tb,.ta #giua.xau{display:none}
+.ta #giua{align-content:start;padding:calc(20vh + var(--at)) 0 0}
+.ta #giua b{font-size:min(72px,20vh)}
+.ta .ten{font-size:11px;font-weight:600;padding:0 5px;border-bottom-width:2px;background:rgba(14,26,20,.55)}
+.ta .ten.bi,.ta .ten.ra{background:rgba(14,26,20,.55)}
+
+/* chiêu */
+#tb .chieu{background:#5b2a86}
+.ten.ra{background:#5b2a86;z-index:2}
+.nv{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.nv span{font-weight:600;font-size:16px;margin-right:4px}
+.ta .nv span{font-size:inherit}
+/* thẻ tướng: chân dung trong khung vàng, dải tên ở đáy */
+#anh{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
+#anh>span{grid-column:1/-1;margin:0}
+#anh button,.ta #menu #anh button{position:relative;aspect-ratio:4/5;min-width:0;min-height:0!important;padding:0!important;overflow:hidden;border:1px solid #6b4a22;border-radius:5px;color:#fff;
+  background:radial-gradient(circle at 50% 34%,var(--s),var(--m) 48%,#170d09 115%);box-shadow:inset 0 0 0 2px rgba(233,196,119,.55)}
+#anh button>*{pointer-events:none}
+#anh img{position:absolute;inset:4px 2px 0;width:calc(100% - 4px);height:calc(100% - 4px);object-fit:cover;object-position:50% 0;transition:transform .2s}
+#anh b{position:absolute;left:0;right:0;bottom:0;padding:16px 2px 5px;font-size:13px;line-height:1.15;text-wrap:balance;background:linear-gradient(transparent,rgba(12,6,4,.92) 45%);text-shadow:0 1px 2px #000}
+#anh button::after{content:"";position:absolute;inset:0;border-radius:4px;box-shadow:inset 0 0 0 2px rgba(233,196,119,.7)}
+#anh button:hover img{transform:scale(1.06)}
+#anh [aria-pressed=true]{border-color:#fff3cf;box-shadow:0 0 0 2px #f6d68a,0 0 18px 3px var(--s)}
+#anh [aria-pressed=true]::after{box-shadow:inset 0 0 0 3px #ffe6a6}
+#anh [aria-pressed=false] img{filter:saturate(.8) brightness(.86)}
+#anh button:hover img{filter:none}
+#anh button:disabled{cursor:not-allowed;opacity:1;border-color:#4a4038}
+#anh button:disabled img{filter:grayscale(1) brightness(.42)!important;transform:none!important}
+#anh button:disabled b{color:#a89f94}
+#anh button:disabled::after{box-shadow:none;content:attr(data-cua);display:grid;place-items:center;padding:0 3px 18%;font-size:12px;font-weight:700;line-height:1.15;text-align:center;overflow-wrap:anywhere;color:#ffdf9c;text-shadow:0 1px 3px #000}
+#mtc{display:grid;gap:8px;font-size:15px;line-height:1.4;color:var(--mo)}
+.ta #mtc{font-size:inherit}
+#mtc div{display:grid;grid-template-columns:44px auto 1fr;gap:0 10px;align-items:center}
+#mtc img{width:44px;height:44px;display:block;grid-row:1/3}
+#mtc b{font-size:1.07em;line-height:1.25;color:#fff}
+#mtc small{color:var(--vang);font-size:14px;line-height:1.25;padding-top:2px}
+#mtc p{margin:0;grid-column:2/-1}
+@media(max-width:700px){#anh{grid-template-columns:repeat(4,1fr)}}
+@media(max-height:500px){#anh button{aspect-ratio:1}#anh b{font-size:12px}}
+#chieu{display:flex;left:50%;bottom:calc(36px + var(--ab));transform:translateX(-50%);gap:12px;--c:calc(68px*var(--k))}
+#chieu button{position:relative;width:var(--c);height:var(--c);min-width:0;min-height:0;padding:0;border-radius:50%;background:color-mix(in srgb,var(--anh) 82%,#000);border:2px solid var(--vang);color:#fff;touch-action:none;overflow:visible}
+#chieu img{position:absolute;inset:-2px;width:calc(100% + 4px);height:calc(100% + 4px);display:block;pointer-events:none}
+/* dấu loại chiêu: chậm, giữ, nhanh */
+#chieu svg{position:absolute;right:-5px;top:-5px;width:22px;height:22px;padding:3px;border-radius:50%;background:var(--anh);border:1px solid #fff;z-index:1}
+#chieu b{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);width:max-content;max-width:calc(var(--c) + 8px);padding:1px 5px 2px;border-radius:6px;background:var(--dem);font-size:14px;line-height:1.05;text-align:center;z-index:1}
+#chieu button:before{content:"";position:absolute;inset:-2px;border-radius:50%;background:conic-gradient(rgba(8,14,12,.78) calc(var(--p,0)*360deg),transparent 0)}
+#chieu .cho{border-color:#8b9a93}
+#chieu .muc{border-color:#ffe27a;box-shadow:0 0 0 3px rgba(255,226,122,.45),0 0 18px 4px var(--anh)}
+#chieu u{position:absolute;inset:0 0 38%;display:grid;place-content:center;text-decoration:none;font-weight:700;font-size:calc(var(--c)*.34);text-shadow:0 1px 4px #000}
+#chieu .cho svg{opacity:.4}
+#chieu kbd{position:absolute;left:-4px;top:-4px;font:700 15px/22px inherit;font-size:15px;line-height:22px;min-width:22px;text-align:center;background:#fbfaf5;color:#1d2a30;border-radius:5px}
+.ta #chieu kbd{display:none}
+.ta #chieu b{font-size:12px;bottom:-12px;padding:1px 3px 2px;max-width:calc(var(--c) + 14px)}
+#chieu button:active{transform:scale(.94)}
+
+/* nút cảm ứng */
+body.ta{--nh:96px;--c:64px;--rc:112px;--cd:128px;--gx:calc(20px + var(--ar));--gy:calc(32px + var(--ab))}
+@media(min-width:700px) and (min-height:700px){
+  body.ta{--nh:124px;--c:84px;--rc:146px;--cd:172px;--gx:calc(36px + var(--ar));--gy:calc(48px + var(--ab))}
+}
+@media(max-width:350px){
+  body.ta{--nh:76px;--c:50px;--rc:86px;--cd:100px;--gx:calc(12px + var(--ar))}
+}
+#cam{display:none;inset:0}
+.ta #cam{display:block}
+#can{position:absolute;left:0;bottom:calc(24px + var(--ab));width:46%;height:60%;pointer-events:auto;touch-action:none}
+#cande{position:absolute;left:calc(26px + var(--al));bottom:14px;width:var(--cd);height:var(--cd);border-radius:50%;background:rgba(12,24,19,.42);border:2px solid rgba(255,255,255,.7);opacity:.8;pointer-events:none}
+#cande.giu{opacity:1}
+#cande svg{position:absolute;width:24%;height:24%;color:rgba(255,255,255,.75)}
+#cande svg:nth-child(1){left:3%;top:38%}
+#cande svg:nth-child(2){right:3%;top:38%}
+#cande svg:nth-child(3){left:39%;bottom:2%;width:22%;height:22%}
+#cande.l svg:nth-child(1),#cande.r svg:nth-child(2),#cande.b svg:nth-child(3){color:#ffd84a}
+#cannum{position:absolute;left:28%;top:28%;width:44%;height:44%;border-radius:50%;background:rgba(251,250,245,.94);border:2px solid #1d2a30}
+#nhay{position:absolute;right:var(--gx);bottom:var(--gy);width:var(--nh);height:var(--nh);padding:0;border-radius:50%;font-size:calc(var(--nh)*.23);font-weight:700;color:#fff6df;background:radial-gradient(circle at 50% 35%,#d8472f,#8c1713);border:2px solid var(--vang);touch-action:none}
+#nhay:active{transform:scale(.94)}
+/* ba chiêu xếp vòng cung quanh nút Nhảy */
+/* chạm đâu ở nửa phải cũng là nhảy, khỏi phải nhìn nút */
+#phai{position:absolute;right:0;bottom:0;width:50%;height:72%;pointer-events:auto;touch-action:none}
+.ta #chieu{--c:inherit;display:block;left:auto;transform:none;right:calc(var(--gx) + var(--nh)/2);bottom:calc(var(--gy) + var(--nh)/2);width:0;height:0}
+.ta #chieu button{position:absolute;left:calc(var(--x)*var(--rc) - var(--c)/2);top:calc(var(--y)*var(--rc) - var(--c)/2)}
+.ta #chieu button:nth-child(1){--x:-1;--y:.08}
+.ta #chieu button:nth-child(2){--x:-.74;--y:-.7}
+.ta #chieu button:nth-child(3){--x:0;--y:-1}
+/* nhắc xoay ngang máy */
+#xoay{display:none;position:fixed;inset:0;z-index:9;place-items:center;padding:24px;background:rgba(27,17,12,.95);color:var(--kem);text-align:center}
+#xoay div{display:grid;gap:14px;justify-items:center;max-width:340px}
+#xoay svg{width:96px;height:96px;color:#ffd84a}
+#xoay b{font-size:24px;line-height:1.25}
+#xoay p{margin:0;font-size:16px}
+#xoay button{min-height:48px;padding:8px 22px;font-size:16px;font-weight:600}
+/* cầm dọc vẫn chơi được: chỉ nhắc một dải nhỏ lúc đếm ngược, không chặn */
+@media(orientation:portrait){
+  .ta[data-p=choi]:not(.doc) #xoay{display:grid;inset:auto 14px calc(36vh + var(--ab));padding:8px 8px 8px 14px;border-radius:14px;background:rgba(20,13,10,.82);animation:xoay-tan 6s both}
+  #xoay div{display:flex;align-items:center;gap:10px;max-width:none;text-align:left}
+  #xoay svg{width:34px;height:34px;flex:none}
+  #xoay b{flex:1;font-size:16px}
+  #xoay p{display:none}
+  @keyframes xoay-tan{0%,88%{opacity:1}100%{opacity:0;visibility:hidden}}
+}
+.ta #tui{left:calc(12px + var(--al));bottom:auto;top:calc(130px + var(--at));transform:none;flex-direction:column;align-items:start}
+@media(min-width:700px) and (min-height:700px){
+  .ta #tui{top:calc(170px + var(--at))}
+  .ta .hopn p,.ta .pt{font-size:19px}
+  .ta #menu button,.ta #kq button,.ta #dg button{min-height:60px;font-size:19px}
+  .ta #kq table{font-size:21px}
+  .ta .hopn{width:min(680px,100%)}
+  .ta .hopn h2{font-size:34px}
+}
+
+/* màn hẹp: bảng thông tin trải hết bề ngang, thông báo nằm dưới */
+@media(max-width:1000px) and (orientation:portrait),(max-width:700px){
+  #tb{top:calc(138px + var(--at));width:calc(100vw - 24px)}
+}
+@media(max-width:1000px) and (min-width:701px) and (orientation:portrait){
+  #tb{top:calc(170px + var(--at))}
+  .ta #tui{top:calc(250px + var(--at))}
+  .ta .pt{grid-template-columns:1fr 1fr}
+}
+@media(max-width:700px) and (orientation:portrait){
+  #bang{right:calc(12px + var(--ar));padding:.55em .7em .85em;gap:.1em clamp(8px,3.4vw,18px);grid-template-columns:auto auto 1fr}
+  #tph{right:calc(20px + var(--ar));top:calc(20px + var(--at));gap:6px}
+  .choi#tph button{width:46px;min-width:0;height:46px;min-height:0;padding:0}
+  #tph span{display:none}
+  .o2 b{font-size:clamp(19px,5.8vw,24px)}
+  #tl b{font-size:clamp(34px,10.5vw,44px)}
+  #tb div{font-size:18px}
+  .ta #tui{top:calc(200px + var(--at))}
+  #giua{padding-bottom:26vh}
+  .hopn{padding:16px 16px 0;gap:12px}
+  .pt{grid-template-columns:1fr 1fr}
+  .day2 .chinh2{flex:1 0 100%;order:-1;margin:0;min-height:54px}
+  .day2 button{flex:1 1 auto}
+}
+@media(max-width:700px) and (max-height:700px) and (orientation:portrait){
+  #tb div{font-size:16px}
+  #giua{padding-bottom:12vh}
+  #giua b{font-size:84px}
+}
+@media(min-width:1001px) and (min-height:501px){
+  .ta #tb{left:calc(420px + var(--al));right:calc(160px + var(--ar));width:auto;transform:none}
+}
+@media(max-width:500px) and (min-height:501px){
+  #tb div:nth-child(n+2){display:none}
+  .nv span{display:none}
+  .nv button{flex:1;padding-left:8px!important;padding-right:8px!important}
+}
+@media(max-width:350px){
+  #bang{gap:.1em 7px}
+  .o2 b{font-size:17px}
+  .o2 span,.o2{font-size:14px}
+}
+
+/* điện thoại nằm ngang */
+@media(max-height:500px){
+  .nv button{min-height:42px!important}
+  #bang{padding:.35em .8em .6em;gap:0 1em}
+  #tl b{font-size:1.75em}
+  .o2 b{font-size:1.35em}
+  #duong{margin-top:.35em}
+  #tb{left:calc(330px + var(--al));right:calc(130px + var(--ar));width:auto;transform:none}
+  #tb div{font-size:16px}
+  .ta #tui{top:calc(98px + var(--at));flex-direction:row}
+  #giua{padding-bottom:6vh}
+  .hopn{padding-top:12px;gap:9px}
+  .hopn h2{font-size:22px}
+  #kq td{padding:3px 8px}
+  #kq table{font-size:16px}
+  .day2{padding:8px 0 calc(10px + var(--ab))}
+  .day2 button{white-space:nowrap}
+  .day2 .chinh2{padding:8px 18px}
+}
+</style>
+<div id="tai" data-ban="mang"><div id="tai-anh"></div><div id="tai-hop"><p id="tai-loai">Đang vào</p><h1 id="tai-ten">Lạc Hồng</h1><p id="tai-ta"></p><ul id="tai-nguoi"></ul><div id="tai-meo"></div><div id="tai-duoi"><span id="tai-viec" role="status">Đang tải dữ liệu</span></div><div id="tai-thanh" role="progressbar" aria-label="Tiến độ tải" aria-valuemin="0" aria-valuemax="100"><i id="tai-day"></i></div></div></div>
+<script>window.BANG={"tq":1,"ma":{"xa":"/t/tour-bc2ea38531.js"},"data":{"motions":["/t/motions-b06af1b4a8.json",14411],"stage-1":["/t/stage-1-bb6ce400e8.json",1053262],"stage-2":["/t/stage-2-bb2bafec23.json",811607],"stage-3":["/t/stage-3-b53d36ded2.json",128825],"village":["/t/village-b138a2fce9.json",1301292]},"hero":{"au-co":["/t/opal-b65b33ad08.hero",982092],"hung-dao":["/t/thorn-bc847ab734.hero",1117899],"lac-long-quan":["/t/reef-bf3937fe4a.hero",860572],"le-loi":["/t/ward-b37d7eaf35.hero",1048319],"nguyen-hue":["/t/rory-bbab5dd79b.hero",976969],"son-tinh":["/t/cliff-b0a9d5355a.hero",872191],"thanh-giong":["/t/anvil-b503193006.hero",835842],"trung-trac":["/t/wren-b935a588c2.hero",1205266]},"xa":{"nen-1,3":["/t/nen-57144829ca.chunk",7030],"nen0,3":["/t/nen-7e2ba166d9.chunk",15345],"nen-1,2":["/t/nen-2bdc775fd7.chunk",31278],"nen0,2":["/t/nen-2759b9c4fc.chunk",61737],"nen-1,1":["/t/nen-918785bbe1.chunk",11864],"nen0,1":["/t/nen-4f825395fc.chunk",35328],"nen-1,0":["/t/nen-122ab7e6aa.chunk",27361],"nen0,0":["/t/nen-d8a695deaa.chunk",25890],"nen-1,-1":["/t/nen-85601be8e8.chunk",33413],"nen0,-1":["/t/nen-2fae6b7f67.chunk",27350],"nen-1,-2":["/t/nen-e67fc44a69.chunk",39167],"nen0,-2":["/t/nen-150a2060dd.chunk",33649],"nen0,-3":["/t/nen-b6cd57bf57.chunk",21517],"nen-1,-3":["/t/nen-c866ae14a4.chunk",66855],"nen-1,-4":["/t/nen-a56009692b.chunk",40116],"nen0,-4":["/t/nen-4306c4eddf.chunk",13867],"xa0,6":["/t/xa-8c16149aa2.chunk",334824],"xa0,5":["/t/xa-5d9b7fb65f.chunk",184403],"xa0,9":["/t/xa-15df17d8df.chunk",90418],"xa0,8":["/t/xa-4a5dda7dd8.chunk",61648],"xa-1,8":["/t/xa-940d160633.chunk",54799],"xa-1,7":["/t/xa-baf6f2e6bd.chunk",138126],"xa-1,6":["/t/xa-e7e73be35c.chunk",49876],"xa0,4":["/t/xa-95445a4bbf.chunk",114408],"xa0,3":["/t/xa-d745aed2b7.chunk",43134],"xa0,2":["/t/xa-6d68eb31c0.chunk",34383],"xa0,1":["/t/xa-191d36e8df.chunk",80539],"xa-1,1":["/t/xa-f6d7bc5416.chunk",90444],"xa-1,0":["/t/xa-73b83b14fa.chunk",90979],"xa-1,-1":["/t/xa-fa30b4133b.chunk",47548],"xa-1,-2":["/t/xa-36b932f422.chunk",53742],"xa0,-2":["/t/xa-fd7e37b95f.chunk",39736],"xa0,-3":["/t/xa-2e302aaeeb.chunk",46405],"xa0,-4":["/t/xa-e96265fb37.chunk",30738],"xa0,-5":["/t/xa-467f1536ad.chunk",13169],"xa-1,-5":["/t/xa-bfbb67a8d8.chunk",24299],"xa-1,-6":["/t/xa-9c04ccdbe5.chunk",24490],"xa-1,-7":["/t/xa-a0c58b99cf.chunk",41254],"xa-1,-8":["/t/xa-50e827b95c.chunk",21756],"xa-1,-9":["/t/xa-1d11097c4e.chunk",81661],"xa-1,-10":["/t/xa-ccea6a0b38.chunk",8635],"xa-1,-12":["/t/xa-1c55eed9b0.chunk",2154],"xachung":["/t/xachung-622d519ba1.chunk",107299],"gan0,12v":["/t/ganv-f2ed71975b.chunk",6439],"gan0,11v":["/t/ganv-eeb9daa8cc.chunk",20408],"gan-1,10v":["/t/ganv-a7a9ae2c61.chunk",50565],"gan-1,10r2":["/t/ganr-ce1f93226c.chunk",556],"gan-1,9v":["/t/ganv-e09bf59458.chunk",14638],"gan0,8r2":["/t/ganr-b7c8f34d0d.chunk",56483],"gan0,7r2":["/t/ganr-920d130b13.chunk",2377],"gan0,6r2":["/t/ganr-682e5f11fe.chunk",21763],"gan0,5r2":["/t/ganr-47c592bc77.chunk",394],"gan0,4r2":["/t/ganr-50683a1d31.chunk",463],"gan0,3r2":["/t/ganr-c74169125d.chunk",457],"gan0,2r2":["/t/ganr-34439232cc.chunk",769],"gan0,2":["/t/gan-a52b9dc541.chunk",107097],"gan-1,1r2":["/t/ganr-d64177f0d4.chunk",452],"gan-1,0r2":["/t/ganr-2fc25ecfb0.chunk",383],"gan-1,-1r2":["/t/ganr-2b815dfc82.chunk",380],"gan-1,-2r2":["/t/ganr-655752ed53.chunk",565],"gan-1,-3v":["/t/ganv-990fe83e1a.chunk",28736],"gan0,-3v":["/t/ganv-3701f5dea5.chunk",311],"gan0,-4r2":["/t/ganr-21c657b4c5.chunk",632],"gan0,-5r2":["/t/ganr-b40286dd95.chunk",678],"gan0,-6v":["/t/ganv-04fe481737.chunk",285],"gan-1,-7":["/t/gan-6c7d078647.chunk",51295],"gan-1,-8":["/t/gan-0d1c2de4cd.chunk",42598],"gan-1,-9r2":["/t/ganr-de7d908c14.chunk",658],"gan-1,-10r2":["/t/ganr-03a7f0dfb7.chunk",706],"gan-2,-10":["/t/gan-73d5eb9d85.chunk",12625],"gan-2,-11r2":["/t/ganr-591b393eac.chunk",600],"gan-2,-11v":["/t/ganv-a2403e165f.chunk",300],"gan-1,-12v":["/t/ganv-b8eec5bd11.chunk",323],"gan-1,-12":["/t/gan-661b769406.chunk",19780],"xa0,7":["/t/xa-47a710de4f.chunk",59537],"xa1,7":["/t/xa-d10d11bfda.chunk",18402],"xa1,6":["/t/xa-0c219ded7b.chunk",79587],"xa-2,-2":["/t/xa-9e7afd95a4.chunk",375],"xa0,-6":["/t/xa-c6226a4950.chunk",32181],"xa0,-7":["/t/xa-0ebe06b53b.chunk",68811],"xa-1,-3":["/t/xa-95d88859f7.chunk",13543],"xa-1,-4":["/t/xa-a2138232dc.chunk",6680],"xa-2,-4":["/t/xa-77e4b081cc.chunk",423],"xa1,-7":["/t/xa-33f20a75a2.chunk",678],"xa0,-8":["/t/xa-67696a143a.chunk",5578],"xa-1,5":["/t/xa-39d6c3f245.chunk",52777],"xa-1,4":["/t/xa-89f0125501.chunk",77200],"xa1,3":["/t/xa-307dd7b473.chunk",1010],"xa1,5":["/t/xa-e045a99bb8.chunk",22082],"xa-1,2":["/t/xa-6ccc95a4b1.chunk",56397],"xa-2,2":["/t/xa-defdd79150.chunk",1973],"xa-1,3":["/t/xa-1643d825f0.chunk",20970],"xa1,2":["/t/xa-5e4fac3b91.chunk",4624],"xa1,9":["/t/xa-0597f6be64.chunk",23526],"xa0,0":["/t/xa-f72dac1858.chunk",42366],"xa-1,9":["/t/xa-691978abe2.chunk",6410],"xa0,-12":["/t/xa-8eb01e9693.chunk",1931],"xa0,-11":["/t/xa-5eb33679bc.chunk",996],"xa2,3":["/t/xa-f19b101f1d.chunk",307],"xa0,-9":["/t/xa-ec8da7c09d.chunk",776],"xa-2,-10":["/t/xa-9e80fd80b8.chunk",331],"xa-2,-9":["/t/xa-fc0a8e2b03.chunk",30635],"nenchung":["/t/nenchung-e0589f291e.chunk",11522],"gan-2,-12":["/t/gan-39b9336ce0.chunk",76047],"gan-2,-11":["/t/gan-9c65368ef1.chunk",32331],"gan-2,-12v":["/t/ganv-dff1f0a3bd.chunk",13765],"gan0,-9":["/t/gan-8723d6334e.chunk",127881],"gan-1,-9":["/t/gan-64c61294c7.chunk",98979],"gan0,-8":["/t/gan-853fb39670.chunk",28494],"gan0,-9v":["/t/ganv-a31352fb4c.chunk",5322],"gan-1,-9v":["/t/ganv-33de8b2a54.chunk",14353],"gan-1,-10":["/t/gan-b7e057841f.chunk",15798],"gan0,-10":["/t/gan-cede89458f.chunk",960],"xa-2,-8":["/t/xa-3a8bdb661d.chunk",1071],"xa0,-10":["/t/xa-309d3b9df5.chunk",897],"gan-1,-13":["/t/gan-83e4cefdf7.chunk",136],"gan-1,-3":["/t/gan-d7dcfcc70d.chunk",137021],"gan0,-3":["/t/gan-a2046ee609.chunk",57245],"gan0,-2":["/t/gan-4eedbc7570.chunk",18580],"gan-1,-2v":["/t/ganv-0fe4485fc3.chunk",17145],"gan-1,-4v":["/t/ganv-0a0a244a4f.chunk",2641],"gan-1,-2":["/t/gan-8fe74a807c.chunk",63557],"gan0,-6":["/t/gan-07aef7e8dd.chunk",80487],"gan0,-5v":["/t/ganv-23dbc6388e.chunk",4901],"gan0,-4":["/t/gan-9531b591d5.chunk",98221],"gan0,-5":["/t/gan-6322886597.chunk",25691],"gan0,-4v":["/t/ganv-edf7fdf24d.chunk",9033],"gan-1,-1v":["/t/ganv-b914e0c2f0.chunk",32040],"gan-1,-8v":["/t/ganv-5fd5bf3bc0.chunk",3001],"gan0,-8v":["/t/ganv-a4e4cc237e.chunk",2024],"gan-1,-1":["/t/gan-ac73db986e.chunk",111080],"gan0,-7":["/t/gan-ad5da079b1.chunk",6205],"gan-1,-6":["/t/gan-1e3dcd3bc4.chunk",18211],"gan-1,-7v":["/t/ganv-db4d3bf39f.chunk",4108],"gan-1,-4":["/t/gan-cc79d24650.chunk",12643],"gan-1,4":["/t/gan-cc9c015edb.chunk",31776],"gan0,3":["/t/gan-c384190726.chunk",47578],"gan0,4":["/t/gan-5ff0050ec6.chunk",11335],"gan-1,3":["/t/gan-1c28136b3d.chunk",43410],"gan-1,4v":["/t/ganv-cf3661ebbc.chunk",3230],"gan-1,3v":["/t/ganv-5e0d8512f1.chunk",3060],"gan0,3v":["/t/ganv-fcabd3dd05.chunk",3680],"gan0,6":["/t/gan-8c9083e23a.chunk",182434],"gan-1,5":["/t/gan-5082c5e015.chunk",36179],"gan-1,6":["/t/gan-babd8a0292.chunk",26520],"gan0,5":["/t/gan-afff36535d.chunk",235271],"xa1,4":["/t/xa-f2cd31b84c.chunk",8221],"gan0,6v":["/t/ganv-8cbb6caa15.chunk",72058],"gan-1,6v":["/t/ganv-815ea3bda5.chunk",13604],"gan0,5v":["/t/ganv-e5c3cc1d14.chunk",67871],"gan-1,2":["/t/gan-c89f844c61.chunk",26349],"gan0,1":["/t/gan-ea536d4d76.chunk",133571],"xa-2,1":["/t/xa-65b2258c74.chunk",3455],"gan0,2v":["/t/ganv-7254f82537.chunk",8572],"gan-1,1v":["/t/ganv-f417c7ff54.chunk",39935],"gan-1,1":["/t/gan-ea7eafffdf.chunk",204594],"gan0,0v":["/t/ganv-7de9c92e2f.chunk",39150],"gan-1,0v":["/t/ganv-fee0189d9a.chunk",44547],"gan0,1v":["/t/ganv-430401e27f.chunk",8871],"gan0,7":["/t/gan-fdf95e492e.chunk",358801],"gan1,6":["/t/gan-c545a92267.chunk",3205],"gan1,7":["/t/gan-2bd7c62872.chunk",5459],"gan-1,7":["/t/gan-56858c4f72.chunk",4249],"gan0,7v":["/t/ganv-c3c73c6306.chunk",112328],"gan-1,0":["/t/gan-e549effbc5.chunk",152222],"gan0,0":["/t/gan-017648e4a5.chunk",44321],"gan-1,5v":["/t/ganv-04ba4b36ae.chunk",2227],"xa0,-1":["/t/xa-682f03ff1a.chunk",615],"gan0,-1":["/t/gan-2346f7600d.chunk",1520],"gan0,9":["/t/gan-47e34ca22b.chunk",59008],"gan-1,9":["/t/gan-aab6352250.chunk",146457],"gan-1,10":["/t/gan-cc7a9b70d0.chunk",154525],"xa-2,6":["/t/xa-39b89aee8b.chunk",9344],"gan1,9":["/t/gan-d817915e2a.chunk",116180],"gan0,9v":["/t/ganv-35ac48197e.chunk",4706],"gan0,10":["/t/gan-622c948bc7.chunk",10935],"gan0,11":["/t/gan-2c3e8dc192.chunk",188725],"gan1,11":["/t/gan-e260dfea1d.chunk",212],"gan0,12":["/t/gan-068522a508.chunk",29111],"gan-1,11":["/t/gan-54035ee866.chunk",110908],"gan0,10v":["/t/ganv-bbcd9247ba.chunk",2753],"gan-1,12":["/t/gan-84c34d26a0.chunk",485],"gan1,12":["/t/gan-a7a1a0f79d.chunk",1285],"gan0,8":["/t/gan-ed84b0c243.chunk",491679],"gan-1,8":["/t/gan-e4ecb36abd.chunk",74843],"gan1,8":["/t/gan-08e4666537.chunk",51096],"gan0,8v":["/t/ganv-c090f4c974.chunk",370368],"gan-1,8v":["/t/ganv-4dd64ef516.chunk",15109],"xa2,6":["/t/xa-951cc83674.chunk",3252],"xa2,7":["/t/xa-a605f35b01.chunk",2125],"gan1,9v":["/t/ganv-5f8471c5d2.chunk",82837],"gan1,8v":["/t/ganv-b593263094.chunk",37325],"gan2,9":["/t/gan-2e4b958a2e.chunk",3803],"nen-7,-6":["/t/nen-8c6d7b8851.chunk",66238],"xa-19,-18":["/t/xa-8ede82e09c.chunk",43767],"xa-20,-18":["/t/xa-e58e108ed9.chunk",525724],"gan-27,-24v":["/t/ganv-6c07ce71ae.chunk",30839],"gan-26,-24v":["/t/ganv-da947d7a88.chunk",67559],"gan-26,-23v":["/t/ganv-e505381e34.chunk",1424],"gan-26,-24":["/t/gan-3544dcf80b.chunk",96920],"gan-26,-23":["/t/gan-7cc8f8760b.chunk",29199],"xa-20,-17":["/t/xa-98ef095d75.chunk",96670],"nen-3,-5":["/t/nen-b392792f72.chunk",910],"gan-11,-18":["/t/gan-86f2da9a6f.chunk",461503],"xa-8,-13":["/t/xa-68575e5c19.chunk",25232],"xa-9,-13":["/t/xa-1900f27afb.chunk",162],"vat":["/t/vat-940b7e3938.chunk",242079],"co0,8":["/t/co-184a2d4f47.chunk",16301],"co-2,-11":["/t/co-4ea2f40cc9.chunk",25132],"co-1,-9":["/t/co-5ea5a38736.chunk",25734],"co-2,-12":["/t/co-35f72dea04.chunk",3945],"co-1,-12":["/t/co-5bc42ad771.chunk",13904],"co-1,-3":["/t/co-60a187f24d.chunk",7718],"co0,-6":["/t/co-8dd423103b.chunk",19885],"co0,-4":["/t/co-64b8dcd323.chunk",17862],"co-1,-1":["/t/co-2143bf164d.chunk",12576],"co-1,-7":["/t/co-55cb276ad2.chunk",22969],"co0,-3":["/t/co-9323ad0149.chunk",6000],"co0,-5":["/t/co-f3cf304479.chunk",21849],"co-1,-2":["/t/co-8c101be720.chunk",24480],"co-1,-6":["/t/co-ceef481605.chunk",2820],"co-1,1":["/t/co-1d5c3ac440.chunk",4466],"co-1,0":["/t/co-49543d793a.chunk",14344],"co0,3":["/t/co-3ec33590fe.chunk",26585],"co0,5":["/t/co-c49cb70b2d.chunk",8404],"co0,2":["/t/co-b951f210a2.chunk",12350],"co0,1":["/t/co-5ff73f5b4b.chunk",1885],"co0,6":["/t/co-2d38461417.chunk",12551],"co0,0":["/t/co-6027ed7e4a.chunk",2320],"co-1,2":["/t/co-a4ba50f8a3.chunk",16298],"co0,11":["/t/co-72e4975e27.chunk",6850],"co-1,11":["/t/co-e052c5cf7f.chunk",1971],"co0,7":["/t/co-b253718cb4.chunk",9000],"co-1,10":["/t/co-54954ecd33.chunk",23178],"co-1,9":["/t/co-dfae311977.chunk",7676],"co1,9":["/t/co-b3f864831f.chunk",185292],"co0,9":["/t/co-7935cf15eb.chunk",4619],"co1,8":["/t/co-3aa555a298.chunk",2937],"co-26,-23":["/t/co-728f7a7579.chunk",26919],"co-26,-24":["/t/co-dd3a7e830f.chunk",14863],"co-27,-23":["/t/co-751fc78006.chunk",17076],"co-27,-24":["/t/co-6f7e18929a.chunk",1790],"co0,-9":["/t/co-7cfcdc19b6.chunk",1334],"co-11,-18":["/t/co-6f84713271.chunk",6244],"co-1,8":["/t/co-6179d85805.chunk",4288],"co0,12":["/t/co-c8d9dafa14.chunk",22811],"co0,13":["/t/co-eb876405c7.chunk",347],"co0,10":["/t/co-f1ffbfb114.chunk",368],"co-1,7":["/t/co-94057226ff.chunk",1004],"co-1,5":["/t/co-f883da1591.chunk",287],"co0,4":["/t/co-d1b66d33d6.chunk",20791],"co-1,4":["/t/co-234f8b2691.chunk",2354],"co-1,3":["/t/co-496f72acaa.chunk",5380],"co0,-1":["/t/co-79c690c12e.chunk",982],"co0,-2":["/t/co-306f73990e.chunk",337],"co-1,-4":["/t/co-abfd2985b9.chunk",165],"co0,-7":["/t/co-3fca77c7b3.chunk",1177],"co-1,-8":["/t/co-7c1208591f.chunk",24637],"co0,-8":["/t/co-d1ff868526.chunk",609],"co-1,-10":["/t/co-2d4682dfbc.chunk",28132],"co-2,-10":["/t/co-af1365af63.chunk",15194],"co-1,-11":["/t/co-6bff593dd6.chunk",223],"co-1,-13":["/t/co-b7cb17153e.chunk",24385],"co-1,-14":["/t/co-1d83ad0cd7.chunk",31524],"co-1,-15":["/t/co-6864b4a867.chunk",18127],"co2,9":["/t/co-810e613695.chunk",31809],"co-25,-23":["/t/co-d06cbddc84.chunk",638],"co-25,-24":["/t/co-ad5416cbd0.chunk",194],"cay":["/t/cay-ce868d91f2.chunk",378882],"dat":["/t/dat-2ea1255fc4.chunk",1168024],"khudau":["/t/khudau-1bfb4fb08e.chunk",889198],"anhto0":["/t/anhto-a34e20508e.chunk",227959],"anh":["/t/anh-d400dae328.chunk",352383],"anh-1,-4":["/t/anh-4e9986daa2.chunk",23452],"anh-1,-1":["/t/anh-8f9272eb30.chunk",31477],"anh0,2":["/t/anh-92a9496fd5.chunk",247438],"anhto22":["/t/anhto-0764785ea2.chunk",571460],"anh-1,0":["/t/anh-a9ba086449.chunk",8731],"anh-1,3":["/t/anh-6a916af9f0.chunk",122604],"anh0,4":["/t/anh-329511c17a.chunk",17530],"anh0,3":["/t/anh-619b18b4db.chunk",777248],"anh-1,-5":["/t/anh-0e093fe452.chunk",93726],"anhto64":["/t/anhto-dedc7c22ed.chunk",615669],"anh-10,-9":["/t/anh-1a74dd694e.chunk",139064],"anh-4,-7":["/t/anh-3dde77445a.chunk",66457],"anh-5,-7":["/t/anh-d03adeb6af.chunk",49716],"anh-1,2":["/t/anh-bc8d560713.chunk",1540],"lop":["/t/lop-78113cb92c.chunk",1282110],"dau":["/t/dau-f88fd1d986.chunk",89667]}};(()=>{var y=[{c:3,a:10,b:594,n:"Ng\xE3 Ba \u2192 Tr\u01B0\u1EDDng M\u1EA7m non",d:"Ph\u1ED1 nh\u1ECF, t\u01B0\u1EDDng v\xE0ng, b\xE3i m\xEDa"},{c:1,a:500,b:1400,n:"Ph\u1ED1 trung t\xE2m Th\u1EA1ch Qu\u1EA3ng",d:"\u0110\u01B0\u1EDDng H\u1ED3 Ch\xED Minh, qua Ng\xE3 Ba"},{c:1,a:6350,b:7236,n:"V\xE0o Th\u1EA1ch L\xE2m",d:"Tr\u1EA1m y t\u1EBF, c\u1EA7u S\xF4ng Ngang"},{c:2,a:1050,b:1950,n:"\u0110\u01B0\u1EDDng ven s\xF4ng",d:"\u0110\u01B0\u1EDDng b\xEA t\xF4ng s\xE1t s\xF4ng"},{c:2,a:8350,b:9205,n:"V\u1EC1 \u0111\xEDch Th\xE1c M\xE2y",d:"X\xF3m nh\xE0 s\xE0n \u0111\u1EBFn ch\xE2n th\xE1c"},{c:1,a:20,b:7236,n:"C\u1EA3 ch\u1EB7ng Th\u1EA1ch Qu\u1EA3ng \u2192 Th\u1EA1ch L\xE2m",d:"\u0110\u01B0\u1EDDng d\xE0i",dai:1},{c:2,a:20,b:9205,n:"C\u1EA3 ch\u1EB7ng Th\u1EA1ch L\xE2m \u2192 Th\xE1c M\xE2y",d:"\u0110\u01B0\u1EDDng d\xE0i",dai:1}];var q={xo:{san:500,nguoi:1200,ve:900},m1:{canh0:1860,canh6:140,canh7:100,canh8:180,canh9:210,canh10:3780,canh11:1310,canh12:30,canh14:110,canh15:40,canh16:880,canh17:30,tran8:180,tran16:3440,tran19:6570},m0:{canh0:1670,canh5:50,canh6:80,canh8:210,canh9:410,canh10:620,canh11:120,tran8:60,tran19:1070},m2:{canh0:1770,canh6:150,canh8:200,canh9:220,canh10:3880,canh11:1370,canh12:30,canh14:130,canh15:40,tran8:50,tran19:960},m3:{canh0:1910,canh5:120,canh6:280,canh7:1070,canh8:380,canh9:1460,canh11:80,canh12:30,tran8:40,tran19:1670},m4:{canh0:1740,canh5:120,canh6:280,canh7:1020,canh8:380,canh9:1490,canh11:80,canh12:30,tran8:60,tran19:1100},c1:{canh0:1700,canh6:140,canh8:220,canh9:240,canh10:4250,canh11:1350,canh12:30,canh14:130,canh15:40,tran8:200,tran18:2720},c2:{canh0:1800,canh5:120,canh6:290,canh7:1030,canh8:380,canh9:1510,canh11:80,canh12:40,tran3:30,tran8:110,tran18:1400},c3:{canh0:1690,canh5:60,canh6:80,canh8:230,canh9:470,canh10:720,canh11:130,tran8:70,tran18:1350}};var pt=[{ma:"mam-non",cap:"M\u1EA7m non",lop:"3 \u0111\u1EBFn 5 tu\u1ED5i",n:"Tr\u01B0\u1EDDng M\u1EA7m non Th\u1EA1ch Qu\u1EA3ng",x:495,y:-2829,chinh:1,dungO:[490,-2834,.5,.866]},{ma:"tieu-hoc",cap:"Ti\u1EC3u h\u1ECDc",lop:"L\u1EDBp 1 \u0111\u1EBFn l\u1EDBp 5",n:"Tr\u01B0\u1EDDng Ti\u1EC3u h\u1ECDc Th\u1EA1ch Qu\u1EA3ng",x:189,y:-2539,chinh:1,gan:24,dungO:[197,-2527.5,-.547,-.838]},{ma:"thcs",cap:"THCS",lop:"L\u1EDBp 6 \u0111\u1EBFn l\u1EDBp 9",n:"Tr\u01B0\u1EDDng THCS Th\u1EA1ch Qu\u1EA3ng",x:290,y:-2553,chinh:1,gan:36,dungO:[278,-2539,.64,-.768]},{ma:"thpt",cap:"THPT",lop:"L\u1EDBp 10 \u0111\u1EBFn l\u1EDBp 12",n:"Tr\u01B0\u1EDDng THPT Th\u1EA1ch Th\xE0nh IV",x:366,y:-2684,chinh:1,gan:36,dungO:[366,-2703,0,1]}],B=()=>pt.find(t=>t.ma==/[#&]noi=([a-z-]+)/.exec(location.hash)?.[1]);var M="/t/0-b7C6VYEFW.webp";var k="/t/1-bRCYBSSFQ.webp";var C="/t/2-bQR4PSLA2.webp";var Z="/t/3-bYXVEMRB6.webp";var j="/t/4-bQGWFJ7MG.webp";var W="/t/shooter-b2YNJXUOV.webp";var L="/t/nem-con-b5S7QZBKT.webp";var Y="/t/race-b3IADNJU2.webp";var V="/t/shooter-tall-bEZKSAM2M.webp";var E="/t/nem-con-tall-bDBUHUQ2N.webp";var R="/t/race-tall-bRT4NIIG7.webp";var P="/t/tic-tac-toe-bANQ37YGK.webp";var Q="/t/tic-tac-toe-tall-bGKLVHR6M.webp";var tt="/t/classroom-bVCDBLD6H.webp";var nt={ma:"lop3-do-dung",truong:"tieu-hoc",lop:"L\u1EDBp 3",ten:"My school things",taVi:"\u0110\u1ED3 d\xF9ng \u0111i h\u1ECDc",phut:6,lamDuoc:"I can ask for school things.",lamDuocVi:"Em bi\u1EBFt h\u1ECFi m\u01B0\u1EE3n \u0111\u1ED3 d\xF9ng \u0111i h\u1ECDc.",tu:{pen:"b\xFAt m\u1EF1c",pencil:"b\xFAt ch\xEC",ruler:"th\u01B0\u1EDBc k\u1EBB",book:"quy\u1EC3n s\xE1ch",eraser:"c\u1EE5c t\u1EA9y",schoolbag:"c\u1EB7p s\xE1ch"},do:{book:{k:"book",mau:"blue"},butDo:{k:"pen",mau:"red"},butXanh:{k:"pen",mau:"blue"},chiVang:{k:"pencil",mau:"yellow"},chiDo:{k:"pencil",mau:"red"},ruler:{k:"ruler",mau:"green"},eraser:{k:"eraser",mau:"white"},schoolbag:{k:"schoolbag",mau:"orange"},desk:{k:"desk",to:1},chair:{k:"chair",to:1}},kham:["book","butDo","chiVang","ruler","eraser","schoolbag"],nhat:["butDo","ruler","chiVang","book","butXanh","eraser","schoolbag"],ghep:[{can:["book","in","schoolbag"],them:["on"]},{can:["eraser","on","book"],them:["in","ruler"]},{can:["ruler","under","desk"],them:["on","in","eraser"]},{can:["schoolbag","on","chair"],them:["in","under","desk"]}],tuDo:["desk","book","schoolbag","ruler","eraser","chair","in","on","under"],lan:{hoi:"Oh no! I don't have a ruler. Can I borrow your ruler?",hoiVi:"\xD4i, t\u1EDB kh\xF4ng c\xF3 th\u01B0\u1EDBc. Cho t\u1EDB m\u01B0\u1EE3n th\u01B0\u1EDBc c\u1EE7a c\u1EADu nh\xE9?",dua:"ruler",dap:[{t:"Yes, here you are.",dung:1},{t:"I'm eight years old."},{t:"It's under the desk."}],sai:"Hmm? I need a ruler, please.",camOn:"Thank you!",nhac:"B\xE2y gi\u1EDD em c\u1EA7n c\u1EE5c t\u1EA9y. H\u1ECFi m\u01B0\u1EE3n b\u1EA1n Lan \u0111i!",muon:"eraser",cau:["Can","I","borrow","your","eraser?"],them:["pencil?","You"],cho:"Sure! Here you are.",choVi:"\u0110\u01B0\u1EE3c ch\u1EE9! C\u1EE7a c\u1EADu \u0111\xE2y.",cam:[{t:"Thank you!",dung:1},{t:"Goodbye, ruler!"},{t:"I'm fine."}],ket:"You're welcome!"}};var Xt=[nt],et=()=>Xt.find(t=>t.ma==/[#&]bai=([\w-]+)/.exec(location.hash)?.[1]);var rt=window.ANH_MAN={0:M,1:k,2:C,3:Z,4:j},o=t=>document.getElementById(t),T=new URLSearchParams(location.hash.slice(1)),d=matchMedia("(pointer:coarse)").matches,f=/[#&]ban=1/.test(location.hash),D=/[#&]con=1/.test(location.hash),N=/[#&]xo=1/.test(location.hash),S=innerHeight>innerWidth,l=.3,Ft={con:["M\u1ED7i tr\u1EADn ch\u1EC9 c\xF3 m\u1ED9t m\u1EA1ng. \u0110\u1ED9i n\xE0o h\u1EBFt ng\u01B0\u1EDDi tr\u01B0\u1EDBc th\xEC thua.",d?"N\xE9m th\u1EB3ng \u0111\u1EC3 \u0111\xE1nh g\u1EA7n. Ch\u1EA1m n\xFAt b\xEAn c\u1EA1nh \u0111\u1EC3 \u0111\u1ED5i sang c\xE2u xa: gi\u1EEF l\u1EA5y l\u1EF1c r\u1ED3i th\u1EA3.":"N\xE9m th\u1EB3ng \u0111\u1EC3 \u0111\xE1nh g\u1EA7n. B\u1EA5m E \u0111\u1EC3 \u0111\u1ED5i sang c\xE2u xa: gi\u1EEF l\u1EA5y l\u1EF1c r\u1ED3i th\u1EA3.","Y\u1EBFu m\xE1u th\xEC t\xECm tr\xE1i tim: d\u1EA5u c\u1ED9ng xanh tr\xEAn b\u1EA3n \u0111\u1ED3 nh\u1ECF.",d?"Ch\u1EA1m n\xFAt Ng\u1ED3i \u0111\u1EC3 tr\u1ED1n: ng\u1ED3i y\xEAn \u1EDF xa th\xEC \u0111\u1ECBch kh\xF3 th\u1EA5y.":"B\u1EA5m C \u0111\u1EC3 ng\u1ED3i tr\u1ED1n: ng\u1ED3i y\xEAn \u1EDF xa th\xEC \u0111\u1ECBch kh\xF3 th\u1EA5y.","V\xF2ng s\xE1ng d\u01B0\u1EDBi \u0111\u1EA5t l\xE0 ch\u1ED7 c\xF2n s\u1EAFp r\u01A1i. Th\u1EA5y d\u01B0\u1EDBi ch\xE2n th\xEC ch\u1EA1y ngay.","\u0110\xE1nh tr\xFAng \u0111\u1ECBch th\xEC chi\xEAu cu\u1ED1i mau \u0111\u1EA7y. \u0110\u1EA7y r\u1ED3i th\xEC g\u1ECDi linh th\xFA ra tr\u1EADn.","Linh th\xFA b\u1ECB n\xE9m tr\xFAng nhi\u1EC1u th\xEC tan s\u1EDBm.","N\xE9m l\u1ECDt v\xF2ng tr\xEAn c\xE2y c\xF2n th\xEC c\u1EA3 \u0111\u1ED9i h\u1ED3i m\xE1u v\xE0 chu\u1ED9c \u0111\u01B0\u1EE3c m\u1ED9t b\u1EA1n."],ban:["M\u1ED7i tr\u1EADn ch\u1EC9 c\xF3 m\u1ED9t m\u1EA1ng. \u0110\u1ED9i n\xE0o ch\u1EBFt h\u1EBFt tr\u01B0\u1EDBc th\xEC thua.","V\xF2ng bo thu d\u1EA7n v\u1EC1 Ng\xE3 Ba. \u0110\u1EE9ng ngo\xE0i th\xEC m\u1EA5t m\xE1u, c\xE0ng v\u1EC1 sau c\xE0ng nhanh.","Ng\u01B0\u1EDDi l\xE1i kh\xF4ng b\u1EAFn \u0111\u01B0\u1EE3c, ng\u01B0\u1EDDi ng\u1ED3i c\xF9ng xe th\xEC b\u1EAFn \u0111\u01B0\u1EE3c.","Th\xF9ng ti\u1EBFp t\u1EBF cho gi\xE1p v\xE0 bom. Th\xF9ng th\u1EA3 d\xF9 th\xEC \u0111\u01B0\u1EE3c g\u1EA5p \u0111\xF4i.","\u0110\u1EE9ng sau r\xE0o ch\u1EAFn hay \xF4 t\xF4: \u0111\u1EA1n kh\xF4ng xuy\xEAn qua \u0111\u01B0\u1EE3c.","B\u1EAFn tr\xFAng \u0111\u1EA7u m\u1EA1nh g\u1EA5p \u0111\xF4i.","N\u0103m gi\xE2y kh\xF4ng tr\xFAng \u0111\u1EA1n th\xEC m\xE1u t\u1EF1 h\u1ED3i."],hoc:["Bi l\xE0m \u0111\xFAng t\u1EEBng ch\u1EEF em n\xF3i. N\xF3i nh\u1EA7m th\xEC vui l\u1EAFm \u0111\u1EA5y!","Nghe ch\u01B0a r\xF5? B\u1EA5m h\xECnh con r\xF9a \u0111\u1EC3 c\xF4 n\xF3i ch\u1EADm.","Sai kh\xF4ng b\u1ECB tr\u1EEB \u0111i\u1EC3m. C\u1EE9 th\u1EED!","N\xF3i to theo c\xF4, t\u1EEB m\u1EDBi s\u1EBD nh\u1EDB l\xE2u h\u01A1n."],xo:["B\xE0n c\u1EDD kh\xF4ng c\xF3 \u0111i\u1EC3m d\u1EEBng: \u0111\xE1nh t\u1EDBi \u0111\xE2u, phi\u1EBFn \u0111\xE1 n\u1ED5i l\xEAn t\u1EDBi \u0111\xF3.","T\u1EA1o hai \u0111\u01B0\u1EDDng ba qu\xE2n c\xF9ng l\xFAc, \u0111\u1ED1i th\u1EE7 ch\u1EC9 ch\u1EB7n \u0111\u01B0\u1EE3c m\u1ED9t.","Th\u1EA5y ba qu\xE2n h\u1EDF hai \u0111\u1EA7u th\xEC ch\u1EB7n ngay, \u0111\u1EEBng \u0111\u1EE3i \u0111\u1EE7 b\u1ED1n.",d?"K\xE9o m\u1ED9t ng\xF3n \u0111\u1EC3 d\u1EDDi b\xE0n, ch\u1EE5m hai ng\xF3n \u0111\u1EC3 ph\xF3ng to, thu nh\u1ECF.":"K\xE9o chu\u1ED9t \u0111\u1EC3 d\u1EDDi b\xE0n, l\u0103n chu\u1ED9t \u0111\u1EC3 ph\xF3ng to, thu nh\u1ECF.","Th\u1EAFng v\xE1n th\xEC linh th\xFA c\u1EE7a b\u1EA1n ch\u1EA1y ra \u0103n m\u1EEBng."],tq:[d?"\u0110\u1EA9y c\u1EA7n b\xEAn tr\xE1i \u0111\u1EC3 \u0111i, k\xE9o b\xEAn ph\u1EA3i \u0111\u1EC3 nh\xECn quanh.":"B\u1EA5m W A S D \u0111\u1EC3 \u0111i, gi\u1EEF Shift \u0111\u1EC3 ch\u1EA1y, k\xE9o chu\u1ED9t \u0111\u1EC3 nh\xECn quanh.",d?"Ch\u1EA1m n\xFAt Bay \u0111\u1EC3 ng\u1EAFm x\xE3 t\u1EEB tr\xEAn cao, r\u1ED3i Bay cao \u0111\u1EC3 v\u01B0\u1EE3t qua m\xE1i nh\xE0.":"B\u1EA5m 3 \u0111\u1EC3 bay, r\u1ED3i b\u1EA5m Space \u0111\u1EC3 v\u01B0\u1EE3t qua m\xE1i nh\xE0.","M\u1EDF B\u1EA3n \u0111\u1ED3, ch\u1ECDn m\u1ED9t n\u01A1i r\u1ED3i b\u1EA5m T\u1EDBi \u0111\xE2y \u0111\u1EC3 t\u1EDBi th\u1EB3ng \u0111\xF3.","B\u1EA5m Xem t\u1EEB tr\xEAn cao \u0111\u1EC3 ng\u1EAFm c\u1EA3 x\xE3."],xa:[d?"Ch\u1EA1m n\xFAt Bay \u0111\u1EC3 c\u01B0\u1EE1i v\u1EADt bay, r\u1ED3i Bay cao \u0111\u1EC3 v\u01B0\u1EE3t qua m\xE1i nh\xE0.":"B\u1EA5m 3 \u0111\u1EC3 c\u01B0\u1EE1i v\u1EADt bay, r\u1ED3i b\u1EA5m Space \u0111\u1EC3 v\u01B0\u1EE3t qua m\xE1i nh\xE0.","B\u1EA5m v\xE0o m\u1ED9t t\xEAn \u1EDF g\xF3c ph\u1EA3i \u0111\u1EC3 m\u1EDDi b\u1EA1n \u1EA5y ch\u01A1i c\xF9ng.","Ngh\u1EC9 ch\u01A1i th\xEC nh\xE2n v\u1EADt c\u1EE7a b\u1EA1n \u0111\u1EE9ng \u0111\u1EE3i \u0111\xFAng ch\u1ED7 \u0111\xF3.","C\xE2u b\u1EA1n n\xF3i trong b\u1EA3ng Tr\xF2 chuy\u1EC7n hi\u1EC7n ngay tr\xEAn \u0111\u1EA7u nh\xE2n v\u1EADt.","M\u1EDF B\u1EA3n \u0111\u1ED3, ch\u1ECDn m\u1ED9t n\u01A1i r\u1ED3i b\u1EA5m T\u1EDBi \u0111\xE2y \u0111\u1EC3 t\u1EDBi th\u1EB3ng \u0111\xF3."],dua:["D\xEDnh b\u1EABy th\xEC \u0111\u1EE9ng l\u1EA1i 1 gi\xE2y r\u1ED3i ch\u1EA1y ti\u1EBFp.","\u0110ang b\u1ECB l\xE0m ch\u1EADm m\xE0 ra chi\xEAu t\u0103ng t\u1ED1c th\xEC h\u1EBFt ch\u1EADm ngay.","Khi\xEAn ch\u1EAFn \u0111\u01B0\u1EE3c m\u1ED9t b\u1EABy. Th\u1EA5y tr\xEAn \u0111\u01B0\u1EDDng th\xEC nh\u1EB7t.",d?"K\xE9o c\u1EA7n xu\u1ED1ng \u0111\u1EC3 ch\u1EA1y ch\u1EADm l\u1EA1i, ch\u1EDD b\u1EABy qua r\u1ED3i h\xE3y \u0111i.":"Gi\u1EEF S \u0111\u1EC3 ch\u1EA1y ch\u1EADm l\u1EA1i, ch\u1EDD b\u1EABy qua r\u1ED3i h\xE3y \u0111i.","Nh\u1EA3y ch\u1EC9 \u0111\u1EC3 qua b\u1EABy. Chi\xEAu th\xEC ph\u1EA3i c\xF3 khi\xEAn m\u1EDBi ch\u1EAFn \u0111\u01B0\u1EE3c.","Chi\xEAu l\xE0m ch\u1EADm tr\xFAng c\u1EA3 \u0111\u1ED3ng \u0111\u1ED9i tr\u01B0\u1EDBc v\xE0 sau b\u1EA1n. Nh\xECn quanh tr\u01B0\u1EDBc khi ra chi\xEAu.","Chi\xEAu gi\u1EEF ch\xE2n ch\u1EC9 tr\xF3i ng\u01B0\u1EDDi g\u1EA7n b\u1EA1n nh\u1EA5t, tr\u01B0\u1EDBc hay sau."]},F="",G={},$={},O=1,H=0,s="",x=0,at=0,b=!1,X=!1,_=(t,n=.25,e=t)=>{let r=o("tai-day");r&&(r.style.transition=`transform ${n}s ${n>.3?"linear":"ease-out"}`,r.style.transform=`translateX(${(Math.min(1,t)-1)*100}%)`,o("tai-thanh").setAttribute("aria-valuenow",Math.round(e*100)))},Ot=t=>{try{return JSON.parse(localStorage.getItem(t))||{}}catch{return{}}},ot=(t,n)=>{let e=y[t]||y[1];o("tai-anh").style.backgroundImage=`url("${n?S?R:Y:rt[t]||rt[e.c==2?4:2]}")`,o("tai-loai").textContent=n?"Ch\u1EA1y \u0111ua":"\u0110ang v\xE0o",o("tai-ten").textContent=n?e.n:"X\xE3 Th\u1EA1ch Qu\u1EA3ng",o("tai-ta").textContent=n?e.d:"Ng\xE3 Ba, ch\u1EE3, n\xFAi v\xE0 Th\xE1c M\xE2y, \u0111i \u0111\xE2u c\u0169ng \u0111\u01B0\u1EE3c";let r=Ft[/[#&]bai=/.test(location.hash)?"hoc":N?"xo":D?"con":f?"ban":n?"dua":window.BANG?.tq?"tq":"xa"],a=Math.floor(Date.now()/1e3)%r.length;f&&(o("tai-loai").textContent=D?"\u0110\u1ED9i Xanh v\xE0 \u0110\u1ED9i \u0110\u1ECF":"\u0110\u1ED9i S\u1EA5m v\xE0 \u0110\u1ED9i H\u1ED5",o("tai-ten").textContent=D?"Lo\u1EA1n 12 Linh Th\xFA":"Shoot",o("tai-ta").textContent="Ng\xE3 Ba sinh t\u1EED",o("tai-anh").style.backgroundImage=`url("${D?S?E:L:S?V:W}")`);let c=!n&&!f&&B();c&&(o("tai-loai").textContent="\u0110ang t\u1EDBi",o("tai-ten").textContent=c.n,o("tai-ta").textContent=c.lop),N&&(o("tai-loai").textContent="S\xE2n c\u1EDD h\u1ED3 sen",o("tai-ten").textContent="C\u1EDD X O",o("tai-ta").textContent="N\xE9m c\xF2n v\xE0o \xF4, n\u0103m qu\xE2n th\u1EB3ng h\xE0ng l\xE0 th\u1EAFng",o("tai-anh").style.backgroundImage=`url("${S?Q:P}")`);let i=et();i&&(o("tai-loai").textContent=`Ti\u1EBFng Anh ${i.lop.toLowerCase()}`,o("tai-ten").textContent=i.ten,o("tai-ta").textContent=i.taVi,o("tai-anh").style.backgroundImage=`url("${tt}")`),o("tai-meo").textContent="",r.forEach((m,p)=>{let g=document.createElement("span");g.textContent=r[(p+a)%r.length],g.style.animationDelay=p*5+"s",g.style.animationDuration=r.length*5+"s",g.style.animationName="meo"+r.length,o("tai-meo").append(g)})},h=window.TAI={den(t,n){o("tai")||document.body.append(h.khung),h.khung.className="",o("tai-nguoi").textContent="",ot(t,n),_(0,0),o("tai-viec").textContent="\u0110ang chuy\u1EC3n b\u1EA3n \u0111\u1ED3"},tep(t){_(t*l),o("tai-viec").textContent=t<1?"\u0110ang t\u1EA3i d\u1EEF li\u1EC7u":"Chu\u1EA9n b\u1ECB d\u1EF1ng c\u1EA3nh"},async buoc(t,n){let e=Date.now();s&&($[s]=e-x),H+=G[s]??0,s=t;let r=G[t]??0,a=l+(1-l)*Math.min(1,H/O),c=l+(1-l)*Math.min(1,(H+r)/O);n&&(o("tai-viec").textContent=n),_(c,Math.max(.1,r/1e3),a),!document.hidden&&(n||e-at>60)&&(await new Promise(i=>setTimeout(i,16)),at=Date.now()),x=Date.now()},giu(){b=!0,setTimeout(h.tha,6e4)},cho(t,n){if(!b)return;X&&(o("tai-viec").textContent=t);let e=o("tai-nguoi");e.textContent="";for(let r of n){let a=document.createElement("li"),c=new Image,i=document.createElement("b"),m=document.createElement("small");c.src=r.anh,c.alt="",i.textContent=r.ten,m.textContent=r.ok?"\u0111\xE3 t\u1EDBi":"\u0111ang t\u1EA3i",a.className=r.ok?"ok":"",a.append(c,i,m),e.append(a)}},tha(){b=!1,X&&h.dong()},xong(){s&&($[s]=Date.now()-x);try{localStorage.setItem(F,JSON.stringify($))}catch{}X=!0,history.state?.ve&&history.replaceState(null,""),_(1),b||h.dong()},dong(){let t=h.khung;t.classList.add("tan"),setTimeout(()=>{t.classList.contains("tan")&&t.remove()},600)},hetNho(){h.khung.classList.remove("tan"),document.body.append(h.khung),h.hong(Error("WebGL"),!0)},hong(t,n){console.error(t);let e=history.state?.ve||0;if(/WebGL/.test(t?.message)&&e<3&&!n){history.replaceState({ve:e+1},""),o("tai-viec").textContent="M\xE1y \u0111ang b\u1EADn, t\u1EF1 th\u1EED l\u1EA1i sau v\xE0i gi\xE2y",setTimeout(()=>location.reload(),2e3<<e);return}if(o("tai-viec").textContent=/WebGL/.test(t?.message)?"M\xE1y h\u1EBFt b\u1ED9 nh\u1EDB \u0111\u1EC3 v\u1EBD 3D. H\xE3y \u0111\xF3ng b\u1EDBt trang v\xE0 \u1EE9ng d\u1EE5ng kh\xE1c, r\u1ED3i m\u1EDF l\u1EA1i game.":"Kh\xF4ng d\u1EF1ng \u0111\u01B0\u1EE3c c\u1EA3nh.",o("tai-duoi").querySelector("button"))return;let r=document.createElement("button");r.textContent="T\u1EA3i l\u1EA1i trang",r.onclick=()=>location.reload(),o("tai-duoi").append(r)}};h.khung=o("tai");{let t=T.get("m"),n=h.khung.dataset.ban=="mang",e=+(T.get("c")||3),r=n?+(t??1):+(T.get("man")??y.findIndex(a=>a.c==e));F="chaybay.tai."+(N?"xo":f?"ban":(n?"m":"c")+r),G=Ot(F),Object.keys(G).length||(G=q[N?"xo":n?"m"+r:"c"+e]||q.m1),O=Object.values(G).reduce((a,c)=>a+c,0)||1,ot(f?1:r,!n||t!=null)}var{data:I,hero:z}=window.BANG,u=new Map,ct=t=>new Promise(n=>setTimeout(n,t));async function zt([t,n],e,r){let a=await fetch(t,{priority:r||"auto"});if(!a.ok)throw Object.assign(Error(`Kh\xF4ng t\u1EA3i \u0111\u01B0\u1EE3c ${t} (${a.status})`),{ma:a.status});if(!e)return new Uint8Array(await a.arrayBuffer());let c=new Uint8Array(n),i=a.body.getReader(),m=0;for(;;){let{done:p,value:g}=await i.read();if(p)break;c.set(g,m),m+=g.length,e(g.length)}if(m!=n)throw Error("T\u1EC7p v\u1EC1 thi\u1EBFu: "+t);return c}async function U(t,n,e){let[r]=t;return u.has(r)||u.set(r,(async()=>{for(let a=0;;a++)try{return await zt(t,a?null:n,e)}catch(c){if(c.ma==404&&sessionStorage.getItem("chaybay.thieu")!=r&&(sessionStorage.setItem("chaybay.thieu",r),location.reload(),await ct(1e4)),a>=3)throw u.delete(r),c;await ct(500<<a)}})()),u.get(r)}var it=new TextDecoder,Ut={"stage-1":"DATA","stage-2":"DATA2","stage-3":"DATA3",village:"VUNG"};async function wt(t,n){let e=t.reduce((c,i)=>c+I[i][1],0),r=0,a=c=>n?.((r+=c)/e);window.HEROES??={},await Promise.all(t.map(async c=>{let i=JSON.parse(it.decode(await U(I[c],a,"high")));u.delete(I[c][0]),c=="motions"?window.HEROES.motions=i:window[Ut[c]]=i}))}function Jt(t){let n=new DataView(t.buffer).getUint32(0,!0),e=8+n;return JSON.parse(it.decode(t.subarray(8,e)),(r,a)=>a?.$b?t.slice(e+a.$b[0],e+a.$b[0]+a.$b[1]):a?.$i?URL.createObjectURL(new Blob([t.subarray(e+a.$i[0],e+a.$i[0]+a.$i[1])],{type:a.$i[2]})):a)}var At=async(t,n)=>{let e=await U(z[t],null,n);return u.delete(z[t][0]),Jt(e)},Bt=async t=>{for(let n of t)try{await(await fetch(n[0],{priority:"low"})).arrayBuffer()}catch{return}};window.KHO={mo:wt,anhHung:At,tep:async(t,n)=>{let e=await U(t,null,n);return u.delete(t[0]),e},dsAnhHung:Object.keys(z),truocBanDo:t=>Bt([I["stage-"+t]])};var Mt=(t,n)=>{try{return t().getItem("chaybay."+n)}catch{return null}},kt=(t,n,e)=>{try{t().setItem("chaybay."+n,e)}catch{}};var gt=()=>sessionStorage,w=matchMedia("(pointer:coarse)").matches,Ct=navigator.standalone===!0||matchMedia("(display-mode:standalone),(display-mode:fullscreen)").matches,mt=()=>document.fullscreenElement||document.webkitFullscreenElement,Zt=()=>/[#&](m=\d|dua=1)/.test(location.hash)||document.body.dataset.p=="choi";async function ht(){if(window.ROI||Mt(gt,"thunho"))return;let t=document.documentElement;try{!Ct&&!mt()&&await(t.requestFullscreen||t.webkitRequestFullscreen)?.call(t,{navigationUI:"hide"}),Zt()&&!document.body.classList.contains("doc")&&await screen.orientation?.lock?.("landscape")}catch{}}if(w){let t="button,a,input,select,textarea,label";addEventListener("pointerup",n=>{n.pointerType=="touch"&&!n.target.closest?.(t)&&ht()},!0),addEventListener("click",n=>{let e=n.target.closest?.(t);if(e?.classList.contains("tmh"))return kt(gt,"thunho",mt()?1:"");e?.matches("button,a")&&ht()})}if(w){let t="",n=0;setInterval(()=>{let e=document.querySelector("body>canvas"),r=innerWidth+"x"+innerHeight;r!=t&&(t=r,n=0),e?.style.width&&(parseFloat(e.style.width)!=innerWidth||parseFloat(e.style.height)!=innerHeight)&&n++<3&&dispatchEvent(new Event("resize"))},1e3)}var jt=null,Wt=null;addEventListener("beforeinstallprompt",t=>{w&&(t.preventDefault(),jt=t,Wt?.())});function dt(t){document.head.append(Object.assign(document.createElement("link"),{rel:"preload",as:"script",href:t}));let n=()=>document.body.append(Object.assign(document.createElement("script"),{src:t,onerror:()=>window.TAI.hong(Error("Kh\xF4ng t\u1EA3i \u0111\u01B0\u1EE3c m\xE3 game"))}));document.readyState=="loading"?addEventListener("DOMContentLoaded",n,{once:!0}):n()}var J="chaybay.napdo",Lt=()=>{try{return+sessionStorage.getItem(J)||0}catch{return 0}},A=t=>{try{t?sessionStorage.setItem(J,t):sessionStorage.removeItem(J)}catch{}},K=window.LAN_SAP??=Lt(),Yt=navigator.deviceMemory<=4,Vt=/[#&]ban=1/.test(location.hash)?1:0,ut=Math.min(2,Math.max(Vt,(matchMedia("(pointer:coarse)").matches?1:0)+(Yt?1:0)+(K||history.state?.ve?1:0))),st=()=>A(K+1);addEventListener("pagehide",()=>window.MAT_VE||A(0));function Gt(){window.MAT_VE=1,A(1),window.TAI.hetNho()}var Bn=[1/0,163840,98304][ut],Mn=[1,.4,.25][ut];var lt=`/* trang \u0111\u1EA7u c\u1EE7a b\u1EA3n ch\u1EC9 tham quan */
+#tq{position:fixed;inset:0;z-index:60;overflow:auto;display:grid;padding:calc(20px + var(--at)) calc(20px + var(--ar)) calc(20px + var(--ab)) calc(20px + var(--al));background:linear-gradient(rgba(13,8,6,.35),rgba(13,8,6,.9)),var(--a) center/cover}
+#tq>div{margin:auto;max-width:620px;text-align:center;text-shadow:0 1px 5px #000}
+#tq h1{margin:0 0 8px;font:700 clamp(32px,6vw,60px)/1.1 var(--tua);color:#fff}
+#tq p{margin:0;font-size:clamp(17px,2vw,20px);line-height:1.5;color:#fff}
+#tq button{min-height:56px;margin:22px 0 16px;padding:10px 34px;font-size:20px;font-weight:700}
+#tq .nho{margin-top:8px;font-size:15px;color:#f0e4cc}
+#tq a{color:#ffd98a}
+#tq-tin{display:inline-flex;align-items:center;min-height:36px;padding:2px 12px;border-radius:4px;background:var(--dem);color:var(--kem);font-size:15px}
+`;var{TAI:v,KHO:Rt}=window,ft=t=>{window.ROI=1,location.hash=t,location.reload()};window.CHE_DO={ve:()=>ft("")};document.head.append(Object.assign(document.createElement("style"),{textContent:lt}));var Pt=()=>{let t=document.createElement("div");t.id="tq",t.innerHTML=`<div><h1>X\xE3 Th\u1EA1ch Qu\u1EA3ng 3D</h1><p>D\u1EA1o quanh Ng\xE3 Ba, ch\u1EE3, tr\u01B0\u1EDDng h\u1ECDc v\xE0 Th\xE1c M\xE2y trong m\xF4 h\xECnh 3D.</p>
+<button type="button" class="chinh2" id="tq-vao">B\u1EAFt \u0111\u1EA7u tham quan</button>
+<p class="nho">T\u1EA3i kho\u1EA3ng 12 MB, n\xEAn d\xF9ng Wi-Fi. Kh\xF4ng c\u1EA7n \u0111\u0103ng k\xED.</p>
+<p class="nho">M\xF4 h\xECnh minh h\u1ECDa, kh\xF4ng ph\u1EA3i trang ch\xEDnh th\u1EE9c c\u1EE7a x\xE3 hay c\u1EE7a n\u01A1i n\xE0o c\xF3 trong c\u1EA3nh. <a href="/thong-tin">Th\xF4ng tin, quy\u1EC1n ri\xEAng t\u01B0, li\xEAn h\u1EC7</a></p></div>`,t.style.setProperty("--a",`url("${window.ANH_MAN[1]}")`),document.body.append(t),document.getElementById("tai-hop").style.visibility="hidden",t.querySelector("button").onclick=()=>ft("xa=1")};addEventListener("popstate",()=>{window.ROI||location.reload()});/^#xa=1(&noi=[a-z-]+)?$/.test(location.hash)?K<3?(st(),v.duLieu=Rt.mo(["motions","stage-1","stage-2","stage-3","village"],v.tep),dt(window.BANG.ma.xa)):(v.duLieu=new Promise(()=>{}),Gt()):(v.duLieu=new Promise(()=>{}),Pt());})();
+</script>
+<div id="nhan"></div>
+<div class="choi" id="bang"><div id="tl"><b id="hg">1</b>/6</div><div class="o2"><small>Thời gian</small><b id="gio2">0:00,0</b></div><div class="o2"><small>Còn lại</small><b id="conl"></b></div><div id="duong"></div></div>
+<div class="choi" id="tph"><button id="am" aria-label="Tắt tiếng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="s" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="t" d="M17 9.5l5 5M22 9.5l-5 5"/></svg><span>Tiếng</span></button><button id="tam" aria-label="Tạm dừng"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg><span>Tạm dừng</span></button></div>
+<div class="choi" id="tb" aria-live="polite"></div><div class="choi" id="giua"></div>
+<div class="choi" id="tui"><div id="ht" hidden>Tăng tốc</div><div id="hk" hidden>Khiên</div></div>
+<div class="choi" id="cam"><div id="can" aria-label="Cần điều khiển: đẩy trái phải để lách, kéo xuống để chạy chậm"><div id="cande"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 4v16L5 12z"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 4v16l11-8z"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 8h16l-8 11z"/></svg><i id="cannum"></i></div></div><div id="phai"></div><button id="nhay">Nhảy</button></div>
+<div class="choi" id="chieu"><button><img alt=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M5 5l7 6 7-6M5 13l7 6 7-6"/></svg><b></b><kbd>1</kbd><u></u></button><button><img alt=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><b></b><kbd>2</kbd><u></u></button><button><img alt=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M5 5l6 7-6 7M13 5l6 7-6 7"/></svg><b></b><kbd>3</kbd><u></u></button></div>
+<div id="menu" hidden><div id="mtc"></div><div id="anh"></div></div>
+<div id="dg" hidden><div class="hopn"><h2>Đang tạm dừng</h2><div class="day2"><button id="chtiep" class="chinh2">Chơi tiếp</button><button id="dlai">Chạy lại từ đầu</button><button class="vmenu">Chọn đường khác</button><button class="tmh" hidden>Toàn màn hình</button></div></div></div>
+<div id="kq" hidden><div class="hopn"><h2 id="kqt"></h2><p id="kqp"></p><table><tbody id="kqb"></tbody></table><div class="day2"><button id="lai" class="chinh2">Chạy lại</button><button id="tiepm">Đường tiếp theo</button><button class="vmenu">Chọn đường khác</button></div></div></div>
+<div id="xoay"><div><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="17" width="38" height="21" rx="4"/><path d="M38 21v13M15 10c5-5 13-5 18 0M33 4v6h-6"/></svg><b>Xoay ngang máy sẽ nhìn rộng hơn</b><p>Màn hình không xoay? Hãy tắt khóa xoay màn hình trong cài đặt nhanh của máy.</p><button id="xoayb">Chơi dọc</button></div></div>
+
+</html>

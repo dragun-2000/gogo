@@ -1,0 +1,9 @@
+/* trang đầu của bản chỉ tham quan */
+#tq{position:fixed;inset:0;z-index:60;overflow:auto;display:grid;padding:calc(20px + var(--at)) calc(20px + var(--ar)) calc(20px + var(--ab)) calc(20px + var(--al));background:linear-gradient(rgba(13,8,6,.35),rgba(13,8,6,.9)),var(--a) center/cover}
+#tq>div{margin:auto;max-width:620px;text-align:center;text-shadow:0 1px 5px #000}
+#tq h1{margin:0 0 8px;font:700 clamp(32px,6vw,60px)/1.1 var(--tua);color:#fff}
+#tq p{margin:0;font-size:clamp(17px,2vw,20px);line-height:1.5;color:#fff}
+#tq button{min-height:56px;margin:22px 0 16px;padding:10px 34px;font-size:20px;font-weight:700}
+#tq .nho{margin-top:8px;font-size:15px;color:#f0e4cc}
+#tq a{color:#ffd98a}
+#tq-tin{display:inline-flex;align-items:center;min-height:36px;padding:2px 12px;border-radius:4px;background:var(--dem);color:var(--kem);font-size:15px}
